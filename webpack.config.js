@@ -4,23 +4,29 @@ const webpack = require('webpack');
 
 const packageInfo = require('./package.json');
 
+const libraryName = 'lens';
+
 
 module.exports  = env => {
-    const minify    = env && env.minify;
     const production = env && env.production;
+    const minify    = env && env.minify;
 
     const config    = {
         context: path.resolve(__dirname),
-        entry: './lib/lens.js',
+        entry: `./src/index.ts`,
         mode: production ? 'production' : 'development',
         devtool: production ? 'source-map' : 'inline-source-map',
         output: {
-            filename: 'lens' + (minify ? '.min' : '') + '.js',
+            library: {
+                name: libraryName,
+                type: 'umd',
+            },
+            filename: libraryName + (minify ? '.min' : '') + '.js',
             path: path.resolve(__dirname, 'dist'),
-            library: 'lens',
-            libraryTarget: 'umd',
-            globalObject: 'this',
-            libraryExport: 'default'
+            globalObject: 'typeof window !== "undefined" ? window : this'
+        },
+        resolve: {
+            extensions: [".ts", ".tsx", ".js"]
         },
         optimization: {
             minimize: !!minify
@@ -28,36 +34,33 @@ module.exports  = env => {
         module: {
             rules: [
                 {
-                    test: /\.m?js$/,
+                    test: /\.ts$/,
                     exclude: /(node_modules|bower_components)/,
-                    use: {
-                        loader: 'babel-loader',
-                        options: {
-                            presets: [
-                                [
-                                    '@babel/env',
-                                    {
-                                        debug: false,
-                                        targets: {
-                                            'ie': '9'
-                                        },
-                                        useBuiltIns: false
-                                    }
+                    use: [
+                        {
+                            loader: 'babel-loader',
+                            options: {
+                                presets: [
+                                    [
+                                        '@babel/env',
+                                        {
+                                            debug: false,
+                                            targets: {
+                                                'ie': '9'
+                                            },
+                                            useBuiltIns: false
+                                        }
+                                    ]
                                 ]
-                            ]
+                            }
                         }
-                    }
+                    ]
                 }
             ]
         },
         plugins: [
-            new webpack.DefinePlugin({
-                'process.env': {
-                    PACKAGE_VERSION: JSON.stringify(packageInfo.version)
-                }
-            }),
             new webpack.BannerPlugin({
-                banner: `${packageInfo.name} ${packageInfo.version}\n© 2020-2022 ${packageInfo.author}\nLicense: ${packageInfo.license}`
+                banner: `${packageInfo.name} ${packageInfo.version}\n© 2020-${new Date().getFullYear()} ${packageInfo.author}\nLicense: ${packageInfo.license}`
             })
         ]
     };

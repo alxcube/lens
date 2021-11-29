@@ -1,0 +1,1 @@
+export type BrowserCanvas = HTMLCanvasElement | OffscreenCanvas;

@@ -1,0 +1,190 @@
+import type ImageAdapterInterface from "./image/ImageAdapterInterface";
+import Distortion from "./distortion/Distortion";
+import type {DistortionOptions} from "./types/DistortionOptions";
+import type {DistortionResult} from "./types/DistortionResult";
+import type DistortionInterface from "./distortion/DistortionInterface";
+import {resolve as resolveImageAdapter} from "./image/adaptersContainer";
+import {getDistortionFactory} from "./distortion/registry";
+import defaultOptions from "./defaultOptions";
+import type ResamplerInterface from "./resampler/ResamplerInterface";
+import {FilterName} from "./types/FilterName";
+import type FilterInterface from "./filter/FilterInterface";
+import {createFilterByPresetName} from "./filter/filterPresets";
+import EllipticalWeightedAverage from "./resampler/EllipticalWeightedAverage";
+import Point from "./resampler/Point";
+import ReversePixelMapper from "./ReversePixelMapper";
+
+/**
+ *
+ * @param {Partial<DistortionOptions>} options
+ * @param {DistortionOptions} defaultOptions
+ * @returns {DistortionOptions}
+ */
+function mergeOptions(options: Partial<DistortionOptions>, defaultOptions: DistortionOptions): DistortionOptions {
+    return Object.assign({}, defaultOptions, options);
+}
+
+export default class Lens {
+    public defaultOptions: DistortionOptions;
+
+    constructor(options: Partial<DistortionOptions> = {}) {
+        this.defaultOptions = mergeOptions(options, defaultOptions);
+    }
+
+    public distort(
+        image: object|ImageAdapterInterface,
+        distortion: Distortion|string,
+        args?: number[],
+        options?: Partial<DistortionOptions>
+    ): Promise<DistortionResult>;
+
+    public distort(
+        image: object|ImageAdapterInterface,
+        distortion: DistortionInterface,
+        options?: Partial<DistortionOptions>
+    ): Promise<DistortionResult>;
+
+    public distort(
+        image: object|ImageAdapterInterface,
+        distortion: Distortion|string|DistortionInterface,
+        args?: number[]|Partial<DistortionOptions>,
+        options?: Partial<DistortionOptions>
+    ): Promise<DistortionResult> {
+        if (Array.isArray(args)) {
+            options = options || {};
+        } else {
+            options = options || args || {};
+            args = [];
+        }
+
+        const imageAdapter = this.resolveImageAdapter(image);
+        let runtimeOptions: DistortionOptions, distortionObject: DistortionInterface;
+
+        if (typeof distortion === 'string') {
+            runtimeOptions = this.mergeOptions(options);
+            distortionObject = this.resolveDistortion(distortion, args, imageAdapter);
+        } else {
+            runtimeOptions = this.mergeOptions(options);
+            distortionObject = distortion;
+        }
+
+        this.setupImageAdapterOptions(imageAdapter, runtimeOptions);
+
+        return new ReversePixelMapper(
+            imageAdapter,
+            distortionObject,
+            this.resolveResampler(imageAdapter, distortionObject, runtimeOptions),
+            runtimeOptions.viewport,
+            runtimeOptions.outputScaling,
+            runtimeOptions.asyncTimeout
+        )
+            .process();
+    }
+
+    /**
+     *
+     * @param {object|ImageAdapterInterface} image
+     * @returns {ImageAdapterInterface}
+     * @protected
+     */
+    protected resolveImageAdapter(image: object|ImageAdapterInterface): ImageAdapterInterface {
+        if ('getPixelColor' in image) {
+            return image;
+        }
+
+        return resolveImageAdapter(image);
+    }
+
+    /**
+     * @param {string|Distortion} distortion
+     * @param {number[]} args
+     * @param {ImageAdapterInterface} image
+     * @protected
+     */
+    protected resolveDistortion(
+        distortion: string|Distortion,
+        args: number[],
+        image: ImageAdapterInterface
+    ): DistortionInterface {
+        return getDistortionFactory(distortion)(args, image);
+    }
+
+    /**
+     *
+     * @param {Partial<DistortionOptions>} options
+     * @returns {DistortionOptions}
+     * @protected
+     */
+    protected mergeOptions(options: Partial<DistortionOptions> = {}): DistortionOptions {
+        return mergeOptions(options, this.defaultOptions);
+    }
+
+    /**
+     *
+     * @param {ImageAdapterInterface} image
+     * @param {DistortionInterface} distortion
+     * @param {DistortionOptions} options
+     * @return {ResamplerInterface}
+     * @protected
+     */
+    protected resolveResampler(
+        image: ImageAdapterInterface,
+        distortion: DistortionInterface,
+        options: DistortionOptions
+    ): ResamplerInterface {
+        if (options.resampler === 'ewa' || options.resampler === true) {
+            return new EllipticalWeightedAverage(
+                image,
+                distortion,
+                this.resolveFilter(options.filter),
+                options.matteColor
+            );
+        } else if (options.resampler === 'point') {
+            return new Point(image, distortion, options.matteColor);
+        } else {
+            return options.resampler;
+        }
+    }
+
+    /**
+     *
+     * @param {string|FilterName|FilterInterface} filter
+     * @return {FilterInterface}
+     * @protected
+     */
+    protected resolveFilter(filter: string|FilterName|FilterInterface): FilterInterface {
+        if (typeof filter === 'string') {
+            return createFilterByPresetName(filter);
+        } else {
+            return filter;
+        }
+    }
+
+    /**
+     *
+     * @param {ImageAdapterInterface} image
+     * @param {DistortionOptions} options
+     * @return {ImageAdapterInterface}
+     * @protected
+     */
+    protected setupImageAdapterOptions(image: ImageAdapterInterface, options: DistortionOptions): ImageAdapterInterface {
+        if (options.imageViewportOffset !== null) {
+            image.getViewport().offset(...options.imageViewportOffset);
+        }
+
+        if (options.imageBackgroundColor !== null) {
+            image.setBackgroundColor(options.imageBackgroundColor);
+        }
+
+        if (options.imageVirtualPixelMethod !== null) {
+            image.setVirtualPixelMethod(options.imageVirtualPixelMethod);
+        }
+
+        if (options.imageInterpolationMethod !== null) {
+            image.setInterpolationMethod(options.imageInterpolationMethod);
+        }
+
+        return image;
+    }
+}
+

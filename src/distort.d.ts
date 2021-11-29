@@ -1,0 +1,8 @@
+import type ImageAdapterInterface from "./image/ImageAdapterInterface";
+import type Distortion from "./distortion/Distortion";
+import type { DistortionOptions } from "./types/DistortionOptions";
+import type { DistortionResult } from "./types/DistortionResult";
+import type DistortionInterface from "./distortion/DistortionInterface";
+export declare function distort(image: object | ImageAdapterInterface, distortion: Distortion | string, args?: number[], options?: Partial<DistortionOptions>): Promise<DistortionResult>;
+export declare function distort(image: object | ImageAdapterInterface, distortion: DistortionInterface, options?: Partial<DistortionOptions>): Promise<DistortionResult>;
+export default function distort(...args: any[]): Promise<DistortionResult>;
