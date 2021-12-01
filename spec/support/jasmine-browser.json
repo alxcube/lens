@@ -1,0 +1,22 @@
+{
+  "srcDir": "dist",
+  "srcFiles": [
+    "**/*.?(m)js",
+    "!**/*.min.js"
+  ],
+  "specDir": "spec",
+  "specFiles": [
+    "**/*[sS]pec.?(m)js"
+  ],
+  "helpers": [
+    "helpers/**/*.?(m)js"
+  ],
+  "env": {
+    "stopSpecOnExpectationFailure": false,
+    "stopOnSpecFailure": false,
+    "random": true
+  },
+  "browser": {
+    "name": "firefox"
+  }
+}
