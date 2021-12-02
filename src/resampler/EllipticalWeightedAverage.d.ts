@@ -1,5 +1,5 @@
 import type FilterInterface from "../filter/FilterInterface";
-import type DistortionInterface from "../distortion/DistortionInterface";
+import type ReversePixelMapperInterface from "../distortion/ReversePixelMapperInterface";
 import type { Color } from "../types/Color";
 import type ImageAdapterInterface from "../image/ImageAdapterInterface";
 import type ResamplerInterface from "./ResamplerInterface";
@@ -20,9 +20,9 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * Distortion mapper.
      * @private
-     * @type {DistortionInterface}
+     * @type {ReversePixelMapperInterface}
      */
-    private distortion;
+    private pixelMapper;
     /**
      * Reconstruction filter.
      * @private
@@ -151,11 +151,11 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * @constructor
      * @param {ImageAdapterInterface} image
-     * @param {DistortionInterface} distortion
+     * @param {ReversePixelMapperInterface} pixelMapper
      * @param {FilterInterface} filter
      * @param {Color} [matteColor=[0, 0, 0, 0]]
      */
-    constructor(image: ImageAdapterInterface, distortion: DistortionInterface, filter: FilterInterface, matteColor?: Color);
+    constructor(image: ImageAdapterInterface, pixelMapper: ReversePixelMapperInterface, filter: FilterInterface, matteColor?: Color);
     /**
      * @inheritDoc
      */

@@ -16,6 +16,4 @@ import distort from "./distort";
 export { distort };
 import Lens from "./Lens";
 export { Lens };
-import ReversePixelMapper from "./ReversePixelMapper";
-export { ReversePixelMapper };
 export * from './util';

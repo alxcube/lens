@@ -1,14 +1,14 @@
 /**
  * Interface that makes possible to distort images independent of image processing tool.
  *
- * @interface DistortionInterface
+ * @interface ReversePixelMapperInterface
  *
  * @tutorial 02.01.image-interface
  * @tutorial 02.02.reverse-pixel-mapping
  * @tutorial 03.00.distortions
  */
 import type Viewport from "../image/Viewport";
-export default interface DistortionInterface {
+export default interface ReversePixelMapperInterface {
     /**
      * Shows if distortion has partial derivatives. Only distortions with partial
      * derivatives can be performed using Elliptical Weighted Average resampler.
@@ -67,7 +67,7 @@ export default interface DistortionInterface {
      * Returns calculated best fit viewport for given undistorted image viewport.
      *
      * @function
-     * @name DistortionInterface#getBestFitViewport
+     * @name ReversePixelMapperInterface#getBestFitViewport
      * @param {Viewport} viewport
      * @returns {Viewport}
      */

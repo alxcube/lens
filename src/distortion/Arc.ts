@@ -2,7 +2,7 @@ import {EPSILON, M_PI2, M_2PI} from "../constants";
 import InvalidArgument from "../exception/InvalidArgument";
 import {deg2rad} from "../util";
 import Viewport from '../image/Viewport';
-import type DistortionInterface from "./DistortionInterface";
+import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
 
 /**
  * @summary Arc distortion.
@@ -12,13 +12,13 @@ import type DistortionInterface from "./DistortionInterface";
  * for arc angles greater than 360 the sides of the image will be
  * trimmed equally.
  *
- * @implements DistortionInterface
+ * @implements ReversePixelMapperInterface
  * @see {@link https://www.imagemagick.org/Usage/distorts/#arc Arc distortion details} at ImageMagick docs.
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02561 Arc distortion} at ImageMagick
  * source.
  * @tutorial 03.03.arc
  */
-export default class Arc implements DistortionInterface {
+export default class Arc implements ReversePixelMapperInterface {
     public readonly hasPartialDerivatives: true;
     public readonly hasConstantPartialDerivatives: false;
     public readonly forceBestFit: true;

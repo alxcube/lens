@@ -1,14 +1,14 @@
-import type ImageAdapterInterface from "./image/ImageAdapterInterface";
-import type DistortionInterface from "./distortion/DistortionInterface";
-import type ResamplerInterface from "./resampler/ResamplerInterface";
-import Viewport from "./image/Viewport";
-import type { DistortionResult } from "./types/DistortionResult";
+import type ImageAdapterInterface from "../image/ImageAdapterInterface";
+import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
+import type ResamplerInterface from "../resampler/ResamplerInterface";
+import Viewport from "../image/Viewport";
+import type { DistortionResult } from "../types/DistortionResult";
 /**
  * Reverse pixel mapping class
  */
-export default class ReversePixelMapper {
+export default class DistortionProcessor {
     private image;
-    private readonly distortion;
+    private readonly pixelMapper;
     private readonly resampler;
     private readonly bestFit;
     private readonly outputScaling;
@@ -25,14 +25,14 @@ export default class ReversePixelMapper {
     /**
      * @constructor
      * @param {ImageAdapterInterface} image
-     * @param {DistortionInterface} distortion
+     * @param {ReversePixelMapperInterface} pixelMapper
      * @param {ResamplerInterface} resampler
      * @param {Viewport|'bestFit'} viewport
      * @param {number} [outputScaling=1]
      * @param {number} [asyncTimeout=50]
      * @param {boolean|[number, number]} [repage=false]
      */
-    constructor(image: ImageAdapterInterface, distortion: DistortionInterface, resampler: ResamplerInterface, viewport: Viewport | 'bestFit' | true | null, outputScaling?: number, asyncTimeout?: number, repage?: boolean | [number, number]);
+    constructor(image: ImageAdapterInterface, pixelMapper: ReversePixelMapperInterface, resampler: ResamplerInterface, viewport: Viewport | 'bestFit' | true | null, outputScaling?: number, asyncTimeout?: number, repage?: boolean | [number, number]);
     /**
      * @returns {Promise<DistortionResult>}
      */

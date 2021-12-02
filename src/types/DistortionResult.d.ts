@@ -1,8 +1,8 @@
 import type ImageAdapterInterface from "../image/ImageAdapterInterface";
-import type DistortionInterface from "../distortion/DistortionInterface";
+import type ReversePixelMapperInterface from "../distortion/ReversePixelMapperInterface";
 export declare type DistortionResult = {
     image: ImageAdapterInterface;
-    distortion: DistortionInterface;
+    distortion: ReversePixelMapperInterface;
     startTimestamp: number;
     endTimestamp: number;
     duration: number;

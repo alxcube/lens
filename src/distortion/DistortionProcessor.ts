@@ -1,15 +1,15 @@
-import type ImageAdapterInterface from "./image/ImageAdapterInterface";
-import type DistortionInterface from "./distortion/DistortionInterface";
-import type ResamplerInterface from "./resampler/ResamplerInterface";
-import Viewport from "./image/Viewport";
-import type {DistortionResult} from "./types/DistortionResult";
+import type ImageAdapterInterface from "../image/ImageAdapterInterface";
+import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
+import type ResamplerInterface from "../resampler/ResamplerInterface";
+import Viewport from "../image/Viewport";
+import type {DistortionResult} from "../types/DistortionResult";
 
 /**
  * Reverse pixel mapping class
  */
-export default class ReversePixelMapper {
+export default class DistortionProcessor {
     private image: ImageAdapterInterface;
-    private readonly distortion: DistortionInterface;
+    private readonly pixelMapper: ReversePixelMapperInterface;
     private readonly resampler: ResamplerInterface;
     private readonly bestFit: boolean;
     private readonly outputScaling: number;
@@ -27,7 +27,7 @@ export default class ReversePixelMapper {
     /**
      * @constructor
      * @param {ImageAdapterInterface} image
-     * @param {DistortionInterface} distortion
+     * @param {ReversePixelMapperInterface} pixelMapper
      * @param {ResamplerInterface} resampler
      * @param {Viewport|'bestFit'} viewport
      * @param {number} [outputScaling=1]
@@ -36,7 +36,7 @@ export default class ReversePixelMapper {
      */
     constructor(
         image: ImageAdapterInterface,
-        distortion: DistortionInterface,
+        pixelMapper: ReversePixelMapperInterface,
         resampler: ResamplerInterface,
         viewport: Viewport|'bestFit'|true|null,
         outputScaling: number = 1,
@@ -44,9 +44,9 @@ export default class ReversePixelMapper {
         repage: boolean|[number, number] = false
     ) {
         this.image = image;
-        this.distortion = distortion;
+        this.pixelMapper = pixelMapper;
         this.resampler = resampler;
-        this.bestFit = viewport === 'bestFit' || viewport === true || this.distortion.forceBestFit;
+        this.bestFit = viewport === 'bestFit' || viewport === true || this.pixelMapper.forceBestFit;
         this.outputScaling = outputScaling;
         this.asyncTimeout = asyncTimeout;
         this.repage = repage;
@@ -72,7 +72,7 @@ export default class ReversePixelMapper {
             .then(image => {
                 const endTimestamp = Date.now();
                 const duration = endTimestamp - startTimestamp;
-                const distortion = this.distortion;
+                const distortion = this.pixelMapper;
 
                 return {
                     image,
@@ -170,8 +170,8 @@ export default class ReversePixelMapper {
 
         if (this.viewport) {
             viewport = this.viewport.clone();
-        } else if (this.bestFit && 'getBestFitViewport' in this.distortion) {
-            viewport = this.distortion.getBestFitViewport(this.image.getViewport());
+        } else if (this.bestFit && 'getBestFitViewport' in this.pixelMapper) {
+            viewport = this.pixelMapper.getBestFitViewport(this.image.getViewport());
         } else {
             viewport = this.image.getViewport().clone();
         }

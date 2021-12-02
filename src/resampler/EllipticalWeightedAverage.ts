@@ -1,7 +1,7 @@
 import {MAXIMUM_VALUE} from "../constants";
 import {blendColors} from "../util";
 import type FilterInterface from "../filter/FilterInterface";
-import type DistortionInterface from "../distortion/DistortionInterface";
+import type ReversePixelMapperInterface from "../distortion/ReversePixelMapperInterface";
 import type {Color} from "../types/Color";
 import type ImageAdapterInterface from "../image/ImageAdapterInterface";
 import type Viewport from "../image/Viewport";
@@ -363,9 +363,9 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * Distortion mapper.
      * @private
-     * @type {DistortionInterface}
+     * @type {ReversePixelMapperInterface}
      */
-    private distortion: DistortionInterface;
+    private pixelMapper: ReversePixelMapperInterface;
 
     /**
      * Reconstruction filter.
@@ -516,13 +516,13 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * @constructor
      * @param {ImageAdapterInterface} image
-     * @param {DistortionInterface} distortion
+     * @param {ReversePixelMapperInterface} pixelMapper
      * @param {FilterInterface} filter
      * @param {Color} [matteColor=[0, 0, 0, 0]]
      */
     constructor(
         image: ImageAdapterInterface,
-        distortion: DistortionInterface,
+        pixelMapper: ReversePixelMapperInterface,
         filter: FilterInterface,
         matteColor: Color = [0, 0, 0, 0]
     ) {
@@ -531,7 +531,7 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
         this.matteColor = matteColor;
         this.weightLookupTable = buildWeightLookupTable(this.resizeFilter, this.support);
         this.image = image;
-        this.distortion = distortion;
+        this.pixelMapper = pixelMapper;
         this.imageViewport = this.image.getViewport().clone();
         this.imageArea = this.imageViewport.getArea();
         this.imageVirtualPixelMethod = image.getVirtualPixelMethod();
@@ -572,15 +572,15 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
         x = x * this.scaling;
         y = y * this.scaling;
 
-        const validity = this.distortion.getValidity(x, y, this.scaling);
+        const validity = this.pixelMapper.getValidity(x, y, this.scaling);
 
         if (validity > 0) {
-            const [u, v] = this.distortion.reverseMap(x, y);
+            const [u, v] = this.pixelMapper.reverseMap(x, y);
 
-            if (this.distortion.hasConstantPartialDerivatives) {
-                this.setupEllipseOnce(...this.distortion.getPartialDerivatives(x, y));
+            if (this.pixelMapper.hasConstantPartialDerivatives) {
+                this.setupEllipseOnce(...this.pixelMapper.getPartialDerivatives(x, y));
             } else {
-                this.setupEllipse(...this.distortion.getPartialDerivatives(x, y));
+                this.setupEllipse(...this.pixelMapper.getPartialDerivatives(x, y));
             }
 
             const color = this.getWeightedAverage(u, v);

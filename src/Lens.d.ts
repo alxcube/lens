@@ -2,7 +2,7 @@ import type ImageAdapterInterface from "./image/ImageAdapterInterface";
 import Distortion from "./distortion/Distortion";
 import type { DistortionOptions } from "./types/DistortionOptions";
 import type { DistortionResult } from "./types/DistortionResult";
-import type DistortionInterface from "./distortion/DistortionInterface";
+import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInterface";
 import type ResamplerInterface from "./resampler/ResamplerInterface";
 import { FilterName } from "./types/FilterName";
 import type FilterInterface from "./filter/FilterInterface";
@@ -10,7 +10,7 @@ export default class Lens {
     defaultOptions: DistortionOptions;
     constructor(options?: Partial<DistortionOptions>);
     distort(image: object | ImageAdapterInterface, distortion: Distortion | string, args?: number[], options?: Partial<DistortionOptions>): Promise<DistortionResult>;
-    distort(image: object | ImageAdapterInterface, distortion: DistortionInterface, options?: Partial<DistortionOptions>): Promise<DistortionResult>;
+    distort(image: object | ImageAdapterInterface, distortion: ReversePixelMapperInterface, options?: Partial<DistortionOptions>): Promise<DistortionResult>;
     /**
      *
      * @param {object|ImageAdapterInterface} image
@@ -24,7 +24,7 @@ export default class Lens {
      * @param {ImageAdapterInterface} image
      * @protected
      */
-    protected resolveDistortion(distortion: string | Distortion, args: number[], image: ImageAdapterInterface): DistortionInterface;
+    protected resolvePixelMapper(distortion: string | Distortion, args: number[], image: ImageAdapterInterface): ReversePixelMapperInterface;
     /**
      *
      * @param {Partial<DistortionOptions>} options
@@ -35,12 +35,12 @@ export default class Lens {
     /**
      *
      * @param {ImageAdapterInterface} image
-     * @param {DistortionInterface} distortion
+     * @param {ReversePixelMapperInterface} distortion
      * @param {DistortionOptions} options
      * @return {ResamplerInterface}
      * @protected
      */
-    protected resolveResampler(image: ImageAdapterInterface, distortion: DistortionInterface, options: DistortionOptions): ResamplerInterface;
+    protected resolveResampler(image: ImageAdapterInterface, distortion: ReversePixelMapperInterface, options: DistortionOptions): ResamplerInterface;
     /**
      *
      * @param {string|FilterName|FilterInterface} filter

@@ -1,5 +1,3 @@
-import type ImageAdapterInterface from "../image/ImageAdapterInterface";
-import type DistortionInterface from "../distortion/DistortionInterface";
 import {Color} from "../types/Color";
 
 /**

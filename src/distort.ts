@@ -2,7 +2,7 @@ import type ImageAdapterInterface from "./image/ImageAdapterInterface";
 import type Distortion from "./distortion/Distortion";
 import type {DistortionOptions} from "./types/DistortionOptions";
 import type {DistortionResult} from "./types/DistortionResult";
-import type DistortionInterface from "./distortion/DistortionInterface";
+import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInterface";
 import Lens from "./Lens";
 
 export function distort(
@@ -14,7 +14,7 @@ export function distort(
 
 export function distort(
     image: object|ImageAdapterInterface,
-    distortion: DistortionInterface,
+    distortion: ReversePixelMapperInterface,
     options?: Partial<DistortionOptions>
 ): Promise<DistortionResult>;
 

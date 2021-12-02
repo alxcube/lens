@@ -2,7 +2,7 @@ import type ImageAdapterInterface from "./image/ImageAdapterInterface";
 import Distortion from "./distortion/Distortion";
 import type {DistortionOptions} from "./types/DistortionOptions";
 import type {DistortionResult} from "./types/DistortionResult";
-import type DistortionInterface from "./distortion/DistortionInterface";
+import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInterface";
 import {resolve as resolveImageAdapter} from "./image/adaptersContainer";
 import {getDistortionFactory} from "./distortion/registry";
 import defaultOptions from "./defaultOptions";
@@ -12,7 +12,7 @@ import type FilterInterface from "./filter/FilterInterface";
 import {createFilterByPresetName} from "./filter/filterPresets";
 import EllipticalWeightedAverage from "./resampler/EllipticalWeightedAverage";
 import Point from "./resampler/Point";
-import ReversePixelMapper from "./ReversePixelMapper";
+import DistortionProcessor from "./distortion/DistortionProcessor";
 
 /**
  *
@@ -40,13 +40,13 @@ export default class Lens {
 
     public distort(
         image: object|ImageAdapterInterface,
-        distortion: DistortionInterface,
+        distortion: ReversePixelMapperInterface,
         options?: Partial<DistortionOptions>
     ): Promise<DistortionResult>;
 
     public distort(
         image: object|ImageAdapterInterface,
-        distortion: Distortion|string|DistortionInterface,
+        distortion: Distortion|string|ReversePixelMapperInterface,
         args?: number[]|Partial<DistortionOptions>,
         options?: Partial<DistortionOptions>
     ): Promise<DistortionResult> {
@@ -58,22 +58,22 @@ export default class Lens {
         }
 
         const imageAdapter = this.resolveImageAdapter(image);
-        let runtimeOptions: DistortionOptions, distortionObject: DistortionInterface;
+        let runtimeOptions: DistortionOptions, pixelMapper: ReversePixelMapperInterface;
 
         if (typeof distortion === 'string') {
             runtimeOptions = this.mergeOptions(options);
-            distortionObject = this.resolveDistortion(distortion, args, imageAdapter);
+            pixelMapper = this.resolvePixelMapper(distortion, args, imageAdapter);
         } else {
             runtimeOptions = this.mergeOptions(options);
-            distortionObject = distortion;
+            pixelMapper = distortion;
         }
 
         this.setupImageAdapterOptions(imageAdapter, runtimeOptions);
 
-        return new ReversePixelMapper(
+        return new DistortionProcessor(
             imageAdapter,
-            distortionObject,
-            this.resolveResampler(imageAdapter, distortionObject, runtimeOptions),
+            pixelMapper,
+            this.resolveResampler(imageAdapter, pixelMapper, runtimeOptions),
             runtimeOptions.viewport,
             runtimeOptions.outputScaling,
             runtimeOptions.asyncTimeout
@@ -101,11 +101,11 @@ export default class Lens {
      * @param {ImageAdapterInterface} image
      * @protected
      */
-    protected resolveDistortion(
+    protected resolvePixelMapper(
         distortion: string|Distortion,
         args: number[],
         image: ImageAdapterInterface
-    ): DistortionInterface {
+    ): ReversePixelMapperInterface {
         return getDistortionFactory(distortion)(args, image);
     }
 
@@ -122,14 +122,14 @@ export default class Lens {
     /**
      *
      * @param {ImageAdapterInterface} image
-     * @param {DistortionInterface} distortion
+     * @param {ReversePixelMapperInterface} distortion
      * @param {DistortionOptions} options
      * @return {ResamplerInterface}
      * @protected
      */
     protected resolveResampler(
         image: ImageAdapterInterface,
-        distortion: DistortionInterface,
+        distortion: ReversePixelMapperInterface,
         options: DistortionOptions
     ): ResamplerInterface {
         if (options.resampler === 'ewa' || options.resampler === true) {
