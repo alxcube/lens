@@ -27,7 +27,7 @@ export function unbind(constructor: Function): void {
  * @param {object} resource
  * @throws {LensException}
  */
-export function resolve(resource: object): ImageAdapterInterface {
+export function resolve(resource: object): ImageAdapterInterface|Promise<ImageAdapterInterface> {
     if (bindings.has(resource.constructor)) {
         return bindings.get(resource.constructor)(resource);
     }

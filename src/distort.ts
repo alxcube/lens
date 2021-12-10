@@ -6,14 +6,14 @@ import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInt
 import Lens from "./Lens";
 
 export function distort(
-    image: object|ImageAdapterInterface,
+    image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
     distortion: Distortion|string,
     args?: number[],
     options?: Partial<DistortionOptions>
 ): Promise<DistortionResult>;
 
 export function distort(
-    image: object|ImageAdapterInterface,
+    image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
     distortion: ReversePixelMapperInterface,
     options?: Partial<DistortionOptions>
 ): Promise<DistortionResult>;

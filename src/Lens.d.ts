@@ -6,18 +6,19 @@ import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInt
 import type ResamplerInterface from "./resampler/ResamplerInterface";
 import { FilterName } from "./types/FilterName";
 import type FilterInterface from "./filter/FilterInterface";
+import type { FilterPreset } from "./types";
 export default class Lens {
     defaultOptions: DistortionOptions;
     constructor(options?: Partial<DistortionOptions>);
-    distort(image: object | ImageAdapterInterface, distortion: Distortion | string, args?: number[], options?: Partial<DistortionOptions>): Promise<DistortionResult>;
-    distort(image: object | ImageAdapterInterface, distortion: ReversePixelMapperInterface, options?: Partial<DistortionOptions>): Promise<DistortionResult>;
+    distort(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>, distortion: Distortion | string, args?: number[], options?: Partial<DistortionOptions>): Promise<DistortionResult>;
+    distort(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>, distortion: ReversePixelMapperInterface, options?: Partial<DistortionOptions>): Promise<DistortionResult>;
     /**
      *
-     * @param {object|ImageAdapterInterface} image
-     * @returns {ImageAdapterInterface}
+     * @param {object|ImageAdapterInterface|Promise<ImageAdapterInterface>} image
+     * @returns {Promise<ImageAdapterInterface>}
      * @protected
      */
-    protected resolveImageAdapter(image: object | ImageAdapterInterface): ImageAdapterInterface;
+    protected resolveImageAdapter(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>): Promise<ImageAdapterInterface>;
     /**
      * @param {string|Distortion} distortion
      * @param {number[]} args
@@ -43,11 +44,11 @@ export default class Lens {
     protected resolveResampler(image: ImageAdapterInterface, distortion: ReversePixelMapperInterface, options: DistortionOptions): ResamplerInterface;
     /**
      *
-     * @param {string|FilterName|FilterInterface} filter
+     * @param {string|FilterName|FilterInterface|FilterPreset} filter
      * @return {FilterInterface}
      * @protected
      */
-    protected resolveFilter(filter: string | FilterName | FilterInterface): FilterInterface;
+    protected resolveFilter(filter: string | FilterName | FilterInterface | FilterPreset): FilterInterface;
     /**
      *
      * @param {ImageAdapterInterface} image

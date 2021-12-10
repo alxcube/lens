@@ -1,3 +1,4 @@
+/// <reference types="offscreencanvas" />
 import AbstractImageAdapter from "./AbstractImageAdapter";
 import type ImageAdapterInterface from "./ImageAdapterInterface";
 import { Color } from "../types/Color";
@@ -30,6 +31,12 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     static createFromUrl(url: any): Promise<Canvas>;
     /**
      *
+     * @param {Blob} blob
+     * @returns {Promise<Canvas>}
+     */
+    static createFromBlob(blob: Blob): Promise<Canvas>;
+    /**
+     *
      * @param x
      * @param y
      */
@@ -49,7 +56,26 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     /**
      * @returns {Promise<BrowserCanvas>}
      */
-    getResource(as?: 'offscreen-canvas' | 'canvas'): Promise<BrowserCanvas>;
+    getResource(): Promise<BrowserCanvas>;
+    /**
+     * @returns {Promise<HTMLCanvasElement>}
+     */
+    getCanvasElement(): Promise<HTMLCanvasElement>;
+    /**
+     * @returns {Promise<OffscreenCanvas>}
+     */
+    getOffscreenCanvas(): Promise<OffscreenCanvas>;
+    /**
+     * @returns {Promise<HTMLImageElement>}
+     */
+    getImageElement(): Promise<HTMLImageElement>;
+    /**
+     *
+     * @param {string} [type]
+     * @param {number} [quality]
+     * @returns {Promise<Blob>}
+     */
+    getBlob(type?: string, quality?: number): Promise<Blob>;
     /**
      * @inheritDoc
      */

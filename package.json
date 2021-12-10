@@ -48,6 +48,7 @@
     "babel-loader": "^8.2.3",
     "jasmine-browser-runner": "^0.9.0",
     "jasmine-core": "^3.10.1",
+    "pixelmatch": "^5.2.1",
     "typescript": "^4.5.2",
     "webpack": "^5.64.4",
     "webpack-cli": "^4.9.1",

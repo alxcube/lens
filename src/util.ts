@@ -122,3 +122,17 @@ export function canvasToImg(canvas: BrowserCanvas, img: HTMLImageElement = null)
         return preloadImg(domCanvas.toDataURL(), img);
     }
 }
+
+/**
+ *
+ * @param {BrowserCanvas} canvas
+ * @param {string} [type]
+ * @param {number} [quality]
+ */
+export function canvasToBlob(canvas: BrowserCanvas, type?: string, quality?: number): Promise<Blob> {
+    if (canvas instanceof HTMLCanvasElement) {
+        return new Promise<Blob>(resolve => canvas.toBlob(resolve, type, quality));
+    } else {
+        return canvas.convertToBlob({type, quality});
+    }
+}

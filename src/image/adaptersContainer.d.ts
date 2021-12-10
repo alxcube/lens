@@ -15,4 +15,4 @@ export declare function unbind(constructor: Function): void;
  * @param {object} resource
  * @throws {LensException}
  */
-export declare function resolve(resource: object): ImageAdapterInterface;
+export declare function resolve(resource: object): ImageAdapterInterface | Promise<ImageAdapterInterface>;

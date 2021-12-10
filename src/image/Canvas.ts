@@ -1,9 +1,9 @@
 import AbstractImageAdapter from "./AbstractImageAdapter";
 import type ImageAdapterInterface from "./ImageAdapterInterface";
-import {makeCanvas, preloadImg} from "../util";
+import {canvasToBlob, canvasToImg, makeCanvas, preloadImg} from "../util";
 import {Color} from "../types/Color";
 import {BrowserCanvas} from "../types/BrowserCanvas";
-import InvalidArgument from "../exception/InvalidArgument";
+import {InvalidMethodCall} from "../exception";
 
 /**
  * @returns {boolean}
@@ -84,6 +84,16 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
 
     /**
      *
+     * @param {Blob} blob
+     * @returns {Promise<Canvas>}
+     */
+    public static createFromBlob(blob: Blob): Promise<Canvas> {
+        return createImageBitmap(blob)
+            .then(bitmap => this.createFromImage(bitmap));
+    }
+
+    /**
+     *
      * @param x
      * @param y
      */
@@ -129,25 +139,60 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     /**
      * @returns {Promise<BrowserCanvas>}
      */
-    public getResource(as: 'offscreen-canvas' | 'canvas' = null): Promise<BrowserCanvas> {
+    public getResource(): Promise<BrowserCanvas> {
         return this.sync()
             .then(() => {
-                if (as === null) {
-                    return this.canvas;
-                } else if (isOffscreenSupported()) {
-                    if (as === 'offscreen-canvas') {
-                        return this.canvas instanceof OffscreenCanvas ? this.canvas : htmlToOffscreen(this.canvas);
-                    } else {
-                        return this.canvas instanceof OffscreenCanvas ? offscreenToHtml(this.canvas) : this.canvas;
-                    }
-                } else {
-                    if (as === 'offscreen-canvas') {
-                        throw new InvalidArgument(`Offscreen canvas is not supported by browser`);
-                    } else {
-                        return this.canvas;
-                    }
-                }
+                return this.canvas;
             });
+    }
+
+    /**
+     * @returns {Promise<HTMLCanvasElement>}
+     */
+    public getCanvasElement(): Promise<HTMLCanvasElement> {
+        return this.getResource()
+            .then(canvas => {
+                if (canvas instanceof HTMLCanvasElement) {
+                    return canvas;
+                }
+                return offscreenToHtml(canvas);
+            });
+    }
+
+    /**
+     * @returns {Promise<OffscreenCanvas>}
+     */
+    public getOffscreenCanvas(): Promise<OffscreenCanvas> {
+        if (!isOffscreenSupported()) {
+            throw new InvalidMethodCall(`Offscreen canvas is not supported in your environment.`);
+        }
+
+        return this.getResource()
+            .then(canvas => {
+                if (canvas instanceof OffscreenCanvas) {
+                    return canvas;
+                }
+                return htmlToOffscreen(canvas);
+            });
+    }
+
+    /**
+     * @returns {Promise<HTMLImageElement>}
+     */
+    public getImageElement(): Promise<HTMLImageElement> {
+        return this.getResource()
+            .then(canvas => canvasToImg(canvas));
+    }
+
+    /**
+     *
+     * @param {string} [type]
+     * @param {number} [quality]
+     * @returns {Promise<Blob>}
+     */
+    public getBlob(type?: string, quality?: number): Promise<Blob> {
+        return this.getResource()
+            .then(canvas => canvasToBlob(canvas, type, quality));
     }
 
     /**

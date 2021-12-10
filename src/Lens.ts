@@ -9,10 +9,11 @@ import defaultOptions from "./defaultOptions";
 import type ResamplerInterface from "./resampler/ResamplerInterface";
 import {FilterName} from "./types/FilterName";
 import type FilterInterface from "./filter/FilterInterface";
-import {createFilterByPresetName} from "./filter/filterPresets";
+import {createFilterByPresetName, createFilterUsingPreset} from "./filter/filterPresets";
 import EllipticalWeightedAverage from "./resampler/EllipticalWeightedAverage";
 import Point from "./resampler/Point";
 import DistortionProcessor from "./distortion/DistortionProcessor";
+import type {FilterPreset} from "./types";
 
 /**
  *
@@ -32,67 +33,76 @@ export default class Lens {
     }
 
     public distort(
-        image: object|ImageAdapterInterface,
+        image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
         distortion: Distortion|string,
         args?: number[],
         options?: Partial<DistortionOptions>
     ): Promise<DistortionResult>;
 
     public distort(
-        image: object|ImageAdapterInterface,
+        image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
         distortion: ReversePixelMapperInterface,
         options?: Partial<DistortionOptions>
     ): Promise<DistortionResult>;
 
     public distort(
-        image: object|ImageAdapterInterface,
+        image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
         distortion: Distortion|string|ReversePixelMapperInterface,
         args?: number[]|Partial<DistortionOptions>,
         options?: Partial<DistortionOptions>
     ): Promise<DistortionResult> {
-        if (Array.isArray(args)) {
-            options = options || {};
-        } else {
-            options = options || args || {};
-            args = [];
-        }
+        return this.resolveImageAdapter(image)
+            .then(imageAdapter => {
+                if (Array.isArray(args)) {
+                    options = options || {};
+                } else {
+                    options = options || args || {};
+                    args = [];
+                }
 
-        const imageAdapter = this.resolveImageAdapter(image);
-        let runtimeOptions: DistortionOptions, pixelMapper: ReversePixelMapperInterface;
+                let runtimeOptions: DistortionOptions, pixelMapper: ReversePixelMapperInterface;
 
-        if (typeof distortion === 'string') {
-            runtimeOptions = this.mergeOptions(options);
-            pixelMapper = this.resolvePixelMapper(distortion, args, imageAdapter);
-        } else {
-            runtimeOptions = this.mergeOptions(options);
-            pixelMapper = distortion;
-        }
+                if (typeof distortion === 'string') {
+                    runtimeOptions = this.mergeOptions(options);
+                    pixelMapper = this.resolvePixelMapper(distortion, args, imageAdapter);
+                } else {
+                    runtimeOptions = this.mergeOptions(options);
+                    pixelMapper = distortion;
+                }
 
-        this.setupImageAdapterOptions(imageAdapter, runtimeOptions);
+                this.setupImageAdapterOptions(imageAdapter, runtimeOptions);
 
-        return new DistortionProcessor(
-            imageAdapter,
-            pixelMapper,
-            this.resolveResampler(imageAdapter, pixelMapper, runtimeOptions),
-            runtimeOptions.viewport,
-            runtimeOptions.outputScaling,
-            runtimeOptions.asyncTimeout
-        )
-            .process();
+                return new DistortionProcessor(
+                    imageAdapter,
+                    pixelMapper,
+                    this.resolveResampler(imageAdapter, pixelMapper, runtimeOptions),
+                    runtimeOptions.viewport,
+                    runtimeOptions.outputScaling,
+                    runtimeOptions.asyncTimeout
+                )
+                    .process();
+            });
+
     }
 
     /**
      *
-     * @param {object|ImageAdapterInterface} image
-     * @returns {ImageAdapterInterface}
+     * @param {object|ImageAdapterInterface|Promise<ImageAdapterInterface>} image
+     * @returns {Promise<ImageAdapterInterface>}
      * @protected
      */
-    protected resolveImageAdapter(image: object|ImageAdapterInterface): ImageAdapterInterface {
-        if ('getPixelColor' in image) {
+    protected resolveImageAdapter(image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>): Promise<ImageAdapterInterface> {
+        if ('then' in image) {
             return image;
         }
 
-        return resolveImageAdapter(image);
+        if ('getPixelColor' in image) {
+            return Promise.resolve(image);
+        }
+
+        return Promise.resolve(
+            resolveImageAdapter(image)
+        );
     }
 
     /**
@@ -139,7 +149,7 @@ export default class Lens {
                 this.resolveFilter(options.filter),
                 options.matteColor
             );
-        } else if (options.resampler === 'point') {
+        } else if (options.resampler === 'point' || options.resampler === false) {
             return new Point(image, distortion, options.matteColor);
         } else {
             return options.resampler;
@@ -148,13 +158,15 @@ export default class Lens {
 
     /**
      *
-     * @param {string|FilterName|FilterInterface} filter
+     * @param {string|FilterName|FilterInterface|FilterPreset} filter
      * @return {FilterInterface}
      * @protected
      */
-    protected resolveFilter(filter: string|FilterName|FilterInterface): FilterInterface {
+    protected resolveFilter(filter: string|FilterName|FilterInterface|FilterPreset): FilterInterface {
         if (typeof filter === 'string') {
             return createFilterByPresetName(filter);
+        } else if ('filterFunctionFactory' in filter) {
+            return createFilterUsingPreset(filter);
         } else {
             return filter;
         }

@@ -54,3 +54,10 @@ export declare function preloadImg(src: string, img?: HTMLImageElement): Promise
  * @returns {Promise<HTMLImageElement>}
  */
 export declare function canvasToImg(canvas: BrowserCanvas, img?: HTMLImageElement): Promise<HTMLImageElement>;
+/**
+ *
+ * @param {BrowserCanvas} canvas
+ * @param {string} [type]
+ * @param {number} [quality]
+ */
+export declare function canvasToBlob(canvas: BrowserCanvas, type?: string, quality?: number): Promise<Blob>;

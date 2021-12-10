@@ -5,11 +5,12 @@ import { Color } from "./Color";
 import type { FilterName } from "./FilterName";
 import VirtualPixelMethod from "../image/VirtualPixelMethod";
 import InterpolationMethod from "../image/InterpolationMethod";
+import type { FilterPreset } from "./FilterPreset";
 export declare type DistortionOptions = {
     asyncTimeout: number;
     viewport: Viewport | 'bestFit' | true | null;
-    resampler: 'point' | 'ewa' | true | ResamplerInterface;
-    filter: string | FilterName | FilterInterface;
+    resampler: 'point' | 'ewa' | boolean | ResamplerInterface;
+    filter: string | FilterName | FilterInterface | FilterPreset;
     repage: boolean | [number, number];
     matteColor: Color;
     outputScaling: number;

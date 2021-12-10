@@ -3,6 +3,11 @@ import {bind} from "./image/adaptersContainer";
 
 if (typeof HTMLCanvasElement !== 'undefined') {
     bind(HTMLCanvasElement, (canvas: HTMLCanvasElement): Canvas => new Canvas(canvas));
+
+    // Suppose we are in browser so also bind factory for blob
+    if (typeof Blob !== "undefined") {
+        bind(Blob, (blob: Blob): Promise<Canvas> => Canvas.createFromBlob(blob));
+    }
 }
 
 if (typeof OffscreenCanvas !== 'undefined') {
