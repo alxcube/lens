@@ -1,4 +1,4 @@
-import { FilterFunctionName } from "../filter/filterFunctionFactories";
+import { FilterFunctionName } from "../filter/FilterFunctionName";
 export declare type FilterPreset = {
     filterFunctionFactory: FilterFunctionName;
     filterFunctionFactoryArgs: any[];

@@ -3,7 +3,7 @@ import type FilterInterface from "./FilterInterface";
 
 export {Filter, FilterInterface};
 
-export * from './filterFunctionFactories';
+export * as FilterFunctionFactories from './filterFunctionFactories';
 
 export {
     createFilterByPresetName,
@@ -12,3 +12,8 @@ export {
     registerPreset as registerFilterPreset,
     unregisterPreset as unregisterFilterPreset,
 } from './filterPresets';
+export {FilterFunctionName} from "./FilterFunctionName";
+
+export * from './FilterFunctionName';
+
+export * from './filterFunctionsRegistry';

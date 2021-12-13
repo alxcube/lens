@@ -1,8 +1,9 @@
-import {FilterFunctionName, resolveFilterFunction} from "./filterFunctionFactories";
+import {resolveFilterFunction} from "./filterFunctionsRegistry";
 import Filter from "./Filter";
 import InvalidArgument from "../exception/InvalidArgument";
 import {FilterName} from "../types/FilterName";
 import type {FilterPreset} from "../types/FilterPreset";
+import {FilterFunctionName} from "./FilterFunctionName";
 
 const filterPresets: Map<string, FilterPreset> = new Map();
 
