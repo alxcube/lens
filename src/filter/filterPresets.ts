@@ -1,4 +1,4 @@
-import {box, cubicBC} from "./filterFunctionFactories";
+import {FilterFunctionName, resolveFilterFunction} from "./filterFunctionFactories";
 import Filter from "./Filter";
 import InvalidArgument from "../exception/InvalidArgument";
 import {FilterName} from "../types/FilterName";
@@ -9,9 +9,9 @@ const filterPresets: Map<string, FilterPreset> = new Map();
 filterPresets.set(
     FilterName.ROBIDOUX,
     {
-        filterFunctionFactory: cubicBC,
+        filterFunctionFactory: FilterFunctionName.Cubic_BC,
         filterFunctionFactoryArgs: [0.37821575509399867, 0.31089212245300067], // [b, c]
-        windowFunctionFactory: box,
+        windowFunctionFactory: FilterFunctionName.Box,
         windowFunctionFactoryArgs: [],
         support: 2,
         scale: 1.1685777620836932,
@@ -21,9 +21,9 @@ filterPresets.set(
 filterPresets.set(
         FilterName.ROBIDOUX_SHARP,
         {
-            filterFunctionFactory: cubicBC,
+            filterFunctionFactory: FilterFunctionName.Cubic_BC,
             filterFunctionFactoryArgs: [0.2620145123990142, 0.3689927438004929], // [b, c]
-            windowFunctionFactory: box,
+            windowFunctionFactory: FilterFunctionName.Box,
             windowFunctionFactoryArgs: [],
             support: 2,
             scale: 1.105822933719019,
@@ -56,8 +56,8 @@ export function createFilterUsingPreset({
     windowSupport
 } : FilterPreset) : Filter {
     return new Filter(
-        filterFunctionFactory(...filterFunctionFactoryArgs),
-        windowFunctionFactory(...windowFunctionFactoryArgs),
+        resolveFilterFunction(filterFunctionFactory, filterFunctionFactoryArgs),
+        resolveFilterFunction(windowFunctionFactory, windowFunctionFactoryArgs),
         support,
         scale,
         blur,

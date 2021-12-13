@@ -1,9 +1,9 @@
-import {FilterFunction} from "./FilterFunction";
+import {FilterFunctionName} from "../filter/filterFunctionFactories";
 
 export type FilterPreset = {
-    filterFunctionFactory(...args: any[]): FilterFunction,
+    filterFunctionFactory: FilterFunctionName,
     filterFunctionFactoryArgs: any[],
-    windowFunctionFactory(...args: any[]): FilterFunction,
+    windowFunctionFactory: FilterFunctionName,
     windowFunctionFactoryArgs: any[],
     support: number,
     scale: number,

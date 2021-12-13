@@ -1,4 +1,5 @@
-import {FilterFunction} from "../types/FilterFunction";
+import type {FilterFunction} from "../types/FilterFunction";
+import {InvalidArgument} from "../exception";
 
 /**
  * Makes box filter function.
@@ -9,7 +10,7 @@ import {FilterFunction} from "../types/FilterFunction";
  * @returns {FilterFunction}
  * @see {@link https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00181 Ox filter function at ImageMagick source}
  */
-export function box(): FilterFunction {
+function box(): FilterFunction {
     const func = function (): 1 {
         return 1;
     };
@@ -56,7 +57,7 @@ export function box(): FilterFunction {
  * @param {number} c
  * @returns {FilterFunction}
  */
-export function cubicBC(b: number, c: number): FilterFunction {
+function cubicBC(b: number, c: number): FilterFunction {
     const p0 = (6 - 2 * b) / 6;
     // const p1 = 0;
     const p2 = (-18 + 12 * b + 6 * c) / 6;
@@ -84,3 +85,21 @@ export function cubicBC(b: number, c: number): FilterFunction {
 }
 
 // TODO: add more filter functions
+
+export enum FilterFunctionName {
+    Box = 'box',
+    Cubic_BC = 'cubic_bc',
+}
+
+const factories: Map<string, (...args: any[]) => FilterFunction> = new Map();
+
+factories.set(FilterFunctionName.Box, box);
+factories.set(FilterFunctionName.Cubic_BC, cubicBC);
+
+export function resolveFilterFunction(name: FilterFunctionName, args: any[] = []): FilterFunction {
+    if (factories.has(name)) {
+        return factories.get(name).apply(null, args);
+    }
+
+    throw new InvalidArgument(`Unknown filter function: ${name}.`);
+}
