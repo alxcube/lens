@@ -3,7 +3,10 @@ import type FilterInterface from "./FilterInterface";
 
 export {Filter, FilterInterface};
 
-export * from './filterFunctionFactories';
+export {
+    box as boxFilter,
+    cubicBC as cubicBCFilter,
+} from './filterFunctionFactories';
 
 export {
     createFilterByPresetName,
