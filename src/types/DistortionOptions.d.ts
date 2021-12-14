@@ -8,7 +8,12 @@ import InterpolationMethod from "../image/InterpolationMethod";
 import type { FilterPreset } from "./FilterPreset";
 export declare type DistortionOptions = {
     asyncTimeout: number;
-    viewport: Viewport | 'bestFit' | true | null;
+    viewport: Viewport | 'bestFit' | true | null | {
+        x1: number;
+        y1: number;
+        x2: number;
+        y2: number;
+    };
     resampler: 'point' | 'ewa' | boolean | ResamplerInterface;
     filter: string | FilterName | FilterInterface | FilterPreset;
     repage: boolean | [number, number];

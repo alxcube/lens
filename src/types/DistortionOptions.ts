@@ -10,7 +10,7 @@ import type {FilterPreset} from "./FilterPreset";
 export type DistortionOptions = {
     asyncTimeout: number;
 
-    viewport: Viewport|'bestFit'|true|null;
+    viewport: Viewport|'bestFit'|true|null|{x1: number, y1: number, x2: number, y2: number};
 
     resampler: 'point'|'ewa'|boolean|ResamplerInterface;
 

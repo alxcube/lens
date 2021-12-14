@@ -14,6 +14,7 @@ import EllipticalWeightedAverage from "./resampler/EllipticalWeightedAverage";
 import Point from "./resampler/Point";
 import DistortionProcessor from "./distortion/DistortionProcessor";
 import type {FilterPreset} from "./types";
+import {Viewport} from "./image";
 
 /**
  *
@@ -76,7 +77,7 @@ export default class Lens {
                     imageAdapter,
                     pixelMapper,
                     this.resolveResampler(imageAdapter, pixelMapper, runtimeOptions),
-                    runtimeOptions.viewport,
+                    this.resolveViewportOption(runtimeOptions.viewport),
                     runtimeOptions.outputScaling,
                     runtimeOptions.asyncTimeout
                 )
@@ -197,6 +198,21 @@ export default class Lens {
         }
 
         return image;
+    }
+
+    protected resolveViewportOption(
+        viewport: Viewport|'bestFit'|true|null|{x1: number, y1: number, x2: number, y2: number}
+    ): Viewport|'bestFit'|true|null {
+        if (typeof viewport === 'object' && viewport !== null && !(viewport instanceof Viewport)) {
+            return new Viewport(
+                viewport.x1,
+                viewport.y1,
+                viewport.x2,
+                viewport.y2
+            );
+        }
+
+        return viewport as Viewport|'bestFit'|true|null;
     }
 }
 

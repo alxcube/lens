@@ -27,7 +27,7 @@ export default class DistortionProcessor {
      * @param {ImageAdapterInterface} image
      * @param {ReversePixelMapperInterface} pixelMapper
      * @param {ResamplerInterface} resampler
-     * @param {Viewport|'bestFit'} viewport
+     * @param {Viewport|'bestFit'|true|null} viewport
      * @param {number} [outputScaling=1]
      * @param {number} [asyncTimeout=50]
      * @param {boolean|[number, number]} [repage=false]

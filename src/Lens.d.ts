@@ -7,6 +7,7 @@ import type ResamplerInterface from "./resampler/ResamplerInterface";
 import { FilterName } from "./types/FilterName";
 import type FilterInterface from "./filter/FilterInterface";
 import type { FilterPreset } from "./types";
+import { Viewport } from "./image";
 export default class Lens {
     defaultOptions: DistortionOptions;
     constructor(options?: Partial<DistortionOptions>);
@@ -57,4 +58,10 @@ export default class Lens {
      * @protected
      */
     protected setupImageAdapterOptions(image: ImageAdapterInterface, options: DistortionOptions): ImageAdapterInterface;
+    protected resolveViewportOption(viewport: Viewport | 'bestFit' | true | null | {
+        x1: number;
+        y1: number;
+        x2: number;
+        y2: number;
+    }): Viewport | 'bestFit' | true | null;
 }
