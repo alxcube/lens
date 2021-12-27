@@ -131,9 +131,12 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
      * @returns {Promise<ImageAdapterInterface>}
      */
     public resize(width: number, height: number): Promise<Canvas> {
-        const dst = makeCanvas(width, height);
-        dst.getContext('2d').drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, width, height);
-        return Promise.resolve(new Canvas(dst));
+        return this.sync()
+            .then(() => {
+                const dst = makeCanvas(width, height);
+                dst.getContext('2d').drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, width, height);
+                return new Canvas(dst);
+            });
     }
 
     /**
