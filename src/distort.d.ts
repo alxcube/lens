@@ -3,6 +3,5 @@ import type Distortion from "./distortion/Distortion";
 import type { DistortionOptions } from "./types/DistortionOptions";
 import type { DistortionResult } from "./types/DistortionResult";
 import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInterface";
-export declare function distort(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>, distortion: Distortion | string, args?: number[], options?: Partial<DistortionOptions>): Promise<DistortionResult>;
-export declare function distort(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>, distortion: ReversePixelMapperInterface, options?: Partial<DistortionOptions>): Promise<DistortionResult>;
-export default function distort(...args: any[]): Promise<DistortionResult>;
+export default function distort(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>, distortion: Distortion | string, args?: number[], options?: Partial<DistortionOptions>): Promise<DistortionResult>;
+export default function distort(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>, distortion: ReversePixelMapperInterface, options?: Partial<DistortionOptions>): Promise<DistortionResult>;

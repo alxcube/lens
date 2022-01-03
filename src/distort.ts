@@ -5,20 +5,25 @@ import type {DistortionResult} from "./types/DistortionResult";
 import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInterface";
 import Lens from "./Lens";
 
-export function distort(
+export default function distort(
     image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
     distortion: Distortion|string,
     args?: number[],
     options?: Partial<DistortionOptions>
 ): Promise<DistortionResult>;
 
-export function distort(
+export default function distort(
     image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
     distortion: ReversePixelMapperInterface,
     options?: Partial<DistortionOptions>
 ): Promise<DistortionResult>;
 
-export default function distort(...args): Promise<DistortionResult> {
+export default function distort(
+    image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
+    distortion: Distortion|string|ReversePixelMapperInterface,
+    args?: number[]|Partial<DistortionOptions>,
+    options?: Partial<DistortionOptions>
+): Promise<DistortionResult> {
     // @ts-ignore
-    return new Lens().distort(...args);
+    return new Lens().distort(image, distortion, args, options);
 }
