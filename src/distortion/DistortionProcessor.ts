@@ -5,34 +5,96 @@ import Viewport from "../image/Viewport";
 import type {DistortionResult} from "../types/DistortionResult";
 
 /**
- * Reverse pixel mapping class
+ * Distortion processor class. Uses reverse pixel mapping to process distortions.
  */
 export default class DistortionProcessor {
+    /**
+     * Image being distorted.
+     */
     private image: ImageAdapterInterface;
+
+    /**
+     * Pixel mapper used for distortion.
+     */
     private readonly pixelMapper: ReversePixelMapperInterface;
+
+    /**
+     * Color resampler.
+     */
     private readonly resampler: ResamplerInterface;
+
+    /**
+     * Flag if best-fit viewport should be used.
+     */
     private readonly bestFit: boolean;
+
+    /**
+     * Output scaling factor for super-sampling purpose.
+     */
     private readonly outputScaling: number;
+
+    /**
+     * Time in milliseconds before further pixel processing will be delayed.
+     */
     private readonly asyncTimeout: number;
+
+    /**
+     * When set to true, viewport offset will be reset to (0, 0) after distortion.
+     * When set to [number, number], corresponding offset will be set to distorted image viewport.
+     */
     private readonly repage: boolean|[number, number];
+
+    /**
+     * Specified distorted image viewport. If set to null and bestFit is false, original image viewport will be used.
+     */
     private readonly viewport: Viewport|null;
+
+    /**
+     * Used to store start x coordinate for async processing loop.
+     */
     private startX: number;
+
+    /**
+     * Used to store end x coordinate for async processing loop.
+     */
     private endX: number;
+
+    /**
+     * Used to store end y coordinate for async processing loop.
+     */
     private endY: number;
+
+    /**
+     * Used to store current x coordinate for async processing loop.
+     */
     private currentX: number;
+
+    /**
+     * Used to store current y coordinate for async processing loop.
+     */
     private currentY: number;
+
+    /**
+     * Stores destination image between async loop iterations.
+     */
     private destinationImage: ImageAdapterInterface;
+
+    /**
+     * Stores Promises' resolve() callback which will be called after async loop will be finished.
+     */
     private resolve: Function;
 
     /**
      * @constructor
-     * @param {ImageAdapterInterface} image
-     * @param {ReversePixelMapperInterface} pixelMapper
-     * @param {ResamplerInterface} resampler
-     * @param {Viewport|'bestFit'|true|null} viewport
-     * @param {number} [outputScaling=1]
-     * @param {number} [asyncTimeout=50]
-     * @param {boolean|[number, number]} [repage=false]
+     * @param image Image being distorted.
+     * @param pixelMapper Pixel mapper used for distortion.
+     * @param resampler Color resampler.
+     * @param viewport Viewport setting. Can be specific {@link Viewport} instance, 'bestFit' string constant or boolean
+     * true for calculation of best-fit viewport. When set to null, original image viewport (cloned) will be used.
+     * @param [outputScaling=1] Output scaling factor for super-sampling.
+     * @param [asyncTimeout=50] Time in milliseconds before further pixel processing will be delayed.
+     * @param [repage=false] Repaging parameter: boolean true will reset distorted image's viewport offset to (0, 0). Tuple
+     * of [x, y] will set distorted image's viewport offset to (x, y). Boolean false means that distortion offset will be kept.
      */
     constructor(
         image: ImageAdapterInterface,
@@ -54,7 +116,9 @@ export default class DistortionProcessor {
     }
 
     /**
-     * @returns {Promise<DistortionResult>}
+     * Processes image distortion.
+     *
+     * @returns Promise resolving {@link DistortionResult} object.
      */
     public process(): Promise<DistortionResult> {
         const startTimestamp = Date.now();
@@ -85,8 +149,9 @@ export default class DistortionProcessor {
     }
 
     /**
-     * @returns {Promise<ImageAdapterInterface>}
-     * @private
+     * Initializes and actually starts distortion process.
+     *
+     * @returns Promise resolving distorted image.
      */
     private init(): Promise<ImageAdapterInterface> {
         this.resampler.setScaling(1 / this.outputScaling);
@@ -109,8 +174,7 @@ export default class DistortionProcessor {
     }
 
     /**
-     *
-     * @private
+     * Processes image distortion asynchronously.
      */
     private processDistortion(): void {
         const resampler = this.resampler;
@@ -148,10 +212,10 @@ export default class DistortionProcessor {
     }
 
     /**
+     * Scales down oversized image to achieve super-sampling effect.
      *
-     * @param {ImageAdapterInterface} image
-     * @returns {Promise<ImageAdapterInterface>}
-     * @private
+     * @param image Oversized distorted image.
+     * @returns Promise resolving downscaled image.
      */
     private scaleSupersampled(image: ImageAdapterInterface): Promise<ImageAdapterInterface> {
         if (this.outputScaling !== 1) {
@@ -162,8 +226,9 @@ export default class DistortionProcessor {
     }
 
     /**
-     * @returns {Viewport}
-     * @private
+     * Returns viewport for destination image based on provided settings.
+     *
+     * @returns Viewport for destination image.
      */
     private getDestinationViewport(): Viewport {
         let viewport: Viewport;

@@ -8,6 +8,7 @@ import type Viewport from "../image/Viewport";
 import VirtualPixelMethod from "../image/VirtualPixelMethod";
 import InterpolationMethod from "../image/InterpolationMethod";
 import type ResamplerInterface from "./ResamplerInterface";
+import {InvalidArgument} from "../exception";
 
 /**
  * @private
@@ -526,6 +527,10 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
         filter: FilterInterface,
         matteColor: Color = [0, 0, 0, 0]
     ) {
+        if (!('getPartialDerivatives' in pixelMapper)) {
+            throw new InvalidArgument('ImageAdapterInterface.getPartialDerivatives() method must be implemented in ' +
+                'order to use Elliptical Weighted Average re-sampling.');
+        }
         this.resizeFilter = filter;
         this.support = this.resizeFilter.support * this.resizeFilter.blur;
         this.matteColor = matteColor;

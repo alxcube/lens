@@ -61,13 +61,12 @@ export default class Lens {
                     args = [];
                 }
 
-                let runtimeOptions: DistortionOptions, pixelMapper: ReversePixelMapperInterface;
+                let runtimeOptions: DistortionOptions = this.mergeOptions(options),
+                    pixelMapper: ReversePixelMapperInterface;
 
                 if (typeof distortion === 'string') {
-                    runtimeOptions = this.mergeOptions(options);
                     pixelMapper = this.resolvePixelMapper(distortion, args, imageAdapter);
                 } else {
-                    runtimeOptions = this.mergeOptions(options);
                     pixelMapper = distortion;
                 }
 

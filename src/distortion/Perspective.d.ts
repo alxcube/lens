@@ -46,7 +46,6 @@ export default class Perspective implements ReversePixelMapperInterface {
     readonly matrix: PerspectiveMatrix;
     readonly denominator: number;
     readonly forwardMatrix: PerspectiveMatrix;
-    readonly hasPartialDerivatives: true;
     readonly hasConstantPartialDerivatives: false;
     /**
      *

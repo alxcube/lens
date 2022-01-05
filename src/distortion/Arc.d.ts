@@ -1,45 +1,70 @@
 import Viewport from '../image/Viewport';
 import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
 /**
- * @summary Arc distortion.
- *
- * @description Note the coefficients use a center angle, so asymptotic join is
+ * Arc distortion.
+ * _Note the coefficients use a center angle, so asymptotic join is
  * furthest from both sides of the source image. This also means that
  * for arc angles greater than 360 the sides of the image will be
- * trimmed equally.
+ * trimmed equally._
  *
- * @implements ReversePixelMapperInterface
  * @see {@link https://www.imagemagick.org/Usage/distorts/#arc Arc distortion details} at ImageMagick docs.
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02561 Arc distortion} at ImageMagick
  * source.
- * @tutorial 03.03.arc
  */
 export default class Arc implements ReversePixelMapperInterface {
-    readonly hasPartialDerivatives: true;
+    /**
+     * @inheritDoc
+     */
     readonly hasConstantPartialDerivatives: false;
+    /**
+     * @inheritDoc
+     */
     readonly forceBestFit: true;
+    /**
+     * Angle for center of source image.
+     */
     readonly c0: number;
+    /**
+     * Angle scale for mapping to source image.
+     */
     readonly c1: number;
+    /**
+     * Radius for top of source image.
+     */
     readonly c2: number;
+    /**
+     * Radius scale for mapping source image.
+     */
     readonly c3: number;
+    /**
+     * Center line of arc within source image.
+     */
     readonly c4: number;
+    /**
+     * Angle to width ratio.
+     */
     private readonly angleToWidth;
+    /**
+     * Radius to height ratio.
+     */
     private readonly radiusToHeight;
+    /**
+     * Source image viewport.
+     */
     private viewport;
     /**
-     * @constructor
-     * @param {Viewport} viewport
-     * @param {number} c0 Angle for center of source image.
-     * @param {number} c1 Angle scale for mapping to source image.
-     * @param {number} c2 Radius for top of source image.
-     * @param {number} c3 Radius scale for mapping source image.
-     * @param {number} c4 Center line of arc within source image.
+     * @param viewport Source image viewport.
+     * @param c0 Angle for center of source image.
+     * @param c1 Angle scale for mapping to source image.
+     * @param c2 Radius for top of source image.
+     * @param c3 Radius scale for mapping source image.
+     * @param c4 Center line of arc within source image.
      */
     constructor(viewport: Viewport, c0: number, c1: number, c2: number, c3: number, c4: number);
     /**
-     * @summary Creates arc distortion class from arguments.
+     * Creates arc distortion class from arguments.
      *
-     * @description Arguments:  [angle, rotation, outer_radius, inner_radius]
+     * Arguments:  **[angle, rotation, outer_radius, inner_radius]**
      * All but first argument are optional.
      *
      * By default, if the radii arguments are nor provided the image radius
@@ -53,14 +78,14 @@ export default class Arc implements ReversePixelMapperInterface {
      *
      * The arguments are converted to distortion coefficients.
      *
-     * @param {Viewport} viewport
-     * @param {[number, number?, number?, number?]} args Arguments:
+     * @param viewport Source image viewport.
+     * @param args Arguments:
      * * 0: **angle** - The angle over which to arc the image side-to-side.
      * * 1: **rotation** - Angle to rotate image from vertical center.
      * * 2: **outer_radius** - Set top edge of source image at this radius.
      * * 3: **inner_radius** - Set bottom edge to this radius (radial scaling).
-     * @returns {Arc}
-     * @throws {InvalidArgument} Thrown when first (angle) or third (outer radius) arguments are too small
+     * @returns Arc instance.
+     * @throws {@link InvalidArgument} Thrown when first (angle) or third (outer radius) arguments are too small.
      *
      * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l01095 Generating coefficients} for arc
      * distortion at ImageMagick source.
@@ -79,19 +104,12 @@ export default class Arc implements ReversePixelMapperInterface {
      */
     getPartialDerivatives(x: number, y: number): [number, number, number, number];
     /**
-     * Returns calculated best fit viewport for image.
-     *
-     * @param {Viewport} viewport
-     * @returns {Viewport}
-     * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l01834 Generating best fit viewport}
-     * for arc distortion at ImageMagick source.
+     * @inheritDoc
      */
     getBestFitViewport(viewport: Viewport): Viewport;
     /**
-     * @private
-     * @param {number} x
-     * @param {number} y
-     * @returns {[number, number]}
+     * @param x
+     * @param y
      */
     private getUV;
 }

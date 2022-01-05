@@ -1,85 +1,65 @@
-/**
- * Interface that makes possible to distort images independent of image processing tool.
- *
- * @interface ReversePixelMapperInterface
- *
- * @tutorial 02.01.image-interface
- * @tutorial 02.02.reverse-pixel-mapping
- * @tutorial 03.00.distortions
- */
 import type Viewport from "../image/Viewport";
 
+/**
+ * Interface for reverse pixel coords mapping.
+ */
 export default interface ReversePixelMapperInterface {
-
-
-    /**
-     * Shows if distortion has partial derivatives. Only distortions with partial
-     * derivatives can be performed using Elliptical Weighted Average resampler.
-     *
-     * @type {boolean}
-     */
-    hasPartialDerivatives: boolean;
-
     /**
      * Shows if distortion has constant partial derivatives, so there is
      * no need to recalculate EWA ellipse for each point.
-     *
-     * @type {boolean}
      */
-    hasConstantPartialDerivatives: boolean;
+    readonly hasConstantPartialDerivatives: boolean;
 
     /**
      * Shows if distortion forces best fit for its performing.
      * This property is optional.
-     *
-     * @type {boolean}
      */
-    forceBestFit?: boolean;
+    readonly forceBestFit?: boolean;
 
     /**
-     * Maps destination coordinates into source coordinates
+     * Maps destination coordinates into source coordinates.
      *
-     * @param {number} x
-     * @param {number} y
-     * @returns {[number, number]} Source coordinates pair
+     * @param x X-coordinate of destination image point.
+     * @param y Y-coordinate of destination image point.
+     * @returns Reverse mapped source image coords.
      */
     reverseMap(x: number, y: number): [number, number];
 
     /**
-     * Maps source coords into destination coords.
+     * Maps source coordinates into destination coordinates.
      *
-     * @param {number} u
-     * @param {number} v
-     * @returns {[number, number]}
+     * @param u X-coordinate of source image point.
+     * @param v Y-coordinate of source image point.
+     * @returns Forward mapped destination image coords.
      */
     forwardMap?(u: number, v: number): [number, number];
 
     /**
-     * Returns number that represents how mathematically valid is mapping. If validity is < 0 -- the mapping is invalid
+     * Returns number that represents how mathematically valid is mapping. If validity is < 0 -- the mapping is invalid.
+     * When mapping is invalid, matte color will be used. When validity is between 0 and 1, blended color of matte color
+     * and resampled color will be used.
      *
-     * @param {number} x
-     * @param {number} y
-     * @param {number} [scaling]
-     * @returns {number}
+     * @param x X-coordinate of destination image point.
+     * @param y Y-coordinate of destination image point.
+     * @param [scaling] Optional output image scaling may be used by some distortions.
+     * @returns Mathematical validity of mapping.
      */
     getValidity(x: number, y: number, scaling?: number): number;
 
     /**
      * Returns partial derivatives for given (x, y) for scaling ellipse in EWA.
      *
-     * @param {number} x
-     * @param {number} y
-     * @returns {[number, number, number, number]} Four partial derivatives: dux, duy, dvx, dvy
+     * @param x X-coordinate of destination image point.
+     * @param y Y-coordinate of destination image point.
+     * @returns Partial derivatives: [dux, duy, dvx, dvy].
      */
-    getPartialDerivatives(x: number, y: number): [number, number, number, number];
+    getPartialDerivatives?(x: number, y: number): [number, number, number, number];
 
     /**
-     * Returns calculated best fit viewport for given undistorted image viewport.
+     * Returns calculated best-fit viewport for given source image viewport.
      *
-     * @function
-     * @name ReversePixelMapperInterface#getBestFitViewport
-     * @param {Viewport} viewport
-     * @returns {Viewport}
+     * @param viewport Source image viewport.
+     * @returns Best-fit viewport for distortion result.
      */
     getBestFitViewport?(viewport: Viewport): Viewport;
 }
