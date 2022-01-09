@@ -1,3 +1,9 @@
+/**
+ * Registry of reverse pixel mappers (distortions) factories.
+ * @internal
+ * @module
+ */
+
 import type {DistortionFactory} from "../types/DistortionFactory";
 import Distortion from "./Distortion";
 import Affine from "./Affine";
@@ -16,16 +22,33 @@ registry.set(
 
 registry.set(Distortion.AFFINE, Affine.fromControlPoints);
 
-registry.set(Distortion.AFFINE_PROJECTION, Affine.fromForwardMatrix);
+registry.set(
+    Distortion.AFFINE_PROJECTION,
+    ([sx, ry, rx, sy, tx, ty]: [number, number, number, number, number, number]) => {
+        // Change arguments order for ImageMagick AFFINE_PROJECTION distortion arguments compatibility.
+        return Affine.fromForwardMatrix([sx, rx, tx, ry, sy, ty]);
+    }
+);
 
 registry.set(Distortion.PERSPECTIVE, Perspective.fromControlPoints);
 
 registry.set(Distortion.PERSPECTIVE_PROJECTION, Perspective.fromForwardMatrix);
 
+/**
+ * Checks if given distortion name is resgistered.
+ *
+ * @param name Distortion name.
+ */
 export function isRegisteredName(name: string): boolean {
     return registry.has(name);
 }
 
+/**
+ * Registers reverse pixel mapper (distortion) factory under given name.
+ * @param name Distortion name.
+ * @param factory Distortion factory.
+ * @param [replace=false] Replace existing registered factory if true.
+ */
 export function registerDistortionFactory(name: string, factory: DistortionFactory, replace = false): void {
     if (name.toUpperCase() in Distortion) {
         throw new InvalidArgument(`Name ${name} is reserved.`);
@@ -38,6 +61,11 @@ export function registerDistortionFactory(name: string, factory: DistortionFacto
     registry.set(name, factory);
 }
 
+/**
+ * Removes distortion factory from registry by given name.
+ *
+ * @param name Distortion name.
+ */
 export function unregisterDistortionFactory(name: string): void {
     if (name.toUpperCase() in Distortion) {
         throw new InvalidArgument(`Can't unregister inbuilt factory: ${name}.`);
@@ -49,10 +77,11 @@ export function unregisterDistortionFactory(name: string): void {
 }
 
 /**
+ * Returns registered distortion factory from registry by name.
  *
- * @param {string} name
- * @returns {DistortionFactory}
- * @throws {LensException}
+ * @param name Distortion name.
+ * @returns Distortion factory.
+ * @throws {@link LensException}
  */
 export function getDistortionFactory(name: string): DistortionFactory {
     if (isRegisteredName(name)) {

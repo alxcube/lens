@@ -11,16 +11,17 @@ import type ResamplerInterface from "./ResamplerInterface";
 import {InvalidArgument} from "../exception";
 
 /**
- * @private
- * @type {number}
+ * Weight lookup table array length.
+ * @internal
  */
 const WEIGHT_LOOKUP_TABLE_WIDTH = 1024;
 
 /**
- * @private
- * @param {FilterInterface} filter
- * @param {number} support
- * @returns {number[]}
+ * Builds weight lookup table.
+ *
+ * @internal
+ * @param filter Resample filter.
+ * @param support
  */
 function buildWeightLookupTable(filter: FilterInterface, support: number): number[] {
     const table = [];
@@ -35,42 +36,42 @@ function buildWeightLookupTable(filter: FilterInterface, support: number): numbe
 }
 
 /**
- * @private
- * @param {number} value
- * @param {number} quantumRange
- * @returns {number}
+ * Clamps color channel value to given quantum range.
+ *
+ * @internal
+ * @param value Color channel value.
+ * @param quantumRange Quantum range.
+ * @returns Color channel value, clamped to given range.
  */
 function clampToQuantum(value: number, quantumRange: number): number {
     return Math.max(0, Math.min(quantumRange, value));
 }
 
 /**
- * <p>ClampEllipseAxes() function converts the input vectors into a major and
+ * ClampEllipseAxes() function converts the input vectors into a major and
  * minor axis unit vectors, and their magnitude.  This allows us to
  * ensure that the ellipse generated is never smaller than the unit
- * circle and thus never too small for use in EWA resampling.</p>
+ * circle and thus never too small for use in EWA resampling.
  *
- * <p>This purely mathematical 'magic' was provided by Professor Nicolas
- * Robidoux and his Masters student Chantal Racette.</p>
+ * This purely mathematical 'magic' was provided by Professor Nicolas
+ * Robidoux and his Masters student Chantal Racette.
  *
- * <p>Reference: "We Recommend Singular Value Decomposition", David Austin
- *   {@link http://www.ams.org/samplings/feature-column/fcarc-svd}</p>
+ * Reference: "We Recommend Singular Value Decomposition", David Austin
+ *   {@link http://www.ams.org/samplings/feature-column/fcarc-svd}
  *
- * <p>By generating major and minor axis vectors, we can actually use the
+ * By generating major and minor axis vectors, we can actually use the
  * ellipse in its "canonical form", by remapping the dx,dy of the
  * sampled point into distances along the major and minor axis unit
- * vectors.</p>
+ * vectors.
  *
- * <p>Reference: {@link http://en.wikipedia.org/wiki/Ellipse#Canonical_form}</p>
+ * Reference: {@link http://en.wikipedia.org/wiki/Ellipse#Canonical_form}
  *
- * @private
- * @param {number} dux
- * @param {number} duy
- * @param {number} dvx
- * @param {number} dvy
- * @returns {[number, number, number, number, number, number]}
+ * @internal
+ * @param dux
+ * @param duy
+ * @param dvx
+ * @param dvy
  * @see {@link https://imagemagick.org/api/MagickCore/resample_8c_source.html#l00709 ClampUpAxes() at ImageMagick source}
- * @tutorial 02.03.pixel-color-lookup
  */
 function clampEllipseAxes(
     dux: number,
@@ -351,7 +352,6 @@ function clampEllipseAxes(
  * Elliptical Weighted Average.
  * Resamples pixel color using Elliptical Weighted Average technique.
  *
- * @implements {ResamplerInterface}
  * @see {@link https://www.imagemagick.org/Usage/distorts/#distort_ewa EWA details} at ImageMagick docs.
  * @see {@link https://www2.eecs.berkeley.edu/Pubs/TechRpts/1989/CSD-89-516.pdf Fundamentals of Texture Mapping and Image Warping by Paul S. Heckbert}
  * page 41, section 3.4, 3.5
@@ -363,163 +363,121 @@ function clampEllipseAxes(
 export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * Distortion mapper.
-     * @private
-     * @type {ReversePixelMapperInterface}
      */
     private pixelMapper: ReversePixelMapperInterface;
 
     /**
-     * Reconstruction filter.
-     * @private
-     * @readonly
-     * @type {FilterInterface}
+     * Resample filter.
      */
     private readonly resizeFilter: FilterInterface;
 
     /**
-     * The practical working support of the filter
-     * @private
-     * @readonly
-     * @type {number}
+     * The practical working support of the filter.
      */
     private readonly support: number;
 
     /**
      * Matte color for invalid mappings.
-     * @private
-     * @readonly
-     * @type {Color}
      */
     private readonly matteColor: Color;
 
     /**
      * Lookup table of weights for filtered average in elliptical area.
-     * @readonly
-     * @type {number[]}
      */
     public readonly weightLookupTable: number[];
 
     /**
      * Image being resampled.
-     * @private
-     * @readonly
-     * @type {ImageAdapterInterface}
      */
     private readonly image: ImageAdapterInterface;
 
     /**
      * Cached for direct access image virtual viewport.
-     * @private
-     * @readonly
-     * @type {Viewport}
      */
     private readonly imageViewport: Viewport;
 
     /**
      * Cached image area.
-     * @private
-     * @readonly
-     * @type {number}
      */
     private readonly imageArea: number;
 
     /**
      * Cached for direct access image virtual pixel method.
-     * @protected
-     * @type {VirtualPixelMethod}
      */
     private readonly imageVirtualPixelMethod: VirtualPixelMethod;
 
     /**
      * Cached image average color.
-     * @private
-     * @type {Color}
      */
     private imageAverageColor: Color;
 
     /**
-     * @private
-     * @type {number}
+     * Ellipse equation A.
      */
     private A: number;
 
     /**
-     * @private
-     * @type {number}
+     * Ellipse equation B.
      */
     private B: number;
 
     /**
-     * @private
-     * @type {number}
+     * Ellipse equation C.
      */
     private C: number;
 
     /**
-     * @private
-     * @type {number}
+     * Ellipse equation F.
      */
     private F: number;
 
     /**
-     * @private
-     * @type {number}
+     * Ellipse bounding parallelogram limit by u-axis.
      */
     private uLimit: number;
 
     /**
-     * @private
-     * @type {number}
+     * Ellipse bounding parallelogram limit by v-axis.
      */
     private vLimit: number;
 
     /**
-     * @private
-     * @type {number}
+     * Ellipse bounding parallelogram width by u-axis.
      */
     private uWidth: number;
 
     /**
-     * @private
-     * @type {number}
+     * Ellipse bounding parallelogram slope.
      */
     private slope: number;
 
     /**
      * Used for distortions with constant partial derivatives to flag that ellipse already has been set up.
-     * @private
-     * @type {boolean}
      */
     private ellipseIsSetUp: boolean;
 
     /**
-     * Flags that ellipse is too large and it is impractical to resample color -- better use some of possible
+     * Flags that ellipse is too large, and it is impractical to resample color -- better use some of possible
      * optimizations.
-     * @private
-     * @type {boolean}
      */
     private limitReached: boolean;
 
     /**
      * Output image scaling factor.
-     * @private
-     * @readonly
-     * @type {number}
      */
     private scaling: number;
 
     /**
-     * @type {number}
-     * @private
+     * Image quantum range.
      */
-    private quantumRange: number;
+    private readonly quantumRange: number;
 
     /**
-     * @constructor
-     * @param {ImageAdapterInterface} image
-     * @param {ReversePixelMapperInterface} pixelMapper
-     * @param {FilterInterface} filter
-     * @param {Color} [matteColor=[0, 0, 0, 0]]
+     * @param image Image being resampled.
+     * @param pixelMapper Distortion pixel mapper.
+     * @param filter Resample filter.
+     * @param [matteColor=[0, 0, 0, 0]] Matte color.
+     * @throws {@link InvalidArgument}
      */
     constructor(
         image: ImageAdapterInterface,
@@ -603,9 +561,11 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * Calculates ellipse once for distortions with constant partial derivatives.
      *
-     * @private
      * @param derivatives
-     * @returns {this}
+     * @param derivatives[0] dux.
+     * @param derivatives[1] duy.
+     * @param derivatives[2] dvx.
+     * @param derivatives[3] dvy.
      */
     private setupEllipseOnce(...derivatives: [number, number, number, number]): this {
         if (!this.ellipseIsSetUp) {
@@ -619,9 +579,11 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * Calculates ellipse for EWA resampling using partial derivatives.
      *
-     * @private
      * @param derivatives
-     * @returns {this}
+     * @param derivatives[0] dux.
+     * @param derivatives[1] duy.
+     * @param derivatives[2] dvx.
+     * @param derivatives[3] dvy.
      */
     private setupEllipse(...derivatives: [number, number, number, number]): this {
         this.limitReached = false;
@@ -635,9 +597,11 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * Calculates ellipse equation for given distortion partial derivatives.
      *
-     * @private
      * @param derivatives
-     * @returns {this}
+     * @param derivatives[0] dux.
+     * @param derivatives[1] duy.
+     * @param derivatives[2] dvx.
+     * @param derivatives[3] dvy.
      */
     private initEllipse(...derivatives: [number, number, number, number]): this {
         const [
@@ -670,9 +634,6 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
 
     /**
      * Scales ellipse to match filter support.
-     *
-     * @private
-     * @returns {this}
      */
     private scaleEllipse(): this {
         if (!this.limitReached) {
@@ -705,10 +666,8 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * Returns weighted average color at given point using scaled EWA ellipse.
      *
-     * @private
-     * @param {number} u0
-     * @param {number} v0
-     * @returns {Color}
+     * @param u0 Source image x-coordinate.
+     * @param v0 Source image y-coordinate.
      */
     private getWeightedAverage(u0: number, v0: number): Color {
         if (this.doesntNeedResampling(u0, v0)) {
@@ -832,10 +791,8 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * Checks if no resampling is needed (if single pixel color should be returned).
      *
-     * @private
-     * @param {number} u
-     * @param {number} v
-     * @returns {boolean}
+     * @param u Source image x-coordinate.
+     * @param v Source image y-coordinate.
      */
     private doesntNeedResampling(u: number, v: number): boolean {
         switch (this.imageVirtualPixelMethod) {
@@ -861,9 +818,6 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
 
     /**
      * Lazily returns cached image average color.
-     *
-     * @private
-     * @returns {Color}
      */
     private getImageAverageColor(): Color {
         if (this.imageAverageColor === null) {
@@ -877,9 +831,8 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
      * Checks if ellipse is completely out of image bounds.
      *
      * @private
-     * @param {number} u
-     * @param {number} v
-     * @returns {boolean}
+     * @param u Source image x-coordinate.
+     * @param v Source image y-coordinate.
      */
     private outOfImageBounds(u: number, v: number): boolean {
         return u + this.uLimit < this.imageViewport.x1 ||

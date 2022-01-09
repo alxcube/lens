@@ -5,40 +5,55 @@ import InterpolationMethod from "./InterpolationMethod";
 import { Color } from "../types/Color";
 /**
  * Abstract image class for ImageAdapterInterface implementation.
- *
- * @implements {ImageAdapterInterface}
- * @abstract
  */
 export default abstract class AbstractImageAdapter implements ImageAdapterInterface {
+    /**
+     * Image width.
+     */
     readonly width: number;
+    /**
+     * Image height.
+     */
     readonly height: number;
+    /**
+     * Image virtual viewport.
+     */
     protected viewport: Viewport;
+    /**
+     * Image background color.
+     */
     protected backgroundColor: Color;
+    /**
+     * Image virtual pixel method.
+     */
     protected virtualPixelMethod: VirtualPixelMethod;
+    /**
+     * Image quantum range (per channel).
+     */
     protected quantumRange: number;
+    /**
+     * Image interpolation method.
+     */
     protected interpolationMethod: InterpolationMethod;
     /**
-     * @constructor
-     * @param {number} width
-     * @param {number} height
+     * @param width Image width.
+     * @param height Image height.
      */
     protected constructor(width: number, height: number);
     /**
-     * Returns pixel color at given image coords. Image coords MUST be: x ∈ [0; width - 1], y ∈ [0; height - 1].
+     * Returns pixel color at given **real** image coords. Image coords MUST be: x ∈ [0; width - 1], y ∈ [0; height - 1].
      *
-     * @abstract
-     * @param {number} x
-     * @param {number} y
-     * @returns {Color}
+     * @param x X image coordinate.
+     * @param y Y image coordinate.
+     * @returns Pixel color at given coordinates.
      */
     abstract getImagePixelColor(x: number, y: number): Color;
     /**
-     * Sets pixel color at given image coordinates.
+     * Sets pixel color at given **real** image coordinates.
      *
-     * @abstract
-     * @param {number} x
-     * @param {number} y
-     * @param {Color} color
+     * @param x X image coordinate.
+     * @param y Y image coordinate.
+     * @param color Pixel color.
      */
     abstract setImagePixelColor(x: number, y: number, color: Color): any;
     /**
@@ -48,11 +63,9 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
     /**
      * Returns resized instance of self.
      *
-     * @abstract
-     * @protected
-     * @param {number} width
-     * @param {number} height
-     * @returns {Promise<ImageAdapterInterface>}
+     * @param width New width.
+     * @param height New height.
+     * @returns New resized instance.
      */
     abstract resize(width: number, height: number): Promise<ImageAdapterInterface>;
     /**
@@ -60,13 +73,10 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
      */
     abstract getResource(): Promise<any>;
     /**
-     * Prepares blank image for {@link ImageAdapterInterface#getBlank} method.
+     * Prepares blank image for {@link ImageAdapterInterface.getBlank} method.
      *
-     * @abstract
-     * @protected
-     * @param {number} width
-     * @param {number} height
-     * @returns {Promise<ImageAdapterInterface>}
+     * @param width Image width.
+     * @param height Image height.
      */
     protected abstract prepareBlank(width: number, height: number): Promise<ImageAdapterInterface>;
     /**
@@ -124,35 +134,28 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
     /**
      * Returns virtual pixel color.
      *
-     * @param {number} x Image X-coordinate OUTSIDE of image bounds.
-     * @param {number} y Image Y-coordinate OUTSIDE of image bounds.
-     * @param {VirtualPixelMethod} method Virtual pixel method.
-     * @returns {Color}
+     * @param x Image X-coordinate OUTSIDE of image bounds.
+     * @param y Image Y-coordinate OUTSIDE of image bounds.
+     * @param method Virtual pixel method.
+     * @returns Virtual pixel color.
      */
     protected getVirtualPixelColor(x: number, y: number, method: VirtualPixelMethod): Color;
     /**
-     * Returns interpolated pixel color.
-     *
-     * @param {number} x
-     * @param {number} y
-     * @param {InterpolationMethod} [interpolationMethod=this.interpolationMethod]
-     * @returns {Color}
+     * @inheritDoc
      */
     getInterpolatedPixelColor(x: number, y: number, interpolationMethod?: InterpolationMethod): Color;
     /**
      * Returns interpolated color by average of neighbors.
      *
-     * @param {number} x
-     * @param {number} y
-     * @param {number} count
-     * @returns {Color}
+     * @param x X coordinate.
+     * @param y Y coordinate.
+     * @param count Number of pixels (both vertically and horizontally) to take in account.
      */
     protected interpolateAverage(x: number, y: number, count?: number): Color;
     /**
      * Used to copy some props in methods that returns new instance.
      *
-     * @param {ImageAdapterInterface} instance
-     * @protected
+     * @param instance Instance which props should be set.
      */
     protected duplicateProps(instance: ImageAdapterInterface): ImageAdapterInterface;
 }

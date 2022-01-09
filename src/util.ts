@@ -5,8 +5,7 @@ import {BrowserCanvas} from "./types/BrowserCanvas";
 /**
  * Return 1/x where x is perceptible (not unlimited or infinitesimal).
  *
- * @param {number} x
- * @returns {number}
+ * @param x Number
  * @see {@link https://imagemagick.org/api/MagickCore/pixel-accessor_8h_source.html#l00234 PerceptibleReciprocal()}
  * at ImageMagick source.
  */
@@ -23,11 +22,11 @@ export function perceptibleReciprocal(x: number): number {
 /**
  * Blends two colors by given weights.
  *
- * @param {Color} color1 First color to blend.
- * @param {number} weight1 First color's weight.
- * @param {Color} color2 Second color to blend.
- * @param {number|null} [weight2] Second color's weight. If not passed -- will be calculated as 1 - weight1.
- * @returns {Color} Color blending result.
+ * @param color1 First color to blend.
+ * @param weight1 First color's weight.
+ * @param color2 Second color to blend.
+ * @param [weight2] Second color's weight. If not passed -- will be calculated as 1 - weight1.
+ * @returns Color blending result.
  */
 export function blendColors(
     color1: Color,
@@ -49,32 +48,32 @@ export function blendColors(
 }
 
 /**
- * Converts radians to degrees
+ * Converts radians to degrees.
  *
- * @param {number} radians
- * @returns {number}
+ * @param radians Angle in radians.
+ * @returns Angle in degrees.
  */
 export function rad2deg(radians: number): number {
     return 180 * radians / Math.PI;
 }
 
 /**
- * Converts degrees to radians
+ * Converts degrees to radians.
  *
- * @param {number} degrees
- * @returns {number}
+ * @param degrees Angle in degrees.
+ * @returns Angle in radians.
  */
 export function deg2rad(degrees: number): number {
     return Math.PI * degrees / 180;
 }
 
 /**
- * Creates canvas
+ * Creates canvas.
  *
- * @param {number} width
- * @param {number} height
- * @param {boolean} [forceOnscreen=false]
- * @returns {BrowserCanvas}
+ * @param width Canvas width.
+ * @param height Canvas height.
+ * @param [forceOnscreen=false] Force to create HTMLCanvasElement.
+ * @returns HTMLCanvasElement or OffscreenCanvas.
  */
 export function makeCanvas(width: number, height: number, forceOnscreen: boolean = false): BrowserCanvas {
     if (typeof OffscreenCanvas === 'undefined' || forceOnscreen) {
@@ -88,9 +87,11 @@ export function makeCanvas(width: number, height: number, forceOnscreen: boolean
 }
 
 /**
- * @param {string} src
- * @param {HTMLImageElement|null} [img=null]
- * @returns {Promise<HTMLImageElement>}
+ * Preloads image.
+ *
+ * @param src Image url/data-url.
+ * @param [img=null] Use specified HTMLImageElement as preloader. Creates new if null.
+ * @returns Promise resolving preloaded HTMLImageElement.
  */
 export function preloadImg(src: string, img: HTMLImageElement = null): Promise<HTMLImageElement> {
     img = img || new Image();
@@ -109,9 +110,11 @@ export function preloadImg(src: string, img: HTMLImageElement = null): Promise<H
 }
 
 /**
- * @param {BrowserCanvas} canvas
- * @param {HTMLImageElement|null} [img=null]
- * @returns {Promise<HTMLImageElement>}
+ * Converts canvas image to HTMLImageElement.
+ *
+ * @param canvas HTML5 canvas or OffscreenCanvas.
+ * @param [img=null] Use given image as result.
+ * @returns Preloaded image element.
  */
 export function canvasToImg(canvas: BrowserCanvas, img: HTMLImageElement = null) {
     if (canvas instanceof HTMLCanvasElement) {
@@ -124,10 +127,11 @@ export function canvasToImg(canvas: BrowserCanvas, img: HTMLImageElement = null)
 }
 
 /**
+ * Converts canvas contents to image blob.
  *
- * @param {BrowserCanvas} canvas
- * @param {string} [type]
- * @param {number} [quality]
+ * @param canvas Browser canvas.
+ * @param [type] Optional image type. Defaults to png.
+ * @param [quality] Optional image quality.
  */
 export function canvasToBlob(canvas: BrowserCanvas, type?: string, quality?: number): Promise<Blob> {
     if (canvas instanceof HTMLCanvasElement) {

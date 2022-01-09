@@ -6,17 +6,19 @@ import {BrowserCanvas} from "../types/BrowserCanvas";
 import {InvalidMethodCall} from "../exception";
 
 /**
- * @returns {boolean}
- * @private
+ * Checks for OffscreenCanvas support.
+ * @internal
  */
 function isOffscreenSupported(): boolean {
     return typeof OffscreenCanvas !== "undefined";
 }
 
 /**
- * @private
- * @param {OffscreenCanvas} offscreen
- * @return {HTMLCanvasElement}
+ * Converts OffscreenCanvas object to HTMLCanvasElement
+ *
+ * @internal
+ * @param offscreen Offscreen canvas.
+ * @return HTML Canvas.
  */
 function offscreenToHtml(offscreen: OffscreenCanvas): HTMLCanvasElement {
     const html = document.createElement('canvas');
@@ -27,9 +29,11 @@ function offscreenToHtml(offscreen: OffscreenCanvas): HTMLCanvasElement {
 }
 
 /**
+ * Converts HTMLCanvasElement to OffscreenCanvas.
+ *
  * @private
- * @param {HTMLCanvasElement} html
- * @return {OffscreenCanvas}
+ * @param html HTML Canvas.
+ * @return Offscreen canvas.
  */
 function htmlToOffscreen(html: HTMLCanvasElement): OffscreenCanvas {
     if ('transferControlToOffscreen' in html) {
@@ -42,18 +46,25 @@ function htmlToOffscreen(html: HTMLCanvasElement): OffscreenCanvas {
 
 /**
  * ImageAdapterInterface implementation for distortion using HTML5 Canvas objects.
- *
- * @implements {ImageAdapterInterface}
- * @extends AbstractImageAdapter
  */
 export default class Canvas extends AbstractImageAdapter implements ImageAdapterInterface {
+    /**
+     * Browser canvas (HTMLCanvasElement or OffscreenCanvas) with image resource.
+     */
     protected canvas: BrowserCanvas;
+
+    /**
+     * ImageData object to work with.
+     */
     protected imageData: ImageData;
+
+    /**
+     * ImageData.data array stored for faster access.
+     */
     protected data: Uint8ClampedArray;
 
     /**
-     *
-     * @param {BrowserCanvas} canvas
+     * @param canvas HTML5 Canvas or offscreen canvas with image data.
      */
     constructor(canvas: BrowserCanvas) {
         super(canvas.width, canvas.height);
@@ -63,8 +74,10 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     }
 
     /**
-     * @param {Exclude<CanvasImageSource, SVGImageElement>} image
-     * @returns {Canvas}
+     * Creates new instance using CanvasImageSource.
+     *
+     * @param image Any CanvasImageSource.
+     * @returns Canvas instance.
      */
     public static createFromImage(image: Exclude<CanvasImageSource, SVGImageElement>): Canvas {
         const canvas = makeCanvas(image.width, image.height);
@@ -73,9 +86,9 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     }
 
     /**
-     *
-     * @param {string} url
-     * @returns {Promise<Canvas>}
+     * Asynchronously creates Canvas instance from image url.
+     * @param url Image url.
+     * @returns Promise resolving new Canvas instance.
      */
     public static createFromUrl(url): Promise<Canvas> {
         return preloadImg(url)
@@ -83,9 +96,9 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     }
 
     /**
-     *
-     * @param {Blob} blob
-     * @returns {Promise<Canvas>}
+     * Asynchronously creates Canvas instance from Blob or File.
+     * @param blob Image blob/file.
+     * @returns Promise resolving new Canvas instance.
      */
     public static createFromBlob(blob: Blob): Promise<Canvas> {
         return createImageBitmap(blob)
@@ -93,9 +106,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     }
 
     /**
-     *
-     * @param x
-     * @param y
+     * @inheritDoc
      */
     public getImagePixelColor(x: number, y: number): Color {
         const offset = (y * this.width + x) * 4;
@@ -128,7 +139,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     }
 
     /**
-     * @returns {Promise<ImageAdapterInterface>}
+     * @inheritDoc
      */
     public resize(width: number, height: number): Promise<Canvas> {
         return this.sync()
@@ -140,7 +151,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     }
 
     /**
-     * @returns {Promise<BrowserCanvas>}
+     * @inheritDoc
      */
     public getResource(): Promise<BrowserCanvas> {
         return this.sync()
@@ -150,7 +161,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     }
 
     /**
-     * @returns {Promise<HTMLCanvasElement>}
+     * Returns promise resolving html5 canvas node containing image.
      */
     public getCanvasElement(): Promise<HTMLCanvasElement> {
         return this.getResource()
@@ -163,7 +174,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     }
 
     /**
-     * @returns {Promise<OffscreenCanvas>}
+     * Returns promise resolving OffscreenCanvas object containing image (if supported by environment).
      */
     public getOffscreenCanvas(): Promise<OffscreenCanvas> {
         if (!isOffscreenSupported()) {
@@ -180,7 +191,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     }
 
     /**
-     * @returns {Promise<HTMLImageElement>}
+     * Promise resolving HTMLImageElement node containing image.
      */
     public getImageElement(): Promise<HTMLImageElement> {
         return this.getResource()
@@ -188,10 +199,10 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     }
 
     /**
+     * Returns promise resolving image blob.
      *
-     * @param {string} [type]
-     * @param {number} [quality]
-     * @returns {Promise<Blob>}
+     * @param [type] Optional image type. Defaults to png.
+     * @param [quality] Optional image quality.
      */
     public getBlob(type?: string, quality?: number): Promise<Blob> {
         return this.getResource()
@@ -208,7 +219,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     }
 
     /**
-     * @returns {Promise<Canvas>}
+     * Used internally to put ImageData back to canvas object before retrieving result image.
      */
     protected sync(): Promise<ImageAdapterInterface> {
         this.canvas.getContext('2d').putImageData(this.imageData, 0, 0);

@@ -5,40 +5,45 @@ import { Color } from "../types/Color";
 import { BrowserCanvas } from "../types/BrowserCanvas";
 /**
  * ImageAdapterInterface implementation for distortion using HTML5 Canvas objects.
- *
- * @implements {ImageAdapterInterface}
- * @extends AbstractImageAdapter
  */
 export default class Canvas extends AbstractImageAdapter implements ImageAdapterInterface {
+    /**
+     * Browser canvas (HTMLCanvasElement or OffscreenCanvas) with image resource.
+     */
     protected canvas: BrowserCanvas;
+    /**
+     * ImageData object to work with.
+     */
     protected imageData: ImageData;
+    /**
+     * ImageData.data array stored for faster access.
+     */
     protected data: Uint8ClampedArray;
     /**
-     *
-     * @param {BrowserCanvas} canvas
+     * @param canvas HTML5 Canvas or offscreen canvas with image data.
      */
     constructor(canvas: BrowserCanvas);
     /**
-     * @param {Exclude<CanvasImageSource, SVGImageElement>} image
-     * @returns {Canvas}
+     * Creates new instance using CanvasImageSource.
+     *
+     * @param image Any CanvasImageSource.
+     * @returns Canvas instance.
      */
     static createFromImage(image: Exclude<CanvasImageSource, SVGImageElement>): Canvas;
     /**
-     *
-     * @param {string} url
-     * @returns {Promise<Canvas>}
+     * Asynchronously creates Canvas instance from image url.
+     * @param url Image url.
+     * @returns Promise resolving new Canvas instance.
      */
     static createFromUrl(url: any): Promise<Canvas>;
     /**
-     *
-     * @param {Blob} blob
-     * @returns {Promise<Canvas>}
+     * Asynchronously creates Canvas instance from Blob or File.
+     * @param blob Image blob/file.
+     * @returns Promise resolving new Canvas instance.
      */
     static createFromBlob(blob: Blob): Promise<Canvas>;
     /**
-     *
-     * @param x
-     * @param y
+     * @inheritDoc
      */
     getImagePixelColor(x: number, y: number): Color;
     /**
@@ -50,30 +55,30 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
      */
     getAverageColor(): Color;
     /**
-     * @returns {Promise<ImageAdapterInterface>}
+     * @inheritDoc
      */
     resize(width: number, height: number): Promise<Canvas>;
     /**
-     * @returns {Promise<BrowserCanvas>}
+     * @inheritDoc
      */
     getResource(): Promise<BrowserCanvas>;
     /**
-     * @returns {Promise<HTMLCanvasElement>}
+     * Returns promise resolving html5 canvas node containing image.
      */
     getCanvasElement(): Promise<HTMLCanvasElement>;
     /**
-     * @returns {Promise<OffscreenCanvas>}
+     * Returns promise resolving OffscreenCanvas object containing image (if supported by environment).
      */
     getOffscreenCanvas(): Promise<OffscreenCanvas>;
     /**
-     * @returns {Promise<HTMLImageElement>}
+     * Promise resolving HTMLImageElement node containing image.
      */
     getImageElement(): Promise<HTMLImageElement>;
     /**
+     * Returns promise resolving image blob.
      *
-     * @param {string} [type]
-     * @param {number} [quality]
-     * @returns {Promise<Blob>}
+     * @param [type] Optional image type. Defaults to png.
+     * @param [quality] Optional image quality.
      */
     getBlob(type?: string, quality?: number): Promise<Blob>;
     /**
@@ -81,7 +86,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
      */
     protected prepareBlank(width: number, height: number): Promise<ImageAdapterInterface>;
     /**
-     * @returns {Promise<Canvas>}
+     * Used internally to put ImageData back to canvas object before retrieving result image.
      */
     protected sync(): Promise<ImageAdapterInterface>;
 }

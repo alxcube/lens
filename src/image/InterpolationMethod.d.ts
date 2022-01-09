@@ -1,9 +1,5 @@
 /**
  * Color interpolation methods.
- *
- * @readonly
- * @enum {number}
- * @memberof lens
  */
 declare enum InterpolationMethod {
     /**

@@ -1,21 +1,20 @@
 import { Color } from "../types/Color";
 /**
- * @interface ResamplerInterface
- * @tutorial 02.03.pixel-color-lookup
+ * Color resampler interface.
  */
 export default interface ResamplerInterface {
     /**
      * Returns resampled color for given destination image coordinates.
      *
-     * @param {number} x
-     * @param {number} y
-     * @returns {Color} Resampled color
+     * @param x Destination image X pixel coordinate.
+     * @param y Destination image Y pixel coordinate.
+     * @returns Resampled pixel color.
      */
     getResampledColor(x: number, y: number): Color;
     /**
      * Sets scaling factor for supersampling.
      *
-     * @param {number} scaling
+     * @param scaling Scaling factor.
      */
     setScaling(scaling: number): any;
     /**

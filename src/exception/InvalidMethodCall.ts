@@ -1,14 +1,12 @@
 import LensException from './LensException';
 
 /**
- * Invalid Argument Exception.
- *
- * @extends LensException
+ * Invalid method call exception.
  */
 export default class InvalidMethodCall extends LensException {
     /**
      *
-     * @param {string} message
+     * @param message Error message.
      */
     constructor(message: string) {
         super(message);

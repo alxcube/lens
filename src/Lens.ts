@@ -17,29 +17,55 @@ import type {FilterPreset} from "./types";
 import {Viewport} from "./image";
 
 /**
+ * Merges distortion options.
  *
- * @param {Partial<DistortionOptions>} options
- * @param {DistortionOptions} defaultOptions
- * @returns {DistortionOptions}
+ * @param options Distortion options (will override default options).
+ * @param defaultOptions Default distortion options.
+ * @returns Merged distortion options.
+ * @internal
  */
 function mergeOptions(options: Partial<DistortionOptions>, defaultOptions: DistortionOptions): DistortionOptions {
     return Object.assign({}, defaultOptions, options);
 }
 
+/**
+ * Lens class. Handles image distortion flow.
+ */
 export default class Lens {
+    /**
+     * Default instance options.
+     */
     public defaultOptions: DistortionOptions;
 
+    /**
+     * @param [options={}] Default options to use.
+     */
     constructor(options: Partial<DistortionOptions> = {}) {
         this.defaultOptions = mergeOptions(options, defaultOptions);
     }
 
+    /**
+     * Distorts image using distortion name and arguments.
+     *
+     * @param image Image to distort.
+     * @param distortion Distortion name.
+     * @param args Distortion arguments.
+     * @param [options] Distortion options.
+     */
     public distort(
         image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
         distortion: Distortion|string,
-        args?: number[],
+        args: number[],
         options?: Partial<DistortionOptions>
     ): Promise<DistortionResult>;
 
+    /**
+     * Distorts image using distortion object (reverse pixel mapper).
+     *
+     * @param image Image to distort.
+     * @param distortion Prepared distortion object (reverse pixel mapper).
+     * @param [options] Distortion options.
+     */
     public distort(
         image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
         distortion: ReversePixelMapperInterface,
@@ -86,10 +112,9 @@ export default class Lens {
     }
 
     /**
+     * Resolves image adapter as promise.
      *
-     * @param {object|ImageAdapterInterface|Promise<ImageAdapterInterface>} image
-     * @returns {Promise<ImageAdapterInterface>}
-     * @protected
+     * @param image Image in one of supported forms.
      */
     protected resolveImageAdapter(image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>): Promise<ImageAdapterInterface> {
         if ('then' in image) {
@@ -106,10 +131,11 @@ export default class Lens {
     }
 
     /**
-     * @param {string|Distortion} distortion
-     * @param {number[]} args
-     * @param {ImageAdapterInterface} image
-     * @protected
+     * Resolves pixel mapper instance.
+     *
+     * @param distortion Registered distortion name.
+     * @param args Distortion arguments.
+     * @param image Image being distorted.
      */
     protected resolvePixelMapper(
         distortion: string|Distortion,
@@ -120,47 +146,43 @@ export default class Lens {
     }
 
     /**
+     * Merges provided options with instance default options.
      *
-     * @param {Partial<DistortionOptions>} options
-     * @returns {DistortionOptions}
-     * @protected
+     * @param options Distortion options.
+     * @returns Merged distortion options.
      */
     protected mergeOptions(options: Partial<DistortionOptions> = {}): DistortionOptions {
         return mergeOptions(options, this.defaultOptions);
     }
 
     /**
+     * Resolves resampler object.
      *
-     * @param {ImageAdapterInterface} image
-     * @param {ReversePixelMapperInterface} distortion
-     * @param {DistortionOptions} options
-     * @return {ResamplerInterface}
-     * @protected
+     * @param image Image being distorted.
+     * @param distortion Distortion object (reverse pixel mapper).
+     * @param options Distortion options.
      */
     protected resolveResampler(
         image: ImageAdapterInterface,
         distortion: ReversePixelMapperInterface,
         options: DistortionOptions
     ): ResamplerInterface {
-        if (options.resampler === 'ewa' || options.resampler === true) {
+        if (options.resampler === 'ewa' || options.resampler === true || options.resampler === undefined) {
             return new EllipticalWeightedAverage(
                 image,
                 distortion,
                 this.resolveFilter(options.filter),
                 options.matteColor
             );
-        } else if (options.resampler === 'point' || options.resampler === false) {
-            return new Point(image, distortion, options.matteColor);
         } else {
-            return options.resampler;
+            return new Point(image, distortion, options.matteColor);
         }
     }
 
     /**
+     * Resolves resample filter for resampler.
      *
-     * @param {string|FilterName|FilterInterface|FilterPreset} filter
-     * @return {FilterInterface}
-     * @protected
+     * @param filter Filter option value.
      */
     protected resolveFilter(filter: string|FilterName|FilterInterface|FilterPreset): FilterInterface {
         if (typeof filter === 'string') {
@@ -173,11 +195,10 @@ export default class Lens {
     }
 
     /**
+     * Sets image adapter's options from given distortion options.
      *
-     * @param {ImageAdapterInterface} image
-     * @param {DistortionOptions} options
-     * @return {ImageAdapterInterface}
-     * @protected
+     * @param image Image adapter.
+     * @param options Distortion options.
      */
     protected setupImageAdapterOptions(image: ImageAdapterInterface, options: DistortionOptions): ImageAdapterInterface {
         if (options.imageViewportOffset !== null) {
@@ -199,6 +220,11 @@ export default class Lens {
         return image;
     }
 
+    /**
+     * Resolves viewport setting for distortion processor from distortion option value.
+     *
+     * @param viewport {@link DistortionOptions.viewport} value.
+     */
     protected resolveViewportOption(
         viewport: Viewport|'bestFit'|true|null|{x1: number, y1: number, x2: number, y2: number}
     ): Viewport|'bestFit'|true|null {
@@ -214,4 +240,3 @@ export default class Lens {
         return viewport as Viewport|'bestFit'|true|null;
     }
 }
-

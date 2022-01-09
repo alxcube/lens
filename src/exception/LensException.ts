@@ -1,13 +1,11 @@
 /**
- * Base Lens exception
- *
- * @extends Error
+ * Base Lens exception.
  */
 export default class LensException extends Error {
 
     /**
      *
-     * @param {string} message
+     * @param message Error message.
      */
     constructor(message: string) {
         super(message);

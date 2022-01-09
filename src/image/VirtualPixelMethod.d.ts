@@ -1,9 +1,7 @@
 /**
  * Virtual pixel methods.
  *
- * @enum {number}
  * @see {@link https://www.imagemagick.org/Usage/misc/#virtual-pixel Virtual pixel details} at ImageMagick docs.
- * @tutorial 02.05.virtual-pixels-and-matte
  */
 declare enum VirtualPixelMethod {
     /**

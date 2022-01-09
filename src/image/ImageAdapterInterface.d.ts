@@ -3,129 +3,105 @@ import type VirtualPixelMethod from './VirtualPixelMethod';
 import type InterpolationMethod from "./InterpolationMethod";
 import { Color } from "../types/Color";
 /**
- * @interface ImageAdapterInterface
- *
+ * Image adapter interface.
  */
 export default interface ImageAdapterInterface {
     /**
      * Image width.
-     *
-     * @readonly
-     * @type {number}
      */
     readonly width: number;
     /**
      * Image height.
-     *
-     * @readonly
-     * @type {number}
      */
     readonly height: number;
     /**
      * Returns image's virtual viewport.
-     *
-     * @returns {Viewport}
      */
     getViewport(): Viewport;
     /**
      * Sets image's virtual viewport.
      *
-     * @param {Viewport} viewport
-     * @returns {this}
+     * @param viewport Virtual viewport object.
      */
     setViewport(viewport: Viewport): this;
     /**
      * Returns image's background color.
-     *
-     * @returns {Color}
      */
     getBackgroundColor(): Color;
     /**
      * Sets image's background color. Background color may be used for virtual pixels.
      *
-     * @param {Color} color
-     * @returns {this}
+     * @param color Background color.
      */
     setBackgroundColor(color: Color): this;
     /**
      * Returns image's virtual pixel method.
-     *
-     * @returns {VirtualPixelMethod}
      */
     getVirtualPixelMethod(): VirtualPixelMethod;
     /**
-     * Sets image's virtual pixel method
+     * Sets image's virtual pixel method.
      *
-     * @param {VirtualPixelMethod} method
-     * @returns {this}
+     * @param method Virtual pixel method.
      */
     setVirtualPixelMethod(method: VirtualPixelMethod): this;
     /**
      * Returns image's default interpolation method.
-     *
-     * @returns {InterpolationMethod}
      */
     getInterpolationMethod(): InterpolationMethod;
     /**
      * Sets image's default interpolation method.
      *
-     * @param {InterpolationMethod} method
-     * @returns {this}
+     * @param method Interpolation method.
      */
     setInterpolationMethod(method: InterpolationMethod): this;
     /**
      * Returns image's quantum range.
-     *
-     * @returns {number}
      */
     getQuantumRange(): number;
     /**
-     * Returns color at given image coordinates, considering virtual viewport and virtual pixel method
+     * Returns color at given image coordinates, considering virtual viewport and virtual pixel method.
      *
-     * @param {number} x
-     * @param {number} y
-     * @returns {Color}
+     * @param x X pixel coordinate.
+     * @param y Y pixel coordinate.
      */
     getPixelColor(x: number, y: number): Color;
     /**
-     * Sets pixel color at given image coordinates, considering virtual viewport
+     * Sets pixel color at given image coordinates.
      *
-     * @param {number} x
-     * @param {number} y
-     * @param {Color} color
+     * @param x X pixel coordinate.
+     * @param y Y pixel coordinate.
+     * @param color Pixel color.
      */
     setPixelColor(x: number, y: number, color: Color): any;
     /**
-     * Returns average color of whole image
-     *
-     * @returns {Color}
+     * Returns average color of whole image.
      */
     getAverageColor(): Color;
     /**
-     * Returns new blank image with given virtual viewport
+     * Returns new blank image with given virtual viewport.
      *
-     * @param {Viewport} viewport
-     * @returns {Promise<ImageAdapterInterface>}
+     * @param viewport Virtual viewport with specified dimensions.
      */
     getBlank(viewport: Viewport): Promise<ImageAdapterInterface>;
     /**
-     * Returns interpolated pixel color at given coordinates, considering virtual viewport and virtual pixel method
+     * Returns interpolated pixel color at given coordinates, considering virtual viewport and virtual pixel method.
      *
-     * @param {number} x
-     * @param {number} y
-     * @param {InterpolationMethod} [interpolationMethod=this.interpolationMethod]
-     * @returns {Color}
+     * @param x X pixel coordinate.
+     * @param y Y pixel coordinate.
+     * @param [interpolationMethod] Optional interpolation method. Image's default interpolation method should be used
+     * if omitted.
      */
     getInterpolatedPixelColor(x: number, y: number, interpolationMethod?: InterpolationMethod): Color;
     /**
      * Scale image and it's viewport (keeping aspect ratio). This is utilized in supersampling.
      *
-     * @param {number} scale
-     * @returns {Promise<ImageAdapterInterface>}
+     * @param scale Scale value.
      */
     scale(scale: number): Promise<ImageAdapterInterface>;
     /**
-     * Returns driver-specific image resource
+     * Returns driver-specific image resource.
+     *
+     * @returns Promise resolving resource.
      */
     getResource(): Promise<any>;
 }

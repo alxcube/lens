@@ -5,28 +5,39 @@ import type ReversePixelMapperInterface from "../distortion/ReversePixelMapperIn
 import type ResamplerInterface from "./ResamplerInterface";
 
 /**
- * <p>{@link ResamplerInterface} implementaion without resampling itself.</p>
- * <p>It uses pixel color interpolation and works much faster than {@link EllipticalWeightedAverage} but produces aliasing
- * effects.</p>
- * <p>It is good for quick creation of distortion previews and also used for {@link ReversePixelMapperInterface} implementations
- * that doesn't have partial derivatives.</p>
- * <p>It works most quickly when {@link ImageAdapterInterface}#interpolationMethod property is set to
- * {@link InterpolationMethod.INTEGER}</p>
- *
- * @implements {ResamplerInterface}
- * @tutorial 02.03.pixel-color-lookup
+ * Simple implementation without resampling, using interpolation only.
+ * It uses pixel color interpolation and works much faster than {@link EllipticalWeightedAverage} but produces aliasing
+ * effects.
+ * It is good for quick creation of distortion previews and also used for {@link ReversePixelMapperInterface} implementations
+ * that doesn't have partial derivatives.
+ * It works most quickly when {@link ImageAdapterInterface.interpolationMethod} is set to
+ * {@link InterpolationMethod.INTEGER}
  */
 export default class Point implements ResamplerInterface {
+    /**
+     * Image being resampled.
+     */
     private readonly image: ImageAdapterInterface;
+
+    /**
+     * Distortion mapper.
+     */
     private readonly pixelMapper: ReversePixelMapperInterface;
+
+    /**
+     * Matte color for invalid mappings.
+     */
     private readonly matteColor: Color;
+
+    /**
+     * Output image scaling factor.
+     */
     private scaling: number;
 
     /**
-     * @constructor
-     * @param {ImageAdapterInterface} image
-     * @param {ReversePixelMapperInterface} pixelMapper
-     * @param {Color} [matteColor=[0, 0, 0, 0]]
+     * @param image Image being resampled.
+     * @param pixelMapper Distortion pixel mapper.
+     * @param [matteColor=[0, 0, 0, 0]] Matte color.
      */
     constructor(
         image: ImageAdapterInterface,

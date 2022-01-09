@@ -1,3 +1,9 @@
+/**
+ * Resample filter presets registry.
+ * @module
+ * @internal
+ */
+
 import {resolveFilterFunction} from "./filterFunctionsRegistry";
 import Filter from "./Filter";
 import InvalidArgument from "../exception/InvalidArgument";
@@ -35,16 +41,18 @@ filterPresets.set(
 // TODO add more filter presets
 
 /**
+ * Creates resample filter using preset object.
  *
- * @param {FilterPreset} preset
- * @param {(...args: any[]) => FilterFunction} preset.filterFunctionFactory
- * @param {any[]} preset.filterFunctionFactoryArgs
- * @param {(...args: any[]) => FilterFunction} preset.windowFunctionFactory
- * @param {any[]} preset.windowFunctionFactoryArgs
- * @param {number} preset.support
- * @param {number} preset.scale
- * @param {number} preset.blur
- * @param {number} [preset.windowSupport]
+ * @param preset
+ * @param {(...args: any[]) => FilterFunction} preset.filterFunctionFactory Filter function factory.
+ * @param {any[]} preset.filterFunctionFactoryArgs Filter function factory arguments array.
+ * @param {(...args: any[]) => FilterFunction} preset.windowFunctionFactory Windowing function factory.
+ * @param {any[]} preset.windowFunctionFactoryArgs Windowing function factory arguments array.
+ * @param {number} preset.support Filter support value.
+ * @param {number} preset.scale Filter scale value.
+ * @param {number} preset.blur Filter blur value.
+ * @param {number} [preset.windowSupport] Filter window support value.
+ * @returns Resample filter.
  */
 export function createFilterUsingPreset({
     filterFunctionFactory,
@@ -67,10 +75,11 @@ export function createFilterUsingPreset({
 }
 
 /**
+ * Registers filter preset under given name.
  *
- * @param {string} name
- * @param {FilterPreset} preset
- * @param {boolean} [replace=false]
+ * @param name Preset name.
+ * @param preset Preset object.
+ * @param [replace=false] Replace existing preset under given name if any.
  */
 export function registerPreset(name: string, preset: FilterPreset, replace: boolean = false): void {
     if (name.toUpperCase() in FilterName) {
@@ -85,8 +94,9 @@ export function registerPreset(name: string, preset: FilterPreset, replace: bool
 }
 
 /**
+ * Removes filter preset from registry by name.
  *
- * @param {string} name
+ * @param name Preset name.
  */
 export function unregisterPreset(name: string): void {
     if (name.toUpperCase() in FilterName) {
@@ -99,18 +109,19 @@ export function unregisterPreset(name: string): void {
 }
 
 /**
+ * Checks if filter preset under given name is registered.
  *
- * @param {string} name
- * @returns {boolean}
+ * @param name Preset name.
  */
 export function hasPreset(name: string): boolean {
     return filterPresets.has(name);
 }
 
 /**
+ * Creates resample filter using given preset name.
  *
- * @param {string} name
- * @returns {Filter}
+ * @param name Preset name.
+ * @returns Resample filter object.
  */
 export function createFilterByPresetName(name: string): Filter {
     if (!hasPreset(name)) {

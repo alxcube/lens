@@ -1,3 +1,9 @@
+/**
+ * Binds supported browser image interfaces to corresponding factories for convenience.
+ * @module
+ * @internal
+ */
+
 import Canvas from "./image/Canvas";
 import {bind} from "./image/adaptersContainer";
 

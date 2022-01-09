@@ -1,13 +1,11 @@
 import LensException from './LensException';
 /**
- * Exception for unsolvable matrix in Gauss-Jordan elimination
- *
- * @extends LensException
+ * Exception for unsolvable matrix in Gauss-Jordan elimination.
  */
 export default class UnsolvableMatrix extends LensException {
     /**
      *
-     * @param {string} message
+     * @param message Error message.
      */
     constructor(message: string);
 }
