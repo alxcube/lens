@@ -222,7 +222,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     /**
      * @inheritDoc
      */
-    protected prepareBlank(width: number, height: number): Promise<ImageAdapterInterface> {
+    protected prepareBlank(width: number, height: number): Promise<Canvas> {
         return Promise.resolve(
             new Canvas(makeCanvas(width, height))
         );

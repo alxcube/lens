@@ -67,7 +67,7 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
      * @param height New height.
      * @returns New resized instance.
      */
-    abstract resize(width: number, height: number): Promise<ImageAdapterInterface>;
+    abstract resize(width: number, height: number): Promise<AbstractImageAdapter>;
     /**
      * @inheritDoc
      */
@@ -78,7 +78,7 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
      * @param width Image width.
      * @param height Image height.
      */
-    protected abstract prepareBlank(width: number, height: number): Promise<ImageAdapterInterface>;
+    protected abstract prepareBlank(width: number, height: number): Promise<AbstractImageAdapter>;
     /**
      * @inheritDoc
      */
@@ -126,11 +126,11 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
     /**
      * @inheritDoc
      */
-    getBlank(viewport: Viewport): Promise<ImageAdapterInterface>;
+    getBlank(viewport: Viewport): Promise<AbstractImageAdapter>;
     /**
      * @inheritDoc
      */
-    scale(scale: number): Promise<ImageAdapterInterface>;
+    scale(scale: number): Promise<AbstractImageAdapter>;
     /**
      * Returns virtual pixel color.
      *
@@ -157,5 +157,5 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
      *
      * @param instance Instance which props should be set.
      */
-    protected duplicateProps(instance: ImageAdapterInterface): ImageAdapterInterface;
+    protected duplicateProps(instance: AbstractImageAdapter): AbstractImageAdapter;
 }

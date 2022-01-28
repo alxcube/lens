@@ -124,7 +124,7 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
      * @param height New height.
      * @returns New resized instance.
      */
-    public abstract resize(width: number, height: number): Promise<ImageAdapterInterface>;
+    public abstract resize(width: number, height: number): Promise<AbstractImageAdapter>;
 
     /**
      * @inheritDoc
@@ -137,7 +137,7 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
      * @param width Image width.
      * @param height Image height.
      */
-    protected abstract prepareBlank(width: number, height: number): Promise<ImageAdapterInterface>;
+    protected abstract prepareBlank(width: number, height: number): Promise<AbstractImageAdapter>;
 
     /**
      * @inheritDoc
@@ -239,7 +239,7 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
     /**
      * @inheritDoc
      */
-    public getBlank(viewport: Viewport): Promise<ImageAdapterInterface> {
+    public getBlank(viewport: Viewport): Promise<AbstractImageAdapter> {
         return this.prepareBlank(viewport.getWidth(), viewport.getHeight())
             .then(blank => {
                 return this.duplicateProps(
@@ -251,7 +251,7 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
     /**
      * @inheritDoc
      */
-    public scale(scale: number): Promise<ImageAdapterInterface> {
+    public scale(scale: number): Promise<AbstractImageAdapter> {
         const viewport = this.viewport.clone();
         viewport.scale(scale);
 
@@ -410,7 +410,7 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
      *
      * @param instance Instance which props should be set.
      */
-    protected duplicateProps(instance: ImageAdapterInterface): ImageAdapterInterface {
+    protected duplicateProps(instance: AbstractImageAdapter): AbstractImageAdapter {
         return instance.setInterpolationMethod(this.interpolationMethod)
             .setVirtualPixelMethod(this.virtualPixelMethod)
             .setBackgroundColor(this.backgroundColor);
