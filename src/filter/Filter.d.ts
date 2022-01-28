@@ -23,7 +23,7 @@ export default class Filter implements FilterInterface {
      * @param [blur=1] X-scale (blur-sharpen).
      * @param [windowSupport=null] Window support, usually equal to support (expert only).
      */
-    constructor(filterFunction: FilterFunction, windowingFunction: FilterFunction, support: number, scale: number, blur?: number, windowSupport?: number);
+    constructor(filterFunction: FilterFunction, windowingFunction: FilterFunction, support: number, scale: number, blur?: number, windowSupport?: number | null);
     /**
      * @inheritDoc
      */

@@ -139,7 +139,7 @@ export default class Arc implements ReversePixelMapperInterface {
             throw new InvalidArgument('Angle too small');
         }
 
-        if (args.length >= 3 && args[2] < EPSILON) {
+        if (args.length >= 3 && args[2] !== undefined && args[2] < EPSILON) {
             throw new InvalidArgument('Outer radius too small');
         }
 
@@ -153,7 +153,7 @@ export default class Arc implements ReversePixelMapperInterface {
             c1 = M_PI2; // zero arguments - center is at top
         }
 
-        if (args.length >= 2) {
+        if (args.length >= 2 && args[1] !== undefined) {
             c0 += deg2rad(args[1]);
         }
 
@@ -164,7 +164,7 @@ export default class Arc implements ReversePixelMapperInterface {
         c3 = viewport.getHeight() - 1;
         c2 = viewport.getWidth() / c1 + c3 / 2;
 
-        if (args.length >= 3) {
+        if (args.length >= 3 && args[2] !== undefined && args[3] !== undefined) {
             if (args.length >= 4) {
                 c3 = args[2] - args[3];
             } else {

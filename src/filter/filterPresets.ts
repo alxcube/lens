@@ -10,6 +10,7 @@ import InvalidArgument from "../exception/InvalidArgument";
 import {FilterName} from "../types/FilterName";
 import type {FilterPreset} from "../types/FilterPreset";
 import {FilterFunctionName} from "./FilterFunctionName";
+import {LensException} from "../exception";
 
 const filterPresets: Map<string, FilterPreset> = new Map();
 
@@ -128,7 +129,11 @@ export function createFilterByPresetName(name: string): Filter {
         throw new InvalidArgument(`No such preset: ${name}`);
     }
 
-    return createFilterUsingPreset(
-        filterPresets.get(name)
-    );
+    const preset = filterPresets.get(name);
+
+    if (preset) {
+        return createFilterUsingPreset(preset);
+    }
+
+    throw new LensException('Preset is undefined');
 }

@@ -34,7 +34,7 @@ export default class LeastSquaresSolver extends GaussJordanEliminationSolver {
      * Adds one set of terms and associate results to the
      * given matrix and vectors for solving using least-squares function fitting.
      *
-     * @param terms The pre-calculated terms (without the unknown coefficient
+     * @param terms The pre-calculated terms (without the any coefficient
      * weights) that forms the equation being added.
      * @param results The result(s) that should be generated from the given terms
      * weighted by the yet-to-be-solved coefficients.

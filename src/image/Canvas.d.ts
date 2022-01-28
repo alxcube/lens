@@ -35,7 +35,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
      * @param url Image url.
      * @returns Promise resolving new Canvas instance.
      */
-    static createFromUrl(url: any): Promise<Canvas>;
+    static createFromUrl(url: string): Promise<Canvas>;
     /**
      * Asynchronously creates Canvas instance from Blob or File.
      * @param blob Image blob/file.
@@ -88,5 +88,5 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     /**
      * Used internally to put ImageData back to canvas object before retrieving result image.
      */
-    protected sync(): Promise<ImageAdapterInterface>;
+    protected sync(): Promise<Canvas>;
 }

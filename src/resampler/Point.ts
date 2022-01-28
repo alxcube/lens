@@ -69,17 +69,17 @@ export default class Point implements ResamplerInterface {
      * @inheritDoc
      */
     public getResampledColor(x: number, y: number): Color {
-        x = x * this.scaling;
-        y = y * this.scaling;
+        x = (x + 0.5) * this.scaling;
+        y = (y + 0.5) * this.scaling;
 
         const validity = this.pixelMapper.getValidity(x, y, this.scaling);
 
         if (validity > 0) {
             let [u, v] = this.pixelMapper.reverseMap(x, y);
-            let color = this.image.getInterpolatedPixelColor(u, v);
+            let color = this.image.getInterpolatedPixelColor(u - 0.5, v - 0.5);
 
             if (validity < 1) {
-                return blendColors(color, validity, this.matteColor);
+                return blendColors(color, this.matteColor, validity);
             }
 
             return color;

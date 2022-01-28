@@ -1,9 +1,9 @@
 /**
  * {@link https://en.wikipedia.org/wiki/Machine_epsilon Machine epsilon} used in calculations.
  */
-export const EPSILON = 1.0e-12;
+export const EPSILON = Number.EPSILON === undefined ? Math.pow(2, -52) : Number.EPSILON;
 
-export const MAXIMUM_VALUE = 1.79769313486231570E+308;
+export const MAXIMUM_VALUE = Number.MAX_VALUE;
 
 /**
  * Pi/2

@@ -3,6 +3,7 @@ import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
 import type ResamplerInterface from "../resampler/ResamplerInterface";
 import Viewport from "../image/Viewport";
 import type {DistortionResult} from "../types/DistortionResult";
+import EllipticalWeightedAverage from "../resampler/EllipticalWeightedAverage";
 
 /**
  * Distortion processor class. Uses reverse pixel mapping to process distortions.
@@ -108,7 +109,7 @@ export default class DistortionProcessor {
         this.image = image;
         this.pixelMapper = pixelMapper;
         this.resampler = resampler;
-        this.bestFit = viewport === 'bestFit' || viewport === true || this.pixelMapper.forceBestFit;
+        this.bestFit = viewport === 'bestFit' || viewport === true || !!this.pixelMapper.forceBestFit;
         this.outputScaling = outputScaling;
         this.asyncTimeout = asyncTimeout;
         this.repage = repage;
@@ -137,13 +138,19 @@ export default class DistortionProcessor {
                 const endTimestamp = Date.now();
                 const duration = endTimestamp - startTimestamp;
                 const distortion = this.pixelMapper;
+                let weightLookupTable;
+
+                if (this.resampler instanceof EllipticalWeightedAverage) {
+                    weightLookupTable = this.resampler.weightLookupTable;
+                }
 
                 return {
                     image,
                     distortion,
                     startTimestamp,
                     endTimestamp,
-                    duration
+                    duration,
+                    weightLookupTable
                 }
             });
     }
@@ -192,7 +199,7 @@ export default class DistortionProcessor {
                 destinationImage.setPixelColor(
                     x,
                     y,
-                    resampler.getResampledColor(x + 0.5, y + 0.5)
+                    resampler.getResampledColor(x, y)
                 );
                 x++;
 
@@ -235,7 +242,9 @@ export default class DistortionProcessor {
 
         if (this.viewport) {
             viewport = this.viewport.clone();
-        } else if (this.bestFit && 'getBestFitViewport' in this.pixelMapper) {
+        } else if (this.bestFit && 'getBestFitViewport' in this.pixelMapper &&
+            typeof this.pixelMapper.getBestFitViewport === 'function'
+        ) {
             viewport = this.pixelMapper.getBestFitViewport(this.image.getViewport());
         } else {
             viewport = this.image.getViewport().clone();

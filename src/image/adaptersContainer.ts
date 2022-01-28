@@ -42,11 +42,15 @@ export function unbind(constructor: Function): void {
  */
 export function resolve(resource: object): ImageAdapterInterface|Promise<ImageAdapterInterface> {
     if (bindings.has(resource.constructor)) {
-        return bindings.get(resource.constructor)(resource);
+        const binding = bindings.get(resource.constructor);
+
+        if (binding) {
+            return binding(resource);
+        }
     }
 
     // Assume that resource may be subclass of constructor
-    let foundFactory: ImageAdapterFactory = null;
+    let foundFactory: ImageAdapterFactory|null = null;
     bindings.forEach((factory: ImageAdapterFactory, constructor: Function) => {
         if (resource instanceof constructor) {
             foundFactory = factory;
@@ -54,7 +58,7 @@ export function resolve(resource: object): ImageAdapterInterface|Promise<ImageAd
     });
 
     if (foundFactory !== null) {
-        return foundFactory(resource);
+        return (foundFactory as ImageAdapterFactory)(resource);
     }
 
     throw new LensException(`Couldn't find image adapter factory for given resource.`);

@@ -3,7 +3,7 @@ import type ImageAdapterInterface from "./ImageAdapterInterface";
 import {canvasToBlob, canvasToImg, makeCanvas, preloadImg} from "../util";
 import {Color} from "../types/Color";
 import {BrowserCanvas} from "../types/BrowserCanvas";
-import {InvalidMethodCall} from "../exception";
+import {InvalidMethodCall, LensException} from "../exception";
 
 /**
  * Checks for OffscreenCanvas support.
@@ -24,7 +24,7 @@ function offscreenToHtml(offscreen: OffscreenCanvas): HTMLCanvasElement {
     const html = document.createElement('canvas');
     html.width = offscreen.width;
     html.height = offscreen.height;
-    html.getContext('2d').drawImage(offscreen, 0, 0);
+    getContextOrThrow(html).drawImage(offscreen, 0, 0);
     return html;
 }
 
@@ -40,8 +40,17 @@ function htmlToOffscreen(html: HTMLCanvasElement): OffscreenCanvas {
         return html.transferControlToOffscreen();
     }
     const offscreen = new OffscreenCanvas(html.width, html.height);
-    offscreen.getContext('2d').drawImage(html, 0, 0);
+    getContextOrThrow(offscreen).drawImage(html, 0, 0);
     return offscreen;
+}
+
+function getContextOrThrow(canvas: BrowserCanvas): CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D {
+    const context = canvas.getContext('2d');
+    if (context) {
+        return context;
+    }
+
+    throw new LensException("Couldn't get canvas context 2d.");
 }
 
 /**
@@ -69,7 +78,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     constructor(canvas: BrowserCanvas) {
         super(canvas.width, canvas.height);
         this.canvas     = canvas;
-        this.imageData  = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+        this.imageData  = getContextOrThrow(canvas).getImageData(0, 0, canvas.width, canvas.height);
         this.data       = this.imageData.data;
     }
 
@@ -81,7 +90,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
      */
     public static createFromImage(image: Exclude<CanvasImageSource, SVGImageElement>): Canvas {
         const canvas = makeCanvas(image.width, image.height);
-        canvas.getContext('2d').drawImage(image, 0, 0);
+        getContextOrThrow(canvas).drawImage(image, 0, 0);
         return new Canvas(canvas);
     }
 
@@ -90,7 +99,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
      * @param url Image url.
      * @returns Promise resolving new Canvas instance.
      */
-    public static createFromUrl(url): Promise<Canvas> {
+    public static createFromUrl(url: string): Promise<Canvas> {
         return preloadImg(url)
             .then(img => this.createFromImage(img));
     }
@@ -132,9 +141,10 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
      */
     public getAverageColor(): Color {
         const canvas = makeCanvas(1, 1);
-        canvas.getContext('2d').drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, 1, 1);
+        const context = getContextOrThrow(canvas);
+        context.drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, 1, 1);
         return Array.prototype.slice.call(
-            canvas.getContext('2d').getImageData(0, 0, 1, 1).data
+            context.getImageData(0, 0, 1, 1).data
         );
     }
 
@@ -145,7 +155,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
         return this.sync()
             .then(() => {
                 const dst = makeCanvas(width, height);
-                dst.getContext('2d').drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, width, height);
+                getContextOrThrow(dst).drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, width, height);
                 return new Canvas(dst);
             });
     }
@@ -221,8 +231,8 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     /**
      * Used internally to put ImageData back to canvas object before retrieving result image.
      */
-    protected sync(): Promise<ImageAdapterInterface> {
-        this.canvas.getContext('2d').putImageData(this.imageData, 0, 0);
+    protected sync(): Promise<Canvas> {
+        getContextOrThrow(this.canvas).putImageData(this.imageData, 0, 0);
         return Promise.resolve(this);
     }
 }

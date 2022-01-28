@@ -5,7 +5,9 @@
     "sourceMap": true,
     "types": ["offscreencanvas"],
     "declaration": true,
-    "allowSyntheticDefaultImports": true
+    "allowSyntheticDefaultImports": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true
   },
   "exclude": [
     "node_modules"

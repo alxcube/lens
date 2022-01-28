@@ -5,7 +5,7 @@
  */
 import type { DistortionFactory } from "../types/DistortionFactory";
 /**
- * Checks if given distortion name is resgistered.
+ * Checks if given distortion name is registered.
  *
  * @param name Distortion name.
  */

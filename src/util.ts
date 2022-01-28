@@ -23,16 +23,16 @@ export function perceptibleReciprocal(x: number): number {
  * Blends two colors by given weights.
  *
  * @param color1 First color to blend.
- * @param weight1 First color's weight.
  * @param color2 Second color to blend.
+ * @param [weight1=0.5] First color's weight.
  * @param [weight2] Second color's weight. If not passed -- will be calculated as 1 - weight1.
  * @returns Color blending result.
  */
 export function blendColors(
     color1: Color,
-    weight1: number,
     color2: Color,
-    weight2: number = null
+    weight1: number = 0.5,
+    weight2: number|null = null
 ): Color {
     if (weight2 === null) {
         weight2 = 1 - weight1;
@@ -93,19 +93,19 @@ export function makeCanvas(width: number, height: number, forceOnscreen: boolean
  * @param [img=null] Use specified HTMLImageElement as preloader. Creates new if null.
  * @returns Promise resolving preloaded HTMLImageElement.
  */
-export function preloadImg(src: string, img: HTMLImageElement = null): Promise<HTMLImageElement> {
+export function preloadImg(src: string, img: HTMLImageElement|null = null): Promise<HTMLImageElement> {
     img = img || new Image();
 
     return new Promise((resolve, reject) => {
-        img.onload = () => {
-            img.onload = null;
-            img.onerror = null;
-            resolve(img);
+        img!.onload = () => {
+            img!.onload = null;
+            img!.onerror = null;
+            resolve(img!);
         };
 
-        img.onerror = () => reject(new Error("Couldn't load image"));
+        img!.onerror = () => reject(new Error("Couldn't load image"));
 
-        img.src = src;
+        img!.src = src;
     });
 }
 
@@ -116,12 +116,12 @@ export function preloadImg(src: string, img: HTMLImageElement = null): Promise<H
  * @param [img=null] Use given image as result.
  * @returns Preloaded image element.
  */
-export function canvasToImg(canvas: BrowserCanvas, img: HTMLImageElement = null) {
+export function canvasToImg(canvas: BrowserCanvas, img: HTMLImageElement|null = null) {
     if (canvas instanceof HTMLCanvasElement) {
         return preloadImg(canvas.toDataURL(), img);
     } else {
         const domCanvas = makeCanvas(canvas.width, canvas.height, true) as HTMLCanvasElement;
-        domCanvas.getContext('2d').drawImage(canvas, 0, 0);
+        domCanvas.getContext('2d')!.drawImage(canvas, 0, 0);
         return preloadImg(domCanvas.toDataURL(), img);
     }
 }
@@ -135,7 +135,7 @@ export function canvasToImg(canvas: BrowserCanvas, img: HTMLImageElement = null)
  */
 export function canvasToBlob(canvas: BrowserCanvas, type?: string, quality?: number): Promise<Blob> {
     if (canvas instanceof HTMLCanvasElement) {
-        return new Promise<Blob>(resolve => canvas.toBlob(resolve, type, quality));
+        return new Promise<Blob>(resolve => canvas.toBlob(resolve as BlobCallback, type, quality));
     } else {
         return canvas.convertToBlob({type, quality});
     }

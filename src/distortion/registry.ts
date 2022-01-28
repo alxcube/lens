@@ -12,6 +12,7 @@ import Arc from "./Arc";
 import type ImageAdapterInterface from "../image/ImageAdapterInterface";
 import InvalidArgument from "../exception/InvalidArgument";
 import LensException from "../exception/LensException";
+import type {PerspectiveMatrix} from "../types";
 
 const registry: Map<string, DistortionFactory> = new Map<string, DistortionFactory>();
 
@@ -32,10 +33,12 @@ registry.set(
 
 registry.set(Distortion.PERSPECTIVE, Perspective.fromControlPoints);
 
-registry.set(Distortion.PERSPECTIVE_PROJECTION, Perspective.fromForwardMatrix);
+registry.set(Distortion.PERSPECTIVE_PROJECTION, (args: number[]) => {
+    return Perspective.fromForwardMatrix(args as PerspectiveMatrix);
+});
 
 /**
- * Checks if given distortion name is resgistered.
+ * Checks if given distortion name is registered.
  *
  * @param name Distortion name.
  */
@@ -85,6 +88,7 @@ export function unregisterDistortionFactory(name: string): void {
  */
 export function getDistortionFactory(name: string): DistortionFactory {
     if (isRegisteredName(name)) {
+        // @ts-ignore Presence check is performed above.
         return registry.get(name);
     }
 

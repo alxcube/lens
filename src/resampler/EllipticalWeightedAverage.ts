@@ -409,7 +409,7 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * Cached image average color.
      */
-    private imageAverageColor: Color;
+    private imageAverageColor: Color|null;
 
     /**
      * Ellipse equation A.
@@ -485,7 +485,7 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
         filter: FilterInterface,
         matteColor: Color = [0, 0, 0, 0]
     ) {
-        if (!('getPartialDerivatives' in pixelMapper)) {
+        if (!('getPartialDerivatives' in pixelMapper) || typeof pixelMapper.getPartialDerivatives !== 'function') {
             throw new InvalidArgument('ImageAdapterInterface.getPartialDerivatives() method must be implemented in ' +
                 'order to use Elliptical Weighted Average re-sampling.');
         }
@@ -532,8 +532,8 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
      * @inheritDoc
      */
     public getResampledColor(x: number, y: number): Color {
-        x = x * this.scaling;
-        y = y * this.scaling;
+        x = (x + 0.5) * this.scaling;
+        y = (y + 0.5) * this.scaling;
 
         const validity = this.pixelMapper.getValidity(x, y, this.scaling);
 
@@ -541,15 +541,17 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
             const [u, v] = this.pixelMapper.reverseMap(x, y);
 
             if (this.pixelMapper.hasConstantPartialDerivatives) {
+                // @ts-ignore Method presence check was performed in constructor.
                 this.setupEllipseOnce(...this.pixelMapper.getPartialDerivatives(x, y));
             } else {
+                // @ts-ignore
                 this.setupEllipse(...this.pixelMapper.getPartialDerivatives(x, y));
             }
 
-            const color = this.getWeightedAverage(u, v);
+            const color = this.getWeightedAverage(u - 0.5, v - 0.5);
 
             if (validity < 1) {
-                return blendColors(color, validity, this.matteColor);
+                return blendColors(color, this.matteColor, validity);
             }
 
             return color;

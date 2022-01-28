@@ -24,4 +24,8 @@ export declare type DistortionResult = {
      * Distortion process duration in milliseconds.
      */
     duration: number;
+    /**
+     * Weight lookup table (for Elliptical Weighted Average resampler)
+     */
+    weightLookupTable?: number[];
 };

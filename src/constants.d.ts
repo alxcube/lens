@@ -1,8 +1,8 @@
 /**
  * {@link https://en.wikipedia.org/wiki/Machine_epsilon Machine epsilon} used in calculations.
  */
-export declare const EPSILON = 1e-12;
-export declare const MAXIMUM_VALUE = 1.7976931348623157e+308;
+export declare const EPSILON: number;
+export declare const MAXIMUM_VALUE: number;
 /**
  * Pi/2
  */

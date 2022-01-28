@@ -12,12 +12,12 @@ export declare function perceptibleReciprocal(x: number): number;
  * Blends two colors by given weights.
  *
  * @param color1 First color to blend.
- * @param weight1 First color's weight.
  * @param color2 Second color to blend.
+ * @param [weight1=0.5] First color's weight.
  * @param [weight2] Second color's weight. If not passed -- will be calculated as 1 - weight1.
  * @returns Color blending result.
  */
-export declare function blendColors(color1: Color, weight1: number, color2: Color, weight2?: number): Color;
+export declare function blendColors(color1: Color, color2: Color, weight1?: number, weight2?: number | null): Color;
 /**
  * Converts radians to degrees.
  *
@@ -48,7 +48,7 @@ export declare function makeCanvas(width: number, height: number, forceOnscreen?
  * @param [img=null] Use specified HTMLImageElement as preloader. Creates new if null.
  * @returns Promise resolving preloaded HTMLImageElement.
  */
-export declare function preloadImg(src: string, img?: HTMLImageElement): Promise<HTMLImageElement>;
+export declare function preloadImg(src: string, img?: HTMLImageElement | null): Promise<HTMLImageElement>;
 /**
  * Converts canvas image to HTMLImageElement.
  *
@@ -56,7 +56,7 @@ export declare function preloadImg(src: string, img?: HTMLImageElement): Promise
  * @param [img=null] Use given image as result.
  * @returns Preloaded image element.
  */
-export declare function canvasToImg(canvas: BrowserCanvas, img?: HTMLImageElement): Promise<HTMLImageElement>;
+export declare function canvasToImg(canvas: BrowserCanvas, img?: HTMLImageElement | null): Promise<HTMLImageElement>;
 /**
  * Converts canvas contents to image blob.
  *

@@ -32,7 +32,7 @@ export default class Filter implements FilterInterface {
         support: number,
         scale: number,
         blur: number = 1,
-        windowSupport: number = null
+        windowSupport: number|null = null
     ) {
         this.filterFunction    = filterFunction;
         this.windowingFunction = windowingFunction;
