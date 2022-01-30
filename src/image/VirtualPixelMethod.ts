@@ -69,7 +69,7 @@ enum VirtualPixelMethod {
      */
     VERTICAL_TILE_EDGE = 15
 
-    // TODO: implement and add Checker tile an dither methods
+    // TODO: implement and add Checker tile and dither methods
 }
 
 export default VirtualPixelMethod;

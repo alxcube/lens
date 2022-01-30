@@ -4,6 +4,7 @@ import {perceptibleReciprocal} from "../util";
 import Viewport from "../image/Viewport";
 import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
 import type {AffineMatrix} from "../types/AffineMatrix";
+import InvalidArgument from "../exception/InvalidArgument";
 
 /**
  * Project coordinates using projection matrix.
@@ -32,6 +33,10 @@ export function invertAffineMatrix(matrix: AffineMatrix): AffineMatrix {
     /* From "Digital Image Warping" by George Wolberg, page 50 */
 
     const determinant = perceptibleReciprocal(matrix[0] * matrix[4] - matrix[1] * matrix[3]);
+
+    if (!determinant) {
+        throw new InvalidArgument("Given matrix can't be inverted");
+    }
 
     return [
         determinant * matrix[4],
@@ -147,8 +152,6 @@ export default class Affine implements ReversePixelMapperInterface {
      * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00609 Generating inverted affine distortion matrix from forward affine matrix at ImageMagick source}
      */
     public static fromForwardMatrix(matrix: AffineMatrix): Affine {
-        // TODO: trap test for sx*sy-rx*ry == 0 (determinant = 0, no inverse)
-
         return new Affine(
             invertAffineMatrix(matrix)
         );

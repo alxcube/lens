@@ -5,6 +5,7 @@ import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
 import Affine from "./Affine";
 import type Viewport from "../image/Viewport";
 import {PerspectiveMatrix} from "../types/PerspectiveMatrix";
+import InvalidArgument from '../exception/InvalidArgument';
 
 /**
  * Creates inverted perspective matrix from perspective matrix.
@@ -16,6 +17,10 @@ import {PerspectiveMatrix} from "../types/PerspectiveMatrix";
  */
 export function invertPerspectiveMatrix(matrix: PerspectiveMatrix): PerspectiveMatrix {
     const determinant = perceptibleReciprocal(matrix[0] * matrix[4] - matrix[3] * matrix[1]);
+
+    if (!determinant) {
+        throw new InvalidArgument("Given matrix can't be inverted");
+    }
 
     return [
         determinant * (matrix[4] - matrix[7] * matrix[5]),
@@ -157,7 +162,6 @@ export default class Perspective implements ReversePixelMapperInterface {
      * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00853 Generating inverted perspective distortion matrix from forward perspective matrix at ImageMagick docs}
      */
     public static fromForwardMatrix(matrix: PerspectiveMatrix): Perspective {
-        // TODO: trap test  c0*c4-c3*c1 == 0  (determinant = 0, no inverse)
         const inverse = invertPerspectiveMatrix(matrix);
 
         /*
