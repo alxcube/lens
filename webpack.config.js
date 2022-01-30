@@ -39,20 +39,20 @@ module.exports  = env => {
                     use: [
                         {
                             loader: 'babel-loader',
-                            options: {
-                                presets: [
-                                    [
-                                        '@babel/env',
-                                        {
-                                            debug: false,
-                                            targets: {
-                                                'ie': '9'
-                                            },
-                                            useBuiltIns: false
-                                        }
-                                    ]
-                                ]
-                            }
+                            // options: {
+                            //     presets: [
+                            //         [
+                            //             '@babel/env',
+                            //             {
+                            //                 debug: false,
+                            //                 targets: {
+                            //                     'ie': '9'
+                            //                 },
+                            //                 useBuiltIns: false
+                            //             }
+                            //         ]
+                            //     ]
+                            // }
                         }
                     ]
                 }

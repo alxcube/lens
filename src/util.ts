@@ -48,16 +48,6 @@ export function blendColors(
 }
 
 /**
- * Converts radians to degrees.
- *
- * @param radians Angle in radians.
- * @returns Angle in degrees.
- */
-export function rad2deg(radians: number): number {
-    return 180 * radians / Math.PI;
-}
-
-/**
  * Converts degrees to radians.
  *
  * @param degrees Angle in degrees.
@@ -116,7 +106,7 @@ export function preloadImg(src: string, img: HTMLImageElement|null = null): Prom
  * @param [img=null] Use given image as result.
  * @returns Preloaded image element.
  */
-export function canvasToImg(canvas: BrowserCanvas, img: HTMLImageElement|null = null) {
+export function canvasToImg(canvas: BrowserCanvas, img: HTMLImageElement|null = null): Promise<HTMLImageElement> {
     if (canvas instanceof HTMLCanvasElement) {
         return preloadImg(canvas.toDataURL(), img);
     } else {
