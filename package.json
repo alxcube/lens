@@ -11,7 +11,7 @@
     "build:types": "tsc --emitDeclarationOnly",
     "build:js": "webpack --config=webpack.config.js --progress --env production && webpack --config=webpack.config.js --progress --env minify --env production",
     "watch": "webpack --config=webpack.config.js --progress --env development --watch",
-    "test": "jasmine-browser-runner runSpecs"
+    "test": "karma start"
   },
   "keywords": [
     "image distortion",
