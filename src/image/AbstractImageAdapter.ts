@@ -124,7 +124,7 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
      * @param height New height.
      * @returns New resized instance.
      */
-    public abstract resize(width: number, height: number): Promise<AbstractImageAdapter>;
+    protected abstract resize(width: number, height: number): Promise<AbstractImageAdapter>;
 
     /**
      * @inheritDoc

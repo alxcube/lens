@@ -94,10 +94,8 @@ describe('Viewport', () => {
             viewport.x2 = 2;
             viewport.y2 = 2;
             viewport.scale(2);
-            expect(viewport.x1).toBe(1);
-            expect(viewport.y1).toBe(3);
-            expect(viewport.x2).toBe(4);
-            expect(viewport.y2).toBe(4);
+            expect(viewport.getWidth()).toBe(5);
+            expect(viewport.getHeight()).toBe(3);
         });
     });
 

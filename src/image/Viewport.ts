@@ -114,11 +114,10 @@ export default class Viewport {
      * @param scale Scale value.
      */
     scale(scale: number): this {
-        // TODO: make sure we need to scale origin or just x2, y2
-        this.x1 = Math.round(this.x1 * scale);
-        this.y1 = Math.round(this.y1 * scale);
-        this.x2 = Math.round(this.x2 * scale);
-        this.y2 = Math.round(this.y2 * scale);
+        const width = this.getWidth() * scale;
+        const height = this.getHeight() * scale;
+        this.x2 = this.x1 + width - 1;
+        this.y2 = this.y1 + height - 1;
         return this;
     }
 
