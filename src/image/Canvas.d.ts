@@ -29,7 +29,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
      * @param image Any CanvasImageSource.
      * @returns Canvas instance.
      */
-    static createFromImage(image: Exclude<CanvasImageSource, SVGImageElement>): Canvas;
+    static createFromImage(image: Exclude<CanvasImageSource, SVGImageElement> | OffscreenCanvas): Canvas;
     /**
      * Asynchronously creates Canvas instance from image url.
      * @param url Image url.
@@ -57,7 +57,7 @@ export default class Canvas extends AbstractImageAdapter implements ImageAdapter
     /**
      * @inheritDoc
      */
-    resize(width: number, height: number): Promise<Canvas>;
+    protected resize(width: number, height: number): Promise<Canvas>;
     /**
      * @inheritDoc
      */

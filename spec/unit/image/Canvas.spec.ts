@@ -214,9 +214,18 @@ describe('Canvas image adapter class', () => {
         });
 
         describe('Canvas.getInterpolatedPixelColor()', () => {
-            it ('Should return color', () => {
-                // expect color checker pattern drawn in beforeEach() with average interpolation
-                expect(instance.getInterpolatedPixelColor(5, 5)).toEqual([255, 255, 255, 255]);
+            it ('Should return interpolated color', () => {
+                instance.setInterpolationMethod(InterpolationMethod.AVERAGE_16);
+                // expect interpolated color from center checker pattern drawn in beforeEach() with average 16 interpolation
+                expect(instance.getInterpolatedPixelColor(5, 5)).toEqual([159, 159, 159, 255]);
+            });
+
+            it ('Should accept different interpolation method as third argument', () => {
+                // expect interpolated color from center checker pattern drawn in beforeEach() with different interpolation methods
+                expect(instance.getInterpolatedPixelColor(5, 5, InterpolationMethod.AVERAGE))
+                    .toEqual([255, 255, 255, 255]);
+                expect(instance.getInterpolatedPixelColor(5, 5, InterpolationMethod.AVERAGE_9))
+                    .toEqual([142, 142, 142, 255]);
             });
         });
 

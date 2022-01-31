@@ -394,9 +394,9 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
         const endY = startY + count;
         let color = [0, 0, 0, 0];
 
-        for (let Y = startY; Y < endY; Y++) {
-            for (let X = startX; X < endX; X++) {
-                this.getPixelColor(x, y).forEach((channel, i) => color[i] += channel);
+        for (let u = startY; u < endY; u++) {
+            for (let v = startX; v < endX; v++) {
+                this.getPixelColor(u, v).forEach((channel, i) => color[i] += channel);
             }
         }
 

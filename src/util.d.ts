@@ -19,13 +19,6 @@ export declare function perceptibleReciprocal(x: number): number;
  */
 export declare function blendColors(color1: Color, color2: Color, weight1?: number, weight2?: number | null): Color;
 /**
- * Converts radians to degrees.
- *
- * @param radians Angle in radians.
- * @returns Angle in degrees.
- */
-export declare function rad2deg(radians: number): number;
-/**
  * Converts degrees to radians.
  *
  * @param degrees Angle in degrees.
