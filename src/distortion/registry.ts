@@ -14,15 +14,21 @@ import InvalidArgument from "../exception/InvalidArgument";
 import LensException from "../exception/LensException";
 import type {PerspectiveMatrix} from "../types";
 
+/**
+ * Distortion factories storage.
+ * @internal
+ */
 const registry: Map<string, DistortionFactory> = new Map<string, DistortionFactory>();
 
+// Register factories for inbuilt distortions
 registry.set(
     Distortion.ARC,
     (args: number[], image: ImageAdapterInterface) => Arc.fromArguments(image.getViewport(), args as [number])
 );
-
-registry.set(Distortion.AFFINE, Affine.fromControlPoints);
-
+registry.set(
+    Distortion.AFFINE,
+    Affine.fromControlPoints
+);
 registry.set(
     Distortion.AFFINE_PROJECTION,
     ([sx, ry, rx, sy, tx, ty]: [number, number, number, number, number, number]) => {
@@ -30,12 +36,14 @@ registry.set(
         return Affine.fromForwardMatrix([sx, rx, tx, ry, sy, ty]);
     }
 );
-
-registry.set(Distortion.PERSPECTIVE, Perspective.fromControlPoints);
-
-registry.set(Distortion.PERSPECTIVE_PROJECTION, (args: number[]) => {
-    return Perspective.fromForwardMatrix(args as PerspectiveMatrix);
-});
+registry.set(
+    Distortion.PERSPECTIVE,
+    Perspective.fromControlPoints
+);
+registry.set(
+    Distortion.PERSPECTIVE_PROJECTION,
+    (args: number[]) => Perspective.fromForwardMatrix(args as PerspectiveMatrix)
+);
 
 /**
  * Checks if given distortion name is registered.
