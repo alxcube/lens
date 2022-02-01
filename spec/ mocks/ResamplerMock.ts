@@ -1,6 +1,6 @@
 import {Color, ResamplerInterface} from "../../src";
 
-export default class FakeResampler implements ResamplerInterface {
+export default class ResamplerMock implements ResamplerInterface {
     private scaling: number;
 
     constructor() {
@@ -8,8 +8,15 @@ export default class FakeResampler implements ResamplerInterface {
     }
 
     static create() {
-        const instance = new FakeResampler();
-        spyOnAllFunctions(instance);
+        const instance = new ResamplerMock();
+        [
+            'getResampledColor',
+            'getScaling',
+            'setScaling'
+        ].forEach(method => {
+            // @ts-ignore
+            instance[method] = jasmine.createSpy(method, instance[method].bind(instance)).and.callThrough();
+        });
         return instance;
     }
 

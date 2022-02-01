@@ -1,13 +1,13 @@
 import {DistortionProcessor} from "../../../src";
-import FakeImageAdapter from "../../ mocks/FakeImageAdapter";
-import FakeReversePixelMapper from "../../ mocks/FakeReversePixelMapper";
-import FakeResampler from "../../ mocks/FakeResampler";
+import ImageAdapterMock from "../../ mocks/ImageAdapterMock";
+import ReversePixelMapperMock from "../../ mocks/ReversePixelMapperMock";
+import ResamplerMock from "../../ mocks/ResamplerMock";
 
 function createDistortionProcessor(): DistortionProcessor {
     const processor = new DistortionProcessor(
-        FakeImageAdapter.create(100, 50),
-        FakeReversePixelMapper.create(),
-        FakeResampler.create(),
+        ImageAdapterMock.create(100, 50),
+        ReversePixelMapperMock.create(),
+        ResamplerMock.create(),
         true
     );
 
@@ -25,8 +25,8 @@ describe('DistortionProcessor class', () => {
         it ('Should return Promise<DistortionResult>', () => {
             return processor.process().then(result => {
                 expect(typeof result).toBe('object');
-                expect(result.image).toBeInstanceOf(FakeImageAdapter);
-                expect(result.distortion).toBeInstanceOf(FakeReversePixelMapper);
+                expect(result.image).toBeInstanceOf(ImageAdapterMock);
+                expect(result.distortion).toBeInstanceOf(ReversePixelMapperMock);
                 expect(typeof result.startTimestamp).toBe('number');
                 expect(typeof result.endTimestamp).toBe('number');
                 expect(result.endTimestamp).toBeGreaterThanOrEqual(result.startTimestamp);

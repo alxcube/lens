@@ -1,6 +1,6 @@
 import {Color, ImageAdapterInterface, InterpolationMethod, Viewport, VirtualPixelMethod} from "../../src";
 
-export default class FakeImageAdapter implements ImageAdapterInterface {
+export default class ImageAdapterMock implements ImageAdapterInterface {
     readonly width: number;
     readonly height: number;
     private viewport: Viewport;
@@ -17,9 +17,29 @@ export default class FakeImageAdapter implements ImageAdapterInterface {
         this.interpolationMethod = InterpolationMethod.AVERAGE;
     }
 
-    static create(width: number, height: number): FakeImageAdapter {
-        const instance = new FakeImageAdapter(width, height);
-        spyOnAllFunctions(instance);
+    static create(width: number, height: number): ImageAdapterMock {
+        const instance = new ImageAdapterMock(width, height);
+        [
+            'getViewport',
+            'setViewport',
+            'getBackgroundColor',
+            'setBackgroundColor',
+            'getVirtualPixelMethod',
+            'setVirtualPixelMethod',
+            'getInterpolationMethod',
+            'setInterpolationMethod',
+            'getQuantumRange',
+            'getPixelColor',
+            'setPixelColor',
+            'getAverageColor',
+            'getBlank',
+            'getInterpolatedPixelColor',
+            'scale',
+            'getResource'
+        ].forEach(method => {
+            // @ts-ignore
+            instance[method] = jasmine.createSpy(method, instance[method].bind(instance)).and.callThrough();
+        });
         return instance;
     }
 
@@ -75,8 +95,8 @@ export default class FakeImageAdapter implements ImageAdapterInterface {
         return [0, 0, 0, 0];
     }
 
-    getBlank(viewport: Viewport): Promise<FakeImageAdapter> {
-        const newInstance = FakeImageAdapter.create(viewport.getWidth(), viewport.getHeight());
+    getBlank(viewport: Viewport): Promise<ImageAdapterMock> {
+        const newInstance = ImageAdapterMock.create(viewport.getWidth(), viewport.getHeight());
         newInstance.setViewport(viewport);
         return Promise.resolve(newInstance);
     }
@@ -85,7 +105,7 @@ export default class FakeImageAdapter implements ImageAdapterInterface {
         return [0, 0, 0, 0];
     }
 
-    scale(scale: number): Promise<FakeImageAdapter> {
+    scale(scale: number): Promise<ImageAdapterMock> {
         const vp = this.viewport.clone();
         vp.scale(scale);
         return this.getBlank(vp);

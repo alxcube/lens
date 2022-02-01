@@ -1,5 +1,6 @@
 import * as utils from '../../src/util';
 import {EPSILON} from "../../src";
+import expectToBeColor from "../heplers/expectToBeColor";
 
 describe('Utility functions', () => {
     describe('perceptibleReciprocal()', () => {
@@ -18,11 +19,7 @@ describe('Utility functions', () => {
     describe('blendColors()', () => {
         it ('Should return color', () => {
             const color = utils.blendColors([0, 0, 0, 0], [255, 255, 255, 255]);
-            expect(Array.isArray(color)).toBe(true);
-            expect(color.length).toBe(4);
-            color.forEach((channel) => {
-                expect(typeof channel).toBe('number');
-            });
+            expectToBeColor(color);
         });
 
         it ('Should return average color when weight arguments are omitted', () => {
