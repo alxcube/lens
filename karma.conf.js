@@ -15,7 +15,6 @@ module.exports = function (config) {
 
         // list of files / patterns to load in the browser
         files: [
-            //'src/**/*.ts',
             'spec/**/*.spec.ts',
             {pattern: 'spec/fixtures/*.png', watched: false, included: false, served: true, nocache: false}
         ],
@@ -23,7 +22,6 @@ module.exports = function (config) {
 
         // list of files / patterns to exclude
         exclude: [
-            //'src/**/*.d.ts',
             'spec/**/*.spec.d.ts'
         ],
 
@@ -32,7 +30,6 @@ module.exports = function (config) {
         // available preprocessors: https://www.npmjs.com/search?q=keywords:karma-preprocessor
         preprocessors: {
             'spec/**/*.spec.ts': ['webpack'],
-            //'src/**/*.ts': ['webpack']
         },
 
 
@@ -129,5 +126,5 @@ module.exports = function (config) {
                 ]
             },
         }
-    })
-}
+    });
+};

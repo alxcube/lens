@@ -1,32 +1,22 @@
 import * as utils from '../../src/util';
 import {EPSILON} from "../../src";
 
-function shouldBeFunction(item: any) {
-    it ('should be function', () => {
-        expect(typeof item).toBe('function');
-    });
-}
-
 describe('Utility functions', () => {
-    describe('perceptibleReciprocal', () => {
-        shouldBeFunction(utils.perceptibleReciprocal);
-
-        it ('should return 1/x when x >= EPSILON', () => {
+    describe('perceptibleReciprocal()', () => {
+        it ('Should return 1/x when x >= EPSILON', () => {
             expect(utils.perceptibleReciprocal(2)).toBe(0.5);
             expect(utils.perceptibleReciprocal(-2)).toBe(-0.5);
             expect(utils.perceptibleReciprocal(EPSILON)).toBe(1 / EPSILON);
         });
 
-        it ('should return (-)1/EPSILON when x < EPSILON', () => {
+        it ('Should return (-)1/EPSILON when x < EPSILON', () => {
             expect(utils.perceptibleReciprocal(0.0000000000000002220446049250313080847263336181640625 - 0.0000000000000000000000000000001))
                 .toBe(1 / EPSILON);
         });
     });
 
-    describe('blendColors', () => {
-        shouldBeFunction(utils.blendColors);
-
-        it ('should return color', () => {
+    describe('blendColors()', () => {
+        it ('Should return color', () => {
             const color = utils.blendColors([0, 0, 0, 0], [255, 255, 255, 255]);
             expect(Array.isArray(color)).toBe(true);
             expect(color.length).toBe(4);
@@ -35,7 +25,7 @@ describe('Utility functions', () => {
             });
         });
 
-        it ('should return average color when weight arguments are omitted', () => {
+        it ('Should return average color when weight arguments are omitted', () => {
             const color = utils.blendColors([0, 0, 0, 255], [255, 255, 255, 255]);
             for (let i = 0; i < 3; i++) {
                 expect(color[i]).toBe(128);
@@ -43,14 +33,14 @@ describe('Utility functions', () => {
             expect(color[3]).toBe(255);
         });
 
-        it ('should assign weight2 = 1 - weight1 when weight2 is omitted', () => {
+        it ('Should assign weight2 = 1 - weight1 when weight2 is omitted', () => {
             const color = utils.blendColors([0, 0, 0, 0], [100, 100, 100, 100], 0.1);
             color.forEach(channel => {
                 expect(channel).toBe(90);
             });
         });
 
-        it ('should respect color weights when all arguments are passed', () => {
+        it ('Should respect color weights when all arguments are passed', () => {
             const color = utils.blendColors([100, 100, 100, 100], [100, 100, 100, 100], 0.2, 0.4);
             color.forEach(channel => {
                 expect(channel).toBe(60);
@@ -58,10 +48,8 @@ describe('Utility functions', () => {
         });
     });
 
-    describe('deg2rad', () => {
-        shouldBeFunction(utils.deg2rad);
-
-        it ('should convert degrees to radians', () => {
+    describe('deg2rad()', () => {
+        it ('Should convert degrees to radians', () => {
             const PI = Math.PI;
             [
                 [0, 0],
@@ -83,28 +71,24 @@ describe('Utility functions', () => {
         });
     });
 
-    describe('makeCanvas', () => {
-        shouldBeFunction(utils.makeCanvas);
-
-        it ('should return canvas with provided dimensions', () => {
+    describe('makeCanvas()', () => {
+        it ('Should return canvas with provided dimensions', () => {
             const canvas = utils.makeCanvas(100, 50);
             expect(canvas.width).toBe(100);
             expect(canvas.height).toBe(50);
         });
 
-        it ('should return offscreen canvas by default', () => {
+        it ('Should return offscreen canvas by default', () => {
             expect(utils.makeCanvas(100, 50)).toBeInstanceOf(OffscreenCanvas);
         });
 
-        it ('should return html5 canvas element when forceOnscreen is set to true', () => {
+        it ('Should return html5 canvas element when forceOnscreen is set to true', () => {
             expect(utils.makeCanvas(100, 50, true)).toBeInstanceOf(HTMLCanvasElement);
         });
     });
 
-    describe('preloadImg', () => {
-        shouldBeFunction(utils.preloadImg);
-
-        it ('should return promise resolving preloaded html image element', () => {
+    describe('preloadImg()', () => {
+        it ('Should return promise resolving preloaded html image element', () => {
             return utils.preloadImg('base/spec/fixtures/rose.png')
                 .then(img => {
                     expect(img).toBeInstanceOf(HTMLImageElement);
@@ -113,7 +97,7 @@ describe('Utility functions', () => {
                 });
         });
 
-        it ('should preload image into provided img element', () => {
+        it ('Should preload image into provided img element', () => {
             const img = new Image();
             return utils.preloadImg('base/spec/fixtures/rose.png', img)
                 .then(preloaded => {
@@ -121,7 +105,7 @@ describe('Utility functions', () => {
                 });
         });
 
-        it ('should clear onload and onerror listeners after preloading', () => {
+        it ('Should clear onload and onerror listeners after preloading', () => {
             return utils.preloadImg('base/spec/fixtures/rose.png')
                 .then(preloaded => {
                     expect(preloaded.onload).toBe(null);
@@ -129,15 +113,13 @@ describe('Utility functions', () => {
                 });
         });
 
-        it ('should reject promise when image can\'t be loaded', () => {
+        it ('Should reject promise when image can\'t be loaded', () => {
             return expectAsync(utils.preloadImg('unavailable')).toBeRejectedWithError("Couldn't load image");
         });
     });
 
-    describe('canvasToImg', () => {
-        shouldBeFunction(utils.canvasToImg);
-
-        it ('should convert html5 canvas element to html image element', () => {
+    describe('canvasToImg()', () => {
+        it ('Should return promise of HTMLImageElement from given HTMLCanvasElement', () => {
             const canvas = document.createElement('canvas');
             canvas.width = 100;
             canvas.height = 50;
@@ -148,7 +130,7 @@ describe('Utility functions', () => {
             });
         });
 
-        it ('should convert offscreen canvas to html image element', () => {
+        it ('Should return promise of HTMLImageElement from given OffscreenCanvas', () => {
             const canvas = new OffscreenCanvas(100, 50);
             return utils.canvasToImg(canvas).then(img => {
                 expect(img).toBeInstanceOf(HTMLImageElement);
@@ -157,7 +139,7 @@ describe('Utility functions', () => {
             });
         });
 
-        it ('should load image from canvas into provided img element', () => {
+        it ('Should load image from canvas into provided HTMLImageElement', () => {
             const canvas = new OffscreenCanvas(100, 50);
             const preloader = new Image();
             return utils.canvasToImg(canvas, preloader).then(img => {
@@ -168,10 +150,8 @@ describe('Utility functions', () => {
         });
     });
 
-    describe('canvasToBlob', () => {
-        shouldBeFunction(utils.canvasToBlob);
-
-        it ('should convert html5 canvas element to blob', () => {
+    describe('canvasToBlob()', () => {
+        it ('Should return promise of Blob from given HTMLCanvasElement', () => {
             const canvas = document.createElement('canvas');
             canvas.width = 1;
             canvas.height = 1;
@@ -181,7 +161,7 @@ describe('Utility functions', () => {
             });
         });
 
-        it ('should convert offscreen canvas to blob', () => {
+        it ('Should return promise of Blob from given OffscreenCanvas', () => {
             const canvas = new OffscreenCanvas(1, 1);
             canvas.getContext('2d');
             return utils.canvasToBlob(canvas, 'image/jpeg').then(blob => {

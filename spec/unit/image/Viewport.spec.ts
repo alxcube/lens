@@ -1,6 +1,6 @@
-import {Viewport} from "../../src";
+import {Viewport} from "../../../src/index";
 
-describe('Viewport', () => {
+describe('Viewport class', () => {
     let viewport: Viewport;
 
     beforeEach(() => {
@@ -9,31 +9,31 @@ describe('Viewport', () => {
 
     ['x1', 'y1', 'x2', 'y2'].forEach(prop => {
         describe(`Viewport.${prop}`, () => {
-            it ('should be number', () => {
+            it ('Should be number', () => {
                 // @ts-ignore
                 expect(typeof viewport[prop]).toBe('number');
             });
         });
     });
 
-    describe('Viewport.getWidth', () => {
-        it ('should return viewport width', () => {
+    describe('Viewport.getWidth()', () => {
+        it ('Should return viewport width', () => {
             viewport.x1 = 50.5;
             viewport.x2 = 69;
             expect(viewport.getWidth()).toBe(19.5);
         });
     });
 
-    describe('Viewport.getHeight', () => {
-        it ('should return viewport height', () => {
+    describe('Viewport.getHeight()', () => {
+        it ('Should return viewport height', () => {
             viewport.y1 = -350;
             viewport.y2 = -320.5;
             expect(viewport.getHeight()).toBe(30.5);
         });
     });
 
-    describe('Viewport.getArea', () => {
-        it ('should return viewport area', () => {
+    describe('Viewport.getArea()', () => {
+        it ('Should return viewport area', () => {
             viewport.x1 = 0;
             viewport.x2 = 99;
             viewport.y1 = 0;
@@ -42,8 +42,8 @@ describe('Viewport', () => {
         });
     });
 
-    describe('Viewport.expand', () => {
-        it ('should expand viewport to contain given point', () => {
+    describe('Viewport.expand()', () => {
+        it ('Should expand viewport to contain given point', () => {
             viewport.x1 = 0;
             viewport.y1 = 0;
             viewport.x2 = 1;
@@ -57,8 +57,8 @@ describe('Viewport', () => {
         });
     });
 
-    describe('Viewport.clone', () => {
-        it ('should return new instance of viewport with identical bounds', () => {
+    describe('Viewport.clone()', () => {
+        it ('Should return new instance of viewport with identical bounds', () => {
             viewport.x1 = 900;
             viewport.y1 = -340;
             viewport.x2 = 980;
@@ -73,8 +73,8 @@ describe('Viewport', () => {
         });
     });
 
-    describe('Viewport.fixBounds', () => {
-        it ('should round viewport bounds to integer values', () => {
+    describe('Viewport.fixBounds()', () => {
+        it ('Should round viewport bounds to integer values', () => {
             viewport.x1 = 0.75;
             viewport.y1 = 0.25;
             viewport.x2 = 1.75;
@@ -87,8 +87,8 @@ describe('Viewport', () => {
         });
     });
 
-    describe('Viewport.scale', () => {
-        it ('should scale viewport bounds to given scale', () => {
+    describe('Viewport.scale()', () => {
+        it ('Should scale viewport bounds to given scale', () => {
             viewport.x1 = 0.5;
             viewport.y1 = 1.5;
             viewport.x2 = 2;
@@ -99,8 +99,8 @@ describe('Viewport', () => {
         });
     });
 
-    describe('Viewport.reset', () => {
-        it ('should reset viewport origin, keeping dimensions', () => {
+    describe('Viewport.reset()', () => {
+        it ('Should reset viewport origin, keeping dimensions', () => {
             viewport.x1 = 100;
             viewport.y1 = 100;
             viewport.x2 = 199;
@@ -115,8 +115,8 @@ describe('Viewport', () => {
         });
     });
 
-    describe('Viewport.offset', () => {
-        it ('should add given offset to viewport bounds', () => {
+    describe('Viewport.offset()', () => {
+        it ('Should add given offset to viewport bounds', () => {
             viewport.x1 = 0;
             viewport.y1 = 0;
             viewport.x2 = 100;

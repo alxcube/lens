@@ -14,15 +14,15 @@ function createDistortionProcessor(): DistortionProcessor {
     return processor;
 }
 
-describe('DistortionProcessor', () => {
-    describe('DistortionProcessor.process', () => {
+describe('DistortionProcessor class', () => {
+    describe('DistortionProcessor.process()', () => {
         let processor: DistortionProcessor;
 
         beforeEach(() => {
             processor = createDistortionProcessor();
         });
 
-        it ('should return Promise<DistortionResult>', () => {
+        it ('Should return Promise<DistortionResult>', () => {
             return processor.process().then(result => {
                 expect(typeof result).toBe('object');
                 expect(result.image).toBeInstanceOf(FakeImageAdapter);

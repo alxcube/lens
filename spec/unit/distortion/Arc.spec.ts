@@ -1,15 +1,15 @@
 import {Arc, Viewport} from "../../../src";
 
-describe('Arc', () => {
+describe('Arc reverse pixel mapper class', () => {
     describe('Static methods', () => {
-        describe('Arc.fromArguments', () => {
+        describe('Arc.fromArguments()', () => {
             let viewport: Viewport;
 
             beforeEach(() => {
                 viewport = new Viewport(0, 0, 99, 99);
             });
 
-            it ('should accept 1-4 arguments and create Arc instance', () => {
+            it ('Should accept 1-4 arguments and create Arc instance', () => {
                 [90, 180, 200, 10].reduce((args: number[], argument) => {
                     args.push(argument);
                     // @ts-ignore
@@ -27,40 +27,28 @@ describe('Arc', () => {
         });
 
         describe('Arc.hasConstantPartialDerivatives', () => {
-            it ('should be boolean', () => {
-                expect(typeof arc.hasConstantPartialDerivatives).toBe('boolean');
-            });
-
-            it ('should be false', () => {
+            it ('Should be false', () => {
                 expect(arc.hasConstantPartialDerivatives).toBe(false);
             });
         });
 
         describe('Arc.forceBestFit', () => {
-            it ('should be boolean', () => {
-                expect(typeof arc.forceBestFit).toBe('boolean');
-            });
-
-            it ('should be true', () => {
+            it ('Should be true', () => {
                 expect(arc.forceBestFit).toBeTrue();
             });
         });
 
         ['c0', 'c1', 'c2', 'c3', 'c4'].forEach(prop => {
             describe(`Arc.${prop}`, () => {
-                it ('should be number', () => {
+                it ('Should be number', () => {
                     // @ts-ignore
                     expect(typeof arc[prop]).toBe('number');
                 });
             });
         });
 
-        describe('Arc.reverseMap', () => {
-            it ('should be function', () => {
-                expect(typeof arc.reverseMap).toBe('function');
-            });
-
-            it ('should return array representing point coordinates', () => {
+        describe('Arc.reverseMap()', () => {
+            it ('Should return array representing point coordinates', () => {
                 const point = arc.reverseMap(0, 0);
                 expect(Array.isArray(point)).toBe(true);
                 expect(point.length).toBe(2);
@@ -69,11 +57,7 @@ describe('Arc', () => {
             });
         });
 
-        describe('Arc.getValidity', () => {
-            it ('should be function',  () => {
-                expect(typeof arc.getValidity).toBe('function');
-            });
-
+        describe('Arc.getValidity()', () => {
             it ('should always return 1', () => {
                 expect(arc.getValidity(0, 0)).toBe(1);
                 expect(arc.getValidity(100, 100)).toBe(1);
@@ -81,12 +65,8 @@ describe('Arc', () => {
             });
         });
 
-        describe('Arc.getPartialDerivatives', () => {
-            it ('should be function',  () => {
-                expect(typeof arc.getPartialDerivatives).toBe('function');
-            });
-
-            it ('should return array of 4 numbers', () => {
+        describe('Arc.getPartialDerivatives()', () => {
+            it ('Should return array of 4 numbers', () => {
                 [
                     [0, 0],
                     [-1, -1],
@@ -103,12 +83,8 @@ describe('Arc', () => {
             });
         });
 
-        describe('Perspective.getBestFitViewport', () => {
-            it ('should be function',  () => {
-                expect(typeof arc.getBestFitViewport).toBe('function');
-            });
-
-            it ('should accept Viewport as argument and return new Viewport', () => {
+        describe('Arc.getBestFitViewport()', () => {
+            it ('Should accept Viewport as argument and return new Viewport', () => {
                 const vp = new Viewport(0, 0, 1, 1);
                 const bestFit = arc.getBestFitViewport(vp);
                 expect(bestFit).toBeInstanceOf(Viewport);

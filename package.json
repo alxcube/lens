@@ -8,7 +8,7 @@
     "dev": "webpack --config=webpack.config.js --progress && webpack --config=webpack.config.js --progress --env minify",
     "prebuild": "node -p \"'export const VERSION = ' + JSON.stringify(require('./package.json').version) + ';'\" > src/version.ts",
     "build": "npm run build:types && npm run build:js",
-    "build:types": "tsc --emitDeclarationOnly",
+    "build:types": "tsc --emitDeclarationOnly --project tsconfig.build-types.json",
     "build:js": "webpack --config=webpack.config.js --progress --env production && webpack --config=webpack.config.js --progress --env minify --env production",
     "watch": "webpack --config=webpack.config.js --progress --env development --watch",
     "test": "karma start"

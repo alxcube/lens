@@ -1,7 +1,5 @@
 const path = require('path');
-
 const webpack = require('webpack');
-
 const packageInfo = require('./package.json');
 
 const libraryName = 'lens';
@@ -38,21 +36,7 @@ module.exports  = env => {
                     exclude: /(node_modules|bower_components)/,
                     use: [
                         {
-                            loader: 'babel-loader',
-                            // options: {
-                            //     presets: [
-                            //         [
-                            //             '@babel/env',
-                            //             {
-                            //                 debug: false,
-                            //                 targets: {
-                            //                     'ie': '9'
-                            //                 },
-                            //                 useBuiltIns: false
-                            //             }
-                            //         ]
-                            //     ]
-                            // }
+                            loader: 'babel-loader'
                         }
                     ]
                 }
