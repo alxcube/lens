@@ -1,7 +1,7 @@
 import AbstractImageAdapter from "./AbstractImageAdapter";
 import Canvas from "./Canvas";
 import type {ImageAdapterFactory} from "./ImageAdapterFactory";
-import type ImageAdapterInterface from "./ImageAdapterInterface";
+import type ImageAdapter from "./ImageAdapter";
 import InterpolationMethod from "./InterpolationMethod";
 import Viewport from "./Viewport";
 import VirtualPixelMethod from "./VirtualPixelMethod";
@@ -10,7 +10,7 @@ export {
     AbstractImageAdapter,
     Canvas,
     ImageAdapterFactory,
-    ImageAdapterInterface,
+    ImageAdapter,
     InterpolationMethod,
     Viewport,
     VirtualPixelMethod

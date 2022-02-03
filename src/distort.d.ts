@@ -1,8 +1,8 @@
-import type ImageAdapterInterface from "./image/ImageAdapterInterface";
+import type ImageAdapter from "./image/ImageAdapter";
 import type Distortion from "./distortion/Distortion";
 import type { DistortionOptions } from "./types/DistortionOptions";
 import type { DistortionResult } from "./types/DistortionResult";
-import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInterface";
+import type ReversePixelMapper from "./distortion/ReversePixelMapper";
 /**
  * Distorts image using distortion name and arguments.
  *
@@ -11,7 +11,7 @@ import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInt
  * @param args Distortion arguments.
  * @param [options] Distortion options.
  */
-export default function distort(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>, distortion: Distortion | string, args: number[], options?: Partial<DistortionOptions>): Promise<DistortionResult>;
+export default function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(image: object | ImageAdapter<ConcreteAdapter> | Promise<ImageAdapter<ConcreteAdapter>>, distortion: Distortion | string, args: number[], options?: Partial<DistortionOptions>): Promise<DistortionResult<ConcreteAdapter>>;
 /**
  * Distorts image using distortion object (reverse pixel mapper).
  *
@@ -19,4 +19,4 @@ export default function distort(image: object | ImageAdapterInterface | Promise<
  * @param distortion Prepared distortion object (reverse pixel mapper).
  * @param [options] Distortion options.
  */
-export default function distort(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>, distortion: ReversePixelMapperInterface, options?: Partial<DistortionOptions>): Promise<DistortionResult>;
+export default function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(image: object | ImageAdapter<ConcreteAdapter> | Promise<ImageAdapter<ConcreteAdapter>>, distortion: ReversePixelMapper, options?: Partial<DistortionOptions>): Promise<DistortionResult<ConcreteAdapter>>;

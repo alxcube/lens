@@ -1,8 +1,8 @@
-import type FilterInterface from "../filter/FilterInterface";
-import type ReversePixelMapperInterface from "../distortion/ReversePixelMapperInterface";
+import type ResampleFilter from "../filter/ResampleFilter";
+import type ReversePixelMapper from "../distortion/ReversePixelMapper";
 import type { Color } from "../types/Color";
-import type ImageAdapterInterface from "../image/ImageAdapterInterface";
-import type ResamplerInterface from "./ResamplerInterface";
+import type ImageAdapter from "../image/ImageAdapter";
+import type ColorResampler from "./ColorResampler";
 /**
  * Elliptical Weighted Average.
  * Resamples pixel color using Elliptical Weighted Average technique.
@@ -15,7 +15,7 @@ import type ResamplerInterface from "./ResamplerInterface";
  * @see {@link https://imagemagick.org/api/MagickCore/resample_8c_source.html#l00315 ResamplePixelColor()} at
  * ImageMagick source.
  */
-export default class EllipticalWeightedAverage implements ResamplerInterface {
+export default class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>> implements ColorResampler {
     /**
      * Distortion mapper.
      */
@@ -112,7 +112,7 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
      * @param [matteColor=[0, 0, 0, 0]] Matte color.
      * @throws {@link InvalidArgument}
      */
-    constructor(image: ImageAdapterInterface, pixelMapper: ReversePixelMapperInterface, filter: FilterInterface, matteColor?: Color);
+    constructor(image: ImageAdapter<ConcreteAdapter>, pixelMapper: ReversePixelMapper, filter: ResampleFilter, matteColor?: Color);
     /**
      * @inheritDoc
      */

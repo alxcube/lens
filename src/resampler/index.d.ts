@@ -1,4 +1,4 @@
 import EllipticalWeightedAverage from "./EllipticalWeightedAverage";
 import Point from "./Point";
-import type ResamplerInterface from "./ResamplerInterface";
-export { EllipticalWeightedAverage as EllipticalWeightedAverageResampler, Point as PointResampler, ResamplerInterface };
+import type ColorResampler from "./ColorResampler";
+export { EllipticalWeightedAverage as EllipticalWeightedAverageResampler, Point as PointResampler, ColorResampler };

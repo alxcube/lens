@@ -3,7 +3,7 @@
  * @module
  * @internal
  */
-import Filter from "./Filter";
+import DefaultResampleFilter from "./DefaultResampleFilter";
 import type { FilterPreset } from "../types/FilterPreset";
 /**
  * Creates resample filter using preset object.
@@ -19,7 +19,7 @@ import type { FilterPreset } from "../types/FilterPreset";
  * @param {number} [preset.windowSupport] Filter window support value.
  * @returns Resample filter.
  */
-export declare function createFilterUsingPreset({ filterFunctionFactory, filterFunctionFactoryArgs, windowFunctionFactory, windowFunctionFactoryArgs, support, scale, blur, windowSupport }: FilterPreset): Filter;
+export declare function createFilterUsingPreset({ filterFunctionFactory, filterFunctionFactoryArgs, windowFunctionFactory, windowFunctionFactoryArgs, support, scale, blur, windowSupport }: FilterPreset): DefaultResampleFilter;
 /**
  * Registers filter preset under given name.
  *
@@ -46,4 +46,4 @@ export declare function hasPreset(name: string): boolean;
  * @param name Preset name.
  * @returns Resample filter object.
  */
-export declare function createFilterByPresetName(name: string): Filter;
+export declare function createFilterByPresetName(name: string): DefaultResampleFilter;

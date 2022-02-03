@@ -1,4 +1,4 @@
-import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
+import type ReversePixelMapper from "./ReversePixelMapper";
 import type Viewport from "../image/Viewport";
 import { PerspectiveMatrix } from "../types/PerspectiveMatrix";
 /**
@@ -42,7 +42,7 @@ export declare function applyPerspectiveMatrix(x: number, y: number, matrix: Per
  * @see {@link https://www.imagemagick.org/Usage/distorts/#perspective Perspective distortion details at ImageMagick docs}
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02450 Perspective distortion at ImageMagick source}
  */
-export default class Perspective implements ReversePixelMapperInterface {
+export default class Perspective implements ReversePixelMapper {
     /**
      * Reverse matrix.
      */

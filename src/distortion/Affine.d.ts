@@ -1,5 +1,5 @@
 import Viewport from "../image/Viewport";
-import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
+import type ReversePixelMapper from "./ReversePixelMapper";
 import type { AffineMatrix } from "../types/AffineMatrix";
 /**
  * Project coordinates using projection matrix.
@@ -25,7 +25,7 @@ export declare function invertAffineMatrix(matrix: AffineMatrix): AffineMatrix;
  * @see {@link https://www.imagemagick.org/Usage/distorts/#affine Affine distortion details at ImageMagick docs}
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02443 Affine distortion at ImageMagick source}
  */
-export default class Affine implements ReversePixelMapperInterface {
+export default class Affine implements ReversePixelMapper {
     /**
      * Reverse matrix.
      */

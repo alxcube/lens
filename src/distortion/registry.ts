@@ -9,7 +9,7 @@ import Distortion from "./Distortion";
 import Affine from "./Affine";
 import Perspective from "./Perspective";
 import Arc from "./Arc";
-import type ImageAdapterInterface from "../image/ImageAdapterInterface";
+import type ImageAdapter from "../image/ImageAdapter";
 import InvalidArgument from "../exception/InvalidArgument";
 import LensException from "../exception/LensException";
 import type {PerspectiveMatrix} from "../types";
@@ -23,7 +23,10 @@ const registry: Map<string, DistortionFactory> = new Map<string, DistortionFacto
 // Register factories for inbuilt distortions
 registry.set(
     Distortion.ARC,
-    (args: number[], image: ImageAdapterInterface) => Arc.fromArguments(image.getViewport(), args as [number])
+    <ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+        args: number[],
+        image: ImageAdapter<ConcreteAdapter>
+    ) => Arc.fromArguments(image.getViewport(), args as [number])
 );
 registry.set(
     Distortion.AFFINE,

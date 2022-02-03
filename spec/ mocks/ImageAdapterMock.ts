@@ -1,6 +1,6 @@
-import {Color, ImageAdapterInterface, InterpolationMethod, Viewport, VirtualPixelMethod} from "../../src";
+import {Color, ImageAdapter, InterpolationMethod, Viewport, VirtualPixelMethod} from "../../src";
 
-export default class ImageAdapterMock implements ImageAdapterInterface {
+export default class ImageAdapterMock implements ImageAdapter<ImageAdapterMock> {
     readonly width: number;
     readonly height: number;
     private viewport: Viewport;

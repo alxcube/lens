@@ -5,7 +5,7 @@
  */
 
 import {resolveFilterFunction} from "./filterFunctionsRegistry";
-import Filter from "./Filter";
+import DefaultResampleFilter from "./DefaultResampleFilter";
 import InvalidArgument from "../exception/InvalidArgument";
 import {FilterName} from "../types/FilterName";
 import type {FilterPreset} from "../types/FilterPreset";
@@ -64,8 +64,8 @@ export function createFilterUsingPreset({
     scale,
     blur,
     windowSupport
-} : FilterPreset) : Filter {
-    return new Filter(
+} : FilterPreset) : DefaultResampleFilter {
+    return new DefaultResampleFilter(
         resolveFilterFunction(filterFunctionFactory, filterFunctionFactoryArgs),
         resolveFilterFunction(windowFunctionFactory, windowFunctionFactoryArgs),
         support,
@@ -124,7 +124,7 @@ export function hasPreset(name: string): boolean {
  * @param name Preset name.
  * @returns Resample filter object.
  */
-export function createFilterByPresetName(name: string): Filter {
+export function createFilterByPresetName(name: string): DefaultResampleFilter {
     if (!hasPreset(name)) {
         throw new InvalidArgument(`No such preset: ${name}`);
     }

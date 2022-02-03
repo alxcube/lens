@@ -2,7 +2,7 @@ import LeastSquaresSolver from "../math/LeastSquaresSolver";
 import InvalidArgumentsLength from "../exception/InvalidArgumentsLength";
 import {perceptibleReciprocal} from "../util";
 import Viewport from "../image/Viewport";
-import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
+import type ReversePixelMapper from "./ReversePixelMapper";
 import type {AffineMatrix} from "../types/AffineMatrix";
 import InvalidArgument from "../exception/InvalidArgument";
 
@@ -54,7 +54,7 @@ export function invertAffineMatrix(matrix: AffineMatrix): AffineMatrix {
  * @see {@link https://www.imagemagick.org/Usage/distorts/#affine Affine distortion details at ImageMagick docs}
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02443 Affine distortion at ImageMagick source}
  */
-export default class Affine implements ReversePixelMapperInterface {
+export default class Affine implements ReversePixelMapper {
     /**
      * Reverse matrix.
      */

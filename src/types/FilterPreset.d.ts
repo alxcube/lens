@@ -24,7 +24,7 @@ export declare type FilterPreset = {
      */
     support: number;
     /**
-     * Filter scale.
+     * DefaultResampleFilter scale.
      */
     scale: number;
     /**

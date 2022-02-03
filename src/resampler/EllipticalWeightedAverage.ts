@@ -1,13 +1,13 @@
 import {MAXIMUM_VALUE} from "../constants";
 import {blendColors} from "../util";
-import type FilterInterface from "../filter/FilterInterface";
-import type ReversePixelMapperInterface from "../distortion/ReversePixelMapperInterface";
+import type ResampleFilter from "../filter/ResampleFilter";
+import type ReversePixelMapper from "../distortion/ReversePixelMapper";
 import type {Color} from "../types/Color";
-import type ImageAdapterInterface from "../image/ImageAdapterInterface";
+import type ImageAdapter from "../image/ImageAdapter";
 import type Viewport from "../image/Viewport";
 import VirtualPixelMethod from "../image/VirtualPixelMethod";
 import InterpolationMethod from "../image/InterpolationMethod";
-import type ResamplerInterface from "./ResamplerInterface";
+import type ColorResampler from "./ColorResampler";
 import {InvalidArgument} from "../exception";
 
 /**
@@ -23,7 +23,7 @@ const WEIGHT_LOOKUP_TABLE_WIDTH = 1024;
  * @param filter Resample filter.
  * @param support
  */
-function buildWeightLookupTable(filter: FilterInterface, support: number): number[] {
+function buildWeightLookupTable(filter: ResampleFilter, support: number): number[] {
     const table = [];
 
     const rScale = support * Math.sqrt(1 / WEIGHT_LOOKUP_TABLE_WIDTH);
@@ -360,16 +360,17 @@ function clampEllipseAxes(
  * @see {@link https://imagemagick.org/api/MagickCore/resample_8c_source.html#l00315 ResamplePixelColor()} at
  * ImageMagick source.
  */
-export default class EllipticalWeightedAverage implements ResamplerInterface {
+export default class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>
+    implements ColorResampler {
     /**
      * Distortion mapper.
      */
-    private pixelMapper: ReversePixelMapperInterface;
+    private pixelMapper: ReversePixelMapper;
 
     /**
      * Resample filter.
      */
-    private readonly resizeFilter: FilterInterface;
+    private readonly resizeFilter: ResampleFilter;
 
     /**
      * The practical working support of the filter.
@@ -389,7 +390,7 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
     /**
      * Image being resampled.
      */
-    private readonly image: ImageAdapterInterface;
+    private readonly image: ImageAdapter<ConcreteAdapter>;
 
     /**
      * Cached for direct access image virtual viewport.
@@ -480,13 +481,13 @@ export default class EllipticalWeightedAverage implements ResamplerInterface {
      * @throws {@link InvalidArgument}
      */
     constructor(
-        image: ImageAdapterInterface,
-        pixelMapper: ReversePixelMapperInterface,
-        filter: FilterInterface,
+        image: ImageAdapter<ConcreteAdapter>,
+        pixelMapper: ReversePixelMapper,
+        filter: ResampleFilter,
         matteColor: Color = [0, 0, 0, 0]
     ) {
         if (!('getPartialDerivatives' in pixelMapper) || typeof pixelMapper.getPartialDerivatives !== 'function') {
-            throw new InvalidArgument('ImageAdapterInterface.getPartialDerivatives() method must be implemented in ' +
+            throw new InvalidArgument('ImageAdapter.getPartialDerivatives() method must be implemented in ' +
                 'order to use Elliptical Weighted Average re-sampling.');
         }
         this.resizeFilter = filter;

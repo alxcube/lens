@@ -2,7 +2,7 @@ import {EPSILON, M_PI2, M_2PI} from "../constants";
 import InvalidArgument from "../exception/InvalidArgument";
 import {deg2rad} from "../util";
 import Viewport from '../image/Viewport';
-import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
+import type ReversePixelMapper from "./ReversePixelMapper";
 
 /**
  * Arc distortion.
@@ -15,7 +15,7 @@ import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02561 Arc distortion} at ImageMagick
  * source.
  */
-export default class Arc implements ReversePixelMapperInterface {
+export default class Arc implements ReversePixelMapper {
     /**
      * @inheritDoc
      */

@@ -1,5 +1,5 @@
 import type Viewport from "../image/Viewport";
-import type FilterInterface from "../filter/FilterInterface";
+import type ResampleFilter from "../filter/ResampleFilter";
 import { Color } from "./Color";
 import type { FilterName } from "./FilterName";
 import VirtualPixelMethod from "../image/VirtualPixelMethod";
@@ -41,12 +41,12 @@ export declare type DistortionOptions = {
      * Resample filter.
      * * When set to string, including {@link FilterName} constants, corresponding (previously registered filter preset)
      *  will be used.
-     * * When set to object, implementing {@link FilterInterface}, that object will be used.
+     * * When set to object, implementing {@link ResampleFilter}, that object will be used.
      * * When set to {@link FilterPreset} object, filter will be resolved from that preset and used.
      *
      * Default value: {@link FilterName.ROBIDOUX}
      */
-    filter: string | FilterName | FilterInterface | FilterPreset;
+    filter: string | FilterName | ResampleFilter | FilterPreset;
     /**
      * When set to true, image's virtual viewport offset will be set to (0, 0) after distortion. When set to array [x, y],
      * image's cirtual viewport offset will be set to (x, y). When set to false, viewport offset stays untouched.

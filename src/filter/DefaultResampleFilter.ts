@@ -1,5 +1,5 @@
 import {EPSILON} from "../constants";
-import type FilterInterface from "./FilterInterface";
+import type ResampleFilter from "./ResampleFilter";
 import {FilterFunction} from "../types/FilterFunction";
 
 /**
@@ -10,7 +10,7 @@ import {FilterFunction} from "../types/FilterFunction";
  * page 41, section 3.4, 3.5
  * @see {@link https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00757 AquireResizeFilter at ImageMagick source}
  */
-export default class Filter implements FilterInterface {
+export default class DefaultResampleFilter implements ResampleFilter {
     public readonly support: number;
     public readonly scale: number;
     public readonly blur: number;

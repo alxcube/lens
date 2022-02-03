@@ -1,7 +1,8 @@
-import ImageAdapterInterface from "./ImageAdapterInterface";
+import ImageAdapter from "./ImageAdapter";
 
 /**
  * Image adapter factory. Receives image resource as its only argument and should return corresponding image adapter
  * or promise resolving such adapter.
  */
-export type ImageAdapterFactory = (resource: any) => ImageAdapterInterface|Promise<ImageAdapterInterface>;
+export type ImageAdapterFactory<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>> =
+    (resource: any) => ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>;

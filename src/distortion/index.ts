@@ -4,7 +4,7 @@ export {default as Arc} from './Arc';
 
 export {default as Distortion} from './Distortion';
 
-export type {default as ReversePixelMapperInterface} from './ReversePixelMapperInterface';
+export type {default as ReversePixelMapperInterface} from './ReversePixelMapper';
 
 export {default as Perspective} from './Perspective';
 

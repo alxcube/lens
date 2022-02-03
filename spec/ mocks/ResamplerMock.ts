@@ -1,6 +1,6 @@
-import {Color, ResamplerInterface} from "../../src";
+import {Color, ColorResampler} from "../../src";
 
-export default class ResamplerMock implements ResamplerInterface {
+export default class ResamplerMock implements ColorResampler {
     private scaling: number;
 
     constructor() {

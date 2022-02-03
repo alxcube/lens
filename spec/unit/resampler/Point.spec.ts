@@ -34,13 +34,13 @@ describe('Point resampler class', () => {
             }
         });
 
-        it ('Should call ImageAdapterInterface.getInterpolatedPixelColor()', () => {
+        it ('Should call ImageAdapter.getInterpolatedPixelColor()', () => {
             resampler.getResampledColor(0, 0);
             expect(image.getInterpolatedPixelColor).toHaveBeenCalled();
         });
 
         it (
-            'Should call ReversePixelMapperInterface.getValidity(), ReversePixelMapperInterface.reverseMap() ' +
+            'Should call ReversePixelMapper.getValidity(), ReversePixelMapper.reverseMap() ' +
             'with x and y added 0.5 and multiplied by scaling',
             () => {
                 [0.5, 1, 2, 5].forEach(scaling => {
@@ -56,7 +56,7 @@ describe('Point resampler class', () => {
         );
 
         it (
-            'Should not call ReversePixelMapperInterface.reverseMap() when validity is <= 0', () => {
+            'Should not call ReversePixelMapper.reverseMap() when validity is <= 0', () => {
                 [-1, 0].forEach(validity => {
                     (pixelMapper.getValidity as Spy).and.returnValue(validity);
                     const matteColor = resampler.getResampledColor(0, 0);

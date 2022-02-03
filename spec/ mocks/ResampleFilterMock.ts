@@ -1,6 +1,6 @@
-import {FilterInterface} from "../../src";
+import {ResampleFilter} from "../../src";
 
-export default class ResampleFilterMock implements FilterInterface {
+export default class ResampleFilterMock implements ResampleFilter {
     support: number = 1;
     scale: number = 1;
     blur: number = 1;

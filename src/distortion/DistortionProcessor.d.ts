@@ -1,12 +1,12 @@
-import type ImageAdapterInterface from "../image/ImageAdapterInterface";
-import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
-import type ResamplerInterface from "../resampler/ResamplerInterface";
+import type ImageAdapter from "../image/ImageAdapter";
+import type ReversePixelMapper from "./ReversePixelMapper";
+import type ColorResampler from "../resampler/ColorResampler";
 import Viewport from "../image/Viewport";
 import type { DistortionResult } from "../types/DistortionResult";
 /**
  * Distortion processor class. Uses reverse pixel mapping to process distortions.
  */
-export default class DistortionProcessor {
+export default class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>> {
     /**
      * Image being distorted.
      */
@@ -80,13 +80,13 @@ export default class DistortionProcessor {
      * @param [repage=false] Repaging parameter: boolean true will reset distorted image's viewport offset to (0, 0). Tuple
      * of [x, y] will set distorted image's viewport offset to (x, y). Boolean false means that distortion offset will be kept.
      */
-    constructor(image: ImageAdapterInterface, pixelMapper: ReversePixelMapperInterface, resampler: ResamplerInterface, viewport: Viewport | 'bestFit' | true | null, outputScaling?: number, asyncTimeout?: number, repage?: boolean | [number, number]);
+    constructor(image: ImageAdapter<ConcreteAdapter>, pixelMapper: ReversePixelMapper, resampler: ColorResampler, viewport: Viewport | 'bestFit' | true | null, outputScaling?: number, asyncTimeout?: number, repage?: boolean | [number, number]);
     /**
      * Processes image distortion.
      *
      * @returns Promise resolving {@link DistortionResult} object.
      */
-    process(): Promise<DistortionResult>;
+    process(): Promise<DistortionResult<ConcreteAdapter>>;
     /**
      * Initializes and actually starts distortion process.
      *

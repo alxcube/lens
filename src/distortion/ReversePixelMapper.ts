@@ -3,7 +3,7 @@ import type Viewport from "../image/Viewport";
 /**
  * Interface for reverse pixel coords mapping.
  */
-export default interface ReversePixelMapperInterface {
+export default interface ReversePixelMapper {
     /**
      * Shows if distortion has constant partial derivatives, so there is
      * no need to recalculate EWA ellipse for each point.

@@ -1,11 +1,11 @@
-import type ImageAdapterInterface from "./image/ImageAdapterInterface";
+import type ImageAdapter from "./image/ImageAdapter";
 import Distortion from "./distortion/Distortion";
 import type { DistortionOptions } from "./types/DistortionOptions";
 import type { DistortionResult } from "./types/DistortionResult";
-import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInterface";
-import type ResamplerInterface from "./resampler/ResamplerInterface";
+import type ReversePixelMapper from "./distortion/ReversePixelMapper";
+import type ColorResampler from "./resampler/ColorResampler";
 import { FilterName } from "./types/FilterName";
-import type FilterInterface from "./filter/FilterInterface";
+import type ResampleFilter from "./filter/ResampleFilter";
 import type { FilterPreset } from "./types";
 import { Viewport } from "./image";
 /**
@@ -28,7 +28,7 @@ export default class Lens {
      * @param args Distortion arguments.
      * @param [options] Distortion options.
      */
-    distort(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>, distortion: Distortion | string, args: number[], options?: Partial<DistortionOptions>): Promise<DistortionResult>;
+    distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(image: object | ImageAdapter<ConcreteAdapter> | Promise<ImageAdapter<ConcreteAdapter>>, distortion: Distortion | string, args: number[], options?: Partial<DistortionOptions>): Promise<DistortionResult<ConcreteAdapter>>;
     /**
      * Distorts image using distortion object (reverse pixel mapper).
      *
@@ -36,13 +36,13 @@ export default class Lens {
      * @param distortion Prepared distortion object (reverse pixel mapper).
      * @param [options] Distortion options.
      */
-    distort(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>, distortion: ReversePixelMapperInterface, options?: Partial<DistortionOptions>): Promise<DistortionResult>;
+    distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(image: object | ImageAdapter<ConcreteAdapter> | Promise<ImageAdapter<ConcreteAdapter>>, distortion: ReversePixelMapper, options?: Partial<DistortionOptions>): Promise<DistortionResult<ConcreteAdapter>>;
     /**
      * Resolves image adapter as promise.
      *
      * @param image Image in one of supported forms.
      */
-    protected resolveImageAdapter(image: object | ImageAdapterInterface | Promise<ImageAdapterInterface>): Promise<ImageAdapterInterface>;
+    protected resolveImageAdapter<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(image: object | ImageAdapter<ConcreteAdapter> | Promise<ImageAdapter<ConcreteAdapter>>): Promise<ImageAdapter<ConcreteAdapter>>;
     /**
      * Resolves pixel mapper instance.
      *
@@ -50,7 +50,7 @@ export default class Lens {
      * @param args Distortion arguments.
      * @param image Image being distorted.
      */
-    protected resolvePixelMapper(distortion: string | Distortion, args: number[], image: ImageAdapterInterface): ReversePixelMapperInterface;
+    protected resolvePixelMapper<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(distortion: string | Distortion, args: number[], image: ImageAdapter<ConcreteAdapter>): ReversePixelMapper;
     /**
      * Merges provided options with instance default options.
      *
@@ -65,20 +65,20 @@ export default class Lens {
      * @param distortion Distortion object (reverse pixel mapper).
      * @param options Distortion options.
      */
-    protected resolveResampler(image: ImageAdapterInterface, distortion: ReversePixelMapperInterface, options: DistortionOptions): ResamplerInterface;
+    protected resolveResampler<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(image: ImageAdapter<ConcreteAdapter>, distortion: ReversePixelMapper, options: DistortionOptions): ColorResampler;
     /**
      * Resolves resample filter for resampler.
      *
      * @param filter Filter option value.
      */
-    protected resolveFilter(filter: string | FilterName | FilterInterface | FilterPreset): FilterInterface;
+    protected resolveFilter(filter: string | FilterName | ResampleFilter | FilterPreset): ResampleFilter;
     /**
      * Sets image adapter's options from given distortion options.
      *
      * @param image Image adapter.
      * @param options Distortion options.
      */
-    protected setupImageAdapterOptions(image: ImageAdapterInterface, options: DistortionOptions): ImageAdapterInterface;
+    protected setupImageAdapterOptions<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(image: ImageAdapter<ConcreteAdapter>, options: DistortionOptions): ImageAdapter<ConcreteAdapter>;
     /**
      * Resolves viewport setting for distortion processor from distortion option value.
      *

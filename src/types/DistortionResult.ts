@@ -1,19 +1,19 @@
-import type ImageAdapterInterface from "../image/ImageAdapterInterface";
-import type ReversePixelMapperInterface from "../distortion/ReversePixelMapperInterface";
+import type ImageAdapter from "../image/ImageAdapter";
+import type ReversePixelMapper from "../distortion/ReversePixelMapper";
 
 /**
  * Distortion result object.
  */
-export type DistortionResult = {
+export type DistortionResult<ConcreteAdapter extends ImageAdapter<ConcreteAdapter, ResourceType>, ResourceType = any> = {
     /**
      * Distorted image.
      */
-    image: ImageAdapterInterface;
+    image: ConcreteAdapter;
 
     /**
      * Pixel mapper object.
      */
-    distortion: ReversePixelMapperInterface;
+    distortion: ReversePixelMapper;
 
     /**
      * Distortion process start timestamp.

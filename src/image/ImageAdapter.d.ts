@@ -5,7 +5,7 @@ import { Color } from "../types/Color";
 /**
  * Image adapter interface.
  */
-export default interface ImageAdapterInterface {
+export default interface ImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceType>, ResourceType = unknown> {
     /**
      * Image width.
      */
@@ -82,7 +82,7 @@ export default interface ImageAdapterInterface {
      *
      * @param viewport Virtual viewport with specified dimensions.
      */
-    getBlank(viewport: Viewport): Promise<ImageAdapterInterface>;
+    getBlank(viewport: Viewport): Promise<Concrete>;
     /**
      * Returns interpolated pixel color at given coordinates, considering virtual viewport and virtual pixel method.
      *
@@ -97,11 +97,11 @@ export default interface ImageAdapterInterface {
      *
      * @param scale Scale value.
      */
-    scale(scale: number): Promise<ImageAdapterInterface>;
+    scale(scale: number): Promise<Concrete>;
     /**
      * Returns driver-specific image resource.
      *
      * @returns Promise resolving resource.
      */
-    getResource(): Promise<any>;
+    getResource(): Promise<ResourceType>;
 }

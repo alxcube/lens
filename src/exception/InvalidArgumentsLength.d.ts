@@ -5,7 +5,6 @@ import LensException from './LensException';
  */
 export default class InvalidArgumentsLength extends LensException {
     /**
-     *
      * @param message Error message.
      */
     constructor(message: string);

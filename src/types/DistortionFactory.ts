@@ -1,8 +1,9 @@
-import type ReversePixelMapperInterface from "../distortion/ReversePixelMapperInterface";
-import type ImageAdapterInterface from "../image/ImageAdapterInterface";
+import type ReversePixelMapper from "../distortion/ReversePixelMapper";
+import type ImageAdapter from "../image/ImageAdapter";
 
 /**
- * Distortion factory function. Accepts array of distortion arguments and {@link ImageAdapterInterface} as its arguments
- * and should return {@link ReversePixelMapperInterface}.
+ * Distortion factory function. Accepts array of distortion arguments and {@link ImageAdapter} as its arguments
+ * and should return {@link ReversePixelMapper}.
  */
-export type DistortionFactory = (args: number[], image?: ImageAdapterInterface) => ReversePixelMapperInterface;
+export type DistortionFactory<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>> =
+    (args: number[], image?: ImageAdapter<ConcreteAdapter>) => ReversePixelMapper;

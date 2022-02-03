@@ -1,14 +1,14 @@
-import type ImageAdapterInterface from "./image/ImageAdapterInterface";
+import type ImageAdapter from "./image/ImageAdapter";
 import Distortion from "./distortion/Distortion";
 import type {DistortionOptions} from "./types/DistortionOptions";
 import type {DistortionResult} from "./types/DistortionResult";
-import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInterface";
+import type ReversePixelMapper from "./distortion/ReversePixelMapper";
 import {resolve as resolveImageAdapter} from "./image/adaptersContainer";
 import {getDistortionFactory} from "./distortion/registry";
 import defaultOptions from "./defaultOptions";
-import type ResamplerInterface from "./resampler/ResamplerInterface";
+import type ColorResampler from "./resampler/ColorResampler";
 import {FilterName} from "./types/FilterName";
-import type FilterInterface from "./filter/FilterInterface";
+import type ResampleFilter from "./filter/ResampleFilter";
 import {createFilterByPresetName, createFilterUsingPreset} from "./filter/filterPresets";
 import EllipticalWeightedAverage from "./resampler/EllipticalWeightedAverage";
 import Point from "./resampler/Point";
@@ -52,12 +52,12 @@ export default class Lens {
      * @param args Distortion arguments.
      * @param [options] Distortion options.
      */
-    public distort(
-        image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
+    public distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+        image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
         distortion: Distortion|string,
         args: number[],
         options?: Partial<DistortionOptions>
-    ): Promise<DistortionResult>;
+    ): Promise<DistortionResult<ConcreteAdapter>>;
 
     /**
      * Distorts image using distortion object (reverse pixel mapper).
@@ -66,18 +66,18 @@ export default class Lens {
      * @param distortion Prepared distortion object (reverse pixel mapper).
      * @param [options] Distortion options.
      */
-    public distort(
-        image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
-        distortion: ReversePixelMapperInterface,
+    public distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+        image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
+        distortion: ReversePixelMapper,
         options?: Partial<DistortionOptions>
-    ): Promise<DistortionResult>;
+    ): Promise<DistortionResult<ConcreteAdapter>>;
 
-    public distort(
-        image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
-        distortion: Distortion|string|ReversePixelMapperInterface,
+    public distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+        image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
+        distortion: Distortion|string|ReversePixelMapper,
         args?: number[]|Partial<DistortionOptions>,
         options?: Partial<DistortionOptions>
-    ): Promise<DistortionResult> {
+    ): Promise<DistortionResult<ConcreteAdapter>> {
         return this.resolveImageAdapter(image)
             .then(imageAdapter => {
                 if (Array.isArray(args)) {
@@ -88,7 +88,7 @@ export default class Lens {
                 }
 
                 let runtimeOptions: DistortionOptions = this.mergeOptions(options),
-                    pixelMapper: ReversePixelMapperInterface;
+                    pixelMapper: ReversePixelMapper;
 
                 if (typeof distortion === 'string') {
                     pixelMapper = this.resolvePixelMapper(distortion, args, imageAdapter);
@@ -98,7 +98,7 @@ export default class Lens {
 
                 this.setupImageAdapterOptions(imageAdapter, runtimeOptions);
 
-                return new DistortionProcessor(
+                return new DistortionProcessor<ConcreteAdapter>(
                     imageAdapter,
                     pixelMapper,
                     this.resolveResampler(imageAdapter, pixelMapper, runtimeOptions),
@@ -116,7 +116,9 @@ export default class Lens {
      *
      * @param image Image in one of supported forms.
      */
-    protected resolveImageAdapter(image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>): Promise<ImageAdapterInterface> {
+    protected resolveImageAdapter<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+        image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>
+    ): Promise<ImageAdapter<ConcreteAdapter>> {
         if ('then' in image) {
             return image;
         }
@@ -137,11 +139,11 @@ export default class Lens {
      * @param args Distortion arguments.
      * @param image Image being distorted.
      */
-    protected resolvePixelMapper(
+    protected resolvePixelMapper<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
         distortion: string|Distortion,
         args: number[],
-        image: ImageAdapterInterface
-    ): ReversePixelMapperInterface {
+        image: ImageAdapter<ConcreteAdapter>
+    ): ReversePixelMapper {
         return getDistortionFactory(distortion)(args, image);
     }
 
@@ -162,11 +164,11 @@ export default class Lens {
      * @param distortion Distortion object (reverse pixel mapper).
      * @param options Distortion options.
      */
-    protected resolveResampler(
-        image: ImageAdapterInterface,
-        distortion: ReversePixelMapperInterface,
+    protected resolveResampler<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+        image: ImageAdapter<ConcreteAdapter>,
+        distortion: ReversePixelMapper,
         options: DistortionOptions
-    ): ResamplerInterface {
+    ): ColorResampler {
         if (options.resampler === 'ewa' || options.resampler === true || options.resampler === undefined) {
             return new EllipticalWeightedAverage(
                 image,
@@ -184,7 +186,7 @@ export default class Lens {
      *
      * @param filter Filter option value.
      */
-    protected resolveFilter(filter: string|FilterName|FilterInterface|FilterPreset): FilterInterface {
+    protected resolveFilter(filter: string|FilterName|ResampleFilter|FilterPreset): ResampleFilter {
         if (typeof filter === 'string') {
             return createFilterByPresetName(filter);
         } else if ('filterFunctionFactory' in filter) {
@@ -200,7 +202,10 @@ export default class Lens {
      * @param image Image adapter.
      * @param options Distortion options.
      */
-    protected setupImageAdapterOptions(image: ImageAdapterInterface, options: DistortionOptions): ImageAdapterInterface {
+    protected setupImageAdapterOptions<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+        image: ImageAdapter<ConcreteAdapter>,
+        options: DistortionOptions
+    ): ImageAdapter<ConcreteAdapter> {
         if (options.imageViewportOffset !== null) {
             image.getViewport().offset(...options.imageViewportOffset);
         }

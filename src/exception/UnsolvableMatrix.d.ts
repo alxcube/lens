@@ -4,7 +4,6 @@ import LensException from './LensException';
  */
 export default class UnsolvableMatrix extends LensException {
     /**
-     *
      * @param message Error message.
      */
     constructor(message: string);

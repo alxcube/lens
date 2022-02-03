@@ -1,5 +1,5 @@
 import Viewport from '../image/Viewport';
-import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
+import type ReversePixelMapper from "./ReversePixelMapper";
 /**
  * Arc distortion.
  * _Note the coefficients use a center angle, so asymptotic join is
@@ -11,7 +11,7 @@ import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02561 Arc distortion} at ImageMagick
  * source.
  */
-export default class Arc implements ReversePixelMapperInterface {
+export default class Arc implements ReversePixelMapper {
     /**
      * @inheritDoc
      */

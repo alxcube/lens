@@ -1,4 +1,4 @@
-import type FilterInterface from "./FilterInterface";
+import type ResampleFilter from "./ResampleFilter";
 import { FilterFunction } from "../types/FilterFunction";
 /**
  * Resample filter.
@@ -8,7 +8,7 @@ import { FilterFunction } from "../types/FilterFunction";
  * page 41, section 3.4, 3.5
  * @see {@link https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00757 AquireResizeFilter at ImageMagick source}
  */
-export default class Filter implements FilterInterface {
+export default class DefaultResampleFilter implements ResampleFilter {
     readonly support: number;
     readonly scale: number;
     readonly blur: number;

@@ -54,14 +54,14 @@ describe('EllipticalWeightedAverage resampler class', () => {
             }
         });
 
-        it ('Should call ImageAdapterInterface.getPixelColor()', () => {
+        it ('Should call ImageAdapter.getPixelColor()', () => {
             resampler.getResampledColor(0, 0);
             expect(image.getPixelColor).toHaveBeenCalled();
         });
 
         it (
-            'Should call ReversePixelMapperInterface.getValidity(), ReversePixelMapperInterface.reverseMap(), ' +
-            'ReversePixelMapperInterface.getPartialDerivatives() with x and y added 0.5 and multiplied by scaling',
+            'Should call ReversePixelMapper.getValidity(), ReversePixelMapper.reverseMap(), ' +
+            'ReversePixelMapper.getPartialDerivatives() with x and y added 0.5 and multiplied by scaling',
             () => {
                 [0.5, 1, 2, 5].forEach(scaling => {
                     const x = 0, y = 0;
@@ -77,8 +77,8 @@ describe('EllipticalWeightedAverage resampler class', () => {
         );
 
         it (
-            'Should not call ReversePixelMapperInterface.reverseMap() and ' +
-            'ReversePixelMapperInterface.getPartialDerivatives() when validity is <= 0', () => {
+            'Should not call ReversePixelMapper.reverseMap() and ' +
+            'ReversePixelMapper.getPartialDerivatives() when validity is <= 0', () => {
                 [-1, 0].forEach(validity => {
                     (pixelMapper.getValidity as Spy).and.returnValue(validity);
                     const matteColor = resampler.getResampledColor(0, 0);

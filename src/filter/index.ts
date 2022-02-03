@@ -1,7 +1,7 @@
-import Filter from "./Filter";
-import type FilterInterface from "./FilterInterface";
+import DefaultResampleFilter from "./DefaultResampleFilter";
+import type ResampleFilter from "./ResampleFilter";
 
-export {Filter, FilterInterface};
+export {DefaultResampleFilter, ResampleFilter};
 
 export * as FilterFunctionFactories from './filterFunctionFactories';
 

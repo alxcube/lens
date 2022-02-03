@@ -5,13 +5,13 @@
  */
 
 import type {ImageAdapterFactory} from "./ImageAdapterFactory";
-import type ImageAdapterInterface from "./ImageAdapterInterface";
+import type ImageAdapter from "./ImageAdapter";
 import LensException from "../exception/LensException";
 
 /**
  * Bindings map.
  */
-const bindings: Map<Function, ImageAdapterFactory> = new Map();
+const bindings: Map<Function, ImageAdapterFactory<any>> = new Map();
 
 /**
  * Binds constructor to corresponding image adapter factory.
@@ -19,7 +19,10 @@ const bindings: Map<Function, ImageAdapterFactory> = new Map();
  * @param constructor Image resource constructor (e.g. HTMLImageElement, HTMLCanvasElement, OffscreenCanvas...)
  * @param factory Image adapter factory.
  */
-export function bind(constructor: Function, factory: ImageAdapterFactory): void {
+export function bind<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>(
+    constructor: Function,
+    factory: ImageAdapterFactory<ConcreteAdapter>
+): void {
     bindings.set(constructor, factory);
 }
 
@@ -34,13 +37,15 @@ export function unbind(constructor: Function): void {
 }
 
 /**
- * Resolves {@link ImageAdapterInterface} instance for given resource object if it's constructor has corresponding
+ * Resolves {@link ImageAdapter} instance for given resource object if it's constructor has corresponding
  * factory binding.
  * @param resource Image resource object (e.g. HTMLImageElement, HTMLCanvasElement or any other instance of previously
  * bound class).
  * @throws {@link LensException}
  */
-export function resolve(resource: object): ImageAdapterInterface|Promise<ImageAdapterInterface> {
+export function resolve<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>(
+    resource: object
+): ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>> {
     if (bindings.has(resource.constructor)) {
         const binding = bindings.get(resource.constructor);
 
@@ -50,15 +55,15 @@ export function resolve(resource: object): ImageAdapterInterface|Promise<ImageAd
     }
 
     // Assume that resource may be subclass of constructor
-    let foundFactory: ImageAdapterFactory|null = null;
-    bindings.forEach((factory: ImageAdapterFactory, constructor: Function) => {
+    let foundFactory: ImageAdapterFactory<ConcreteAdapter>|null = null;
+    bindings.forEach((factory: ImageAdapterFactory<ConcreteAdapter>, constructor: Function) => {
         if (resource instanceof constructor) {
             foundFactory = factory;
         }
     });
 
     if (foundFactory !== null) {
-        return (foundFactory as ImageAdapterFactory)(resource);
+        return (foundFactory as ImageAdapterFactory<ConcreteAdapter>)(resource);
     }
 
     throw new LensException(`Couldn't find image adapter factory for given resource.`);

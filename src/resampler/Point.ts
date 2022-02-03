@@ -1,28 +1,29 @@
 import {blendColors} from "../util";
-import type ImageAdapterInterface from "../image/ImageAdapterInterface";
+import type ImageAdapter from "../image/ImageAdapter";
 import type {Color} from "../types/Color";
-import type ReversePixelMapperInterface from "../distortion/ReversePixelMapperInterface";
-import type ResamplerInterface from "./ResamplerInterface";
+import type ReversePixelMapper from "../distortion/ReversePixelMapper";
+import type ColorResampler from "./ColorResampler";
 
 /**
  * Simple implementation without resampling, using interpolation only.
  * It uses pixel color interpolation and works much faster than {@link EllipticalWeightedAverage} but produces aliasing
  * effects.
- * It is good for quick creation of distortion previews and also used for {@link ReversePixelMapperInterface} implementations
+ * It is good for quick creation of distortion previews and also used for {@link ReversePixelMapper} implementations
  * that doesn't have partial derivatives.
- * It works most quickly when {@link ImageAdapterInterface.interpolationMethod} is set to
+ * It works most quickly when {@link ImageAdapter.interpolationMethod} is set to
  * {@link InterpolationMethod.INTEGER}
  */
-export default class Point implements ResamplerInterface {
+export default class Point<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>
+    implements ColorResampler {
     /**
      * Image being resampled.
      */
-    private readonly image: ImageAdapterInterface;
+    private readonly image: ImageAdapter<ConcreteAdapter>;
 
     /**
      * Distortion mapper.
      */
-    private readonly pixelMapper: ReversePixelMapperInterface;
+    private readonly pixelMapper: ReversePixelMapper;
 
     /**
      * Matte color for invalid mappings.
@@ -40,8 +41,8 @@ export default class Point implements ResamplerInterface {
      * @param [matteColor=[0, 0, 0, 0]] Matte color.
      */
     constructor(
-        image: ImageAdapterInterface,
-        pixelMapper: ReversePixelMapperInterface,
+        image: ImageAdapter<ConcreteAdapter>,
+        pixelMapper: ReversePixelMapper,
         matteColor: Color = [0, 0, 0, 0]
     ) {
         this.image = image;

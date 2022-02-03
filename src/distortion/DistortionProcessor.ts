@@ -1,6 +1,6 @@
-import type ImageAdapterInterface from "../image/ImageAdapterInterface";
-import type ReversePixelMapperInterface from "./ReversePixelMapperInterface";
-import type ResamplerInterface from "../resampler/ResamplerInterface";
+import type ImageAdapter from "../image/ImageAdapter";
+import type ReversePixelMapper from "./ReversePixelMapper";
+import type ColorResampler from "../resampler/ColorResampler";
 import Viewport from "../image/Viewport";
 import type {DistortionResult} from "../types/DistortionResult";
 import EllipticalWeightedAverage from "../resampler/EllipticalWeightedAverage";
@@ -8,21 +8,21 @@ import EllipticalWeightedAverage from "../resampler/EllipticalWeightedAverage";
 /**
  * Distortion processor class. Uses reverse pixel mapping to process distortions.
  */
-export default class DistortionProcessor {
+export default class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>> {
     /**
      * Image being distorted.
      */
-    private image: ImageAdapterInterface;
+    private image: ImageAdapter<ConcreteAdapter>;
 
     /**
      * Pixel mapper used for distortion.
      */
-    private readonly pixelMapper: ReversePixelMapperInterface;
+    private readonly pixelMapper: ReversePixelMapper;
 
     /**
      * Color resampler.
      */
-    private readonly resampler: ResamplerInterface;
+    private readonly resampler: ColorResampler;
 
     /**
      * Flag if best-fit viewport should be used.
@@ -78,7 +78,7 @@ export default class DistortionProcessor {
     /**
      * Stores destination image between async loop iterations.
      */
-    private destinationImage: ImageAdapterInterface;
+    private destinationImage: ImageAdapter<ConcreteAdapter>;
 
     /**
      * Stores Promises' resolve() callback which will be called after async loop will be finished.
@@ -98,9 +98,9 @@ export default class DistortionProcessor {
      * of [x, y] will set distorted image's viewport offset to (x, y). Boolean false means that distortion offset will be kept.
      */
     constructor(
-        image: ImageAdapterInterface,
-        pixelMapper: ReversePixelMapperInterface,
-        resampler: ResamplerInterface,
+        image: ImageAdapter<ConcreteAdapter>,
+        pixelMapper: ReversePixelMapper,
+        resampler: ColorResampler,
         viewport: Viewport|'bestFit'|true|null,
         outputScaling: number = 1,
         asyncTimeout: number = 50,
@@ -121,7 +121,7 @@ export default class DistortionProcessor {
      *
      * @returns Promise resolving {@link DistortionResult} object.
      */
-    public process(): Promise<DistortionResult> {
+    public process(): Promise<DistortionResult<ConcreteAdapter>> {
         const startTimestamp = Date.now();
         return this.init()
             .then(image => this.scaleSupersampled(image))
@@ -160,7 +160,7 @@ export default class DistortionProcessor {
      *
      * @returns Promise resolving distorted image.
      */
-    private init(): Promise<ImageAdapterInterface> {
+    private init(): Promise<ConcreteAdapter> {
         this.resampler.setScaling(1 / this.outputScaling);
         const vp = this.getDestinationViewport();
         this.startX = Math.floor(vp.x1);
@@ -224,7 +224,7 @@ export default class DistortionProcessor {
      * @param image Oversized distorted image.
      * @returns Promise resolving downscaled image.
      */
-    private scaleSupersampled(image: ImageAdapterInterface): Promise<ImageAdapterInterface> {
+    private scaleSupersampled(image: ConcreteAdapter): Promise<ConcreteAdapter> {
         if (this.outputScaling !== 1) {
             return image.scale(1 / this.outputScaling);
         }

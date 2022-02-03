@@ -1,8 +1,8 @@
-import type ImageAdapterInterface from "./image/ImageAdapterInterface";
+import type ImageAdapter from "./image/ImageAdapter";
 import type Distortion from "./distortion/Distortion";
 import type {DistortionOptions} from "./types/DistortionOptions";
 import type {DistortionResult} from "./types/DistortionResult";
-import type ReversePixelMapperInterface from "./distortion/ReversePixelMapperInterface";
+import type ReversePixelMapper from "./distortion/ReversePixelMapper";
 import Lens from "./Lens";
 
 /**
@@ -13,12 +13,12 @@ import Lens from "./Lens";
  * @param args Distortion arguments.
  * @param [options] Distortion options.
  */
-export default function distort(
-    image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
+export default function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+    image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
     distortion: Distortion|string,
     args: number[],
     options?: Partial<DistortionOptions>
-): Promise<DistortionResult>;
+): Promise<DistortionResult<ConcreteAdapter>>;
 
 /**
  * Distorts image using distortion object (reverse pixel mapper).
@@ -27,18 +27,18 @@ export default function distort(
  * @param distortion Prepared distortion object (reverse pixel mapper).
  * @param [options] Distortion options.
  */
-export default function distort(
-    image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
-    distortion: ReversePixelMapperInterface,
+export default function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+    image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
+    distortion: ReversePixelMapper,
     options?: Partial<DistortionOptions>
-): Promise<DistortionResult>;
+): Promise<DistortionResult<ConcreteAdapter>>;
 
-export default function distort(
-    image: object|ImageAdapterInterface|Promise<ImageAdapterInterface>,
-    distortion: Distortion|string|ReversePixelMapperInterface,
+export default function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+    image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
+    distortion: Distortion|string|ReversePixelMapper,
     args?: number[]|Partial<DistortionOptions>,
     options?: Partial<DistortionOptions>
-): Promise<DistortionResult> {
+): Promise<DistortionResult<ConcreteAdapter>> {
     // @ts-ignore
-    return new Lens().distort(image, distortion, args, options);
+    return new Lens().distort<ConcreteAdapter>(image, distortion, args, options);
 }

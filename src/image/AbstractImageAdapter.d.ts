@@ -1,12 +1,12 @@
-import ImageAdapterInterface from "./ImageAdapterInterface";
+import ImageAdapter from "./ImageAdapter";
 import Viewport from "./Viewport";
 import VirtualPixelMethod from "./VirtualPixelMethod";
 import InterpolationMethod from "./InterpolationMethod";
 import { Color } from "../types/Color";
 /**
- * Abstract image class for ImageAdapterInterface implementation.
+ * Abstract image class for ImageAdapter implementation.
  */
-export default abstract class AbstractImageAdapter implements ImageAdapterInterface {
+export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceType>, ResourceType = unknown> implements ImageAdapter<Concrete, ResourceType> {
     /**
      * Image width.
      */
@@ -67,18 +67,18 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
      * @param height New height.
      * @returns New resized instance.
      */
-    protected abstract resize(width: number, height: number): Promise<AbstractImageAdapter>;
+    protected abstract resize(width: number, height: number): Promise<Concrete>;
     /**
      * @inheritDoc
      */
-    abstract getResource(): Promise<any>;
+    abstract getResource(): Promise<ResourceType>;
     /**
-     * Prepares blank image for {@link ImageAdapterInterface.getBlank} method.
+     * Prepares blank image for {@link ImageAdapter.getBlank} method.
      *
      * @param width Image width.
      * @param height Image height.
      */
-    protected abstract prepareBlank(width: number, height: number): Promise<AbstractImageAdapter>;
+    protected abstract prepareBlank(width: number, height: number): Promise<Concrete>;
     /**
      * @inheritDoc
      */
@@ -126,11 +126,11 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
     /**
      * @inheritDoc
      */
-    getBlank(viewport: Viewport): Promise<AbstractImageAdapter>;
+    getBlank(viewport: Viewport): Promise<Concrete>;
     /**
      * @inheritDoc
      */
-    scale(scale: number): Promise<AbstractImageAdapter>;
+    scale(scale: number): Promise<Concrete>;
     /**
      * Returns virtual pixel color.
      *
@@ -157,5 +157,5 @@ export default abstract class AbstractImageAdapter implements ImageAdapterInterf
      *
      * @param instance Instance which props should be set.
      */
-    protected duplicateProps(instance: AbstractImageAdapter): AbstractImageAdapter;
+    protected duplicateProps(instance: Concrete): Concrete;
 }
