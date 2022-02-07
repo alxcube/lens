@@ -7,7 +7,7 @@
 import {resolveFilterFunction} from "./filterFunctionsRegistry";
 import DefaultResampleFilter from "./DefaultResampleFilter";
 import InvalidArgument from "../exception/InvalidArgument";
-import {FilterName} from "../types/FilterName";
+import {FilterName} from "./FilterName";
 import type {FilterPreset} from "../types/FilterPreset";
 import {FilterFunctionName} from "./FilterFunctionName";
 import {LensException} from "../exception";
@@ -76,6 +76,14 @@ export function createFilterUsingPreset({
 }
 
 /**
+ * Checks if given string is reserved filter preset name.
+ * @param name
+ */
+export function isReservedPresetName(name: string): boolean {
+    return Object.values<string>(FilterName).includes(name);
+}
+
+/**
  * Registers filter preset under given name.
  *
  * @param name Preset name.
@@ -83,7 +91,7 @@ export function createFilterUsingPreset({
  * @param [replace=false] Replace existing preset under given name if any.
  */
 export function registerPreset(name: string, preset: FilterPreset, replace: boolean = false): void {
-    if (name.toUpperCase() in FilterName) {
+    if (isReservedPresetName(name)) {
         throw new InvalidArgument(`Name ${name} is reserved.`);
     }
 
@@ -100,7 +108,7 @@ export function registerPreset(name: string, preset: FilterPreset, replace: bool
  * @param name Preset name.
  */
 export function unregisterPreset(name: string): void {
-    if (name.toUpperCase() in FilterName) {
+    if (isReservedPresetName(name)) {
         throw new InvalidArgument(`Unregistering inbuilt presets is denied.`);
     }
 

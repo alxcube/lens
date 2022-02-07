@@ -4,7 +4,7 @@ import type { DistortionOptions } from "./types/DistortionOptions";
 import type { DistortionResult } from "./types/DistortionResult";
 import type ReversePixelMapper from "./distortion/ReversePixelMapper";
 import type ColorResampler from "./resampler/ColorResampler";
-import { FilterName } from "./types/FilterName";
+import { FilterName } from "./filter/FilterName";
 import type ResampleFilter from "./filter/ResampleFilter";
 import type { FilterPreset } from "./types";
 import { Viewport } from "./image";

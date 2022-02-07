@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "module": "commonjs",
-    "target": "es2015",
+    "target": "es2017",
     "sourceMap": true,
     "types": ["offscreencanvas", "jasmine"],
     "declaration": false,

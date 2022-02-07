@@ -1,7 +1,7 @@
 import type Viewport from "../image/Viewport";
 import type ResampleFilter from "../filter/ResampleFilter";
 import {Color} from "./Color";
-import type {FilterName} from "./FilterName";
+import type {FilterName} from "../filter/FilterName";
 import VirtualPixelMethod from "../image/VirtualPixelMethod";
 import InterpolationMethod from "../image/InterpolationMethod";
 import type {FilterPreset} from "./FilterPreset";

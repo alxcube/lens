@@ -21,6 +21,11 @@ import type { FilterPreset } from "../types/FilterPreset";
  */
 export declare function createFilterUsingPreset({ filterFunctionFactory, filterFunctionFactoryArgs, windowFunctionFactory, windowFunctionFactoryArgs, support, scale, blur, windowSupport }: FilterPreset): DefaultResampleFilter;
 /**
+ * Checks if given string is reserved filter preset name.
+ * @param name
+ */
+export declare function isReservedPresetName(name: string): boolean;
+/**
  * Registers filter preset under given name.
  *
  * @param name Preset name.

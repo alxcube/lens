@@ -1,5 +1,5 @@
 import {DistortionOptions} from "./types/DistortionOptions";
-import {FilterName} from "./types/FilterName";
+import {FilterName} from "./filter/FilterName";
 import {InterpolationMethod, VirtualPixelMethod} from "./image";
 
 const defaultOptions: DistortionOptions = {

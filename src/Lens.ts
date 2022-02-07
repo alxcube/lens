@@ -7,7 +7,7 @@ import {resolve as resolveImageAdapter} from "./image/adaptersContainer";
 import {getDistortionFactory} from "./distortion/registry";
 import defaultOptions from "./defaultOptions";
 import type ColorResampler from "./resampler/ColorResampler";
-import {FilterName} from "./types/FilterName";
+import {FilterName} from "./filter/FilterName";
 import type ResampleFilter from "./filter/ResampleFilter";
 import {createFilterByPresetName, createFilterUsingPreset} from "./filter/filterPresets";
 import EllipticalWeightedAverage from "./resampler/EllipticalWeightedAverage";

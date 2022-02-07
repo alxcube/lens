@@ -5,7 +5,7 @@ import type {DistortionFactory} from "./DistortionFactory";
 import type {DistortionOptions} from "./DistortionOptions";
 import type {DistortionResult} from "./DistortionResult";
 import type {FilterFunction} from "./FilterFunction";
-import {FilterName} from "./FilterName";
+import {FilterName} from "../filter/FilterName";
 import type {FilterPreset} from "./FilterPreset";
 import type {Matrix} from "./Matrix";
 import type {PerspectiveMatrix} from "./PerspectiveMatrix";
