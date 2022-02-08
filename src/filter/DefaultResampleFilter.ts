@@ -11,10 +11,26 @@ import {FilterFunction} from "../types/FilterFunction";
  * @see {@link https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00757 AquireResizeFilter at ImageMagick source}
  */
 export default class DefaultResampleFilter implements ResampleFilter {
-    public readonly support: number;
-    public readonly scale: number;
-    public readonly blur: number;
-    public readonly windowSupport: number;
+    /**
+     * Filter region of support - the filter support limit.
+     */
+    private readonly support: number;
+
+    /**
+     * X-scale (blur-sharpen).
+     */
+    private readonly blur: number;
+
+    /**
+     * Dimension scaling to fit window support (usually 1.0).
+     */
+    private readonly scale: number;
+
+    /**
+     * Window support, usually equal to support (expert only).
+     */
+    private readonly windowSupport: number;
+
     private readonly filterFunction: FilterFunction;
     private readonly windowingFunction: FilterFunction;
 
@@ -45,6 +61,13 @@ export default class DefaultResampleFilter implements ResampleFilter {
     /**
      * @inheritDoc
      */
+    public getWorkingSupport(): number {
+        return this.support * this.blur;
+    }
+
+    /**
+     * @inheritDoc
+     */
     public getWeight(x: number): number {
         const xBlur = x / this.blur;
         const scale = xBlur < EPSILON ? 1 : this.window(this.scale * xBlur);
@@ -52,16 +75,18 @@ export default class DefaultResampleFilter implements ResampleFilter {
     }
 
     /**
-     * @inheritDoc
+     *
+     * @param x
      */
-    public filter(x: number): number {
+    private filter(x: number): number {
         return this.filterFunction(x, this.support, this.windowSupport);
     }
 
     /**
-     * @inheritDoc
+     *
+     * @param x
      */
-    public window(x: number): number {
+    private window(x: number): number {
         return this.windowingFunction(x, this.support, this.windowSupport);
     }
 }

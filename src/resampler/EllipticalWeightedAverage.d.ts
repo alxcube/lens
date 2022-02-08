@@ -25,9 +25,9 @@ export default class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdap
      */
     private readonly resizeFilter;
     /**
-     * The practical working support of the filter.
+     * Squared practical working support of the filter.
      */
-    private readonly support;
+    private readonly supportSq;
     /**
      * Matte color for invalid mappings.
      */

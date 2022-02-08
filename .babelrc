@@ -3,11 +3,12 @@
     [
       "@babel/preset-env",
       {
-        "debug": false,
+        "debug": true,
         "targets": {
           "ie": "9"
         },
-        "useBuiltIns": false
+        "useBuiltIns": false,
+        "corejs": 3
       }
     ],
     "@babel/preset-typescript"

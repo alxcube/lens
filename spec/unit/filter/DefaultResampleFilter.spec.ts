@@ -14,40 +14,9 @@ describe('Default resample filter', () => {
         );
     });
 
-    describe('DefaultResampleFilter.support', () => {
-        it ('Should be number', () => {
-            expect(typeof filter.support).toBe('number');
-        });
-    });
-
-    describe('DefaultResampleFilter.scale', () => {
-        it ('Should be number', () => {
-            expect(typeof filter.scale).toBe('number');
-        });
-    });
-
-    describe('DefaultResampleFilter.blur', () => {
-        it ('Should be number', () => {
-            expect(typeof filter.blur).toBe('number');
-        });
-    });
-
-    describe('DefaultResampleFilter.windowSupport', () => {
-        it ('Should be number', () => {
-            expect(typeof filter.windowSupport).toBe('number');
-        });
-    });
-
-    describe('DefaultResampleFilter.filter()', () => {
+    describe('DefaultResampleFilter.getWorkingSupport()', () => {
         it ('Should return number', () => {
-            const val = filter.filter(1);
-            expect(typeof val).toBe('number');
-        });
-    });
-
-    describe('DefaultResampleFilter.window()', () => {
-        it ('Should return number', () => {
-            const val = filter.window(1);
+            const val = filter.getWorkingSupport();
             expect(typeof val).toBe('number');
         });
     });

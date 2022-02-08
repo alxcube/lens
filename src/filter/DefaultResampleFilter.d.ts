@@ -9,10 +9,22 @@ import { FilterFunction } from "../types/FilterFunction";
  * @see {@link https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00757 AquireResizeFilter at ImageMagick source}
  */
 export default class DefaultResampleFilter implements ResampleFilter {
-    readonly support: number;
-    readonly scale: number;
-    readonly blur: number;
-    readonly windowSupport: number;
+    /**
+     * Filter region of support - the filter support limit.
+     */
+    private readonly support;
+    /**
+     * X-scale (blur-sharpen).
+     */
+    private readonly blur;
+    /**
+     * Dimension scaling to fit window support (usually 1.0).
+     */
+    private readonly scale;
+    /**
+     * Window support, usually equal to support (expert only).
+     */
+    private readonly windowSupport;
     private readonly filterFunction;
     private readonly windowingFunction;
     /**
@@ -27,13 +39,19 @@ export default class DefaultResampleFilter implements ResampleFilter {
     /**
      * @inheritDoc
      */
+    getWorkingSupport(): number;
+    /**
+     * @inheritDoc
+     */
     getWeight(x: number): number;
     /**
-     * @inheritDoc
+     *
+     * @param x
      */
-    filter(x: number): number;
+    private filter;
     /**
-     * @inheritDoc
+     *
+     * @param x
      */
-    window(x: number): number;
+    private window;
 }

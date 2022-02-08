@@ -21,10 +21,10 @@ const WEIGHT_LOOKUP_TABLE_WIDTH = 1024;
  *
  * @internal
  * @param filter Resample filter.
- * @param support
  */
-function buildWeightLookupTable(filter: ResampleFilter, support: number): number[] {
+function buildWeightLookupTable(filter: ResampleFilter): number[] {
     const table = [];
+    const support = filter.getWorkingSupport();
 
     const rScale = support * Math.sqrt(1 / WEIGHT_LOOKUP_TABLE_WIDTH);
 
@@ -373,9 +373,9 @@ export default class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdap
     private readonly resizeFilter: ResampleFilter;
 
     /**
-     * The practical working support of the filter.
+     * Squared practical working support of the filter.
      */
-    private readonly support: number;
+    private readonly supportSq: number;
 
     /**
      * Matte color for invalid mappings.
@@ -491,9 +491,9 @@ export default class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdap
                 'order to use Elliptical Weighted Average re-sampling.');
         }
         this.resizeFilter = filter;
-        this.support = this.resizeFilter.support * this.resizeFilter.blur;
+        this.supportSq = Math.pow(this.resizeFilter.getWorkingSupport(), 2);
         this.matteColor = matteColor;
-        this.weightLookupTable = buildWeightLookupTable(this.resizeFilter, this.support);
+        this.weightLookupTable = buildWeightLookupTable(this.resizeFilter);
         this.image = image;
         this.pixelMapper = pixelMapper;
         this.imageViewport = this.image.getViewport().clone();
@@ -640,7 +640,7 @@ export default class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdap
      */
     private scaleEllipse(): this {
         if (!this.limitReached) {
-            this.F *= this.support * this.support;
+            this.F *= this.supportSq;
             this.uLimit = Math.sqrt(this.C * this.F / (this.A * this.C - 0.25 * this.B * this.B));
             this.vLimit = Math.sqrt(this.A * this.F / (this.A * this.C - 0.25 * this.B * this.B));
             this.uWidth = Math.sqrt(this.F / this.A);
