@@ -9,12 +9,12 @@ import defaultOptions from "./defaultOptions";
 import type ColorResampler from "./resampler/ColorResampler";
 import {FilterName} from "./filter/FilterName";
 import type ResampleFilter from "./filter/ResampleFilter";
-import {createFilterByPresetName, createFilterUsingPreset} from "./filter/filterPresets";
 import EllipticalWeightedAverage from "./resampler/EllipticalWeightedAverage";
 import Point from "./resampler/Point";
 import DistortionProcessor from "./distortion/DistortionProcessor";
 import type {FilterPreset} from "./types";
 import {Viewport} from "./image";
+import {DefaultResampleFilter} from "./filter";
 
 /**
  * Merges distortion options.
@@ -173,7 +173,7 @@ export default class Lens {
             return new EllipticalWeightedAverage(
                 image,
                 distortion,
-                this.resolveFilter(options.filter),
+                this.resolveFilter(options.filter, options.filterBlur, options.filterWindowSupport),
                 options.matteColor
             );
         } else {
@@ -185,12 +185,18 @@ export default class Lens {
      * Resolves resample filter for resampler.
      *
      * @param filter Filter option value.
+     * @param [blur=1] Filter blur. Ignored if filter is instance of {@link ResampleFilter}
+     * @param [windowSupport=null] Filter window support. Ignored if filter is instance of {@link ResampleFilter}
      */
-    protected resolveFilter(filter: string|FilterName|ResampleFilter|FilterPreset): ResampleFilter {
+    protected resolveFilter(
+        filter: string|FilterName|ResampleFilter|FilterPreset,
+        blur: number = 1,
+        windowSupport: number|null = null
+    ): ResampleFilter {
         if (typeof filter === 'string') {
-            return createFilterByPresetName(filter);
+            return DefaultResampleFilter.createUsingPresetName(filter, blur, windowSupport);
         } else if ('filterFunctionFactory' in filter) {
-            return createFilterUsingPreset(filter);
+            return DefaultResampleFilter.createUsingPreset(filter, blur, windowSupport);
         } else {
             return filter;
         }

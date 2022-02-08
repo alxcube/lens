@@ -4,7 +4,7 @@ import {Color} from "./Color";
 import type {FilterName} from "../filter/FilterName";
 import VirtualPixelMethod from "../image/VirtualPixelMethod";
 import InterpolationMethod from "../image/InterpolationMethod";
-import type {FilterPreset} from "./FilterPreset";
+import type {FilterPreset} from "../filter/FilterPreset";
 
 /**
  * Distortion options.
@@ -46,6 +46,16 @@ export type DistortionOptions = {
      * Default value: {@link FilterName.ROBIDOUX}
      */
     filter: string|FilterName|ResampleFilter|FilterPreset;
+
+    /**
+     * Resample filter blur. Default value: 1
+     */
+    filterBlur: number;
+
+    /**
+     * Resample filter window support. Default value: null
+     */
+    filterWindowSupport: number|null,
 
     /**
      * When set to true, image's virtual viewport offset will be set to (0, 0) after distortion. When set to array [x, y],

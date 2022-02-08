@@ -1,6 +1,9 @@
 import {EPSILON} from "../constants";
 import type ResampleFilter from "./ResampleFilter";
-import {FilterFunction} from "../types/FilterFunction";
+import {WeightingFunction} from "../weightingFunction/WeightingFunction";
+import {FilterPreset} from "../types";
+import {resolveWeightingFunction} from "../weightingFunction/factoriesRegistry";
+import {getPreset} from "./filterPresets";
 
 /**
  * Resample filter.
@@ -31,8 +34,8 @@ export default class DefaultResampleFilter implements ResampleFilter {
      */
     private readonly windowSupport: number;
 
-    private readonly filterFunction: FilterFunction;
-    private readonly windowingFunction: FilterFunction;
+    private readonly filterFunction: WeightingFunction;
+    private readonly windowingFunction: WeightingFunction;
 
     /**
      * @param filterFunction Filtering function.
@@ -43,8 +46,8 @@ export default class DefaultResampleFilter implements ResampleFilter {
      * @param [windowSupport=null] Window support, usually equal to support (expert only).
      */
     constructor(
-        filterFunction: FilterFunction,
-        windowingFunction: FilterFunction,
+        filterFunction: WeightingFunction,
+        windowingFunction: WeightingFunction,
         support: number,
         scale: number,
         blur: number = 1,
@@ -56,6 +59,58 @@ export default class DefaultResampleFilter implements ResampleFilter {
         this.scale             = scale;
         this.blur              = blur;
         this.windowSupport     = windowSupport !== null ? windowSupport : support;
+    }
+
+    /**
+     * Creates instance with given params.
+     *
+     * @param filterFunction Filtering function.
+     * @param windowingFunction Windowing function.
+     * @param support Filter region of support - the filter support limit.
+     * @param scale Dimension scaling to fit window support (usually 1.0).
+     * @param [blur=1] X-scale (blur-sharpen).
+     * @param [windowSupport=null] Window support, usually equal to support (expert only).
+     * @return Class instance.
+     */
+    public static create(
+        filterFunction: WeightingFunction,
+        windowingFunction: WeightingFunction,
+        support: number,
+        scale: number,
+        blur: number = 1,
+        windowSupport: number|null = null
+    ): DefaultResampleFilter {
+        return new DefaultResampleFilter(
+            filterFunction,
+            windowingFunction,
+            support,
+            scale,
+            blur,
+            windowSupport
+        )
+    }
+
+    public static createUsingPreset(
+        preset: FilterPreset,
+        blur: number = 1,
+        windowSupport: number|null = null
+    ) : DefaultResampleFilter {
+        return this.create(
+            resolveWeightingFunction(preset.filterFunctionFactory, preset.filterFunctionFactoryArgs),
+            resolveWeightingFunction(preset.windowFunctionFactory, preset.windowFunctionFactoryArgs),
+            preset.support,
+            preset.scale,
+            blur,
+            windowSupport
+        );
+    }
+
+    public static createUsingPresetName(
+        presetName: string,
+        blur: number = 1,
+        windowSupport: number|null = null
+    ): DefaultResampleFilter {
+        return this.createUsingPreset(getPreset(presetName), blur, windowSupport);
     }
 
     /**
@@ -75,7 +130,6 @@ export default class DefaultResampleFilter implements ResampleFilter {
     }
 
     /**
-     *
      * @param x
      */
     private filter(x: number): number {

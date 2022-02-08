@@ -1,4 +1,22 @@
-import {Canvas, Color, InterpolationMethod, makeCanvas, preloadImg, Viewport, VirtualPixelMethod} from "../../../src";
+import {
+    Canvas,
+    Color,
+    InterpolationMethod,
+    makeCanvas,
+    NotImplemented,
+    preloadImg,
+    Viewport,
+    VirtualPixelMethod
+} from "../../../src";
+
+const notImplementedInterpolationMethods = [
+    InterpolationMethod.BILINEAR,
+    InterpolationMethod.BLEND,
+    InterpolationMethod.CATROM,
+    InterpolationMethod.MESH,
+    InterpolationMethod.NEAREST,
+    InterpolationMethod.SPLINE
+];
 
 describe('Canvas image adapter class', () => {
     describe('Static methods', () => {
@@ -144,6 +162,11 @@ describe('Canvas image adapter class', () => {
                 expect(instance.setVirtualPixelMethod(VirtualPixelMethod.BACKGROUND).getVirtualPixelMethod())
                     .toBe(VirtualPixelMethod.BACKGROUND);
             });
+
+            it ('Should throw NotImplemented when passing Dither or CheckerTile methods', () => {
+                expect(() => instance.setVirtualPixelMethod(VirtualPixelMethod.DITHER)).toThrowError(NotImplemented);
+                expect(() => instance.setVirtualPixelMethod(VirtualPixelMethod.CHECKER_TILE)).toThrowError(NotImplemented);
+            });
         });
 
         describe('Canvas.getInterpolationMethod()', () => {
@@ -159,6 +182,12 @@ describe('Canvas image adapter class', () => {
                 expect(returnVal).toBe(instance);
                 expect(instance.setInterpolationMethod(InterpolationMethod.AVERAGE).getInterpolationMethod())
                     .toBe(InterpolationMethod.AVERAGE);
+            });
+
+            it ('Should throw NotImplemented when trying to set not implemented interpolation method', () => {
+                notImplementedInterpolationMethods.forEach(method => {
+                    expect(() => instance.setInterpolationMethod(method)).toThrowError(NotImplemented);
+                });
             });
         });
 
@@ -226,6 +255,12 @@ describe('Canvas image adapter class', () => {
                     .toEqual([255, 255, 255, 255]);
                 expect(instance.getInterpolatedPixelColor(5, 5, InterpolationMethod.AVERAGE_9))
                     .toEqual([142, 142, 142, 255]);
+            });
+
+            it ('Should throw NotImplemented when not implemented interpolation method was provided', () => {
+                notImplementedInterpolationMethods.forEach(method => {
+                    expect(() => instance.getInterpolatedPixelColor(0, 0, method)).toThrowError(NotImplemented);
+                });
             });
         });
 

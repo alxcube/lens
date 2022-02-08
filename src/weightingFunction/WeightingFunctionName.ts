@@ -1,13 +1,14 @@
 /**
  * Built-in filter function names.
  */
-export declare enum FilterFunctionName {
+export enum WeightingFunctionName {
     /**
      * A Box filter is an equal weighting function (all weights equal).
      * DO NOT LIMIT results by support or resize point sampling will work
      * as it requests points beyond its normal 0.0 support size.
      */
-    Box = "box",
+    BOX = 'Box',
+
     /**
      * Cubic Filters using B,C determined values:
      * ```
@@ -39,5 +40,75 @@ export declare enum FilterFunctionName {
      * ```
      * which ensures function is continuous in value and derivative (slope).
      */
-    Cubic_BC = "cubic_bc"
+    CUBIC_BC = 'CubicBC',
+
+    /**
+     * Not implemented.
+     */
+    TRIANGLE = 'Triangle', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    HANN = 'Hann', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    HAMMING = 'Hamming', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    BLACKMAN = 'Blackman', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    GAUSSIAN = 'Gaussian', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    QUADRATIC = 'Quadratic', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    JINC = 'Jinc', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    SINC = 'Sinc', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    SINC_FAST = 'SincFast', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    KAISER = 'Kaiser', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    WELCH = 'Welch', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    BOHMAN = 'Bohman', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    LAGRANGE = 'Lagrange', // TODO: implement
+
+    /**
+     * Not implemented.
+     */
+    COSINE = 'Cosine' // TODO: implement
 }

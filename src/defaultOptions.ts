@@ -11,6 +11,10 @@ const defaultOptions: DistortionOptions = {
 
     filter: FilterName.ROBIDOUX,
 
+    filterBlur: 1,
+
+    filterWindowSupport: null,
+
     repage: false,
 
     matteColor: [0, 0, 0, 0],

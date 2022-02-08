@@ -1,14 +1,13 @@
 /**
  * Built-in filter function names.
  */
-export enum FilterFunctionName {
+export declare enum WeightingFunctionName {
     /**
      * A Box filter is an equal weighting function (all weights equal).
      * DO NOT LIMIT results by support or resize point sampling will work
      * as it requests points beyond its normal 0.0 support size.
      */
-    Box = 'box',
-
+    BOX = "Box",
     /**
      * Cubic Filters using B,C determined values:
      * ```
@@ -40,5 +39,61 @@ export enum FilterFunctionName {
      * ```
      * which ensures function is continuous in value and derivative (slope).
      */
-    Cubic_BC = 'cubic_bc',
+    CUBIC_BC = "CubicBC",
+    /**
+     * Not implemented.
+     */
+    TRIANGLE = "Triangle",
+    /**
+     * Not implemented.
+     */
+    HANN = "Hann",
+    /**
+     * Not implemented.
+     */
+    HAMMING = "Hamming",
+    /**
+     * Not implemented.
+     */
+    BLACKMAN = "Blackman",
+    /**
+     * Not implemented.
+     */
+    GAUSSIAN = "Gaussian",
+    /**
+     * Not implemented.
+     */
+    QUADRATIC = "Quadratic",
+    /**
+     * Not implemented.
+     */
+    JINC = "Jinc",
+    /**
+     * Not implemented.
+     */
+    SINC = "Sinc",
+    /**
+     * Not implemented.
+     */
+    SINC_FAST = "SincFast",
+    /**
+     * Not implemented.
+     */
+    KAISER = "Kaiser",
+    /**
+     * Not implemented.
+     */
+    WELCH = "Welch",
+    /**
+     * Not implemented.
+     */
+    BOHMAN = "Bohman",
+    /**
+     * Not implemented.
+     */
+    LAGRANGE = "Lagrange",
+    /**
+     * Not implemented.
+     */
+    COSINE = "Cosine"
 }

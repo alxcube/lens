@@ -1,19 +1,4 @@
-/**
- * Built in filter function factories.
- * @module
- * @internal
- */
-import type { FilterFunction } from "../types/FilterFunction";
-/**
- * Makes box filter function.
- * A Box filter is an equal weighting function (all weights equal).
- * DO NOT LIMIT results by support or resize point sampling will work
- * as it requests points beyond its normal 0.0 support size.
- *
- * @returns Box filter function.
- * @see {@link https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00181 Ox filter function at ImageMagick source}
- */
-export declare function box(): FilterFunction;
+import { WeightingFunction } from "./WeightingFunction";
 /**
  * Makes cubicBC filter function.
  * Cubic Filters using B,C determined values:
@@ -51,4 +36,4 @@ export declare function box(): FilterFunction;
  * @param c C value.
  * @returns Cubic BC filter function.
  */
-export declare function cubicBC(b: number, c: number): FilterFunction;
+export declare function CubicBCFactory(b: number, c: number): WeightingFunction;

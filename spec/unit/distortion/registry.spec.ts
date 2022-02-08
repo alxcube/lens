@@ -3,9 +3,15 @@ import {Affine, Distortion, DistortionFactory, InvalidArgument, LensException} f
 
 describe('Distortion registry module', () => {
     it ('Should contain inbuilt distortion factories after module is loaded', () => {
-        Object.keys(Distortion).forEach(key => {
+        [
+            Distortion.AFFINE,
+            Distortion.AFFINE_PROJECTION,
+            Distortion.ARC,
+            Distortion.PERSPECTIVE,
+            Distortion.PERSPECTIVE_PROJECTION
+        ].forEach(distorionName => {
             // @ts-ignore
-            expect(isRegisteredName(Distortion[key])).toBe(true);
+            expect(isRegisteredName(distorionName)).toBe(true);
         });
     });
 

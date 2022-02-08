@@ -7,6 +7,7 @@ export * from './image/index';
 export * from './math/index';
 export * from './resampler/index';
 export * from './types/index';
+export * from './weightingFunction/index';
 export * from './constants';
 import createInstance from "./createInstance";
 export { createInstance };

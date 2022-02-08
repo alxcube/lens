@@ -9,6 +9,10 @@ declare enum VirtualPixelMethod {
      */
     BACKGROUND = 1,
     /**
+     * Dither virtual pixel method. (Not implemented, will throw NotImplemented exception)
+     */
+    DITHER = 2,
+    /**
      * Closest edge color.
      */
     EDGE = 3,
@@ -55,6 +59,10 @@ declare enum VirtualPixelMethod {
     /**
      * Tile effect vertically, closest edge color horizontally.
      */
-    VERTICAL_TILE_EDGE = 15
+    VERTICAL_TILE_EDGE = 15,
+    /**
+     * Checker tile.  (Not implemented, will throw NotImplemented exception)
+     */
+    CHECKER_TILE = 16
 }
 export default VirtualPixelMethod;

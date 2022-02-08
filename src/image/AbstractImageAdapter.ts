@@ -3,6 +3,7 @@ import Viewport from "./Viewport";
 import VirtualPixelMethod from "./VirtualPixelMethod";
 import InterpolationMethod from "./InterpolationMethod";
 import {Color} from "../types/Color";
+import NotImplemented from "../exception/NotImplemented";
 
 /**
  * Returns nearest edge coords.
@@ -181,6 +182,17 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
      * @inheritDoc
      */
     public setInterpolationMethod(method: InterpolationMethod): this {
+        if ([
+            InterpolationMethod.BILINEAR,
+            InterpolationMethod.BLEND,
+            InterpolationMethod.CATROM,
+            InterpolationMethod.MESH,
+            InterpolationMethod.NEAREST,
+            InterpolationMethod.SPLINE
+        ].includes(method)) {
+            throw new NotImplemented('Selected interpolation method is not implemented yet.');
+        }
+
         this.interpolationMethod = method;
         return this;
     }
@@ -196,6 +208,10 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
      * @inheritDoc
      */
     public setVirtualPixelMethod(method: VirtualPixelMethod): this {
+        if (method === VirtualPixelMethod.CHECKER_TILE || method === VirtualPixelMethod.DITHER) {
+            throw new NotImplemented('Selected virtual pixel method is not implemented yet.');
+        }
+
         this.virtualPixelMethod = method;
         return this;
     }
@@ -359,6 +375,13 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
             case InterpolationMethod.INTEGER:
             default:
                 return this.getPixelColor(Math.floor(x), Math.floor(y));
+            case InterpolationMethod.BILINEAR:
+            case InterpolationMethod.BLEND:
+            case InterpolationMethod.CATROM:
+            case InterpolationMethod.MESH:
+            case InterpolationMethod.NEAREST:
+            case InterpolationMethod.SPLINE:
+                throw new NotImplemented('Selected interpolation method is not implemented yet.');
         }
     }
 

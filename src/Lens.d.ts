@@ -70,8 +70,10 @@ export default class Lens {
      * Resolves resample filter for resampler.
      *
      * @param filter Filter option value.
+     * @param [blur=1] Filter blur. Ignored if filter is instance of {@link ResampleFilter}
+     * @param [windowSupport=null] Filter window support. Ignored if filter is instance of {@link ResampleFilter}
      */
-    protected resolveFilter(filter: string | FilterName | ResampleFilter | FilterPreset): ResampleFilter;
+    protected resolveFilter(filter: string | FilterName | ResampleFilter | FilterPreset, blur?: number, windowSupport?: number | null): ResampleFilter;
     /**
      * Sets image adapter's options from given distortion options.
      *

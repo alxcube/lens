@@ -7,6 +7,7 @@ describe('VirtualPixelMethod enum', () => {
 
     it ('Should contain constants with specified values', () => {
         expect(VirtualPixelMethod.BACKGROUND).toBe(1);
+        expect(VirtualPixelMethod.DITHER).toBe(2);
         expect(VirtualPixelMethod.EDGE).toBe(3);
         expect(VirtualPixelMethod.MIRROR).toBe(4);
         expect(VirtualPixelMethod.RANDOM).toBe(5);
@@ -19,5 +20,6 @@ describe('VirtualPixelMethod enum', () => {
         expect(VirtualPixelMethod.VERTICAL_TILE).toBe(13);
         expect(VirtualPixelMethod.HORIZONTAL_TILE_EDGE).toBe(14);
         expect(VirtualPixelMethod.VERTICAL_TILE_EDGE).toBe(15);
+        expect(VirtualPixelMethod.CHECKER_TILE).toBe(16);
     });
 });

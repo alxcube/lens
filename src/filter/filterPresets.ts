@@ -3,77 +3,49 @@
  * @module
  * @internal
  */
-
-import {resolveFilterFunction} from "./filterFunctionsRegistry";
-import DefaultResampleFilter from "./DefaultResampleFilter";
 import InvalidArgument from "../exception/InvalidArgument";
 import {FilterName} from "./FilterName";
-import type {FilterPreset} from "../types/FilterPreset";
-import {FilterFunctionName} from "./FilterFunctionName";
-import {LensException} from "../exception";
+import type {FilterPreset} from "./FilterPreset";
+import {WeightingFunctionName} from "../weightingFunction/WeightingFunctionName";
 
 const filterPresets: Map<string, FilterPreset> = new Map();
 
 filterPresets.set(
     FilterName.ROBIDOUX,
     {
-        filterFunctionFactory: FilterFunctionName.Cubic_BC,
+        filterFunctionFactory: WeightingFunctionName.CUBIC_BC,
         filterFunctionFactoryArgs: [0.37821575509399867, 0.31089212245300067], // [b, c]
-        windowFunctionFactory: FilterFunctionName.Box,
+        windowFunctionFactory: WeightingFunctionName.BOX,
         windowFunctionFactoryArgs: [],
         support: 2,
-        scale: 1.1685777620836932,
-        blur: 1
+        scale: 1.1685777620836932
     });
 
 filterPresets.set(
         FilterName.ROBIDOUX_SHARP,
         {
-            filterFunctionFactory: FilterFunctionName.Cubic_BC,
+            filterFunctionFactory: WeightingFunctionName.CUBIC_BC,
             filterFunctionFactoryArgs: [0.2620145123990142, 0.3689927438004929], // [b, c]
-            windowFunctionFactory: FilterFunctionName.Box,
+            windowFunctionFactory: WeightingFunctionName.BOX,
             windowFunctionFactoryArgs: [],
             support: 2,
-            scale: 1.105822933719019,
-            blur: 1
+            scale: 1.105822933719019
         }
     );
 
-// TODO add more filter presets
+filterPresets.set(
+    FilterName.BOX,
+    {
+        filterFunctionFactory: WeightingFunctionName.BOX,
+        filterFunctionFactoryArgs: [],
+        windowFunctionFactory: WeightingFunctionName.BOX,
+        windowFunctionFactoryArgs: [],
+        support: 0.5,
+        scale: 0.5
+    }
+)
 
-/**
- * Creates resample filter using preset object.
- *
- * @param preset
- * @param {(...args: any[]) => FilterFunction} preset.filterFunctionFactory Filter function factory.
- * @param {any[]} preset.filterFunctionFactoryArgs Filter function factory arguments array.
- * @param {(...args: any[]) => FilterFunction} preset.windowFunctionFactory Windowing function factory.
- * @param {any[]} preset.windowFunctionFactoryArgs Windowing function factory arguments array.
- * @param {number} preset.support Filter support value.
- * @param {number} preset.scale Filter scale value.
- * @param {number} preset.blur Filter blur value.
- * @param {number} [preset.windowSupport] Filter window support value.
- * @returns Resample filter.
- */
-export function createFilterUsingPreset({
-    filterFunctionFactory,
-    filterFunctionFactoryArgs,
-    windowFunctionFactory,
-    windowFunctionFactoryArgs,
-    support,
-    scale,
-    blur,
-    windowSupport
-} : FilterPreset) : DefaultResampleFilter {
-    return new DefaultResampleFilter(
-        resolveFilterFunction(filterFunctionFactory, filterFunctionFactoryArgs),
-        resolveFilterFunction(windowFunctionFactory, windowFunctionFactoryArgs),
-        support,
-        scale,
-        blur,
-        windowSupport
-    );
-}
+// TODO add more filter presets
 
 /**
  * Checks if given string is reserved filter preset name.
@@ -126,22 +98,13 @@ export function hasPreset(name: string): boolean {
     return filterPresets.has(name);
 }
 
-/**
- * Creates resample filter using given preset name.
- *
- * @param name Preset name.
- * @returns Resample filter object.
- */
-export function createFilterByPresetName(name: string): DefaultResampleFilter {
-    if (!hasPreset(name)) {
-        throw new InvalidArgument(`No such preset: ${name}`);
+export function getPreset(name: string): FilterPreset {
+    if (hasPreset(name)) {
+        const preset = filterPresets.get(name);
+        if (preset) {
+            return preset;
+        }
     }
 
-    const preset = filterPresets.get(name);
-
-    if (preset) {
-        return createFilterUsingPreset(preset);
-    }
-
-    throw new LensException('Preset is undefined');
+    throw new InvalidArgument(`Filter preset '${name}' was not found.`);
 }

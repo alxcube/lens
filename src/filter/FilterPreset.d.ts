@@ -1,4 +1,4 @@
-import { FilterFunctionName } from "../filter/FilterFunctionName";
+import { WeightingFunctionName } from "../weightingFunction/WeightingFunctionName";
 /**
  * Filter preset object.
  */
@@ -6,7 +6,7 @@ export declare type FilterPreset = {
     /**
      * Filter function factory.
      */
-    filterFunctionFactory: FilterFunctionName;
+    filterFunctionFactory: WeightingFunctionName;
     /**
      * Filter function factory arguments array.
      */
@@ -14,7 +14,7 @@ export declare type FilterPreset = {
     /**
      * Window function factory.
      */
-    windowFunctionFactory: FilterFunctionName;
+    windowFunctionFactory: WeightingFunctionName;
     /**
      * Window function factory array.
      */
@@ -27,12 +27,4 @@ export declare type FilterPreset = {
      * DefaultResampleFilter scale.
      */
     scale: number;
-    /**
-     * Filter blur.
-     */
-    blur: number;
-    /**
-     * Filter window support.
-     */
-    windowSupport?: number;
 };

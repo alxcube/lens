@@ -1,13 +1,14 @@
 import {DefaultResampleFilter, ResampleFilter} from "../../../src";
-import {box, cubicBC} from "../../../src/filter/filterFunctionFactories";
+import {BoxFactory} from "../../../src/weightingFunction/BoxFactory";
+import {CubicBCFactory} from "../../../src/weightingFunction/CubicBCFactory";
 
 describe('Default resample filter', () => {
     let filter: ResampleFilter;
 
     beforeEach(() => {
         filter = new DefaultResampleFilter(
-            cubicBC(1, 1),
-            box(),
+            CubicBCFactory(1, 1),
+            BoxFactory(),
             2,
             1,
             1
