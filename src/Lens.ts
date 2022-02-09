@@ -14,7 +14,7 @@ import Point from "./resampler/Point";
 import DistortionProcessor from "./distortion/DistortionProcessor";
 import type {FilterPreset} from "./types";
 import {Viewport} from "./image";
-import {DefaultResampleFilter} from "./filter";
+import {createResampleFilterByPresetName, createResampleFilterUsingPreset} from "./util";
 
 /**
  * Merges distortion options.
@@ -194,9 +194,9 @@ export default class Lens {
         windowSupport: number|null = null
     ): ResampleFilter {
         if (typeof filter === 'string') {
-            return DefaultResampleFilter.createUsingPresetName(filter, blur, windowSupport);
+            return createResampleFilterByPresetName(filter, blur, windowSupport);
         } else if ('filterFunctionFactory' in filter) {
-            return DefaultResampleFilter.createUsingPreset(filter, blur, windowSupport);
+            return createResampleFilterUsingPreset(filter, blur, windowSupport);
         } else {
             return filter;
         }

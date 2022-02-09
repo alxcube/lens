@@ -11,7 +11,7 @@ import { WeightingFunction } from "./WeightingFunction";
  */
 export declare function isReservedName(name: string): boolean;
 /**
- * Checks weighting function factory with given name is registered.
+ * Checks if weighting function factory with given name is registered.
  *
  * @param name Weighting function factory name.
  */
@@ -40,11 +40,3 @@ export declare function unregister(name: string): void;
  * @throws {@link InvalidArgument} When factory under given name can't be found.
  */
 export declare function get(name: string): (...args: any[]) => WeightingFunction;
-/**
- * Returns weighting function using its factory name and factory arguments array.
- *
- * @param name Weighting function factory name.
- * @param args Weighting function factory arguments.
- * @throws {@link InvalidArgument}
- */
-export declare function resolveWeightingFunction(name: string, args: any[]): WeightingFunction;

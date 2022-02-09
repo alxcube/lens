@@ -6,7 +6,7 @@ export declare type FilterPreset = {
     /**
      * Filter function factory.
      */
-    filterFunctionFactory: WeightingFunctionName;
+    filterFunctionFactory: WeightingFunctionName | string;
     /**
      * Filter function factory arguments array.
      */
@@ -14,7 +14,7 @@ export declare type FilterPreset = {
     /**
      * Window function factory.
      */
-    windowFunctionFactory: WeightingFunctionName;
+    windowFunctionFactory: WeightingFunctionName | string;
     /**
      * Window function factory array.
      */

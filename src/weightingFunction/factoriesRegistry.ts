@@ -28,7 +28,7 @@ export function isReservedName(name: string): boolean {
 }
 
 /**
- * Checks weighting function factory with given name is registered.
+ * Checks if weighting function factory with given name is registered.
  *
  * @param name Weighting function factory name.
  */
@@ -52,7 +52,7 @@ export function register(name: string, factory: (...args: any[]) => WeightingFun
 
     if (isRegisteredName(name) && !replace) {
         throw new InvalidArgument(
-            `Weighting function factory name '${name}' is already registered. Choose another name or set 'replace' param to true`
+            `Weighting function factory name '${name}' is already registered. Choose another name or set 'replace' param to true.`
         );
     }
 
@@ -90,15 +90,4 @@ export function get(name: string): (...args: any[]) => WeightingFunction {
     }
 
     throw new InvalidArgument(`Weighting function factory '${name}' not found in registry.`);
-}
-
-/**
- * Returns weighting function using its factory name and factory arguments array.
- *
- * @param name Weighting function factory name.
- * @param args Weighting function factory arguments.
- * @throws {@link InvalidArgument}
- */
-export function resolveWeightingFunction(name: string, args: any[]): WeightingFunction {
-    return get(name).apply(null, args);
 }
