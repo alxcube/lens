@@ -1,43 +1,7 @@
-import { AffineMatrix } from "./AffineMatrix";
-import { PerspectiveMatrix } from "./PerspectiveMatrix";
 import { Viewport } from "../image/Viewport";
 import { ReversePixelMapper } from "./ReversePixelMapper";
 import { ReversePixelMapperWithEwaSupport } from "./ReversePixelMapperWithEwaSupport";
 import { ReversePixelMapperWithBestFit } from "./ReversePixelMapperWithBestFit";
-/**
- * Project coordinates using affine projection matrix.
- *
- * @param x X-coordinate.
- * @param y Y-coordinate.
- * @param matrix Affine matrix.
- * @returns Mapped coords pair.
- */
-export declare function applyAffineMatrix(x: number, y: number, matrix: AffineMatrix): [number, number];
-/**
- * Project coordinates using projection matrix.
- *
- * @param x X-coordinate.
- * @param y Y-coordinate.
- * @param matrix Perspective matrix.
- * @returns Mapped coords pair.
- */
-export declare function applyPerspectiveMatrix(x: number, y: number, matrix: PerspectiveMatrix): [number, number];
-/**
- * Creates inverted affine matrix from affine matrix.
- *
- * @param matrix Affine matrix.
- * @returns Inverted affine matrix.
- * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00095 Inverting affine matrix at ImageMagick source}
- */
-export declare function invertAffineMatrix(matrix: AffineMatrix): AffineMatrix;
-/**
- * Creates inverted perspective matrix from perspective matrix.
- *
- * @param matrix Perspective matrix.
- * @returns Inverted perspective matrix.
- * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00109 Inverting perspective matrix at ImageMagick source}
- */
-export declare function invertPerspectiveMatrix(matrix: PerspectiveMatrix): PerspectiveMatrix;
 /**
  * Creates distortion using its name, arguments and optionally a source image viewport.
  *

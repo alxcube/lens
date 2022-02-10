@@ -1,5 +1,5 @@
 import {isRegisteredName, register, get, unregister, isReservedName} from "../../../src/distortion/distortionsRegistry";
-import {Affine} from "../../../src/distortion/Affine";
+import {Affine} from "../../../src/distortion/affine/Affine";
 import {Distortion} from "../../../src/distortion/Distortion";
 import {DistortionFactory} from "../../../src/distortion/DistortionFactory";
 import {InvalidArgument} from "../../../src/exception/InvalidArgument";

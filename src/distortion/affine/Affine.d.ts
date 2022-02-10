@@ -1,8 +1,8 @@
-import { Viewport } from "../image/Viewport";
+import { Viewport } from "../../image/Viewport";
 import { AffineMatrix } from "./AffineMatrix";
-import { ReversePixelMapperWithEwaSupport } from "./ReversePixelMapperWithEwaSupport";
-import { ReversePixelMapperWithBestFit } from "./ReversePixelMapperWithBestFit";
-import { ForwardPixelMapper } from "./ForwardPixelMapper";
+import { ReversePixelMapperWithEwaSupport } from "../ReversePixelMapperWithEwaSupport";
+import { ReversePixelMapperWithBestFit } from "../ReversePixelMapperWithBestFit";
+import { ForwardPixelMapper } from "../ForwardPixelMapper";
 /**
  * Affine distortion.
  *
@@ -26,15 +26,6 @@ export declare class Affine implements ReversePixelMapperWithEwaSupport, Reverse
      * @param matrix Affine matrix.
      */
     constructor(matrix: AffineMatrix);
-    /**
-     * Creates affine distortion using control points array.
-     *
-     * @param controlPoints Mappings of control points [u0, v0, x0, y0, ... , un, vn, xn, yn] where
-     * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
-     * @returns Affine instance.
-     * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00501 Generating affine distortion matrix from control points at ImageMagick source}
-     */
-    static fromControlPoints(controlPoints: number[]): Affine;
     /**
      * Creates affine distortion using affine matrix.
      *

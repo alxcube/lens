@@ -1,29 +1,8 @@
-import {InvalidArgumentsLength} from "../../../src/exception/InvalidArgumentsLength";
-import {Perspective} from "../../../src/distortion/Perspective";
+import {Perspective} from "../../../src/distortion/perspective/Perspective";
 import {Viewport} from "../../../src/image/Viewport";
 
 describe('Perspective reverse pixel mapper class', () => {
     describe('Static methods', () => {
-        describe('Perspective.fromControlPoints()', () => {
-            it ('Should create Perspective instance using control points mapping array', () => {
-                const perspective = Perspective.fromControlPoints([
-                    0, 0, 1, 1,
-                    0, 100, 0, 99,
-                    100, 100, 99, 98,
-                    100, 0, 95, 5
-                ]);
-                expect(perspective).toBeInstanceOf(Perspective);
-            });
-
-            it ('Should throw InvalidArgumentsLength when arguments length is < 16', () => {
-                expect(() => Perspective.fromControlPoints([0, 0, 1, 1, 10, 10, 11, 11, 20, 20, 21, 21])).toThrowError(InvalidArgumentsLength);
-            });
-
-            it ('Should throw InvalidArgumentsLength when number of arguments isn\'t multiple of 4', () => {
-                expect(() => Perspective.fromControlPoints([0, 0, 1, 1, 10, 10, 11, 11, 20, 20, 21, 21, 30, 30, 31, 31, 33])).toThrowError(InvalidArgumentsLength);
-            });
-        });
-
         describe('Perspective.fromForwardMatrix()', () => {
             it ('Should create Perspective instance using forward perspective matrix', () => {
                 const perspective = Perspective.fromForwardMatrix([1, 0, 0, 0, 1, 0, 0, 0]);
@@ -39,12 +18,7 @@ describe('Perspective reverse pixel mapper class', () => {
     describe('Perspective instance', () => {
         let perspective: Perspective;
         beforeEach(() => {
-            perspective = Perspective.fromControlPoints([
-                0, 0, 1, 1,
-                0, 100, 0, 99,
-                100, 100, 99, 98,
-                100, 0, 95, 5
-            ]);
+            perspective = Perspective.fromForwardMatrix([1, 0, 0, 0, 1, 0, 0, 0]);
         });
 
         describe('Perspective.hasConstantPartialDerivatives', () => {

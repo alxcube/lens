@@ -1,8 +1,8 @@
-import { Viewport } from "../image/Viewport";
+import { Viewport } from "../../image/Viewport";
 import { PerspectiveMatrix } from "./PerspectiveMatrix";
-import { ReversePixelMapperWithEwaSupport } from "./ReversePixelMapperWithEwaSupport";
-import { ReversePixelMapperWithBestFit } from "./ReversePixelMapperWithBestFit";
-import { ForwardPixelMapper } from "./ForwardPixelMapper";
+import { ReversePixelMapperWithEwaSupport } from "../ReversePixelMapperWithEwaSupport";
+import { ReversePixelMapperWithBestFit } from "../ReversePixelMapperWithBestFit";
+import { ForwardPixelMapper } from "../ForwardPixelMapper";
 /**
  * Perspective Distortion (a ratio of affine distortions).
  *
@@ -50,15 +50,6 @@ export declare class Perspective implements ReversePixelMapperWithEwaSupport, Re
      * Valid values are  +1.0  or  -1.0  only.
      */
     constructor(reverseMatrix: PerspectiveMatrix, denominator: number);
-    /**
-     * Creates perspective distortion using control points array.
-     *
-     * @param controlPoints Mappings of control points [u0, v0, x0, y0, ... , un, vn, xn, yn] where
-     * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
-     * @returns Perspective instance.
-     * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00745 Generating perspective distortion matrix from control points at ImageMagick source}
-     */
-    static fromControlPoints(controlPoints: number[]): Perspective;
     /**
      * Creates perspective distortion using perspective matrix.
      *

@@ -13,6 +13,15 @@ describe('Distortion reexports', () => {
     ];
 
     const functions = [
+        'AffineFactory',
+        'AffineProjectionFactory',
+        'PerspectiveFactory',
+        'PerspectiveProjectionFactory',
+        'ArcFactory',
+        'applyAffineMatrix',
+        'applyPerspectiveMatrix',
+        'invertAffineMatrix',
+        'invertPerspectiveMatrix',
         'isReservedDistortionName',
         'isRegisteredDistortionName',
         'registerDistortionFactory',

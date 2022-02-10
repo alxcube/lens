@@ -5,14 +5,12 @@
  */
 import {DistortionFactory} from "./DistortionFactory";
 import {Distortion} from "./Distortion";
-import {Affine} from "./Affine";
-import {Perspective} from "./Perspective";
-import {Arc} from "./Arc";
-import {Viewport} from "../image/Viewport";
 import {InvalidArgument} from "../exception/InvalidArgument";
 import {LensException} from "../exception/LensException";
 import {NotImplemented} from "../exception/NotImplemented";
-import {PerspectiveMatrix} from "./PerspectiveMatrix";
+import {ArcFactory} from "./arc";
+import {AffineFactory, AffineProjectionFactory} from "./affine";
+import {PerspectiveFactory, PerspectiveProjectionFactory} from "./perspective";
 
 /**
  * Distortion factories registry.
@@ -22,32 +20,11 @@ import {PerspectiveMatrix} from "./PerspectiveMatrix";
 const registry: Map<string, DistortionFactory> = new Map();
 
 // Register factories for inbuilt distortions
-registry.set(
-    Distortion.ARC,
-    (
-        args: number[],
-        viewport: Viewport
-    ) => Arc.fromArguments(viewport, args as [number])
-);
-registry.set(
-    Distortion.AFFINE,
-    (args: number[]) => Affine.fromControlPoints(args)
-);
-registry.set(
-    Distortion.AFFINE_PROJECTION,
-    ([sx, ry, rx, sy, tx, ty]: [number, number, number, number, number, number]) => {
-        // Change arguments order for ImageMagick AFFINE_PROJECTION distortion arguments compatibility.
-        return Affine.fromForwardMatrix([sx, rx, tx, ry, sy, ty]);
-    }
-);
-registry.set(
-    Distortion.PERSPECTIVE,
-    (args: number[]) => Perspective.fromControlPoints(args)
-);
-registry.set(
-    Distortion.PERSPECTIVE_PROJECTION,
-    (args: number[]) => Perspective.fromForwardMatrix(args as PerspectiveMatrix)
-);
+registry.set(Distortion.ARC, (ArcFactory as DistortionFactory));
+registry.set(Distortion.AFFINE, AffineFactory);
+registry.set(Distortion.AFFINE_PROJECTION, AffineProjectionFactory);
+registry.set(Distortion.PERSPECTIVE, PerspectiveFactory);
+registry.set(Distortion.PERSPECTIVE_PROJECTION, (PerspectiveProjectionFactory as DistortionFactory));
 
 // Throw NotImplemented exception when try to instantiate not implemented distortion.
 const notImplemented = (name: string): (() => never) => () => {

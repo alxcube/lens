@@ -1,29 +1,10 @@
-import {Arc, Viewport} from "../../../src";
+import {Arc, ArcFactory, Viewport} from "../../../src";
 
 describe('Arc reverse pixel mapper class', () => {
-    describe('Static methods', () => {
-        describe('Arc.fromArguments()', () => {
-            let viewport: Viewport;
-
-            beforeEach(() => {
-                viewport = new Viewport(0, 0, 99, 99);
-            });
-
-            it ('Should accept 1-4 arguments and create Arc instance', () => {
-                [90, 180, 200, 10].reduce((args: number[], argument) => {
-                    args.push(argument);
-                    // @ts-ignore
-                    expect(Arc.fromArguments(viewport, args)).toBeInstanceOf(Arc);
-                    return args;
-                }, []);
-            });
-        });
-    });
-
     describe('Arc instance', () => {
         let arc: Arc;
         beforeEach(() => {
-            arc = Arc.fromArguments(new Viewport(0, 0, 99, 99), [90]);
+            arc = ArcFactory([90], new Viewport(0, 0, 99, 99));
         });
 
         describe('Arc.hasConstantPartialDerivatives', () => {

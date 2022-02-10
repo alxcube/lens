@@ -1,24 +1,8 @@
-import {Affine} from "../../../src/distortion/Affine";
-import {InvalidArgumentsLength} from "../../../src/exception/InvalidArgumentsLength";
+import {Affine} from "../../../src/distortion/affine/Affine";
 import {Viewport} from "../../../src/image/Viewport";
 
 describe('Affine reverse pixel mapper class', () => {
     describe('Static methods', () => {
-        describe('Affine.fromControlPoints()', () => {
-            it ('Should create Affine instance using control points mapping array', () => {
-                const affine = Affine.fromControlPoints([0, 0, 1, 1]);
-                expect(affine).toBeInstanceOf(Affine);
-            });
-
-            it ('Should throw InvalidArgumentsLength when arguments length is < 4', () => {
-                expect(() => Affine.fromControlPoints([0, 0, 1])).toThrowError(InvalidArgumentsLength);
-            });
-
-            it ('Should throw InvalidArgumentsLength when number of arguments isn\'t multiple of 4', () => {
-                expect(() => Affine.fromControlPoints([0, 0, 1, 1, 2])).toThrowError(InvalidArgumentsLength);
-            });
-        });
-
         describe('Affine.fromForwardMatrix()', () => {
             it ('Should create Affine instance using forward affine matrix', () => {
                 const affine = Affine.fromForwardMatrix([1, 0, 0, 1, 0, 0]);
@@ -35,7 +19,7 @@ describe('Affine reverse pixel mapper class', () => {
         let affine: Affine;
 
         beforeEach(() => {
-            affine = Affine.fromControlPoints([0, 0, 1, 1]);
+            affine = Affine.fromForwardMatrix([1, 0, 0, 1, 0, 0]);
         });
 
         describe('Affine.hasConstantPartialDerivatives', () => {
