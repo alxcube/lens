@@ -5,6 +5,7 @@ import {ColorResampler} from "../resampler/ColorResampler";
 import {DistortionResult} from "../types/DistortionResult";
 import {EllipticalWeightedAverage} from "../resampler/EllipticalWeightedAverage";
 import {isSupportingBestFit} from "./helper";
+import {InvalidArgument} from "../exception/InvalidArgument";
 
 /**
  * Distortion processor class. Uses reverse pixel mapping to process distortions.
@@ -107,6 +108,9 @@ export class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAd
         asyncTimeout: number = 50,
         repage: boolean|[number, number] = false
     ) {
+        if (asyncTimeout < 1) {
+            throw new InvalidArgument(`Param 'asyncTimeout' must be > 0. ${asyncTimeout} was passed.`);
+        }
         this.image = image;
         this.pixelMapper = pixelMapper;
         this.resampler = resampler;
