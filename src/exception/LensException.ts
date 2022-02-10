@@ -1,7 +1,7 @@
 /**
  * Base Lens exception.
  */
-export default class LensException extends Error {
+export class LensException extends Error {
 
     /**
      * @param message Error message.

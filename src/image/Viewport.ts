@@ -4,26 +4,26 @@
  *
  * @see {@link https://www.imagemagick.org/Usage/basics/#page Virtual canvas offset} at ImageMagick docs.
  */
-export default class Viewport {
+export class Viewport {
     /**
      * Left edge coordinate of viewport.
      */
-    public x1: number;
+    x1: number;
 
     /**
      * Top edge coordinate of viewport.
      */
-    public y1: number;
+    y1: number;
 
     /**
      * Right edge coordinate of viewport.
      */
-    public x2: number;
+    x2: number;
 
     /**
      * Bottom edge coordinate of viewport.
      */
-    public y2: number;
+    y2: number;
 
     /**
      * @param x1 Left edge coordinate of viewport.

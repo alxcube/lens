@@ -1,12 +1,12 @@
-import type ImageAdapter from "../image/ImageAdapter";
-import type ReversePixelMapper from "./ReversePixelMapper";
-import type ColorResampler from "../resampler/ColorResampler";
-import Viewport from "../image/Viewport";
-import type { DistortionResult } from "../types/DistortionResult";
+import { ImageAdapter } from "../image/ImageAdapter";
+import { Viewport } from "../image/Viewport";
+import { ReversePixelMapper } from "./ReversePixelMapper";
+import { ColorResampler } from "../resampler/ColorResampler";
+import { DistortionResult } from "../types/DistortionResult";
 /**
  * Distortion processor class. Uses reverse pixel mapping to process distortions.
  */
-export default class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>> {
+export declare class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>> {
     /**
      * Image being distorted.
      */

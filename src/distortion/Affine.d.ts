@@ -1,31 +1,15 @@
-import Viewport from "../image/Viewport";
-import type ReversePixelMapper from "./ReversePixelMapper";
-import type { AffineMatrix } from "../types/AffineMatrix";
-/**
- * Project coordinates using projection matrix.
- *
- * @internal
- * @param x X-coordinate.
- * @param y Y-coordinate.
- * @param matrix Affine matrix.
- * @returns Mapped coords pair.
- */
-export declare function applyAffineMatrix(x: number, y: number, matrix: AffineMatrix): [number, number];
-/**
- * Creates inverted affine matrix from affine matrix.
- *
- * @param matrix Affine matrix.
- * @returns Inverted affine matrix.
- * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00095 Inverting affine matrix at ImageMagick source}
- */
-export declare function invertAffineMatrix(matrix: AffineMatrix): AffineMatrix;
+import { Viewport } from "../image/Viewport";
+import { AffineMatrix } from "./AffineMatrix";
+import { ReversePixelMapperWithEwaSupport } from "./ReversePixelMapperWithEwaSupport";
+import { ReversePixelMapperWithBestFit } from "./ReversePixelMapperWithBestFit";
+import { ForwardPixelMapper } from "./ForwardPixelMapper";
 /**
  * Affine distortion.
  *
  * @see {@link https://www.imagemagick.org/Usage/distorts/#affine Affine distortion details at ImageMagick docs}
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02443 Affine distortion at ImageMagick source}
  */
-export default class Affine implements ReversePixelMapper {
+export declare class Affine implements ReversePixelMapperWithEwaSupport, ReversePixelMapperWithBestFit, ForwardPixelMapper {
     /**
      * Reverse matrix.
      */

@@ -1,5 +1,5 @@
-import type ImageAdapter from "../image/ImageAdapter";
-import type ReversePixelMapper from "../distortion/ReversePixelMapper";
+import { ImageAdapter } from "../image/ImageAdapter";
+import { ReversePixelMapper } from "../distortion/ReversePixelMapper";
 /**
  * Distortion result object.
  */

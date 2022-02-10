@@ -1,4 +1,6 @@
-import {Affine, InvalidArgumentsLength, Viewport} from "../../../src";
+import {Affine} from "../../../src/distortion/Affine";
+import {InvalidArgumentsLength} from "../../../src/exception/InvalidArgumentsLength";
+import {Viewport} from "../../../src/image/Viewport";
 
 describe('Affine reverse pixel mapper class', () => {
     describe('Static methods', () => {

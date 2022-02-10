@@ -1,12 +1,12 @@
-import type Viewport from "./Viewport";
-import type VirtualPixelMethod from './VirtualPixelMethod';
-import type InterpolationMethod from "./InterpolationMethod";
+import {Viewport} from "./Viewport";
+import {VirtualPixelMethod} from './VirtualPixelMethod';
+import {InterpolationMethod} from "./InterpolationMethod";
 import {Color} from "../types/Color";
 
 /**
  * Image adapter interface.
  */
-export default interface ImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceType>, ResourceType = unknown> {
+export interface ImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceType>, ResourceType = unknown> {
     /**
      * Image width.
      */

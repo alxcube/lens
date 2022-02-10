@@ -1,8 +1,8 @@
-import UnsolvableMatrix from "../exception/UnsolvableMatrix";
-import LensException from "../exception/LensException";
+import {LensException} from "../exception/LensException";
+import {UnsolvableMatrix} from "../exception/UnsolvableMatrix";
 import {perceptibleReciprocal} from "../util";
-import {Vector} from "../types/Vector";
-import {Matrix} from "../types/Matrix";
+import {Vector} from "./Vector";
+import {Matrix} from "./Matrix";
 
 /**
  * Swaps matrix values by given row and col.
@@ -73,7 +73,7 @@ function unsolvable() {
  * @see {@link https://imagemagick.org/api/MagickCore/matrix_8c_source.html#l00480 GaussJordanElimination()} at
  * ImageMagick source.
  */
-export default class GaussJordanEliminationSolver {
+export class GaussJordanEliminationSolver {
     /**
      * Flag if already solved.
      */
@@ -102,7 +102,7 @@ export default class GaussJordanEliminationSolver {
     /**
      * Returns augment matrix (results).
      */
-    public getVectors(): Matrix {
+    getVectors(): Matrix {
         this.solve();
         return this.vectors.map(vector => vector.slice());
     }

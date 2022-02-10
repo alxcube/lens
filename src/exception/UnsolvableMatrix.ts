@@ -1,9 +1,9 @@
-import LensException from './LensException';
+import {LensException} from './LensException';
 
 /**
  * Exception for unsolvable matrix in Gauss-Jordan elimination.
  */
-export default class UnsolvableMatrix extends LensException {
+export class UnsolvableMatrix extends LensException {
 
     /**
      * @param message Error message.

@@ -29,7 +29,7 @@ module.exports = function (config) {
         // preprocess matching files before serving them to the browser
         // available preprocessors: https://www.npmjs.com/search?q=keywords:karma-preprocessor
         preprocessors: {
-            'spec/**/*.spec.ts': ['webpack'],
+            'spec/**/*.spec.ts': ['webpack', 'sourcemap'],
         },
 
 
@@ -125,6 +125,7 @@ module.exports = function (config) {
                     }
                 ]
             },
+            devtool: 'inline-source-map'
         }
     });
 };

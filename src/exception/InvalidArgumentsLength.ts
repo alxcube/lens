@@ -1,10 +1,10 @@
-import LensException from './LensException';
+import {LensException} from './LensException';
 
 /**
  * Exception for cases when invalid number of arguments passed.
  *
  */
-export default class InvalidArgumentsLength extends LensException {
+export class InvalidArgumentsLength extends LensException {
     /**
      * @param message Error message.
      */

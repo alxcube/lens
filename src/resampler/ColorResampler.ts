@@ -3,7 +3,7 @@ import {Color} from "../types/Color";
 /**
  * Color resampler interface.
  */
-export default interface ColorResampler {
+export interface ColorResampler {
     /**
      * Returns resampled color for given destination image coordinates.
      *

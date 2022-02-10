@@ -1,7 +1,7 @@
 /**
  * Color interpolation methods.
  */
-declare enum InterpolationMethod {
+export declare enum InterpolationMethod {
     /**
      * Average 4 nearest neighbours.
      */
@@ -47,4 +47,3 @@ declare enum InterpolationMethod {
      */
     SPLINE = 11
 }
-export default InterpolationMethod;

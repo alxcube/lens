@@ -1,12 +1,12 @@
 /// <reference types="offscreencanvas" />
-import AbstractImageAdapter from "./AbstractImageAdapter";
-import type ImageAdapter from "./ImageAdapter";
-import { Color } from "../types/Color";
+import { AbstractImageAdapter } from "./AbstractImageAdapter";
+import { ImageAdapter } from "./ImageAdapter";
 import { BrowserCanvas } from "../types/BrowserCanvas";
+import { Color } from "../types/Color";
 /**
  * ImageAdapter implementation for distortion using HTML5 Canvas objects.
  */
-export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas> implements ImageAdapter<Canvas, BrowserCanvas> {
+export declare class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas> implements ImageAdapter<Canvas, BrowserCanvas> {
     /**
      * Browser canvas (HTMLCanvasElement or OffscreenCanvas) with image resource.
      */

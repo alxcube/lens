@@ -1,8 +1,9 @@
-import {EPSILON, M_PI2, M_2PI} from "../constants";
-import InvalidArgument from "../exception/InvalidArgument";
+import {EPSILON, M_2PI, M_PI2} from "../constants";
+import {InvalidArgument} from "../exception/InvalidArgument";
 import {deg2rad} from "../util";
-import Viewport from '../image/Viewport';
-import type ReversePixelMapper from "./ReversePixelMapper";
+import {Viewport} from '../image/Viewport';
+import {ReversePixelMapperWithBestFit} from "./ReversePixelMapperWithBestFit";
+import {ReversePixelMapperWithEwaSupport} from "./ReversePixelMapperWithEwaSupport";
 
 /**
  * Arc distortion.
@@ -15,41 +16,41 @@ import type ReversePixelMapper from "./ReversePixelMapper";
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02561 Arc distortion} at ImageMagick
  * source.
  */
-export default class Arc implements ReversePixelMapper {
+export class Arc implements ReversePixelMapperWithEwaSupport, ReversePixelMapperWithBestFit {
     /**
      * @inheritDoc
      */
-    public readonly hasConstantPartialDerivatives: false;
+    readonly hasConstantPartialDerivatives: false;
 
     /**
      * @inheritDoc
      */
-    public readonly forceBestFit: true;
+    readonly forceBestFit: true;
 
     /**
      * Angle for center of source image.
      */
-    public readonly c0: number;
+    readonly c0: number;
 
     /**
      * Angle scale for mapping to source image.
      */
-    public readonly c1: number;
+    readonly c1: number;
 
     /**
      * Radius for top of source image.
      */
-    public readonly c2: number;
+    readonly c2: number;
 
     /**
      * Radius scale for mapping source image.
      */
-    public readonly c3: number;
+    readonly c3: number;
 
     /**
      * Center line of arc within source image.
      */
-    public readonly c4: number;
+    readonly c4: number;
 
     /**
      * Angle to width ratio.
@@ -182,7 +183,7 @@ export default class Arc implements ReversePixelMapper {
     /**
      * @inheritDoc
      */
-    public reverseMap(x: number, y: number): [number, number] {
+    reverseMap(x: number, y: number): [number, number] {
         let [u, v] = this.getUV(x, y);
 
         // now scale the angle and radius for source image lookup point
@@ -197,14 +198,14 @@ export default class Arc implements ReversePixelMapper {
     /**
      * @inheritDoc
      */
-    public getValidity(x: number, y: number): 1 {
+    getValidity(x: number, y: number): 1 {
         return 1;
     }
 
     /**
      * @inheritDoc
      */
-    public getPartialDerivatives(x: number, y: number): [number, number, number, number] {
+    getPartialDerivatives(x: number, y: number): [number, number, number, number] {
         let [u, v] = this.getUV(x, y);
 
         /*
@@ -223,7 +224,7 @@ export default class Arc implements ReversePixelMapper {
     /**
      * @inheritDoc
      */
-    public getBestFitViewport(viewport: Viewport): Viewport {
+    getBestFitViewport(viewport: Viewport): Viewport {
         // Forward Map Corners
         let a = this.c0 - this.c1 / 2,
             ca = Math.cos(a),

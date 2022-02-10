@@ -5,7 +5,7 @@
  */
 import {WeightingFunction} from "./WeightingFunction";
 import {WeightingFunctionName} from "./WeightingFunctionName";
-import {InvalidArgument} from "../exception/index";
+import {InvalidArgument} from "../exception/InvalidArgument";
 import {BoxFactory} from "./BoxFactory";
 import {CubicBCFactory} from "./CubicBCFactory";
 

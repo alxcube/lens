@@ -1,10 +1,10 @@
-import type Viewport from "../image/Viewport";
-import type ResampleFilter from "../filter/ResampleFilter";
+import {InterpolationMethod} from "../image/InterpolationMethod";
+import {Viewport} from "../image/Viewport";
+import {VirtualPixelMethod} from "../image/VirtualPixelMethod";
+import {FilterName} from "../filter/FilterName";
+import {FilterPreset} from "../filter/FilterPreset";
+import {ResampleFilter} from "../filter/ResampleFilter";
 import {Color} from "./Color";
-import type {FilterName} from "../filter/FilterName";
-import VirtualPixelMethod from "../image/VirtualPixelMethod";
-import InterpolationMethod from "../image/InterpolationMethod";
-import type {FilterPreset} from "../filter/FilterPreset";
 
 /**
  * Distortion options.

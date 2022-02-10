@@ -3,7 +3,7 @@
  *
  * @see {@link https://www.imagemagick.org/Usage/misc/#virtual-pixel Virtual pixel details} at ImageMagick docs.
  */
-declare enum VirtualPixelMethod {
+export declare enum VirtualPixelMethod {
     /**
      * Use image background color.
      */
@@ -65,4 +65,3 @@ declare enum VirtualPixelMethod {
      */
     CHECKER_TILE = 16
 }
-export default VirtualPixelMethod;

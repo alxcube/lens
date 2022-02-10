@@ -1,8 +1,8 @@
 import {blendColors} from "../util";
-import type ImageAdapter from "../image/ImageAdapter";
-import type {Color} from "../types/Color";
-import type ReversePixelMapper from "../distortion/ReversePixelMapper";
-import type ColorResampler from "./ColorResampler";
+import {ImageAdapter} from "../image/ImageAdapter";
+import {Color} from "../types/Color";
+import {ReversePixelMapper} from "../distortion/ReversePixelMapper";
+import {ColorResampler} from "./ColorResampler";
 
 /**
  * Simple implementation without resampling, using interpolation only.
@@ -13,7 +13,7 @@ import type ColorResampler from "./ColorResampler";
  * It works most quickly when {@link ImageAdapter.interpolationMethod} is set to
  * {@link InterpolationMethod.INTEGER}
  */
-export default class Point<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>
+export class Point<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>
     implements ColorResampler {
     /**
      * Image being resampled.
@@ -54,14 +54,14 @@ export default class Point<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>
     /**
      * @inheritDoc
      */
-    public getScaling(): number {
+    getScaling(): number {
         return this.scaling;
     }
 
     /**
      * @inheritDoc
      */
-    public setScaling(scaling: number): this {
+    setScaling(scaling: number): this {
         this.scaling = scaling;
         return this;
     }
@@ -69,7 +69,7 @@ export default class Point<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>
     /**
      * @inheritDoc
      */
-    public getResampledColor(x: number, y: number): Color {
+    getResampledColor(x: number, y: number): Color {
         x = (x + 0.5) * this.scaling;
         y = (y + 0.5) * this.scaling;
 

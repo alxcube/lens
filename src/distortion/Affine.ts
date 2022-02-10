@@ -1,52 +1,11 @@
-import LeastSquaresSolver from "../math/LeastSquaresSolver";
-import InvalidArgumentsLength from "../exception/InvalidArgumentsLength";
-import {perceptibleReciprocal} from "../util";
-import Viewport from "../image/Viewport";
-import type ReversePixelMapper from "./ReversePixelMapper";
-import type {AffineMatrix} from "../types/AffineMatrix";
-import InvalidArgument from "../exception/InvalidArgument";
-
-/**
- * Project coordinates using projection matrix.
- *
- * @internal
- * @param x X-coordinate.
- * @param y Y-coordinate.
- * @param matrix Affine matrix.
- * @returns Mapped coords pair.
- */
-export function applyAffineMatrix(x: number, y: number, matrix: AffineMatrix): [number, number] {
-    return [
-        matrix[0] * x + matrix[1] * y + matrix[2],
-        matrix[3] * x + matrix[4] * y + matrix[5]
-    ];
-}
-
-/**
- * Creates inverted affine matrix from affine matrix.
- *
- * @param matrix Affine matrix.
- * @returns Inverted affine matrix.
- * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00095 Inverting affine matrix at ImageMagick source}
- */
-export function invertAffineMatrix(matrix: AffineMatrix): AffineMatrix {
-    /* From "Digital Image Warping" by George Wolberg, page 50 */
-
-    const determinant = perceptibleReciprocal(matrix[0] * matrix[4] - matrix[1] * matrix[3]);
-
-    if (!determinant) {
-        throw new InvalidArgument("Given matrix can't be inverted");
-    }
-
-    return [
-        determinant * matrix[4],
-        determinant * (-matrix[1]),
-        determinant * (matrix[1] * matrix[5] - matrix[2] * matrix[4]),
-        determinant * (-matrix[3]),
-        determinant * matrix[0],
-        determinant * (matrix[2] * matrix[3] - matrix[0] * matrix[5])
-    ];
-}
+import {LeastSquaresSolver} from "../math/LeastSquaresSolver";
+import {InvalidArgumentsLength} from "../exception/InvalidArgumentsLength";
+import {Viewport} from "../image/Viewport";
+import {AffineMatrix} from "./AffineMatrix";
+import {applyAffineMatrix, invertAffineMatrix} from "./helper";
+import {ReversePixelMapperWithEwaSupport} from "./ReversePixelMapperWithEwaSupport";
+import {ReversePixelMapperWithBestFit} from "./ReversePixelMapperWithBestFit";
+import {ForwardPixelMapper} from "./ForwardPixelMapper";
 
 /**
  * Affine distortion.
@@ -54,7 +13,7 @@ export function invertAffineMatrix(matrix: AffineMatrix): AffineMatrix {
  * @see {@link https://www.imagemagick.org/Usage/distorts/#affine Affine distortion details at ImageMagick docs}
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02443 Affine distortion at ImageMagick source}
  */
-export default class Affine implements ReversePixelMapper {
+export class Affine implements ReversePixelMapperWithEwaSupport, ReversePixelMapperWithBestFit, ForwardPixelMapper {
     /**
      * Reverse matrix.
      */
@@ -87,7 +46,7 @@ export default class Affine implements ReversePixelMapper {
      * @returns Affine instance.
      * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00501 Generating affine distortion matrix from control points at ImageMagick source}
      */
-    public static fromControlPoints(controlPoints: number[]): Affine {
+    static fromControlPoints(controlPoints: number[]): Affine {
         if (controlPoints.length % 4 !== 0) {
             throw new InvalidArgumentsLength(
                 `Number of arguments must be multiple of 4 and at least 4 arguments (1 control point) expected.` +
@@ -151,7 +110,7 @@ export default class Affine implements ReversePixelMapper {
      * @returns Affine instance.
      * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00609 Generating inverted affine distortion matrix from forward affine matrix at ImageMagick source}
      */
-    public static fromForwardMatrix(matrix: AffineMatrix): Affine {
+    static fromForwardMatrix(matrix: AffineMatrix): Affine {
         return new Affine(
             invertAffineMatrix(matrix)
         );
@@ -164,21 +123,21 @@ export default class Affine implements ReversePixelMapper {
      * @param y
      * @returns Reverse mapped coordinates pair.
      */
-    public reverseMap(x: number, y: number): [number, number] {
+    reverseMap(x: number, y: number): [number, number] {
         return applyAffineMatrix(x, y, this.matrix);
     }
 
     /**
      * @inheritDoc
      */
-    public getValidity(x: number, y: number): 1 {
+    getValidity(x: number, y: number): 1 {
         return 1;
     }
 
     /**
      * @inheritDoc
      */
-    public getPartialDerivatives(
+    getPartialDerivatives(
         x: number,
         y: number
     ): [number, number, number, number] {
@@ -193,14 +152,14 @@ export default class Affine implements ReversePixelMapper {
     /**
      * @inheritDoc
      */
-    public forwardMap(u: number, v: number): [number, number] {
+    forwardMap(u: number, v: number): [number, number] {
         return applyAffineMatrix(u, v, this.forwardMatrix);
     }
 
     /**
      * @inheritDoc
      */
-    public getBestFitViewport(viewport: Viewport): Viewport {
+    getBestFitViewport(viewport: Viewport): Viewport {
         const u1 = viewport.x1,
             v1 = viewport.y1,
             u2 = viewport.x2 + 1,

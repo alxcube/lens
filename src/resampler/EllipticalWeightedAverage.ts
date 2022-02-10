@@ -1,14 +1,15 @@
 import {MAXIMUM_VALUE} from "../constants";
 import {blendColors} from "../util";
-import type ResampleFilter from "../filter/ResampleFilter";
-import type ReversePixelMapper from "../distortion/ReversePixelMapper";
-import type {Color} from "../types/Color";
-import type ImageAdapter from "../image/ImageAdapter";
-import type Viewport from "../image/Viewport";
-import VirtualPixelMethod from "../image/VirtualPixelMethod";
-import InterpolationMethod from "../image/InterpolationMethod";
-import type ColorResampler from "./ColorResampler";
-import {InvalidArgument} from "../exception";
+import {ResampleFilter} from "../filter/ResampleFilter";
+import {ReversePixelMapperWithEwaSupport} from "../distortion/ReversePixelMapperWithEwaSupport";
+import {Color} from "../types/Color";
+import {ImageAdapter} from "../image/ImageAdapter";
+import {InterpolationMethod} from "../image/InterpolationMethod";
+import {Viewport} from "../image/Viewport";
+import {VirtualPixelMethod} from "../image/VirtualPixelMethod";
+import {ColorResampler} from "./ColorResampler";
+import {InvalidArgument} from "../exception/InvalidArgument";
+import {isSupportingEwa} from "../distortion/helper";
 
 /**
  * Weight lookup table array length.
@@ -360,12 +361,12 @@ function clampEllipseAxes(
  * @see {@link https://imagemagick.org/api/MagickCore/resample_8c_source.html#l00315 ResamplePixelColor()} at
  * ImageMagick source.
  */
-export default class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>
+export class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>
     implements ColorResampler {
     /**
      * Distortion mapper.
      */
-    private pixelMapper: ReversePixelMapper;
+    private pixelMapper: ReversePixelMapperWithEwaSupport;
 
     /**
      * Resample filter.
@@ -385,7 +386,7 @@ export default class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdap
     /**
      * Lookup table of weights for filtered average in elliptical area.
      */
-    public readonly weightLookupTable: number[];
+    readonly weightLookupTable: number[];
 
     /**
      * Image being resampled.
@@ -482,12 +483,12 @@ export default class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdap
      */
     constructor(
         image: ImageAdapter<ConcreteAdapter>,
-        pixelMapper: ReversePixelMapper,
+        pixelMapper: ReversePixelMapperWithEwaSupport,
         filter: ResampleFilter,
         matteColor: Color = [0, 0, 0, 0]
     ) {
-        if (!('getPartialDerivatives' in pixelMapper) || typeof pixelMapper.getPartialDerivatives !== 'function') {
-            throw new InvalidArgument('ImageAdapter.getPartialDerivatives() method must be implemented in ' +
+        if (!isSupportingEwa(pixelMapper)) {
+            throw new InvalidArgument('Pixel Mapper must implement ReversePixelMapperWithEwaSupport in ' +
                 'order to use Elliptical Weighted Average re-sampling.');
         }
         this.resizeFilter = filter;
@@ -517,14 +518,14 @@ export default class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdap
     /**
      * @inheritDoc
      */
-    public getScaling(): number {
+    getScaling(): number {
         return this.scaling;
     }
 
     /**
      * @inheritDoc
      */
-    public setScaling(scaling: number): this {
+    setScaling(scaling: number): this {
         this.scaling = scaling;
         return this;
     }
@@ -532,7 +533,7 @@ export default class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdap
     /**
      * @inheritDoc
      */
-    public getResampledColor(x: number, y: number): Color {
+    getResampledColor(x: number, y: number): Color {
         x = (x + 0.5) * this.scaling;
         y = (y + 0.5) * this.scaling;
 

@@ -3,8 +3,8 @@
  * @module
  * @internal
  */
-import type { ImageAdapterFactory } from "./ImageAdapterFactory";
-import type ImageAdapter from "./ImageAdapter";
+import { ImageAdapterFactory } from "./ImageAdapterFactory";
+import { ImageAdapter } from "./ImageAdapter";
 /**
  * Binds constructor to corresponding image adapter factory.
  *

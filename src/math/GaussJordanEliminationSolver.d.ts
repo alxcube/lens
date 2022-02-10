@@ -1,5 +1,5 @@
-import { Vector } from "../types/Vector";
-import { Matrix } from "../types/Matrix";
+import { Vector } from "./Vector";
+import { Matrix } from "./Matrix";
 /**
  * Solves system of equations using Gauss-Jordan elimination.
  *
@@ -43,7 +43,7 @@ import { Matrix } from "../types/Matrix";
  * @see {@link https://imagemagick.org/api/MagickCore/matrix_8c_source.html#l00480 GaussJordanElimination()} at
  * ImageMagick source.
  */
-export default class GaussJordanEliminationSolver {
+export declare class GaussJordanEliminationSolver {
     /**
      * Flag if already solved.
      */

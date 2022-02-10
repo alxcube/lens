@@ -1,4 +1,4 @@
-import EllipticalWeightedAverage from "../../../src/resampler/EllipticalWeightedAverage";
+import {EllipticalWeightedAverage} from "../../../src/resampler/EllipticalWeightedAverage";
 import ImageAdapterMock from "../../ mocks/ImageAdapterMock";
 import ResampleFilterMock from "../../ mocks/ResampleFilterMock";
 import ReversePixelMapperMock from "../../ mocks/ReversePixelMapperMock";

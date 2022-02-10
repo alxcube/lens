@@ -3,7 +3,7 @@
  *
  * @see {@link https://www.imagemagick.org/Usage/filter/#filter Resampling Filters} at ImageMagick docs
  */
-export default interface ResampleFilter {
+export interface ResampleFilter {
     /**
      * Returns filter practical working support.
      */

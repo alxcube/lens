@@ -1,8 +1,8 @@
-import LensException from './LensException';
+import { LensException } from './LensException';
 /**
  * Exception for not implemented functionality calls.
  */
-export default class NotImplemented extends LensException {
+export declare class NotImplemented extends LensException {
     /**
      * @param message Error message.
      */

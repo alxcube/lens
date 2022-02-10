@@ -1,4 +1,4 @@
-import {Viewport} from "../../../src/index";
+import {Viewport} from "../../../src";
 
 describe('Viewport class', () => {
     let viewport: Viewport;

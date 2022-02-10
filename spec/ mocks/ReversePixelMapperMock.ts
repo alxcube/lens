@@ -1,6 +1,6 @@
-import {ReversePixelMapperInterface, Viewport} from "../../src";
+import {ReversePixelMapper, Viewport} from "../../src";
 
-export default class ReversePixelMapperMock implements ReversePixelMapperInterface {
+export default class ReversePixelMapperMock implements ReversePixelMapper {
     readonly hasConstantPartialDerivatives = false;
 
     static create(): ReversePixelMapperMock {

@@ -1,20 +1,21 @@
-import type ImageAdapter from "./image/ImageAdapter";
-import Distortion from "./distortion/Distortion";
-import type {DistortionOptions} from "./types/DistortionOptions";
-import type {DistortionResult} from "./types/DistortionResult";
-import type ReversePixelMapper from "./distortion/ReversePixelMapper";
+import {ImageAdapter} from "./image/ImageAdapter";
+import {Viewport} from "./image/Viewport";
+import {Distortion} from "./distortion/Distortion";
+import {DistortionProcessor} from "./distortion/DistortionProcessor";
+import {ReversePixelMapper} from "./distortion/ReversePixelMapper";
+import {DistortionOptions} from "./types/DistortionOptions";
+import {DistortionResult} from "./types/DistortionResult";
 import {resolve as resolveImageAdapter} from "./image/adaptersContainer";
-import {getDistortionFactory} from "./distortion/registry";
-import defaultOptions from "./defaultOptions";
-import type ColorResampler from "./resampler/ColorResampler";
+import {defaultOptions} from "./defaultOptions";
+import {ColorResampler} from "./resampler";
 import {FilterName} from "./filter/FilterName";
-import type ResampleFilter from "./filter/ResampleFilter";
-import EllipticalWeightedAverage from "./resampler/EllipticalWeightedAverage";
-import Point from "./resampler/Point";
-import DistortionProcessor from "./distortion/DistortionProcessor";
-import type {FilterPreset} from "./types";
-import {Viewport} from "./image";
-import {createResampleFilterByPresetName, createResampleFilterUsingPreset} from "./util";
+import {FilterPreset} from "./filter/FilterPreset";
+import {ResampleFilter} from "./filter/ResampleFilter";
+import {createResampleFilterByPresetName, createResampleFilterUsingPreset} from "./filter/helper";
+import {EllipticalWeightedAverage} from "./resampler/EllipticalWeightedAverage";
+import {Point} from "./resampler/Point";
+import {createDistortion, isReversePixelMapper, isSupportingEwa} from "./distortion/helper";
+import {InvalidArgument} from "./exception/InvalidArgument";
 
 /**
  * Merges distortion options.
@@ -31,11 +32,11 @@ function mergeOptions(options: Partial<DistortionOptions>, defaultOptions: Disto
 /**
  * Lens class. Handles image distortion flow.
  */
-export default class Lens {
+export class Lens {
     /**
      * Default instance options.
      */
-    public defaultOptions: DistortionOptions;
+    defaultOptions: DistortionOptions;
 
     /**
      * @param [options={}] Default options to use.
@@ -52,9 +53,9 @@ export default class Lens {
      * @param args Distortion arguments.
      * @param [options] Distortion options.
      */
-    public distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
-        image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
-        distortion: Distortion|string,
+    distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+        image: object | ImageAdapter<ConcreteAdapter> | Promise<ImageAdapter<ConcreteAdapter>>,
+        distortion: Distortion | string,
         args: number[],
         options?: Partial<DistortionOptions>
     ): Promise<DistortionResult<ConcreteAdapter>>;
@@ -66,16 +67,16 @@ export default class Lens {
      * @param distortion Prepared distortion object (reverse pixel mapper).
      * @param [options] Distortion options.
      */
-    public distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
-        image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
+    distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+        image: object | ImageAdapter<ConcreteAdapter> | Promise<ImageAdapter<ConcreteAdapter>>,
         distortion: ReversePixelMapper,
         options?: Partial<DistortionOptions>
     ): Promise<DistortionResult<ConcreteAdapter>>;
 
-    public distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
-        image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
-        distortion: Distortion|string|ReversePixelMapper,
-        args?: number[]|Partial<DistortionOptions>,
+    distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+        image: object | ImageAdapter<ConcreteAdapter> | Promise<ImageAdapter<ConcreteAdapter>>,
+        distortion: Distortion | string | ReversePixelMapper,
+        args?: number[] | Partial<DistortionOptions>,
         options?: Partial<DistortionOptions>
     ): Promise<DistortionResult<ConcreteAdapter>> {
         return this.resolveImageAdapter(image)
@@ -92,8 +93,13 @@ export default class Lens {
 
                 if (typeof distortion === 'string') {
                     pixelMapper = this.resolvePixelMapper(distortion, args, imageAdapter);
-                } else {
+                } else if (isReversePixelMapper(distortion)) {
                     pixelMapper = distortion;
+                } else {
+                    throw new InvalidArgument(
+                        `Param 'distortion' must be either string with registered distortion name or object ` +
+                        `implementing ReversePixelMapper interface.`
+                    );
                 }
 
                 this.setupImageAdapterOptions(imageAdapter, runtimeOptions);
@@ -117,7 +123,7 @@ export default class Lens {
      * @param image Image in one of supported forms.
      */
     protected resolveImageAdapter<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
-        image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>
+        image: object | ImageAdapter<ConcreteAdapter> | Promise<ImageAdapter<ConcreteAdapter>>
     ): Promise<ImageAdapter<ConcreteAdapter>> {
         if ('then' in image) {
             return image;
@@ -140,11 +146,11 @@ export default class Lens {
      * @param image Image being distorted.
      */
     protected resolvePixelMapper<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
-        distortion: string|Distortion,
+        distortion: string | Distortion,
         args: number[],
         image: ImageAdapter<ConcreteAdapter>
     ): ReversePixelMapper {
-        return getDistortionFactory(distortion)(args, image);
+        return createDistortion(distortion, args, image.getViewport().clone());
     }
 
     /**
@@ -169,7 +175,10 @@ export default class Lens {
         distortion: ReversePixelMapper,
         options: DistortionOptions
     ): ColorResampler {
-        if (options.resampler === 'ewa' || options.resampler === true || options.resampler === undefined) {
+        if (
+            (options.resampler === 'ewa' || options.resampler === true || options.resampler === undefined) &&
+            isSupportingEwa(distortion)
+        ) {
             return new EllipticalWeightedAverage(
                 image,
                 distortion,
@@ -189,9 +198,9 @@ export default class Lens {
      * @param [windowSupport=null] Filter window support. Ignored if filter is instance of {@link ResampleFilter}
      */
     protected resolveFilter(
-        filter: string|FilterName|ResampleFilter|FilterPreset,
+        filter: string | FilterName | ResampleFilter | FilterPreset,
         blur: number = 1,
-        windowSupport: number|null = null
+        windowSupport: number | null = null
     ): ResampleFilter {
         if (typeof filter === 'string') {
             return createResampleFilterByPresetName(filter, blur, windowSupport);
@@ -237,8 +246,8 @@ export default class Lens {
      * @param viewport {@link DistortionOptions.viewport} value.
      */
     protected resolveViewportOption(
-        viewport: Viewport|'bestFit'|true|null|{x1: number, y1: number, x2: number, y2: number}
-    ): Viewport|'bestFit'|true|null {
+        viewport: Viewport | 'bestFit' | true | null | { x1: number, y1: number, x2: number, y2: number }
+    ): Viewport | 'bestFit' | true | null {
         if (typeof viewport === 'object' && viewport !== null && !(viewport instanceof Viewport)) {
             return new Viewport(
                 viewport.x1,
@@ -248,6 +257,6 @@ export default class Lens {
             );
         }
 
-        return viewport as Viewport|'bestFit'|true|null;
+        return viewport as Viewport | 'bestFit' | true | null;
     }
 }

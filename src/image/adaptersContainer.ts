@@ -3,10 +3,9 @@
  * @module
  * @internal
  */
-
-import type {ImageAdapterFactory} from "./ImageAdapterFactory";
-import type ImageAdapter from "./ImageAdapter";
-import LensException from "../exception/LensException";
+import {ImageAdapterFactory} from "./ImageAdapterFactory";
+import {ImageAdapter} from "./ImageAdapter";
+import {LensException} from "../exception/LensException";
 
 /**
  * Bindings map.

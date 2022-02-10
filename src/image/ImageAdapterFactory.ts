@@ -1,4 +1,4 @@
-import ImageAdapter from "./ImageAdapter";
+import {ImageAdapter} from "./ImageAdapter";
 
 /**
  * Image adapter factory. Receives image resource as its only argument and should return corresponding image adapter

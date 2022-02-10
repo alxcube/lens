@@ -1,8 +1,5 @@
 import { Color } from "./types/Color";
 import { BrowserCanvas } from "./types/BrowserCanvas";
-import { WeightingFunction } from "./weightingFunction";
-import { DefaultResampleFilter } from "./filter";
-import { FilterPreset } from "./filter/FilterPreset";
 /**
  * Return 1/x where x is perceptible (not unlimited or infinitesimal).
  *
@@ -61,29 +58,3 @@ export declare function canvasToImg(canvas: BrowserCanvas, img?: HTMLImageElemen
  * @param [quality] Optional image quality.
  */
 export declare function canvasToBlob(canvas: BrowserCanvas, type?: string, quality?: number): Promise<Blob>;
-/**
- * Returns weighting function by its name and factory arguments.
- *
- * @param factoryName Weighting function name.
- * @param factoryArgs Weighting function factory arguments.
- * @throws {@link InvalidArgument}
- */
-export declare function createWeightingFunction(factoryName: string, factoryArgs: any[]): WeightingFunction;
-/**
- * Creates resample filter using filter preset.
- *
- * @param preset Filter preset.
- * @param [blur=1] X-scale (blur-sharpen).
- * @param [windowSupport=null] Window support, usually equal to support (expert only).
- * @throws {@link InvalidArgument}
- */
-export declare function createResampleFilterUsingPreset(preset: FilterPreset, blur?: number, windowSupport?: number | null): DefaultResampleFilter;
-/**
- * Creates resample filter using filter preset name.
- *
- * @param presetName Name of filter preset.
- * @param [blur=1] X-scale (blur-sharpen).
- * @param [windowSupport=null] Window support, usually equal to support (expert only).
- * @throws {@link InvalidArgument}
- */
-export declare function createResampleFilterByPresetName(presetName: string, blur?: number, windowSupport?: number | null): DefaultResampleFilter;

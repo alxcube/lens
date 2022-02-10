@@ -1,9 +1,10 @@
-import AbstractImageAdapter from "./AbstractImageAdapter";
-import type ImageAdapter from "./ImageAdapter";
+import {AbstractImageAdapter} from "./AbstractImageAdapter";
+import {ImageAdapter} from "./ImageAdapter";
 import {canvasToBlob, canvasToImg, makeCanvas, preloadImg} from "../util";
-import {Color} from "../types/Color";
 import {BrowserCanvas} from "../types/BrowserCanvas";
-import {InvalidMethodCall, LensException} from "../exception";
+import {Color} from "../types/Color";
+import {InvalidMethodCall} from "../exception/InvalidMethodCall";
+import {LensException} from "../exception/LensException";
 
 /**
  * Checks for OffscreenCanvas support.
@@ -44,6 +45,12 @@ function htmlToOffscreen(html: HTMLCanvasElement): OffscreenCanvas {
     return offscreen;
 }
 
+/**
+ * Returns canvas 2d rendering context.
+ *
+ * @param canvas
+ * @throws {@link LensException} When can't get context.
+ */
 function getContextOrThrow(canvas: BrowserCanvas): CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D {
     const context = canvas.getContext('2d');
     if (context) {
@@ -56,7 +63,7 @@ function getContextOrThrow(canvas: BrowserCanvas): CanvasRenderingContext2D|Offs
 /**
  * ImageAdapter implementation for distortion using HTML5 Canvas objects.
  */
-export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
+export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
     implements ImageAdapter<Canvas, BrowserCanvas> {
     /**
      * Browser canvas (HTMLCanvasElement or OffscreenCanvas) with image resource.
@@ -89,7 +96,7 @@ export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
      * @param image Any CanvasImageSource.
      * @returns Canvas instance.
      */
-    public static createFromImage(image: Exclude<CanvasImageSource, SVGImageElement>|OffscreenCanvas): Canvas {
+    static createFromImage(image: Exclude<CanvasImageSource, SVGImageElement>|OffscreenCanvas): Canvas {
         const canvas = makeCanvas(image.width, image.height);
         getContextOrThrow(canvas).drawImage(image, 0, 0);
         return new Canvas(canvas);
@@ -100,7 +107,7 @@ export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
      * @param url Image url.
      * @returns Promise resolving new Canvas instance.
      */
-    public static createFromUrl(url: string): Promise<Canvas> {
+    static createFromUrl(url: string): Promise<Canvas> {
         return preloadImg(url)
             .then(img => this.createFromImage(img));
     }
@@ -110,7 +117,7 @@ export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
      * @param blob Image blob/file.
      * @returns Promise resolving new Canvas instance.
      */
-    public static createFromBlob(blob: Blob): Promise<Canvas> {
+    static createFromBlob(blob: Blob): Promise<Canvas> {
         return createImageBitmap(blob)
             .then(bitmap => this.createFromImage(bitmap));
     }
@@ -118,7 +125,7 @@ export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
     /**
      * @inheritDoc
      */
-    public getImagePixelColor(x: number, y: number): Color {
+    getImagePixelColor(x: number, y: number): Color {
         const offset = (y * this.width + x) * 4;
 
         return Array.prototype.slice.call(
@@ -131,7 +138,7 @@ export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
     /**
      * @inheritDoc
      */
-    public setImagePixelColor(x: number, y: number, color: Color): void {
+    setImagePixelColor(x: number, y: number, color: Color): void {
         const offset = (y * this.width + x) * 4;
 
         color.forEach((channel, i) => this.data[offset + i] = channel);
@@ -140,7 +147,7 @@ export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
     /**
      * @inheritDoc
      */
-    public getAverageColor(): Color {
+    getAverageColor(): Color {
         const canvas = makeCanvas(1, 1);
         const context = getContextOrThrow(canvas);
         context.drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, 1, 1);
@@ -164,7 +171,7 @@ export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
     /**
      * @inheritDoc
      */
-    public getResource(): Promise<BrowserCanvas> {
+    getResource(): Promise<BrowserCanvas> {
         return this.sync()
             .then(() => {
                 return this.canvas;
@@ -174,7 +181,7 @@ export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
     /**
      * Returns promise resolving html5 canvas node containing image.
      */
-    public getCanvasElement(): Promise<HTMLCanvasElement> {
+    getCanvasElement(): Promise<HTMLCanvasElement> {
         return this.getResource()
             .then(canvas => {
                 if (canvas instanceof HTMLCanvasElement) {
@@ -187,7 +194,7 @@ export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
     /**
      * Returns promise resolving OffscreenCanvas object containing image (if supported by environment).
      */
-    public getOffscreenCanvas(): Promise<OffscreenCanvas> {
+    getOffscreenCanvas(): Promise<OffscreenCanvas> {
         if (!isOffscreenSupported()) {
             throw new InvalidMethodCall(`Offscreen canvas is not supported in your environment.`);
         }
@@ -204,7 +211,7 @@ export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
     /**
      * Promise resolving HTMLImageElement node containing image.
      */
-    public getImageElement(): Promise<HTMLImageElement> {
+    getImageElement(): Promise<HTMLImageElement> {
         return this.getResource()
             .then(canvas => canvasToImg(canvas));
     }
@@ -215,7 +222,7 @@ export default class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
      * @param [type] Optional image type. Defaults to png.
      * @param [quality] Optional image quality.
      */
-    public getBlob(type?: string, quality?: number): Promise<Blob> {
+    getBlob(type?: string, quality?: number): Promise<Blob> {
         return this.getResource()
             .then(canvas => canvasToBlob(canvas, type, quality));
     }

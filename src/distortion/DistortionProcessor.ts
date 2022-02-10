@@ -1,14 +1,15 @@
-import type ImageAdapter from "../image/ImageAdapter";
-import type ReversePixelMapper from "./ReversePixelMapper";
-import type ColorResampler from "../resampler/ColorResampler";
-import Viewport from "../image/Viewport";
-import type {DistortionResult} from "../types/DistortionResult";
-import EllipticalWeightedAverage from "../resampler/EllipticalWeightedAverage";
+import {ImageAdapter} from "../image/ImageAdapter";
+import {Viewport} from "../image/Viewport";
+import {ReversePixelMapper} from "./ReversePixelMapper";
+import {ColorResampler} from "../resampler/ColorResampler";
+import {DistortionResult} from "../types/DistortionResult";
+import {EllipticalWeightedAverage} from "../resampler/EllipticalWeightedAverage";
+import {isSupportingBestFit} from "./helper";
 
 /**
  * Distortion processor class. Uses reverse pixel mapping to process distortions.
  */
-export default class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>> {
+export class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>> {
     /**
      * Image being distorted.
      */
@@ -109,7 +110,8 @@ export default class DistortionProcessor<ConcreteAdapter extends ImageAdapter<Co
         this.image = image;
         this.pixelMapper = pixelMapper;
         this.resampler = resampler;
-        this.bestFit = viewport === 'bestFit' || viewport === true || !!this.pixelMapper.forceBestFit;
+        this.bestFit = viewport === 'bestFit' || viewport === true ||
+            isSupportingBestFit(this.pixelMapper) && !!this.pixelMapper.forceBestFit;
         this.outputScaling = outputScaling;
         this.asyncTimeout = asyncTimeout;
         this.repage = repage;
@@ -121,7 +123,7 @@ export default class DistortionProcessor<ConcreteAdapter extends ImageAdapter<Co
      *
      * @returns Promise resolving {@link DistortionResult} object.
      */
-    public process(): Promise<DistortionResult<ConcreteAdapter>> {
+    process(): Promise<DistortionResult<ConcreteAdapter>> {
         const startTimestamp = Date.now();
         return this.init()
             .then(image => this.scaleSupersampled(image))
@@ -242,9 +244,7 @@ export default class DistortionProcessor<ConcreteAdapter extends ImageAdapter<Co
 
         if (this.viewport) {
             viewport = this.viewport.clone();
-        } else if (this.bestFit && 'getBestFitViewport' in this.pixelMapper &&
-            typeof this.pixelMapper.getBestFitViewport === 'function'
-        ) {
+        } else if (this.bestFit && isSupportingBestFit(this.pixelMapper)) {
             viewport = this.pixelMapper.getBestFitViewport(this.image.getViewport());
         } else {
             viewport = this.image.getViewport().clone();

@@ -1,9 +1,9 @@
-import LensException from './LensException';
+import {LensException} from './LensException';
 
 /**
  * Invalid Argument Exception.
  */
-export default class InvalidArgument extends LensException {
+export class InvalidArgument extends LensException {
     /**
      * @param message Error message.
      */

@@ -1,9 +1,9 @@
-import type ImageAdapter from "./image/ImageAdapter";
-import type Distortion from "./distortion/Distortion";
-import type {DistortionOptions} from "./types/DistortionOptions";
-import type {DistortionResult} from "./types/DistortionResult";
-import type ReversePixelMapper from "./distortion/ReversePixelMapper";
-import Lens from "./Lens";
+import {ImageAdapter} from "./image/ImageAdapter";
+import {Distortion} from "./distortion/Distortion";
+import {DistortionOptions} from "./types/DistortionOptions";
+import {DistortionResult} from "./types/DistortionResult";
+import {ReversePixelMapper} from "./distortion/ReversePixelMapper";
+import {Lens} from "./Lens";
 
 /**
  * Distorts image using distortion name and arguments.
@@ -13,7 +13,7 @@ import Lens from "./Lens";
  * @param args Distortion arguments.
  * @param [options] Distortion options.
  */
-export default function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+export function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
     image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
     distortion: Distortion|string,
     args: number[],
@@ -27,13 +27,13 @@ export default function distort<ConcreteAdapter extends ImageAdapter<ConcreteAda
  * @param distortion Prepared distortion object (reverse pixel mapper).
  * @param [options] Distortion options.
  */
-export default function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+export function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
     image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
     distortion: ReversePixelMapper,
     options?: Partial<DistortionOptions>
 ): Promise<DistortionResult<ConcreteAdapter>>;
 
-export default function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
+export function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
     image: object|ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>,
     distortion: Distortion|string|ReversePixelMapper,
     args?: number[]|Partial<DistortionOptions>,

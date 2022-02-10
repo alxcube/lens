@@ -3,9 +3,9 @@
  * @module
  * @internal
  */
-import InvalidArgument from "../exception/InvalidArgument";
+import {InvalidArgument} from "../exception/InvalidArgument";
 import {FilterName} from "./FilterName";
-import type {FilterPreset} from "./FilterPreset";
+import {FilterPreset} from "./FilterPreset";
 import {WeightingFunctionName} from "../weightingFunction/WeightingFunctionName";
 
 /**

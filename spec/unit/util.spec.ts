@@ -1,5 +1,10 @@
 import * as utils from '../../src/util';
-import {DefaultResampleFilter, EPSILON, FilterName, InvalidArgument} from "../../src";
+import {
+    DefaultResampleFilter,
+    EPSILON,
+    FilterName,
+    InvalidArgument
+} from "../../src";
 import expectToBeColor from "../heplers/expectToBeColor";
 import {WeightingFunctionName} from "../../src/weightingFunction/WeightingFunctionName";
 
@@ -166,57 +171,6 @@ describe('Utility functions', () => {
                 expect(blob).toBeInstanceOf(Blob);
                 expect(blob.type).toBe('image/jpeg');
             });
-        });
-    });
-
-    describe('createWeightingFunction()', () => {
-        it ('Should create weighting function using its name and factory arguments', () => {
-            const box = utils.createWeightingFunction(WeightingFunctionName.BOX, []);
-            expect(typeof box).toBe('function');
-            expect(box()).toBe(1);
-        });
-
-        it ('Should throw InvalidArgument when unregistered weighting function name was passed', () => {
-            expect(() => utils.createWeightingFunction('bad_name', [])).toThrowError(InvalidArgument);
-        });
-    });
-
-    describe('createResampleFilterUsingPreset()', () => {
-        it ('Should create DefaultResampleFilter using preset', () => {
-            const filter = utils.createResampleFilterUsingPreset({
-                filterFunctionFactory: WeightingFunctionName.BOX,
-                filterFunctionFactoryArgs: [],
-                windowFunctionFactory: WeightingFunctionName.BOX,
-                windowFunctionFactoryArgs: [],
-                support: 0.5,
-                scale: 0.5
-            });
-
-            expect(filter).toBeInstanceOf(DefaultResampleFilter);
-        });
-
-        it ('Should throw InvalidArgument when preset contains unregistered weighting function factory name', () => {
-            expect(() => {
-                utils.createResampleFilterUsingPreset({
-                    filterFunctionFactory: 'bad_name',
-                    filterFunctionFactoryArgs: [],
-                    windowFunctionFactory: 'another_bad_name',
-                    windowFunctionFactoryArgs: [],
-                    support: 2,
-                    scale: 1
-                });
-            }).toThrowError(InvalidArgument);
-        });
-    });
-
-    describe('createResampleFilterByPresetName()', () => {
-        it ('Should create DefaultResampleFilter using filter preset name', () => {
-            const filter = utils.createResampleFilterByPresetName(FilterName.ROBIDOUX);
-            expect(filter).toBeInstanceOf(DefaultResampleFilter);
-        });
-
-        it ('Should throw InvalidArgument when unregistered preset name is provided', () => {
-            expect(() => utils.createResampleFilterByPresetName('bad_preset')).toThrowError(InvalidArgument);
         });
     });
 });

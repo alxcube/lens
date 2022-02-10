@@ -1,55 +1,11 @@
-import LeastSquaresSolver from "../math/LeastSquaresSolver";
-import InvalidArgumentsLength from "../exception/InvalidArgumentsLength";
-import {perceptibleReciprocal} from "../util";
-import type ReversePixelMapper from "./ReversePixelMapper";
-import Affine from "./Affine";
-import type Viewport from "../image/Viewport";
-import {PerspectiveMatrix} from "../types/PerspectiveMatrix";
-import InvalidArgument from '../exception/InvalidArgument';
-
-/**
- * Creates inverted perspective matrix from perspective matrix.
- *
- * @internal
- * @param matrix Perspective matrix.
- * @returns Inverted perspective matrix.
- * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00109 Inverting perspective matrix at ImageMagick source}
- */
-export function invertPerspectiveMatrix(matrix: PerspectiveMatrix): PerspectiveMatrix {
-    const determinant = perceptibleReciprocal(matrix[0] * matrix[4] - matrix[3] * matrix[1]);
-
-    if (!determinant) {
-        throw new InvalidArgument("Given matrix can't be inverted");
-    }
-
-    return [
-        determinant * (matrix[4] - matrix[7] * matrix[5]),
-        determinant * (matrix[7] * matrix[2] - matrix[1]),
-        determinant * (matrix[1] * matrix[5] - matrix[4] * matrix[2]),
-        determinant * (matrix[6] * matrix[5] - matrix[3]),
-        determinant * (matrix[0] - matrix[6] * matrix[2]),
-        determinant * (matrix[3] * matrix[2] - matrix[0] * matrix[5]),
-        determinant * (matrix[3] * matrix[7] - matrix[6] * matrix[4]),
-        determinant * (matrix[6] * matrix[1] - matrix[0] * matrix[7])
-    ];
-}
-
-/**
- * Project coordinates using projection matrix.
- *
- * @internal
- * @param x X-coordinate.
- * @param y Y-coordinate.
- * @param matrix Perspective matrix.
- * @returns Mapped coords pair.
- */
-export function applyPerspectiveMatrix(x: number, y: number, matrix: PerspectiveMatrix): [number, number] {
-    let p = matrix[0] * x + matrix[1] * y + matrix[2],
-        q = matrix[3] * x + matrix[4] * y + matrix[5],
-        r = matrix[6] * x + matrix[7] * y + 1;
-
-    return [p / r, q / r];
-}
+import {LeastSquaresSolver} from "../math/LeastSquaresSolver";
+import {InvalidArgumentsLength} from "../exception/InvalidArgumentsLength";
+import {Viewport} from "../image/Viewport";
+import {PerspectiveMatrix} from "./PerspectiveMatrix";
+import {applyPerspectiveMatrix, invertPerspectiveMatrix} from "./helper";
+import {ReversePixelMapperWithEwaSupport} from "./ReversePixelMapperWithEwaSupport";
+import {ReversePixelMapperWithBestFit} from "./ReversePixelMapperWithBestFit";
+import {ForwardPixelMapper} from "./ForwardPixelMapper";
 
 /**
  * Perspective Distortion (a ratio of affine distortions).
@@ -73,7 +29,7 @@ export function applyPerspectiveMatrix(x: number, y: number, matrix: Perspective
  * @see {@link https://www.imagemagick.org/Usage/distorts/#perspective Perspective distortion details at ImageMagick docs}
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02450 Perspective distortion at ImageMagick source}
  */
-export default class Perspective implements ReversePixelMapper {
+export class Perspective implements ReversePixelMapperWithEwaSupport, ReversePixelMapperWithBestFit, ForwardPixelMapper {
     /**
      * Reverse matrix.
      */
@@ -116,7 +72,7 @@ export default class Perspective implements ReversePixelMapper {
      * @returns Perspective instance.
      * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00745 Generating perspective distortion matrix from control points at ImageMagick source}
      */
-    public static fromControlPoints(controlPoints: number[]): Perspective {
+    static fromControlPoints(controlPoints: number[]): Perspective {
         if (controlPoints.length < 16 || controlPoints.length % 4 !== 0) {
             throw new InvalidArgumentsLength(
                 `Number of arguments must be multiple of 4 and at least 16 arguments (4 control points) expected. ` +
@@ -161,7 +117,7 @@ export default class Perspective implements ReversePixelMapper {
      * @returns Perspective instance.
      * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00853 Generating inverted perspective distortion matrix from forward perspective matrix at ImageMagick docs}
      */
-    public static fromForwardMatrix(matrix: PerspectiveMatrix): Perspective {
+    static fromForwardMatrix(matrix: PerspectiveMatrix): Perspective {
         const inverse = invertPerspectiveMatrix(matrix);
 
         /*
@@ -231,6 +187,17 @@ export default class Perspective implements ReversePixelMapper {
      * @inheritDoc
      */
     getBestFitViewport(viewport: Viewport): Viewport {
-        return Affine.prototype.getBestFitViewport.call(this, viewport);
+        const u1 = viewport.x1,
+            v1 = viewport.y1,
+            u2 = viewport.x2 + 1,
+            v2 = viewport.y2 + 1,
+            [x, y] = this.forwardMap(u1, v1),
+            bestFit = new Viewport(x, y, x, y);
+
+        [[u2, v1], [u2, v2], [u1, v2]].forEach((apex: [number, number]) => bestFit.expand(...this.forwardMap(...apex)));
+
+        bestFit.fixBounds();
+
+        return bestFit;
     }
 }

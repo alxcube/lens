@@ -1,17 +1,17 @@
-import type ImageAdapter from "./image/ImageAdapter";
-import Distortion from "./distortion/Distortion";
-import type { DistortionOptions } from "./types/DistortionOptions";
-import type { DistortionResult } from "./types/DistortionResult";
-import type ReversePixelMapper from "./distortion/ReversePixelMapper";
-import type ColorResampler from "./resampler/ColorResampler";
+import { ImageAdapter } from "./image/ImageAdapter";
+import { Viewport } from "./image/Viewport";
+import { Distortion } from "./distortion/Distortion";
+import { ReversePixelMapper } from "./distortion/ReversePixelMapper";
+import { DistortionOptions } from "./types/DistortionOptions";
+import { DistortionResult } from "./types/DistortionResult";
+import { ColorResampler } from "./resampler";
 import { FilterName } from "./filter/FilterName";
-import type ResampleFilter from "./filter/ResampleFilter";
-import type { FilterPreset } from "./types";
-import { Viewport } from "./image";
+import { FilterPreset } from "./filter/FilterPreset";
+import { ResampleFilter } from "./filter/ResampleFilter";
 /**
  * Lens class. Handles image distortion flow.
  */
-export default class Lens {
+export declare class Lens {
     /**
      * Default instance options.
      */

@@ -1,9 +1,9 @@
-import ImageAdapter from "./ImageAdapter";
-import Viewport from "./Viewport";
-import VirtualPixelMethod from "./VirtualPixelMethod";
-import InterpolationMethod from "./InterpolationMethod";
+import {ImageAdapter} from "./ImageAdapter";
+import {Viewport} from "./Viewport";
+import {VirtualPixelMethod} from "./VirtualPixelMethod";
+import {InterpolationMethod} from "./InterpolationMethod";
 import {Color} from "../types/Color";
-import NotImplemented from "../exception/NotImplemented";
+import {NotImplemented} from "../exception/NotImplemented";
 
 /**
  * Returns nearest edge coords.
@@ -45,17 +45,17 @@ function getTileCoords(x: number, y: number, width: number, height: number): [nu
 /**
  * Abstract image class for ImageAdapter implementation.
  */
-export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceType>, ResourceType = unknown>
+export abstract class AbstractImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceType>, ResourceType = unknown>
     implements ImageAdapter<Concrete, ResourceType> {
     /**
      * Image width.
      */
-    public readonly width: number;
+    readonly width: number;
 
     /**
      * Image height.
      */
-    public readonly height: number;
+    readonly height: number;
 
     /**
      * Image virtual viewport.
@@ -103,7 +103,7 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
      * @param y Y image coordinate.
      * @returns Pixel color at given coordinates.
      */
-    public abstract getImagePixelColor(x: number, y: number): Color;
+    abstract getImagePixelColor(x: number, y: number): Color;
 
     /**
      * Sets pixel color at given **real** image coordinates.
@@ -112,12 +112,12 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
      * @param y Y image coordinate.
      * @param color Pixel color.
      */
-    public abstract setImagePixelColor(x: number, y: number, color: Color): any;
+    abstract setImagePixelColor(x: number, y: number, color: Color): any;
 
     /**
      * @inheritDoc
      */
-    public abstract getAverageColor(): Color;
+    abstract getAverageColor(): Color;
 
     /**
      * Returns resized instance of self.
@@ -131,7 +131,7 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
     /**
      * @inheritDoc
      */
-    public abstract getResource(): Promise<ResourceType>;
+    abstract getResource(): Promise<ResourceType>;
 
     /**
      * Prepares blank image for {@link ImageAdapter.getBlank} method.
@@ -144,14 +144,14 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
     /**
      * @inheritDoc
      */
-    public getViewport(): Viewport {
+    getViewport(): Viewport {
         return this.viewport;
     }
 
     /**
      * @inheritDoc
      */
-    public setViewport(viewport: Viewport): this {
+    setViewport(viewport: Viewport): this {
         this.viewport = viewport;
         return this;
     }
@@ -159,14 +159,14 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
     /**
      * @inheritDoc
      */
-    public getBackgroundColor(): Color {
+    getBackgroundColor(): Color {
         return this.backgroundColor;
     }
 
     /**
      * @inheritDoc
      */
-    public setBackgroundColor(color: Color): this {
+    setBackgroundColor(color: Color): this {
         this.backgroundColor = color;
         return this;
     }
@@ -174,14 +174,14 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
     /**
      * @inheritDoc
      */
-    public getInterpolationMethod(): InterpolationMethod {
+    getInterpolationMethod(): InterpolationMethod {
         return this.interpolationMethod;
     }
 
     /**
      * @inheritDoc
      */
-    public setInterpolationMethod(method: InterpolationMethod): this {
+    setInterpolationMethod(method: InterpolationMethod): this {
         if ([
             InterpolationMethod.BILINEAR,
             InterpolationMethod.BLEND,
@@ -200,14 +200,14 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
     /**
      * @inheritDoc
      */
-    public getVirtualPixelMethod(): VirtualPixelMethod {
+    getVirtualPixelMethod(): VirtualPixelMethod {
         return this.virtualPixelMethod;
     }
 
     /**
      * @inheritDoc
      */
-    public setVirtualPixelMethod(method: VirtualPixelMethod): this {
+    setVirtualPixelMethod(method: VirtualPixelMethod): this {
         if (method === VirtualPixelMethod.CHECKER_TILE || method === VirtualPixelMethod.DITHER) {
             throw new NotImplemented('Selected virtual pixel method is not implemented yet.');
         }
@@ -219,14 +219,14 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
     /**
      * @inheritDoc
      */
-    public getQuantumRange(): number {
+    getQuantumRange(): number {
         return this.quantumRange;
     }
 
     /**
      * @inheritDoc
      */
-    public getPixelColor(x: number, y: number): Color {
+    getPixelColor(x: number, y: number): Color {
         x = Math.floor(x - this.viewport.x1);
         y = Math.floor(y - this.viewport.y1);
 
@@ -240,7 +240,7 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
     /**
      * @inheritDoc
      */
-    public setPixelColor(x: number, y: number, color: Color): this {
+    setPixelColor(x: number, y: number, color: Color): this {
         x = Math.floor(x - this.viewport.x1);
         y = Math.floor(y - this.viewport.y1);
 
@@ -256,7 +256,7 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
     /**
      * @inheritDoc
      */
-    public getBlank(viewport: Viewport): Promise<Concrete> {
+    getBlank(viewport: Viewport): Promise<Concrete> {
         return this.prepareBlank(viewport.getWidth(), viewport.getHeight())
             .then(blank => {
                 return this.duplicateProps(
@@ -268,7 +268,7 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
     /**
      * @inheritDoc
      */
-    public scale(scale: number): Promise<Concrete> {
+    scale(scale: number): Promise<Concrete> {
         const viewport = this.viewport.clone();
         viewport.scale(scale);
 
@@ -358,7 +358,7 @@ export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter
     /**
      * @inheritDoc
      */
-    public getInterpolatedPixelColor(
+    getInterpolatedPixelColor(
         x: number,
         y: number,
         interpolationMethod: InterpolationMethod = this.interpolationMethod

@@ -1,8 +1,9 @@
 import {DistortionOptions} from "./types/DistortionOptions";
 import {FilterName} from "./filter/FilterName";
-import {InterpolationMethod, VirtualPixelMethod} from "./image";
+import {InterpolationMethod} from "./image/InterpolationMethod";
+import {VirtualPixelMethod} from "./image/VirtualPixelMethod";
 
-const defaultOptions: DistortionOptions = {
+export const defaultOptions: DistortionOptions = {
     asyncTimeout: 50,
 
     viewport: null,
@@ -29,5 +30,3 @@ const defaultOptions: DistortionOptions = {
 
     imageInterpolationMethod: InterpolationMethod.AVERAGE,
 }
-
-export default defaultOptions;

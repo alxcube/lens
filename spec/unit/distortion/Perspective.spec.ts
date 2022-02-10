@@ -1,4 +1,6 @@
-import {InvalidArgumentsLength, Perspective, Viewport} from "../../../src";
+import {InvalidArgumentsLength} from "../../../src/exception/InvalidArgumentsLength";
+import {Perspective} from "../../../src/distortion/Perspective";
+import {Viewport} from "../../../src/image/Viewport";
 
 describe('Perspective reverse pixel mapper class', () => {
     describe('Static methods', () => {

@@ -1,4 +1,4 @@
-import type { FilterPreset } from "./FilterPreset";
+import { FilterPreset } from "./FilterPreset";
 /**
  * Checks if given name is reserved for inbuilt filter presets.
  *

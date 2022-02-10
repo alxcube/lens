@@ -1,4 +1,4 @@
-import Point from "../../../src/resampler/Point";
+import {Point} from "../../../src/resampler/Point";
 import ImageAdapterMock from "../../ mocks/ImageAdapterMock";
 import ReversePixelMapperMock from "../../ mocks/ReversePixelMapperMock";
 import Spy = jasmine.Spy;

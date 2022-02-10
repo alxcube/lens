@@ -1,7 +1,7 @@
-import type ImageAdapter from "../image/ImageAdapter";
-import type { Color } from "../types/Color";
-import type ReversePixelMapper from "../distortion/ReversePixelMapper";
-import type ColorResampler from "./ColorResampler";
+import { ImageAdapter } from "../image/ImageAdapter";
+import { Color } from "../types/Color";
+import { ReversePixelMapper } from "../distortion/ReversePixelMapper";
+import { ColorResampler } from "./ColorResampler";
 /**
  * Simple implementation without resampling, using interpolation only.
  * It uses pixel color interpolation and works much faster than {@link EllipticalWeightedAverage} but produces aliasing
@@ -11,7 +11,7 @@ import type ColorResampler from "./ColorResampler";
  * It works most quickly when {@link ImageAdapter.interpolationMethod} is set to
  * {@link InterpolationMethod.INTEGER}
  */
-export default class Point<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>> implements ColorResampler {
+export declare class Point<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>> implements ColorResampler {
     /**
      * Image being resampled.
      */

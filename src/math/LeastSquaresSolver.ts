@@ -1,13 +1,13 @@
-import GaussJordanEliminationSolver from "./GaussJordanEliminationSolver";
-import InvalidMethodCall from "../exception/InvalidMethodCall";
-import {Vector} from "../types/Vector";
+import {GaussJordanEliminationSolver} from "./GaussJordanEliminationSolver";
+import {InvalidMethodCall} from "../exception/InvalidMethodCall";
+import {Vector} from "./Vector";
 
 /**
  * Solves system of equations using Least Squares method.
  * @see {@link https://imagemagick.org/api/MagickCore/matrix_8c_source.html#l00829 LeastSquaresAddTerms()} at
  * ImageMagick source.
  */
-export default class LeastSquaresSolver extends GaussJordanEliminationSolver {
+export class LeastSquaresSolver extends GaussJordanEliminationSolver {
     /**
      * @param rank The rank or size of the dimensions of the square matrix.
      * Also, the length of vectors, and number of terms being added.

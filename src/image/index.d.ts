@@ -1,9 +1,8 @@
-import AbstractImageAdapter from "./AbstractImageAdapter";
-import Canvas from "./Canvas";
-import type { ImageAdapterFactory } from "./ImageAdapterFactory";
-import type ImageAdapter from "./ImageAdapter";
-import InterpolationMethod from "./InterpolationMethod";
-import Viewport from "./Viewport";
-import VirtualPixelMethod from "./VirtualPixelMethod";
-export { AbstractImageAdapter, Canvas, ImageAdapterFactory, ImageAdapter, InterpolationMethod, Viewport, VirtualPixelMethod };
+export { AbstractImageAdapter } from "./AbstractImageAdapter";
 export { bind as bindImageAdapterFactory, unbind as unbindImageAdapterFactory, resolve as resolveImageAdapter } from './adaptersContainer';
+export { Canvas } from "./Canvas";
+export type { ImageAdapter } from "./ImageAdapter";
+export type { ImageAdapterFactory } from "./ImageAdapterFactory";
+export { InterpolationMethod } from "./InterpolationMethod";
+export { Viewport } from "./Viewport";
+export { VirtualPixelMethod } from "./VirtualPixelMethod";

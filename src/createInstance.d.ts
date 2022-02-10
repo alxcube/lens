@@ -1,8 +1,8 @@
-import type { DistortionOptions } from "./types/DistortionOptions";
-import Lens from "./Lens";
+import { DistortionOptions } from "./types/DistortionOptions";
+import { Lens } from "./Lens";
 /**
  * Created {@link Lens} instance with given options set as defaults.
  *
  * @param options
  */
-export default function createInstance(options: Partial<DistortionOptions>): Lens;
+export declare function createInstance(options: Partial<DistortionOptions>): Lens;

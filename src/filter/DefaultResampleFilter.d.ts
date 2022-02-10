@@ -1,5 +1,5 @@
-import type ResampleFilter from "./ResampleFilter";
-import { WeightingFunction } from "../weightingFunction/WeightingFunction";
+import { ResampleFilter } from "./ResampleFilter";
+import { WeightingFunction } from "../weightingFunction";
 /**
  * Resample filter.
  *
@@ -8,7 +8,7 @@ import { WeightingFunction } from "../weightingFunction/WeightingFunction";
  * page 41, section 3.4, 3.5
  * @see {@link https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00757 AquireResizeFilter at ImageMagick source}
  */
-export default class DefaultResampleFilter implements ResampleFilter {
+export declare class DefaultResampleFilter implements ResampleFilter {
     /**
      * Filter region of support - the filter support limit.
      */

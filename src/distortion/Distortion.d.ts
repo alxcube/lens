@@ -1,7 +1,7 @@
 /**
  * Out of the box supported distortions.
  */
-declare enum Distortion {
+export declare enum Distortion {
     /**
      * Affine distortion using control points. Arguments are sets of control points mappings:
      * [u0, v0, x0, y0, ..., uN, vN, xN, yN], where u*, v* are source image coords, x*, y* are destination image coords.
@@ -73,4 +73,3 @@ declare enum Distortion {
      */
     SHEPARDS = "Shepards"
 }
-export default Distortion;

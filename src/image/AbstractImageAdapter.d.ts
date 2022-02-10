@@ -1,12 +1,12 @@
-import ImageAdapter from "./ImageAdapter";
-import Viewport from "./Viewport";
-import VirtualPixelMethod from "./VirtualPixelMethod";
-import InterpolationMethod from "./InterpolationMethod";
+import { ImageAdapter } from "./ImageAdapter";
+import { Viewport } from "./Viewport";
+import { VirtualPixelMethod } from "./VirtualPixelMethod";
+import { InterpolationMethod } from "./InterpolationMethod";
 import { Color } from "../types/Color";
 /**
  * Abstract image class for ImageAdapter implementation.
  */
-export default abstract class AbstractImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceType>, ResourceType = unknown> implements ImageAdapter<Concrete, ResourceType> {
+export declare abstract class AbstractImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceType>, ResourceType = unknown> implements ImageAdapter<Concrete, ResourceType> {
     /**
      * Image width.
      */

@@ -4,7 +4,7 @@
  * @internal
  */
 
-import Canvas from "./image/Canvas";
+import {Canvas} from "./image/Canvas";
 import {bind} from "./image/adaptersContainer";
 
 if (typeof HTMLCanvasElement !== 'undefined') {

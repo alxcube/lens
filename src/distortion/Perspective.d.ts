@@ -1,25 +1,8 @@
-import type ReversePixelMapper from "./ReversePixelMapper";
-import type Viewport from "../image/Viewport";
-import { PerspectiveMatrix } from "../types/PerspectiveMatrix";
-/**
- * Creates inverted perspective matrix from perspective matrix.
- *
- * @internal
- * @param matrix Perspective matrix.
- * @returns Inverted perspective matrix.
- * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00109 Inverting perspective matrix at ImageMagick source}
- */
-export declare function invertPerspectiveMatrix(matrix: PerspectiveMatrix): PerspectiveMatrix;
-/**
- * Project coordinates using projection matrix.
- *
- * @internal
- * @param x X-coordinate.
- * @param y Y-coordinate.
- * @param matrix Perspective matrix.
- * @returns Mapped coords pair.
- */
-export declare function applyPerspectiveMatrix(x: number, y: number, matrix: PerspectiveMatrix): [number, number];
+import { Viewport } from "../image/Viewport";
+import { PerspectiveMatrix } from "./PerspectiveMatrix";
+import { ReversePixelMapperWithEwaSupport } from "./ReversePixelMapperWithEwaSupport";
+import { ReversePixelMapperWithBestFit } from "./ReversePixelMapperWithBestFit";
+import { ForwardPixelMapper } from "./ForwardPixelMapper";
 /**
  * Perspective Distortion (a ratio of affine distortions).
  *
@@ -42,7 +25,7 @@ export declare function applyPerspectiveMatrix(x: number, y: number, matrix: Per
  * @see {@link https://www.imagemagick.org/Usage/distorts/#perspective Perspective distortion details at ImageMagick docs}
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02450 Perspective distortion at ImageMagick source}
  */
-export default class Perspective implements ReversePixelMapper {
+export declare class Perspective implements ReversePixelMapperWithEwaSupport, ReversePixelMapperWithBestFit, ForwardPixelMapper {
     /**
      * Reverse matrix.
      */
