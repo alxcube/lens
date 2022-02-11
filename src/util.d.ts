@@ -1,13 +1,6 @@
+/// <reference types="offscreencanvas" />
 import { Color } from "./types/Color";
 import { BrowserCanvas } from "./types/BrowserCanvas";
-/**
- * Return 1/x where x is perceptible (not unlimited or infinitesimal).
- *
- * @param x Number
- * @see {@link https://imagemagick.org/api/MagickCore/pixel-accessor_8h_source.html#l00234 PerceptibleReciprocal()}
- * at ImageMagick source.
- */
-export declare function perceptibleReciprocal(x: number): number;
 /**
  * Blends two colors by given weights.
  *
@@ -18,13 +11,6 @@ export declare function perceptibleReciprocal(x: number): number;
  * @returns Color blending result.
  */
 export declare function blendColors(color1: Color, color2: Color, weight1?: number, weight2?: number | null): Color;
-/**
- * Converts degrees to radians.
- *
- * @param degrees Angle in degrees.
- * @returns Angle in radians.
- */
-export declare function deg2rad(degrees: number): number;
 /**
  * Creates canvas.
  *
@@ -41,7 +27,7 @@ export declare function makeCanvas(width: number, height: number, forceOnscreen?
  * @param [img=null] Use specified HTMLImageElement as preloader. Creates new if null.
  * @returns Promise resolving preloaded HTMLImageElement.
  */
-export declare function preloadImg(src: string, img?: HTMLImageElement | null): Promise<HTMLImageElement>;
+export declare function preloadHtmlImage(src: string, img?: HTMLImageElement | null): Promise<HTMLImageElement>;
 /**
  * Converts canvas image to HTMLImageElement.
  *
@@ -58,3 +44,28 @@ export declare function canvasToImg(canvas: BrowserCanvas, img?: HTMLImageElemen
  * @param [quality] Optional image quality.
  */
 export declare function canvasToBlob(canvas: BrowserCanvas, type?: string, quality?: number): Promise<Blob>;
+/**
+ * Checks for OffscreenCanvas support.
+ */
+export declare function isOffscreenCanvasSupported(): boolean;
+/**
+ * Returns canvas 2d rendering context.
+ *
+ * @param canvas
+ * @throws {@link LensException} When can't get context.
+ */
+export declare function getCanvas2dContext(canvas: BrowserCanvas): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+/**
+ * Converts OffscreenCanvas object to HTMLCanvasElement
+ *
+ * @param offscreen Offscreen canvas.
+ * @return HTML Canvas.
+ */
+export declare function offscreenCanvasToCanvasElement(offscreen: OffscreenCanvas): HTMLCanvasElement;
+/**
+ * Converts HTMLCanvasElement to OffscreenCanvas.
+ *
+ * @param html HTML Canvas.
+ * @return Offscreen canvas.
+ */
+export declare function canvasElementToOffscreenCanvas(html: HTMLCanvasElement): OffscreenCanvas;

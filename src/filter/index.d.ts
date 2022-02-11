@@ -1,6 +1,9 @@
-export { DefaultResampleFilter } from "./DefaultResampleFilter";
-export { FilterName } from './FilterName';
-export type { FilterPreset } from './FilterPreset';
-export type { ResampleFilter } from "./ResampleFilter";
+export * from "./DefaultResampleFilter";
+export * from './FilterName';
+export * from './FilterPreset';
+export * from "./ResampleFilter";
+export * from './createResampleFilterByPresetName';
+export * from './createResampleFilterUsingPreset';
+export * from './isResampleFilter';
+export * from './isFilterPreset';
 export { isReservedName as isReservedFilterPresetName, isRegisteredName as isRegisteredFilterPresetName, register as registerFilterPreset, unregister as unregisterFilterPreset, get as getFilterPreset } from './presetsRegistry';
-export * as filterHelper from "./helper";

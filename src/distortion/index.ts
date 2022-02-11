@@ -15,4 +15,7 @@ export * from './ReversePixelMapper';
 export * from './ReversePixelMapperWithBestFit';
 export * from './ReversePixelMapperWithEwaSupport';
 export * from './ForwardPixelMapper';
-export * as distortionHelper from './helper';
+export * from './isReversePixelMapper';
+export * from './isReversePixelMapperWithEwaSupport';
+export * from './isReversePixelMapperWithBestFit';
+export * from './createDistortion';

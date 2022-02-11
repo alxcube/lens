@@ -4,7 +4,7 @@ import {
     InterpolationMethod,
     makeCanvas,
     NotImplemented,
-    preloadImg,
+    preloadHtmlImage,
     Viewport,
     VirtualPixelMethod
 } from "../../../src";
@@ -22,7 +22,7 @@ describe('Canvas image adapter class', () => {
     describe('Static methods', () => {
         describe('Canvas.createFromImage()', () => {
             it ('Should create Canvas instance from HTMLImageElement', () => {
-                return preloadImg('base/spec/fixtures/rose.png')
+                return preloadHtmlImage('base/spec/fixtures/rose.png')
                     .then(img => Canvas.createFromImage(img))
                     .then(adapter => {
                         expect(adapter).toBeInstanceOf(Canvas);
@@ -44,7 +44,7 @@ describe('Canvas image adapter class', () => {
 
             if (typeof createImageBitmap === 'function') {
                 it ('Should create Canvas instance from ImageBitmap', () => {
-                    return preloadImg('base/spec/fixtures/rose.png')
+                    return preloadHtmlImage('base/spec/fixtures/rose.png')
                         .then(img => createImageBitmap(img))
                         .then(bitmap => Canvas.createFromImage(bitmap))
                         .then(adapter => {

@@ -1,64 +1,18 @@
 import {AbstractImageAdapter} from "./AbstractImageAdapter";
 import {ImageAdapter} from "./ImageAdapter";
-import {canvasToBlob, canvasToImg, makeCanvas, preloadImg} from "../util";
+import {
+    canvasToBlob,
+    canvasToImg,
+    getCanvas2dContext,
+    canvasElementToOffscreenCanvas,
+    isOffscreenCanvasSupported,
+    makeCanvas,
+    offscreenCanvasToCanvasElement,
+    preloadHtmlImage
+} from "../util";
 import {BrowserCanvas} from "../types/BrowserCanvas";
 import {Color} from "../types/Color";
 import {InvalidMethodCall} from "../exception/InvalidMethodCall";
-import {LensException} from "../exception/LensException";
-
-/**
- * Checks for OffscreenCanvas support.
- * @internal
- */
-function isOffscreenSupported(): boolean {
-    return typeof OffscreenCanvas !== "undefined";
-}
-
-/**
- * Converts OffscreenCanvas object to HTMLCanvasElement
- *
- * @internal
- * @param offscreen Offscreen canvas.
- * @return HTML Canvas.
- */
-function offscreenToHtml(offscreen: OffscreenCanvas): HTMLCanvasElement {
-    const html = document.createElement('canvas');
-    html.width = offscreen.width;
-    html.height = offscreen.height;
-    getContextOrThrow(html).drawImage(offscreen, 0, 0);
-    return html;
-}
-
-/**
- * Converts HTMLCanvasElement to OffscreenCanvas.
- *
- * @private
- * @param html HTML Canvas.
- * @return Offscreen canvas.
- */
-function htmlToOffscreen(html: HTMLCanvasElement): OffscreenCanvas {
-    if ('transferControlToOffscreen' in html) {
-        return html.transferControlToOffscreen();
-    }
-    const offscreen = new OffscreenCanvas(html.width, html.height);
-    getContextOrThrow(offscreen).drawImage(html, 0, 0);
-    return offscreen;
-}
-
-/**
- * Returns canvas 2d rendering context.
- *
- * @param canvas
- * @throws {@link LensException} When can't get context.
- */
-function getContextOrThrow(canvas: BrowserCanvas): CanvasRenderingContext2D|OffscreenCanvasRenderingContext2D {
-    const context = canvas.getContext('2d');
-    if (context) {
-        return context;
-    }
-
-    throw new LensException("Couldn't get canvas context 2d.");
-}
 
 /**
  * ImageAdapter implementation for distortion using HTML5 Canvas objects.
@@ -86,7 +40,7 @@ export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
     constructor(canvas: BrowserCanvas) {
         super(canvas.width, canvas.height);
         this.canvas     = canvas;
-        this.imageData  = getContextOrThrow(canvas).getImageData(0, 0, canvas.width, canvas.height);
+        this.imageData  = getCanvas2dContext(canvas).getImageData(0, 0, canvas.width, canvas.height);
         this.data       = this.imageData.data;
     }
 
@@ -98,7 +52,7 @@ export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
      */
     static createFromImage(image: Exclude<CanvasImageSource, SVGImageElement>|OffscreenCanvas): Canvas {
         const canvas = makeCanvas(image.width, image.height);
-        getContextOrThrow(canvas).drawImage(image, 0, 0);
+        getCanvas2dContext(canvas).drawImage(image, 0, 0);
         return new Canvas(canvas);
     }
 
@@ -108,7 +62,7 @@ export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
      * @returns Promise resolving new Canvas instance.
      */
     static createFromUrl(url: string): Promise<Canvas> {
-        return preloadImg(url)
+        return preloadHtmlImage(url)
             .then(img => this.createFromImage(img));
     }
 
@@ -149,7 +103,7 @@ export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
      */
     getAverageColor(): Color {
         const canvas = makeCanvas(1, 1);
-        const context = getContextOrThrow(canvas);
+        const context = getCanvas2dContext(canvas);
         context.drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, 1, 1);
         return Array.prototype.slice.call(
             context.getImageData(0, 0, 1, 1).data
@@ -163,7 +117,7 @@ export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
         return this.sync()
             .then(() => {
                 const dst = makeCanvas(width, height);
-                getContextOrThrow(dst).drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, width, height);
+                getCanvas2dContext(dst).drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, width, height);
                 return new Canvas(dst);
             });
     }
@@ -187,7 +141,7 @@ export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
                 if (canvas instanceof HTMLCanvasElement) {
                     return canvas;
                 }
-                return offscreenToHtml(canvas);
+                return offscreenCanvasToCanvasElement(canvas);
             });
     }
 
@@ -195,7 +149,7 @@ export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
      * Returns promise resolving OffscreenCanvas object containing image (if supported by environment).
      */
     getOffscreenCanvas(): Promise<OffscreenCanvas> {
-        if (!isOffscreenSupported()) {
+        if (!isOffscreenCanvasSupported()) {
             throw new InvalidMethodCall(`Offscreen canvas is not supported in your environment.`);
         }
 
@@ -204,7 +158,7 @@ export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
                 if (canvas instanceof OffscreenCanvas) {
                     return canvas;
                 }
-                return htmlToOffscreen(canvas);
+                return canvasElementToOffscreenCanvas(canvas);
             });
     }
 
@@ -240,7 +194,7 @@ export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
      * Used internally to put ImageData back to canvas object before retrieving result image.
      */
     protected sync(): Promise<Canvas> {
-        getContextOrThrow(this.canvas).putImageData(this.imageData, 0, 0);
+        getCanvas2dContext(this.canvas).putImageData(this.imageData, 0, 0);
         return Promise.resolve(this);
     }
 }

@@ -4,8 +4,8 @@ import {ReversePixelMapper} from "./ReversePixelMapper";
 import {ColorResampler} from "../resampler/ColorResampler";
 import {DistortionResult} from "../types/DistortionResult";
 import {EllipticalWeightedAverage} from "../resampler/EllipticalWeightedAverage";
-import {isSupportingBestFit} from "./helper";
 import {InvalidArgument} from "../exception/InvalidArgument";
+import {isReversePixelMapperWithBestFit} from "./isReversePixelMapperWithBestFit";
 
 /**
  * Distortion processor class. Uses reverse pixel mapping to process distortions.
@@ -115,7 +115,7 @@ export class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAd
         this.pixelMapper = pixelMapper;
         this.resampler = resampler;
         this.bestFit = viewport === 'bestFit' || viewport === true ||
-            isSupportingBestFit(this.pixelMapper) && !!this.pixelMapper.forceBestFit;
+            isReversePixelMapperWithBestFit(this.pixelMapper) && !!this.pixelMapper.forceBestFit;
         this.outputScaling = outputScaling;
         this.asyncTimeout = asyncTimeout;
         this.repage = repage;
@@ -248,7 +248,7 @@ export class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAd
 
         if (this.viewport) {
             viewport = this.viewport.clone();
-        } else if (this.bestFit && isSupportingBestFit(this.pixelMapper)) {
+        } else if (this.bestFit && isReversePixelMapperWithBestFit(this.pixelMapper)) {
             viewport = this.pixelMapper.getBestFitViewport(this.image.getViewport());
         } else {
             viewport = this.image.getViewport().clone();

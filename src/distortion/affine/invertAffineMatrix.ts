@@ -1,6 +1,6 @@
 import {AffineMatrix} from "./AffineMatrix";
-import {perceptibleReciprocal} from "../../util";
 import {InvalidArgument} from "../../exception";
+import {perceptibleReciprocal} from "../../math/perceptibleReciprocal";
 
 /**
  * Creates inverted affine matrix from affine matrix.

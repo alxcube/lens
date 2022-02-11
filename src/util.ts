@@ -1,23 +1,6 @@
-import {EPSILON} from "./constants";
 import {Color} from "./types/Color";
 import {BrowserCanvas} from "./types/BrowserCanvas";
-
-/**
- * Return 1/x where x is perceptible (not unlimited or infinitesimal).
- *
- * @param x Number
- * @see {@link https://imagemagick.org/api/MagickCore/pixel-accessor_8h_source.html#l00234 PerceptibleReciprocal()}
- * at ImageMagick source.
- */
-export function perceptibleReciprocal(x: number): number {
-    const sign = x < 0 ? -1 : 1;
-
-    if (sign * x >= EPSILON) {
-        return 1 / x;
-    }
-
-    return sign / EPSILON;
-}
+import {LensException} from "./exception";
 
 /**
  * Blends two colors by given weights.
@@ -48,16 +31,6 @@ export function blendColors(
 }
 
 /**
- * Converts degrees to radians.
- *
- * @param degrees Angle in degrees.
- * @returns Angle in radians.
- */
-export function deg2rad(degrees: number): number {
-    return Math.PI * degrees / 180;
-}
-
-/**
  * Creates canvas.
  *
  * @param width Canvas width.
@@ -66,7 +39,7 @@ export function deg2rad(degrees: number): number {
  * @returns HTMLCanvasElement or OffscreenCanvas.
  */
 export function makeCanvas(width: number, height: number, forceOnscreen: boolean = false): BrowserCanvas {
-    if (typeof OffscreenCanvas === 'undefined' || forceOnscreen) {
+    if (!isOffscreenCanvasSupported() || forceOnscreen) {
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
@@ -83,7 +56,7 @@ export function makeCanvas(width: number, height: number, forceOnscreen: boolean
  * @param [img=null] Use specified HTMLImageElement as preloader. Creates new if null.
  * @returns Promise resolving preloaded HTMLImageElement.
  */
-export function preloadImg(src: string, img: HTMLImageElement|null = null): Promise<HTMLImageElement> {
+export function preloadHtmlImage(src: string, img: HTMLImageElement|null = null): Promise<HTMLImageElement> {
     img = img || new Image();
 
     return new Promise((resolve, reject) => {
@@ -108,11 +81,11 @@ export function preloadImg(src: string, img: HTMLImageElement|null = null): Prom
  */
 export function canvasToImg(canvas: BrowserCanvas, img: HTMLImageElement|null = null): Promise<HTMLImageElement> {
     if (canvas instanceof HTMLCanvasElement) {
-        return preloadImg(canvas.toDataURL(), img);
+        return preloadHtmlImage(canvas.toDataURL(), img);
     } else {
         const domCanvas = makeCanvas(canvas.width, canvas.height, true) as HTMLCanvasElement;
         domCanvas.getContext('2d')!.drawImage(canvas, 0, 0);
-        return preloadImg(domCanvas.toDataURL(), img);
+        return preloadHtmlImage(domCanvas.toDataURL(), img);
     }
 }
 
@@ -131,3 +104,54 @@ export function canvasToBlob(canvas: BrowserCanvas, type?: string, quality?: num
     }
 }
 
+/**
+ * Checks for OffscreenCanvas support.
+ */
+export function isOffscreenCanvasSupported(): boolean {
+    return typeof OffscreenCanvas !== "undefined";
+}
+
+/**
+ * Returns canvas 2d rendering context.
+ *
+ * @param canvas
+ * @throws {@link LensException} When can't get context.
+ */
+export function getCanvas2dContext(canvas: BrowserCanvas): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D {
+    const context = canvas.getContext('2d');
+
+    if (context) {
+        return context;
+    }
+
+    throw new LensException("Couldn't get canvas context 2d.");
+}
+
+/**
+ * Converts OffscreenCanvas object to HTMLCanvasElement
+ *
+ * @param offscreen Offscreen canvas.
+ * @return HTML Canvas.
+ */
+export function offscreenCanvasToCanvasElement(offscreen: OffscreenCanvas): HTMLCanvasElement {
+    const html = document.createElement('canvas');
+    html.width = offscreen.width;
+    html.height = offscreen.height;
+    getCanvas2dContext(html).drawImage(offscreen, 0, 0);
+    return html;
+}
+
+/**
+ * Converts HTMLCanvasElement to OffscreenCanvas.
+ *
+ * @param html HTML Canvas.
+ * @return Offscreen canvas.
+ */
+export function canvasElementToOffscreenCanvas(html: HTMLCanvasElement): OffscreenCanvas {
+    if ('transferControlToOffscreen' in html) {
+        return html.transferControlToOffscreen();
+    }
+    const offscreen = new OffscreenCanvas(html.width, html.height);
+    getCanvas2dContext(offscreen).drawImage(html, 0, 0);
+    return offscreen;
+}

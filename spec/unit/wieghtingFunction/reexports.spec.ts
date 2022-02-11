@@ -12,11 +12,8 @@ describe('WeightingFunction reexports', () => {
         'isReservedWeightingFunctionFactoryName',
         'registerWeightingFunctionFactory',
         'unregisterWeightingFunctionFactory',
-        'getWeightingFunctionFactory'
-    ];
-
-    const submodules = [
-        'weightingFunctionHelper'
+        'getWeightingFunctionFactory',
+        'createWeightingFunction'
     ];
 
     enums.forEach(enumName => {
@@ -30,13 +27,6 @@ describe('WeightingFunction reexports', () => {
         it (`Should reexport ${fnName}() function`, () => {
             // @ts-ignore
             expect(typeof subject[fnName]).toBe('function');
-        });
-    });
-
-    submodules.forEach(submoduleName => {
-        it (`Should reexport ${submoduleName} module`, () => {
-            // @ts-ignore
-            expect(typeof subject[submoduleName]).toBe('object');
         });
     });
 });

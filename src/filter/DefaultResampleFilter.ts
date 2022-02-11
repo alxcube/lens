@@ -1,4 +1,4 @@
-import {EPSILON} from "../constants";
+import {EPSILON} from "../math/constants";
 import {ResampleFilter} from "./ResampleFilter";
 import {WeightingFunction} from "../weightingFunction";
 

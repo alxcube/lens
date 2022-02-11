@@ -1,6 +1,6 @@
 import {PerspectiveMatrix} from "./PerspectiveMatrix";
-import {perceptibleReciprocal} from "../../util";
 import {InvalidArgument} from "../../exception";
+import {perceptibleReciprocal} from "../../math/perceptibleReciprocal";
 
 /**
  * Creates inverted perspective matrix from perspective matrix.

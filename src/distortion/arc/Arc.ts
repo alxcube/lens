@@ -1,4 +1,4 @@
-import {EPSILON, M_2PI, M_PI2} from "../../constants";
+import {EPSILON, M_2PI, M_PI2} from "../../math/constants";
 import {Viewport} from '../../image/Viewport';
 import {ReversePixelMapperWithBestFit} from "../ReversePixelMapperWithBestFit";
 import {ReversePixelMapperWithEwaSupport} from "../ReversePixelMapperWithEwaSupport";

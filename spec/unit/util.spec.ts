@@ -1,23 +1,17 @@
 import * as utils from '../../src/util';
-import {
-    DefaultResampleFilter,
-    EPSILON,
-    FilterName,
-    InvalidArgument
-} from "../../src";
+import {degreesToRadians, EPSILON, perceptibleReciprocal} from "../../src";
 import expectToBeColor from "../heplers/expectToBeColor";
-import {WeightingFunctionName} from "../../src/weightingFunction/WeightingFunctionName";
 
 describe('Utility functions', () => {
     describe('perceptibleReciprocal()', () => {
         it ('Should return 1/x when x >= EPSILON', () => {
-            expect(utils.perceptibleReciprocal(2)).toBe(0.5);
-            expect(utils.perceptibleReciprocal(-2)).toBe(-0.5);
-            expect(utils.perceptibleReciprocal(EPSILON)).toBe(1 / EPSILON);
+            expect(perceptibleReciprocal(2)).toBe(0.5);
+            expect(perceptibleReciprocal(-2)).toBe(-0.5);
+            expect(perceptibleReciprocal(EPSILON)).toBe(1 / EPSILON);
         });
 
         it ('Should return (-)1/EPSILON when x < EPSILON', () => {
-            expect(utils.perceptibleReciprocal(0.0000000000000002220446049250313080847263336181640625 - 0.0000000000000000000000000000001))
+            expect(perceptibleReciprocal(0.0000000000000002220446049250313080847263336181640625 - 0.0000000000000000000000000000001))
                 .toBe(1 / EPSILON);
         });
     });
@@ -51,7 +45,7 @@ describe('Utility functions', () => {
         });
     });
 
-    describe('deg2rad()', () => {
+    describe('degreesToRadians()', () => {
         it ('Should convert degrees to radians', () => {
             const PI = Math.PI;
             [
@@ -69,7 +63,7 @@ describe('Utility functions', () => {
                 [270, 3*PI/2],
                 [360, 2*PI]
             ].forEach(([deg, rad]) => {
-                expect(utils.deg2rad(deg)).toBe(rad);
+                expect(degreesToRadians(deg)).toBe(rad);
             });
         });
     });
@@ -90,9 +84,9 @@ describe('Utility functions', () => {
         });
     });
 
-    describe('preloadImg()', () => {
+    describe('preloadHtmlImage()', () => {
         it ('Should return promise resolving preloaded html image element', () => {
-            return utils.preloadImg('base/spec/fixtures/rose.png')
+            return utils.preloadHtmlImage('base/spec/fixtures/rose.png')
                 .then(img => {
                     expect(img).toBeInstanceOf(HTMLImageElement);
                     expect(img.width).not.toBe(0);
@@ -102,14 +96,14 @@ describe('Utility functions', () => {
 
         it ('Should preload image into provided img element', () => {
             const img = new Image();
-            return utils.preloadImg('base/spec/fixtures/rose.png', img)
+            return utils.preloadHtmlImage('base/spec/fixtures/rose.png', img)
                 .then(preloaded => {
                     expect(preloaded).toBe(img);
                 });
         });
 
         it ('Should clear onload and onerror listeners after preloading', () => {
-            return utils.preloadImg('base/spec/fixtures/rose.png')
+            return utils.preloadHtmlImage('base/spec/fixtures/rose.png')
                 .then(preloaded => {
                     expect(preloaded.onload).toBe(null);
                     expect(preloaded.onerror).toBe(null);
@@ -117,7 +111,7 @@ describe('Utility functions', () => {
         });
 
         it ('Should reject promise when image can\'t be loaded', () => {
-            return expectAsync(utils.preloadImg('unavailable')).toBeRejectedWithError("Couldn't load image");
+            return expectAsync(utils.preloadHtmlImage('unavailable')).toBeRejectedWithError("Couldn't load image");
         });
     });
 

@@ -1,4 +1,4 @@
-import {MAXIMUM_VALUE} from "../constants";
+import {MAXIMUM_VALUE} from "../math/constants";
 import {blendColors} from "../util";
 import {ResampleFilter} from "../filter/ResampleFilter";
 import {ReversePixelMapperWithEwaSupport} from "../distortion/ReversePixelMapperWithEwaSupport";
@@ -9,7 +9,7 @@ import {Viewport} from "../image/Viewport";
 import {VirtualPixelMethod} from "../image/VirtualPixelMethod";
 import {ColorResampler} from "./ColorResampler";
 import {InvalidArgument} from "../exception/InvalidArgument";
-import {isSupportingEwa} from "../distortion/helper";
+import {isReversePixelMapperWithEwaSupport} from "../distortion/isReversePixelMapperWithEwaSupport";
 
 /**
  * Weight lookup table array length.
@@ -487,7 +487,7 @@ export class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdapter<Conc
         filter: ResampleFilter,
         matteColor: Color = [0, 0, 0, 0]
     ) {
-        if (!isSupportingEwa(pixelMapper)) {
+        if (!isReversePixelMapperWithEwaSupport(pixelMapper)) {
             throw new InvalidArgument('Pixel Mapper must implement ReversePixelMapperWithEwaSupport in ' +
                 'order to use Elliptical Weighted Average re-sampling.');
         }

@@ -26,11 +26,11 @@ describe('Distortion reexports', () => {
         'isRegisteredDistortionName',
         'registerDistortionFactory',
         'unregisterDistortionFactory',
-        'getDistortionFactory'
-    ];
-
-    const submodules = [
-        'distortionHelper'
+        'getDistortionFactory',
+        'isReversePixelMapper',
+        'isReversePixelMapperWithEwaSupport',
+        'isReversePixelMapperWithBestFit',
+        'createDistortion'
     ];
 
     classes.forEach(className => {
@@ -51,13 +51,6 @@ describe('Distortion reexports', () => {
         it (`Should reexport ${fnName}() function`, () => {
             // @ts-ignore
             expect(typeof subject[fnName]).toBe('function');
-        });
-    });
-
-    submodules.forEach(submoduleName => {
-        it (`Should reexport ${submoduleName} module`, () => {
-            // @ts-ignore
-            expect(typeof subject[submoduleName]).toBe('object');
         });
     });
 });

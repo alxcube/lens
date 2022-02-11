@@ -14,11 +14,11 @@ describe('Filter reexports', () => {
         'isRegisteredFilterPresetName',
         'registerFilterPreset',
         'unregisterFilterPreset',
-        'getFilterPreset'
-    ];
-
-    const submodules = [
-        'filterHelper'
+        'getFilterPreset',
+        'createResampleFilterByPresetName',
+        'createResampleFilterUsingPreset',
+        'isResampleFilter',
+        'isFilterPreset'
     ];
 
     classes.forEach(className => {
@@ -39,13 +39,6 @@ describe('Filter reexports', () => {
         it (`Should reexport ${fnName}() function`, () => {
             // @ts-ignore
             expect(typeof subject[fnName]).toBe('function');
-        });
-    });
-
-    submodules.forEach(submoduleName => {
-        it (`Should reexport ${submoduleName} module`, () => {
-            // @ts-ignore
-            expect(typeof subject[submoduleName]).toBe('object');
         });
     });
 });

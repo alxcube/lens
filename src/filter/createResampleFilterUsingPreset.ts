@@ -1,7 +1,6 @@
+import {FilterPreset} from "./FilterPreset";
 import {DefaultResampleFilter} from "./DefaultResampleFilter";
-import {FilterPreset} from './FilterPreset';
-import {get as getFilterPreset} from './presetsRegistry';
-import {createWeightingFunction} from "../weightingFunction/helper";
+import {createWeightingFunction} from "../weightingFunction/createWeightingFunction";
 
 /**
  * Creates resample filter using filter preset.
@@ -24,21 +23,4 @@ export function createResampleFilterUsingPreset(
         blur,
         windowSupport
     );
-}
-
-/**
- * Creates resample filter using filter preset name.
- *
- * @param presetName Name of filter preset.
- * @param [blur=1] X-scale (blur-sharpen).
- * @param [windowSupport=null] Window support, usually equal to support (expert only).
- * @throws {@link InvalidArgument}
- */
-export function createResampleFilterByPresetName(
-    presetName: string,
-    blur: number = 1,
-    windowSupport: number | null = null
-): DefaultResampleFilter {
-    const preset = getFilterPreset(presetName);
-    return createResampleFilterUsingPreset(preset, blur, windowSupport);
 }

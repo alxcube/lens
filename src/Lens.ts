@@ -11,11 +11,17 @@ import {ColorResampler} from "./resampler";
 import {FilterName} from "./filter/FilterName";
 import {FilterPreset} from "./filter/FilterPreset";
 import {ResampleFilter} from "./filter/ResampleFilter";
-import {createResampleFilterByPresetName, createResampleFilterUsingPreset} from "./filter/helper";
 import {EllipticalWeightedAverage} from "./resampler/EllipticalWeightedAverage";
 import {Point} from "./resampler/Point";
-import {createDistortion, isReversePixelMapper, isSupportingEwa} from "./distortion/helper";
 import {InvalidArgument} from "./exception/InvalidArgument";
+import {isReversePixelMapper} from "./distortion/isReversePixelMapper";
+import {isReversePixelMapperWithEwaSupport} from "./distortion/isReversePixelMapperWithEwaSupport";
+import {createDistortion} from "./distortion/createDistortion";
+import {isFilterPreset} from "./filter/isFilterPreset";
+import {isResampleFilter} from "./filter/isResampleFilter";
+import {createResampleFilterByPresetName} from "./filter/createResampleFilterByPresetName";
+import {createResampleFilterUsingPreset} from "./filter/createResampleFilterUsingPreset";
+import {isImageAdapter} from "./image/isImageAdapter";
 
 /**
  * Merges distortion options.
@@ -111,8 +117,7 @@ export class Lens {
                     this.resolveViewportOption(runtimeOptions.viewport),
                     runtimeOptions.outputScaling,
                     runtimeOptions.asyncTimeout
-                )
-                    .process();
+                ).process();
             });
 
     }
@@ -129,7 +134,7 @@ export class Lens {
             return image;
         }
 
-        if ('getPixelColor' in image) {
+        if (isImageAdapter(image)) {
             return Promise.resolve(image);
         }
 
@@ -177,7 +182,7 @@ export class Lens {
     ): ColorResampler {
         if (
             (options.resampler === 'ewa' || options.resampler === true || options.resampler === undefined) &&
-            isSupportingEwa(distortion)
+            isReversePixelMapperWithEwaSupport(distortion)
         ) {
             return new EllipticalWeightedAverage(
                 image,
@@ -204,10 +209,15 @@ export class Lens {
     ): ResampleFilter {
         if (typeof filter === 'string') {
             return createResampleFilterByPresetName(filter, blur, windowSupport);
-        } else if ('filterFunctionFactory' in filter) {
+        } else if (isFilterPreset(filter)) {
             return createResampleFilterUsingPreset(filter, blur, windowSupport);
-        } else {
+        } else if (isResampleFilter(filter)) {
             return filter;
+        } else {
+            throw new InvalidArgument(
+                `Invalid 'filter' option value. Allowed values: filter preset name (string); filter preset definition` +
+                `object; object, implementing ResampleFilter interface.`
+            );
         }
     }
 

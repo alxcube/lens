@@ -1,4 +1,7 @@
-export { GaussJordanEliminationSolver } from "./GaussJordanEliminationSolver";
-export { LeastSquaresSolver } from "./LeastSquaresSolver";
-export type { Matrix } from './Matrix';
-export type { Vector } from './Vector';
+export * from './constants';
+export * from "./degreesToRadians";
+export * from "./GaussJordanEliminationSolver";
+export * from "./LeastSquaresSolver";
+export * from './Matrix';
+export * from './Vector';
+export * from "./perceptibleReciprocal";

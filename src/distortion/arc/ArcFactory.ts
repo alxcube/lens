@@ -1,8 +1,8 @@
 import {Arc} from "./Arc";
 import {Viewport} from "../../image";
-import {EPSILON, M_2PI, M_PI2} from "../../constants";
+import {EPSILON, M_2PI, M_PI2} from "../../math/constants";
 import {InvalidArgument} from "../../exception";
-import {deg2rad} from "../../util";
+import {degreesToRadians} from "../../math/degreesToRadians";
 
 /**
  * Creates arc distortion class from arguments.
@@ -50,13 +50,13 @@ export function ArcFactory(
     c0 = -M_PI2; // -90, place at top!
 
     if (args.length >= 1) {
-        c1 = deg2rad(args[0]);
+        c1 = degreesToRadians(args[0]);
     } else {
         c1 = M_PI2; // zero arguments - center is at top
     }
 
     if (args.length >= 2 && args[1] !== undefined) {
-        c0 += deg2rad(args[1]);
+        c0 += degreesToRadians(args[1]);
     }
 
     c0 /= M_2PI; // normalize radians

@@ -1,8 +1,8 @@
 import {LensException} from "../exception/LensException";
 import {UnsolvableMatrix} from "../exception/UnsolvableMatrix";
-import {perceptibleReciprocal} from "../util";
 import {Vector} from "./Vector";
 import {Matrix} from "./Matrix";
+import {perceptibleReciprocal} from "./perceptibleReciprocal";
 
 /**
  * Swaps matrix values by given row and col.
