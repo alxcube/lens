@@ -3,11 +3,11 @@
  * @module
  * @internal
  */
-import {WeightingFunction} from "./WeightingFunction";
-import {WeightingFunctionName} from "./WeightingFunctionName";
 import {InvalidArgument} from "../exception/InvalidArgument";
 import {BoxFactory} from "./BoxFactory";
 import {CubicBCFactory} from "./CubicBCFactory";
+import {WeightingFunction} from "./WeightingFunction";
+import {WeightingFunctionName} from "./WeightingFunctionName";
 
 /**
  * Weighting function factories registry.
@@ -23,7 +23,7 @@ registry.set(WeightingFunctionName.CUBIC_BC, CubicBCFactory);
  *
  * @param name Weighting function factory name.
  */
-export function isReservedName(name: string): boolean {
+export function isReservedWeightingFunctionName(name: string): boolean {
     return Object.values<string>(WeightingFunctionName).includes(name);
 }
 
@@ -32,7 +32,7 @@ export function isReservedName(name: string): boolean {
  *
  * @param name Weighting function factory name.
  */
-export function isRegisteredName(name: string): boolean {
+export function isRegisteredWeightingFunctionName(name: string): boolean {
     return registry.has(name);
 }
 
@@ -45,12 +45,12 @@ export function isRegisteredName(name: string): boolean {
  * @throws {@link InvalidArgument} When trying to register factory under name which is either reserved for inbuilt
  * weighting function factories, or already registered and not forced to be replaced.
  */
-export function register(name: string, factory: (...args: any[]) => WeightingFunction, replace: boolean = false): void {
-    if (isReservedName(name)) {
+export function registerWeightingFunctionFactory(name: string, factory: (...args: any[]) => WeightingFunction, replace: boolean = false): void {
+    if (isReservedWeightingFunctionName(name)) {
         throw new InvalidArgument(`Weighting function factory name '${name}' is reserved.`);
     }
 
-    if (isRegisteredName(name) && !replace) {
+    if (isRegisteredWeightingFunctionName(name) && !replace) {
         throw new InvalidArgument(
             `Weighting function factory name '${name}' is already registered. Choose another name or set 'replace' param to true.`
         );
@@ -65,12 +65,12 @@ export function register(name: string, factory: (...args: any[]) => WeightingFun
  * @param name Weighting function factory name.
  * @throws {@link InvalidArgument} When trying to unregister factory under reserved name.
  */
-export function unregister(name: string): void {
-    if (isReservedName(name)) {
+export function unregisterWeightingFunctionFactory(name: string): void {
+    if (isReservedWeightingFunctionName(name)) {
         throw new InvalidArgument(`Can't unregister weighting function factory '${name}', because it's reserved.`);
     }
 
-    if (isRegisteredName(name)) {
+    if (isRegisteredWeightingFunctionName(name)) {
         registry.delete(name);
     }
 }
@@ -81,8 +81,8 @@ export function unregister(name: string): void {
  * @param name Weighting function factory name.
  * @throws {@link InvalidArgument} When factory under given name can't be found.
  */
-export function get(name: string): (...args: any[]) => WeightingFunction {
-    if (isRegisteredName(name)) {
+export function getWeightingFunctionFactory(name: string): (...args: any[]) => WeightingFunction {
+    if (isRegisteredWeightingFunctionName(name)) {
         const factory = registry.get(name);
         if (factory !== undefined) {
             return factory;
@@ -90,4 +90,15 @@ export function get(name: string): (...args: any[]) => WeightingFunction {
     }
 
     throw new InvalidArgument(`Weighting function factory '${name}' not found in registry.`);
+}
+
+/**
+ * Returns weighting function by its name and factory arguments.
+ *
+ * @param factoryName Weighting function name.
+ * @param factoryArgs Weighting function factory arguments.
+ * @throws {@link InvalidArgument}
+ */
+export function createWeightingFunction(factoryName: string, factoryArgs: any[]): WeightingFunction {
+    return getWeightingFunctionFactory(factoryName).apply(null, factoryArgs);
 }

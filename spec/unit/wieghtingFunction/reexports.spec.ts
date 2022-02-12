@@ -6,10 +6,10 @@ describe('WeightingFunction reexports', () => {
     ];
 
     const functions = [
-        'BoxWeightingFunctionFactory',
-        'CubicBcWeightingFunctionFactory',
-        'isRegisteredWeightingFunctionFactoryName',
-        'isReservedWeightingFunctionFactoryName',
+        'BoxFactory',
+        'CubicBCFactory',
+        'isRegisteredWeightingFunctionName',
+        'isReservedWeightingFunctionName',
         'registerWeightingFunctionFactory',
         'unregisterWeightingFunctionFactory',
         'getWeightingFunctionFactory',

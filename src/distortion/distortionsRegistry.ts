@@ -3,14 +3,16 @@
  * @internal
  * @module
  */
-import {DistortionFactory} from "./DistortionFactory";
-import {Distortion} from "./Distortion";
 import {InvalidArgument} from "../exception/InvalidArgument";
 import {LensException} from "../exception/LensException";
 import {NotImplemented} from "../exception/NotImplemented";
-import {ArcFactory} from "./arc";
+import {Viewport} from "../image/index";
 import {AffineFactory, AffineProjectionFactory} from "./affine";
+import {ArcFactory} from "./arc";
+import {Distortion} from "./Distortion";
+import {DistortionFactory} from "./DistortionFactory";
 import {PerspectiveFactory, PerspectiveProjectionFactory} from "./perspective";
+import {ReversePixelMapper} from "./ReversePixelMapper";
 
 /**
  * Distortion factories registry.
@@ -41,7 +43,7 @@ Object.values<string>(Distortion).filter(key => !implementedDistortions.includes
  *
  * @param name
  */
-export function isReservedName(name: string): boolean {
+export function isReservedDistortionName(name: string): boolean {
     return Object.values<string>(Distortion).includes(name);
 }
 
@@ -50,7 +52,7 @@ export function isReservedName(name: string): boolean {
  *
  * @param name Distortion name.
  */
-export function isRegisteredName(name: string): boolean {
+export function isRegisteredDistortionName(name: string): boolean {
     return registry.has(name);
 }
 
@@ -63,12 +65,12 @@ export function isRegisteredName(name: string): boolean {
  * @throws {@link InvalidArgument} When trying to register distortion under name which is either reserved for inbuilt
  * distortions, or already registered and not forced to be replaced.
  */
-export function register(name: string, factory: DistortionFactory, replace = false): void {
-    if (isReservedName(name)) {
+export function registerDistortionFactory(name: string, factory: DistortionFactory, replace = false): void {
+    if (isReservedDistortionName(name)) {
         throw new InvalidArgument(`Distortion name '${name}' is reserved.`);
     }
 
-    if (isRegisteredName(name) && !replace) {
+    if (isRegisteredDistortionName(name) && !replace) {
         throw new InvalidArgument(
             `Distortion name '${name}' is already registered. Choose another name or set 'replace' param to true.`
         );
@@ -83,12 +85,12 @@ export function register(name: string, factory: DistortionFactory, replace = fal
  * @param name Distortion name.
  * @throws {@link InvalidArgument} When trying to unregister distortion under reserved name.
  */
-export function unregister(name: string): void {
-    if (isReservedName(name)) {
+export function unregisterDistortionFactory(name: string): void {
+    if (isReservedDistortionName(name)) {
         throw new InvalidArgument(`Can't unregister distortion '${name}', because it's reserved.`);
     }
 
-    if (isRegisteredName(name)) {
+    if (isRegisteredDistortionName(name)) {
         registry.delete(name);
     }
 }
@@ -100,8 +102,8 @@ export function unregister(name: string): void {
  * @returns Distortion factory.
  * @throws {@link InvalidArgument} When distortion under given name can't be found.
  */
-export function get(name: string): DistortionFactory {
-    if (isRegisteredName(name)) {
+export function getDistortionFactory(name: string): DistortionFactory {
+    if (isRegisteredDistortionName(name)) {
         const factory = registry.get(name);
         if (factory) {
             return factory;
@@ -109,4 +111,16 @@ export function get(name: string): DistortionFactory {
     }
 
     throw new LensException(`Distortion '${name}' was not found.`);
+}
+
+/**
+ * Creates distortion using its name, arguments and optionally a source image viewport.
+ *
+ * @param name Distortion name.
+ * @param args Distortion arguments.
+ * @param [viewport] Source image viewport.
+ * @throws {@link InvalidArgument}
+ */
+export function resolveDistortion(name: string, args: number[], viewport?: Viewport): ReversePixelMapper {
+    return getDistortionFactory(name).call(null, args, viewport);
 }

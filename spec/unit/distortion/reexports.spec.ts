@@ -30,7 +30,7 @@ describe('Distortion reexports', () => {
         'isReversePixelMapper',
         'isReversePixelMapperWithEwaSupport',
         'isReversePixelMapperWithBestFit',
-        'createDistortion'
+        'resolveDistortion'
     ];
 
     classes.forEach(className => {

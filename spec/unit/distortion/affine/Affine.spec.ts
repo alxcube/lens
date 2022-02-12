@@ -1,5 +1,5 @@
-import {Affine} from "../../../src/distortion/affine/Affine";
-import {Viewport} from "../../../src/image/Viewport";
+import {Affine} from "../../../../src/distortion/affine/Affine";
+import {Viewport} from "../../../../src/image/Viewport";
 
 describe('Affine reverse pixel mapper class', () => {
     describe('Static methods', () => {

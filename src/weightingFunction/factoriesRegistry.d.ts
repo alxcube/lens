@@ -1,21 +1,16 @@
-/**
- * Weighting function factories registry.
- * @module
- * @internal
- */
 import { WeightingFunction } from "./WeightingFunction";
 /**
  * Checks if given name is reserved for inbuilt weighting function factories.
  *
  * @param name Weighting function factory name.
  */
-export declare function isReservedName(name: string): boolean;
+export declare function isReservedWeightingFunctionName(name: string): boolean;
 /**
  * Checks if weighting function factory with given name is registered.
  *
  * @param name Weighting function factory name.
  */
-export declare function isRegisteredName(name: string): boolean;
+export declare function isRegisteredWeightingFunctionName(name: string): boolean;
 /**
  * Registers weighting function factory under given name.
  *
@@ -25,18 +20,26 @@ export declare function isRegisteredName(name: string): boolean;
  * @throws {@link InvalidArgument} When trying to register factory under name which is either reserved for inbuilt
  * weighting function factories, or already registered and not forced to be replaced.
  */
-export declare function register(name: string, factory: (...args: any[]) => WeightingFunction, replace?: boolean): void;
+export declare function registerWeightingFunctionFactory(name: string, factory: (...args: any[]) => WeightingFunction, replace?: boolean): void;
 /**
  * Unregisters weighting function factory under given name.
  *
  * @param name Weighting function factory name.
  * @throws {@link InvalidArgument} When trying to unregister factory under reserved name.
  */
-export declare function unregister(name: string): void;
+export declare function unregisterWeightingFunctionFactory(name: string): void;
 /**
  * Returns weighting function factory, registered under given name.
  *
  * @param name Weighting function factory name.
  * @throws {@link InvalidArgument} When factory under given name can't be found.
  */
-export declare function get(name: string): (...args: any[]) => WeightingFunction;
+export declare function getWeightingFunctionFactory(name: string): (...args: any[]) => WeightingFunction;
+/**
+ * Returns weighting function by its name and factory arguments.
+ *
+ * @param factoryName Weighting function name.
+ * @param factoryArgs Weighting function factory arguments.
+ * @throws {@link InvalidArgument}
+ */
+export declare function createWeightingFunction(factoryName: string, factoryArgs: any[]): WeightingFunction;

@@ -4,9 +4,11 @@
  * @internal
  */
 import {InvalidArgument} from "../exception/InvalidArgument";
+import {createWeightingFunction} from "../weightingFunction/index";
+import {WeightingFunctionName} from "../weightingFunction/WeightingFunctionName";
+import {DefaultResampleFilter} from "./DefaultResampleFilter";
 import {FilterName} from "./FilterName";
 import {FilterPreset} from "./FilterPreset";
-import {WeightingFunctionName} from "../weightingFunction/WeightingFunctionName";
 
 /**
  * Filter presets registry.
@@ -56,7 +58,7 @@ registry.set(
  *
  * @param name
  */
-export function isReservedName(name: string): boolean {
+export function isReservedFilterPresetName(name: string): boolean {
     return Object.values<string>(FilterName).includes(name);
 }
 
@@ -65,7 +67,7 @@ export function isReservedName(name: string): boolean {
  *
  * @param name Preset name.
  */
-export function isRegisteredName(name: string): boolean {
+export function isRegisteredFilterPresetName(name: string): boolean {
     return registry.has(name);
 }
 
@@ -78,12 +80,12 @@ export function isRegisteredName(name: string): boolean {
  * @throws {@link InvalidArgument} When trying to register preset under name which is either reserved for inbuilt
  * filter presets, or already registered and not forced to be replaced.
  */
-export function register(name: string, preset: FilterPreset, replace: boolean = false): void {
-    if (isReservedName(name)) {
+export function registerFilterPreset(name: string, preset: FilterPreset, replace: boolean = false): void {
+    if (isReservedFilterPresetName(name)) {
         throw new InvalidArgument(`Filter preset name '${name}' is reserved.`);
     }
 
-    if (isRegisteredName(name) && !replace) {
+    if (isRegisteredFilterPresetName(name) && !replace) {
         throw new InvalidArgument(
             `Filter preset name '${name}' is already registered. Choose another name or set 'replace' param to true.`
         );
@@ -98,12 +100,12 @@ export function register(name: string, preset: FilterPreset, replace: boolean = 
  * @param name Preset name.
  * @throws {@link InvalidArgument} When trying to unregister preset under reserved name.
  */
-export function unregister(name: string): void {
-    if (isReservedName(name)) {
+export function unregisterFilterPreset(name: string): void {
+    if (isReservedFilterPresetName(name)) {
         throw new InvalidArgument(`Can't unregister filter preset '${name}', because it's reserved.`);
     }
 
-    if (isRegisteredName(name)) {
+    if (isRegisteredFilterPresetName(name)) {
         registry.delete(name);
     }
 }
@@ -114,8 +116,8 @@ export function unregister(name: string): void {
  * @param name Filter preset name.
  * @throws {@link InvalidArgument} When preset under given name can't be found.
  */
-export function get(name: string): FilterPreset {
-    if (isRegisteredName(name)) {
+export function getFilterPreset(name: string): FilterPreset {
+    if (isRegisteredFilterPresetName(name)) {
         const preset = registry.get(name);
         if (preset) {
             return preset;
@@ -123,4 +125,44 @@ export function get(name: string): FilterPreset {
     }
 
     throw new InvalidArgument(`Filter preset '${name}' was not found.`);
+}
+
+/**
+ * Creates resample filter using filter preset.
+ *
+ * @param preset Filter preset.
+ * @param [blur=1] X-scale (blur-sharpen).
+ * @param [windowSupport=null] Window support, usually equal to support (expert only).
+ * @throws {@link InvalidArgument}
+ */
+export function createResampleFilterUsingPreset(
+    preset: FilterPreset,
+    blur: number = 1,
+    windowSupport: number | null = null
+): DefaultResampleFilter {
+    return new DefaultResampleFilter(
+        createWeightingFunction(preset.filterFunctionFactory, preset.filterFunctionFactoryArgs),
+        createWeightingFunction(preset.windowFunctionFactory, preset.windowFunctionFactoryArgs),
+        preset.support,
+        preset.scale,
+        blur,
+        windowSupport
+    );
+}
+
+/**
+ * Creates resample filter using filter preset name.
+ *
+ * @param presetName Name of filter preset.
+ * @param [blur=1] X-scale (blur-sharpen).
+ * @param [windowSupport=null] Window support, usually equal to support (expert only).
+ * @throws {@link InvalidArgument}
+ */
+export function createResampleFilterByPresetName(
+    presetName: string,
+    blur: number = 1,
+    windowSupport: number | null = null
+): DefaultResampleFilter {
+    const preset = getFilterPreset(presetName);
+    return createResampleFilterUsingPreset(preset, blur, windowSupport);
 }

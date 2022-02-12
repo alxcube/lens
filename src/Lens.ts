@@ -1,3 +1,5 @@
+import {resolveDistortion} from "./distortion/distortionsRegistry";
+import {createResampleFilterByPresetName, createResampleFilterUsingPreset} from "./filter/presetsRegistry";
 import {ImageAdapter} from "./image/ImageAdapter";
 import {Viewport} from "./image/Viewport";
 import {Distortion} from "./distortion/Distortion";
@@ -16,11 +18,8 @@ import {Point} from "./resampler/Point";
 import {InvalidArgument} from "./exception/InvalidArgument";
 import {isReversePixelMapper} from "./distortion/isReversePixelMapper";
 import {isReversePixelMapperWithEwaSupport} from "./distortion/isReversePixelMapperWithEwaSupport";
-import {createDistortion} from "./distortion/createDistortion";
 import {isFilterPreset} from "./filter/isFilterPreset";
 import {isResampleFilter} from "./filter/isResampleFilter";
-import {createResampleFilterByPresetName} from "./filter/createResampleFilterByPresetName";
-import {createResampleFilterUsingPreset} from "./filter/createResampleFilterUsingPreset";
 import {isImageAdapter} from "./image/isImageAdapter";
 
 /**
@@ -155,7 +154,7 @@ export class Lens {
         args: number[],
         image: ImageAdapter<ConcreteAdapter>
     ): ReversePixelMapper {
-        return createDistortion(distortion, args, image.getViewport().clone());
+        return resolveDistortion(distortion, args, image.getViewport().clone());
     }
 
     /**
