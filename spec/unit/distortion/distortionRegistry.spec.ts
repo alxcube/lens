@@ -1,4 +1,4 @@
-import {Affine} from "../../../src/index";
+import {Affine, NotFound, ReservedName} from "../../../src/index";
 import {Distortion} from "../../../src/index";
 import {DistortionFactory} from "../../../src/index";
 import {
@@ -10,7 +10,6 @@ import {
     unregisterDistortionFactory
 } from "../../../src/index";
 import {InvalidArgument} from "../../../src/index";
-import {LensException} from "../../../src/index";
 import {AffineMatrix, Arc, NotImplemented, Perspective, Viewport} from "../../../src/index";
 
 describe('Distortion registry module', () => {
@@ -48,8 +47,8 @@ describe('Distortion registry module', () => {
         expect(() => registerDistortionFactory(Distortion.AFFINE, factory, false)).toThrowError(InvalidArgument);
     });
 
-    it ('Should throw LensException when trying to get factory under unregistered name', () => {
-        expect(() => getDistortionFactory('UnknownName')).toThrowError(LensException);
+    it ('Should throw NotFound when trying to get factory under unregistered name', () => {
+        expect(() => getDistortionFactory('UnknownName')).toThrowError(NotFound);
     });
 
     it ('Should check if given name is reserved', () => {
@@ -116,6 +115,19 @@ describe('Distortion registry module', () => {
 
         notImplemented.forEach(key => {
             expect(() => resolveDistortion(key, [])).toThrowError(NotImplemented);
+        });
+    });
+
+    it ('Should throw ReservedName when trying to register distortion under reserved name', () => {
+        const factory: DistortionFactory = (args: number[]) => Affine.fromForwardMatrix(args as AffineMatrix);
+        Object.values<Distortion>(Distortion).forEach(name => {
+            expect(() => registerDistortionFactory(name, factory)).toThrowError(ReservedName);
+        });
+    });
+
+    it ('Should throw ReservedName when trying to unregister distortion under reserved name', () => {
+        Object.values<Distortion>(Distortion).forEach(name => {
+            expect(() => unregisterDistortionFactory(name)).toThrowError(ReservedName);
         });
     });
 });

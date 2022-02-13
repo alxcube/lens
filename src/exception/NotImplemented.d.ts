@@ -1,8 +1,8 @@
-import { LensException } from './LensException';
+import { InvalidArgument } from "./InvalidArgument";
 /**
  * Exception for not implemented functionality calls.
  */
-export declare class NotImplemented extends LensException {
+export declare class NotImplemented extends InvalidArgument {
     /**
      * @param message Error message.
      */

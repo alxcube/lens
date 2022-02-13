@@ -1,4 +1,4 @@
-import {NotImplemented, LensException} from "../../../src";
+import {NotImplemented, LensException, InvalidArgument} from "../../../src";
 
 describe('NotImplemented exception class', () => {
     let exception: NotImplemented;
@@ -7,7 +7,8 @@ describe('NotImplemented exception class', () => {
         exception = new NotImplemented('Message');
     });
 
-    it ('Should be instance of LensException and Error', () => {
+    it ('Should be instance of InvalidArgument, LensException and Error', () => {
+        expect(exception).toBeInstanceOf(InvalidArgument);
         expect(exception).toBeInstanceOf(LensException);
         expect(exception).toBeInstanceOf(Error);
     });

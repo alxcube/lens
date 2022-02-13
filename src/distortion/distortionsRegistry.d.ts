@@ -19,15 +19,16 @@ export declare function isRegisteredDistortionName(name: string): boolean;
  * @param name Distortion name.
  * @param factory Distortion factory.
  * @param [replace=false] Replace existing registered factory if true.
- * @throws {@link InvalidArgument} When trying to register distortion under name which is either reserved for inbuilt
- * distortions, or already registered and not forced to be replaced.
+ * @throws {@link InvalidArgument} When trying to register distortion under name which is already registered and not
+ * forced to be replaced.
+ * @throws {@link ReservedName} When trying to register distortion under reserved name.
  */
 export declare function registerDistortionFactory(name: string, factory: DistortionFactory, replace?: boolean): void;
 /**
  * Unregisters distortion under given name.
  *
  * @param name Distortion name.
- * @throws {@link InvalidArgument} When trying to unregister distortion under reserved name.
+ * @throws {@link ReservedName} When trying to unregister distortion under reserved name.
  */
 export declare function unregisterDistortionFactory(name: string): void;
 /**
@@ -35,7 +36,7 @@ export declare function unregisterDistortionFactory(name: string): void;
  *
  * @param name Distortion name.
  * @returns Distortion factory.
- * @throws {@link InvalidArgument} When distortion under given name can't be found.
+ * @throws {@link NotFound} When distortion under given name can't be found.
  */
 export declare function getDistortionFactory(name: string): DistortionFactory;
 /**
@@ -44,6 +45,6 @@ export declare function getDistortionFactory(name: string): DistortionFactory;
  * @param name Distortion name.
  * @param args Distortion arguments.
  * @param [viewport] Source image viewport.
- * @throws {@link InvalidArgument}
+ * @throws {@link NotFound}
  */
 export declare function resolveDistortion(name: string, args: number[], viewport?: Viewport): ReversePixelMapper;

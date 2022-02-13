@@ -4,6 +4,8 @@
  * @internal
  */
 import {InvalidArgument} from "../exception/InvalidArgument";
+import {NotFound} from "../exception/NotFound";
+import {ReservedName} from "../exception/ReservedName";
 import {BoxFactory} from "./BoxFactory";
 import {CubicBCFactory} from "./CubicBCFactory";
 import {WeightingFunction} from "./WeightingFunction";
@@ -42,12 +44,13 @@ export function isRegisteredWeightingFunctionName(name: string): boolean {
  * @param name Weighting function factory name.
  * @param factory Weighting function factory.
  * @param [replace=false] Replace existing factory if any.
- * @throws {@link InvalidArgument} When trying to register factory under name which is either reserved for inbuilt
- * weighting function factories, or already registered and not forced to be replaced.
+ * @throws {@link InvalidArgument} When trying to register factory under name which is already registered and not forced
+ * to be replaced.
+ * @throws {@link ReservedName} When trying to register factory under reserved name.
  */
 export function registerWeightingFunctionFactory(name: string, factory: (...args: any[]) => WeightingFunction, replace: boolean = false): void {
     if (isReservedWeightingFunctionName(name)) {
-        throw new InvalidArgument(`Weighting function factory name '${name}' is reserved.`);
+        throw new ReservedName(`Weighting function factory name '${name}' is reserved.`);
     }
 
     if (isRegisteredWeightingFunctionName(name) && !replace) {
@@ -63,11 +66,11 @@ export function registerWeightingFunctionFactory(name: string, factory: (...args
  * Unregisters weighting function factory under given name.
  *
  * @param name Weighting function factory name.
- * @throws {@link InvalidArgument} When trying to unregister factory under reserved name.
+ * @throws {@link ReservedName} When trying to unregister factory under reserved name.
  */
 export function unregisterWeightingFunctionFactory(name: string): void {
     if (isReservedWeightingFunctionName(name)) {
-        throw new InvalidArgument(`Can't unregister weighting function factory '${name}', because it's reserved.`);
+        throw new ReservedName(`Can't unregister weighting function factory '${name}', because it's reserved.`);
     }
 
     if (isRegisteredWeightingFunctionName(name)) {
@@ -79,7 +82,7 @@ export function unregisterWeightingFunctionFactory(name: string): void {
  * Returns weighting function factory, registered under given name.
  *
  * @param name Weighting function factory name.
- * @throws {@link InvalidArgument} When factory under given name can't be found.
+ * @throws {@link NotFound} When factory under given name can't be found.
  */
 export function getWeightingFunctionFactory(name: string): (...args: any[]) => WeightingFunction {
     if (isRegisteredWeightingFunctionName(name)) {
@@ -89,7 +92,7 @@ export function getWeightingFunctionFactory(name: string): (...args: any[]) => W
         }
     }
 
-    throw new InvalidArgument(`Weighting function factory '${name}' not found in registry.`);
+    throw new NotFound(`Weighting function factory '${name}' not found in registry.`);
 }
 
 /**
@@ -97,7 +100,7 @@ export function getWeightingFunctionFactory(name: string): (...args: any[]) => W
  *
  * @param factoryName Weighting function name.
  * @param factoryArgs Weighting function factory arguments.
- * @throws {@link InvalidArgument}
+ * @throws {@link NotFound}
  */
 export function createWeightingFunction(factoryName: string, factoryArgs: any[]): WeightingFunction {
     return getWeightingFunctionFactory(factoryName).apply(null, factoryArgs);

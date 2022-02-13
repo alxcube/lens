@@ -7,7 +7,9 @@ describe('Exception reexports', () => {
         'InvalidMethodCall',
         'LensException',
         'NotImplemented',
-        'UnsolvableMatrix'
+        'UnsolvableMatrix',
+        'NotFound',
+        'ReservedName'
     ].forEach(exceptionName => {
         it (`Should reexport ${exceptionName} exception class`, () => {
             // @ts-ignore

@@ -4,3 +4,5 @@ export * from "./InvalidMethodCall";
 export * from "./LensException";
 export * from "./UnsolvableMatrix";
 export * from "./NotImplemented";
+export * from "./ReservedName";
+export * from "./NotFound";
