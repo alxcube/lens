@@ -4,14 +4,12 @@ import ReversePixelMapperMock from "../../ mocks/ReversePixelMapperMock";
 import ResamplerMock from "../../ mocks/ResamplerMock";
 
 function createDistortionProcessor(): DistortionProcessor<ImageAdapterMock> {
-    const processor = new DistortionProcessor<ImageAdapterMock>(
+    return  new DistortionProcessor<ImageAdapterMock>(
         ImageAdapterMock.create(100, 50),
         ReversePixelMapperMock.create(),
         ResamplerMock.create(),
         true
     );
-
-    return processor;
 }
 
 describe('DistortionProcessor class', () => {

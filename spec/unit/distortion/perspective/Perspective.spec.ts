@@ -1,5 +1,5 @@
-import {Perspective} from "../../../src/distortion/perspective/Perspective";
-import {Viewport} from "../../../src/image/Viewport";
+import {Perspective} from "../../../../src/distortion/perspective/Perspective";
+import {Viewport} from "../../../../src/image/Viewport";
 
 describe('Perspective reverse pixel mapper class', () => {
     describe('Static methods', () => {

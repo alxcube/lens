@@ -1,10 +1,17 @@
-import {isRegisteredDistortionName, registerDistortionFactory, getDistortionFactory, unregisterDistortionFactory, isReservedDistortionName} from "../../../src/distortion/distortionsRegistry";
-import {Affine} from "../../../src/distortion/affine/Affine";
-import {Distortion} from "../../../src/distortion/Distortion";
-import {DistortionFactory} from "../../../src/distortion/DistortionFactory";
-import {InvalidArgument} from "../../../src/exception/InvalidArgument";
-import {LensException} from "../../../src/exception/LensException";
-import {AffineMatrix} from "../../../src/index";
+import {Affine} from "../../../src/index";
+import {Distortion} from "../../../src/index";
+import {DistortionFactory} from "../../../src/index";
+import {
+    getDistortionFactory,
+    isRegisteredDistortionName,
+    isReservedDistortionName,
+    registerDistortionFactory,
+    resolveDistortion,
+    unregisterDistortionFactory
+} from "../../../src/index";
+import {InvalidArgument} from "../../../src/index";
+import {LensException} from "../../../src/index";
+import {AffineMatrix, Arc, NotImplemented, Perspective, Viewport} from "../../../src/index";
 
 describe('Distortion registry module', () => {
     it ('Should contain inbuilt distortion factories after module is loaded', () => {
@@ -51,5 +58,64 @@ describe('Distortion registry module', () => {
         });
 
         expect(isReservedDistortionName('RandomName')).toBeFalse();
+    });
+
+    it ('Should resolve distortion instance by name, arguments and viewport optionally', () => {
+        expect(
+            resolveDistortion(
+                Distortion.AFFINE,
+                [0, 0, 1, 1]
+            )
+        ).toBeInstanceOf(Affine);
+
+        expect(
+            resolveDistortion(
+                Distortion.AFFINE_PROJECTION,
+                [1, 0, 0, 1, 0, 0]
+            )
+        ).toBeInstanceOf(Affine);
+
+        expect(
+            resolveDistortion(
+                Distortion.PERSPECTIVE,
+                [
+                    0, 0, 0, 0,
+                    99, 0, 95, 0,
+                    99, 99, 80 , 80,
+                    0, 99, 0, 99
+                ]
+            )
+        ).toBeInstanceOf(Perspective);
+
+        expect(
+            resolveDistortion(
+                Distortion.PERSPECTIVE_PROJECTION,
+                [1, 0, 0, 0, 1, 0, 0, 0]
+            )
+        ).toBeInstanceOf(Perspective);
+
+        expect(
+            resolveDistortion(
+                Distortion.ARC,
+                [90],
+                new Viewport(0, 0, 99, 99)
+            )
+        ).toBeInstanceOf(Arc);
+    });
+
+    it ('Should throw NotImplemented when trying to resolve not implemented distortions', () => {
+        const implemented = [
+            Distortion.AFFINE,
+            Distortion.AFFINE_PROJECTION,
+            Distortion.PERSPECTIVE,
+            Distortion.PERSPECTIVE_PROJECTION,
+            Distortion.ARC
+        ];
+
+        const notImplemented = Object.values<Distortion>(Distortion).filter(key => !implemented.includes(key));
+
+        notImplemented.forEach(key => {
+            expect(() => resolveDistortion(key, [])).toThrowError(NotImplemented);
+        });
     });
 });

@@ -1,4 +1,4 @@
-import {Arc, ArcFactory, Viewport} from "../../../src";
+import {Arc, ArcFactory, Viewport} from "../../../../src/index";
 
 describe('Arc reverse pixel mapper class', () => {
     describe('Arc instance', () => {

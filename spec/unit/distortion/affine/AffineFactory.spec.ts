@@ -1,4 +1,4 @@
-import {AffineFactory, InvalidArgumentsLength} from "../../../../src";
+import {AffineFactory, InvalidArgumentsLength, UnsolvableMatrix} from "../../../../src";
 import {Affine} from "../../../../src";
 
 describe('AffineFactory() function', () => {
@@ -20,5 +20,14 @@ describe('AffineFactory() function', () => {
 
     it ('Should throw InvalidArgumentsLength when arguments length is 0', () => {
         expect(() => AffineFactory([])).toThrowError(InvalidArgumentsLength);
+    });
+
+    it ('Should throw UnsolvableMatrix when invalid control points mapping passed', () => {
+        expect(() => AffineFactory([
+            0, 0, 0, 0,
+            0, 0, 1, 1,
+            0, 0, -1, -1
+        ]))
+            .toThrowError(UnsolvableMatrix);
     });
 });
