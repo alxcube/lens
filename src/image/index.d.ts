@@ -7,3 +7,4 @@ export * from "./InterpolationMethod";
 export * from "./Viewport";
 export * from "./VirtualPixelMethod";
 export * from './isImageAdapter';
+export * from './ViewportLiteral';

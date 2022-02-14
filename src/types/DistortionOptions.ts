@@ -1,5 +1,6 @@
 import {InterpolationMethod} from "../image/InterpolationMethod";
 import {Viewport} from "../image/Viewport";
+import {ViewportLiteral} from "../image/ViewportLiteral";
 import {VirtualPixelMethod} from "../image/VirtualPixelMethod";
 import {FilterName} from "../filter/FilterName";
 import {FilterPreset} from "../filter/FilterPreset";
@@ -25,7 +26,7 @@ export type DistortionOptions = {
      *
      * Default value: null
      */
-    viewport: Viewport|'bestFit'|true|null|{x1: number, y1: number, x2: number, y2: number};
+    viewport: Viewport|'bestFit'|true|null|ViewportLiteral;
 
     /**
      * Resampler option.

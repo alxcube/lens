@@ -1,10 +1,69 @@
-import {Viewport} from "../../../src";
+import {isViewportLiteral, Viewport} from "../../../src";
+
+describe('isViewportLiteral() function', () => {
+    it ('Should check if given object matches viewport literal', () => {
+        expect(isViewportLiteral({x1: 0, y1: 0, x2: 1, y2: 1})).toBeTrue();
+        expect(isViewportLiteral({width: 1, height: 1, x: 1, y: 1})).toBeTrue();
+        expect(isViewportLiteral({width: 1, height: 1, y: 1})).toBeTrue();
+        expect(isViewportLiteral({width: 1, height: 1, x: 1})).toBeTrue();
+        expect(isViewportLiteral({width: 1, height: 1})).toBeTrue();
+
+        expect(isViewportLiteral({y1: 0, x2: 1, y2: 1})).toBeFalse();
+        expect(isViewportLiteral({x1: 0, x2: 1, y2: 1})).toBeFalse();
+        expect(isViewportLiteral({x1: 0, y1: 0, y2: 1})).toBeFalse();
+        expect(isViewportLiteral({x1: 0, y1: 0, x2: 1})).toBeFalse();
+        expect(isViewportLiteral({x1: '0', y1: '0', x2: '1', y2: '1'})).toBeFalse();
+        expect(isViewportLiteral({x: 1, y: 1})).toBeFalse();
+        expect(isViewportLiteral({width: '1', height: '1', x: 1, y: 1})).toBeFalse();
+        expect(isViewportLiteral({width: 1, height: 1, x: '1', y: '1'})).toBeFalse();
+        expect(isViewportLiteral(null)).toBeFalse();
+    });
+});
 
 describe('Viewport class', () => {
     let viewport: Viewport;
 
     beforeEach(() => {
         viewport = new Viewport(0, 0, 99, 49);
+    });
+
+    describe('Viewport.fromLiteral() static method', () => {
+        it ('Should create Viewport instance using viewport literal', () => {
+            let instance = Viewport.fromLiteral({x1: 0, y1: 0, x2: 99, y2: 99});
+            expect(instance).toBeInstanceOf(Viewport);
+            expect(instance.x1).toBe(0);
+            expect(instance.y1).toBe(0);
+            expect(instance.x2).toBe(99);
+            expect(instance.y2).toBe(99);
+
+            instance = Viewport.fromLiteral({width: 50, height: 50});
+            expect(instance).toBeInstanceOf(Viewport);
+            expect(instance.x1).toBe(0);
+            expect(instance.y1).toBe(0);
+            expect(instance.x2).toBe(49);
+            expect(instance.y2).toBe(49);
+
+            instance = Viewport.fromLiteral({width: 50, height: 50, x: 100, y: 100});
+            expect(instance).toBeInstanceOf(Viewport);
+            expect(instance.x1).toBe(100);
+            expect(instance.y1).toBe(100);
+            expect(instance.x2).toBe(149);
+            expect(instance.y2).toBe(149);
+
+            instance = Viewport.fromLiteral({width: 50, height: 50, y: 100});
+            expect(instance).toBeInstanceOf(Viewport);
+            expect(instance.x1).toBe(0);
+            expect(instance.y1).toBe(100);
+            expect(instance.x2).toBe(49);
+            expect(instance.y2).toBe(149);
+
+            instance = Viewport.fromLiteral({width: 50, height: 50, x: 100});
+            expect(instance).toBeInstanceOf(Viewport);
+            expect(instance.x1).toBe(100);
+            expect(instance.y1).toBe(0);
+            expect(instance.x2).toBe(149);
+            expect(instance.y2).toBe(49);
+        });
     });
 
     ['x1', 'y1', 'x2', 'y2'].forEach(prop => {

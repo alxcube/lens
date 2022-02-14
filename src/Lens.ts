@@ -1,10 +1,11 @@
 import {resolveDistortion} from "./distortion/distortionsRegistry";
 import {createResampleFilterByPresetName, createResampleFilterUsingPreset} from "./filter/presetsRegistry";
 import {ImageAdapter} from "./image/ImageAdapter";
-import {Viewport} from "./image/Viewport";
+import {isViewportLiteral, Viewport} from "./image/Viewport";
 import {Distortion} from "./distortion/Distortion";
 import {DistortionProcessor} from "./distortion/DistortionProcessor";
 import {ReversePixelMapper} from "./distortion/ReversePixelMapper";
+import {ViewportLiteral} from "./image/ViewportLiteral";
 import {DistortionOptions} from "./types/DistortionOptions";
 import {DistortionResult} from "./types/DistortionResult";
 import {resolve as resolveImageAdapter} from "./image/adaptersContainer";
@@ -255,17 +256,18 @@ export class Lens {
      * @param viewport {@link DistortionOptions.viewport} value.
      */
     protected resolveViewportOption(
-        viewport: Viewport | 'bestFit' | true | null | { x1: number, y1: number, x2: number, y2: number }
+        viewport: Viewport | 'bestFit' | true | null | ViewportLiteral
     ): Viewport | 'bestFit' | true | null {
-        if (typeof viewport === 'object' && viewport !== null && !(viewport instanceof Viewport)) {
-            return new Viewport(
-                viewport.x1,
-                viewport.y1,
-                viewport.x2,
-                viewport.y2
-            );
+        if (typeof viewport === 'object') {
+            if (viewport instanceof Viewport || viewport === null) {
+                return viewport;
+            }
+
+            if (isViewportLiteral(viewport)) {
+                return Viewport.fromLiteral(viewport);
+            }
         }
 
-        return viewport as Viewport | 'bestFit' | true | null;
+        return viewport;
     }
 }

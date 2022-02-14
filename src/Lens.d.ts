@@ -2,6 +2,7 @@ import { ImageAdapter } from "./image/ImageAdapter";
 import { Viewport } from "./image/Viewport";
 import { Distortion } from "./distortion/Distortion";
 import { ReversePixelMapper } from "./distortion/ReversePixelMapper";
+import { ViewportLiteral } from "./image/ViewportLiteral";
 import { DistortionOptions } from "./types/DistortionOptions";
 import { DistortionResult } from "./types/DistortionResult";
 import { ColorResampler } from "./resampler";
@@ -86,10 +87,5 @@ export declare class Lens {
      *
      * @param viewport {@link DistortionOptions.viewport} value.
      */
-    protected resolveViewportOption(viewport: Viewport | 'bestFit' | true | null | {
-        x1: number;
-        y1: number;
-        x2: number;
-        y2: number;
-    }): Viewport | 'bestFit' | true | null;
+    protected resolveViewportOption(viewport: Viewport | 'bestFit' | true | null | ViewportLiteral): Viewport | 'bestFit' | true | null;
 }

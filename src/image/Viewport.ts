@@ -1,3 +1,23 @@
+import {ViewportLiteral} from "./ViewportLiteral";
+
+/**
+ * Type guard for viewport literal.
+ *
+ * @param obj
+ */
+export function isViewportLiteral(obj: any): obj is ViewportLiteral {
+    return typeof obj === 'object' && obj !== null && (
+        'x1' in obj && typeof obj.x1 === 'number' &&
+        'y1' in obj && typeof obj.y1 === 'number' &&
+        'x2' in obj && typeof obj.x2 === 'number' &&
+        'y2' in obj && typeof obj.y2 === 'number' ||
+        'width' in obj && typeof obj.width === 'number' &&
+        'height' in obj && typeof obj.height === 'number' &&
+        (!('x' in obj) || typeof obj.x === 'number') &&
+        (!('y' in obj) || typeof obj.y === 'number')
+    );
+}
+
 /**
  * Virtual viewport class.
  * Represents image's virtual position at it's coordinate space.
@@ -41,6 +61,28 @@ export class Viewport {
         this.y1 = y1;
         this.x2 = x2;
         this.y2 = y2;
+    }
+
+    /**
+     * Creates Viewport instance from viewport literal.
+     * @param obj
+     */
+    static fromLiteral(obj: ViewportLiteral): Viewport {
+        let x1, y1, x2, y2;
+
+        if ('width' in obj && 'height' in obj) {
+            x1 = obj.x || 0;
+            y1 = obj.y || 0;
+            x2 = x1 + obj.width - 1;
+            y2 = y1 + obj.height - 1;
+        } else {
+            x1 = obj.x1;
+            y1 = obj.y1;
+            x2 = obj.x2;
+            y2 = obj.y2;
+        }
+
+        return new Viewport(x1, y1, x2, y2);
     }
 
     /**

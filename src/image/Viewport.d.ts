@@ -1,3 +1,10 @@
+import { ViewportLiteral } from "./ViewportLiteral";
+/**
+ * Type guard for viewport literal.
+ *
+ * @param obj
+ */
+export declare function isViewportLiteral(obj: any): obj is ViewportLiteral;
 /**
  * Virtual viewport class.
  * Represents image's virtual position at it's coordinate space.
@@ -28,6 +35,11 @@ export declare class Viewport {
      * @param y2 Bottom edge coordinate of viewport.
      */
     constructor(x1: number, y1: number, x2: number, y2: number);
+    /**
+     * Creates Viewport instance from viewport literal.
+     * @param obj
+     */
+    static fromLiteral(obj: ViewportLiteral): Viewport;
     /**
      * Returns virtual viewport width -- same as image actual width.
      */
