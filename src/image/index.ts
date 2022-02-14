@@ -1,9 +1,9 @@
 export * from "./AbstractImageAdapter";
 export {
-    bind as bindImageAdapterFactory,
-    unbind as unbindImageAdapterFactory,
-    resolve as resolveImageAdapter
-} from './adaptersContainer';
+    bindImageAdapterFactory as bindImageAdapterFactory,
+    unbindImageAdapterFactory as unbindImageAdapterFactory,
+    resolveImageAdapterForResource as resolveImageAdapter
+} from './adaptersBindings';
 export * from "./Canvas";
 export * from "./ImageAdapter";
 export * from "./ImageAdapterFactory";

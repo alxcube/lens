@@ -1,5 +1,10 @@
 import {Affine} from "../../../../src/distortion/affine/Affine";
 import {Viewport} from "../../../../src/image/Viewport";
+import {
+    isReversePixelMapper,
+    isReversePixelMapperWithBestFit,
+    isReversePixelMapperWithEwaSupport
+} from "../../../../src/index";
 
 describe('Affine reverse pixel mapper class', () => {
     describe('Static methods', () => {
@@ -20,6 +25,18 @@ describe('Affine reverse pixel mapper class', () => {
 
         beforeEach(() => {
             affine = Affine.fromForwardMatrix([1, 0, 0, 1, 0, 0]);
+        });
+
+        it ('Should implement ReversePixelMapper interface', () => {
+            expect(isReversePixelMapper(affine)).toBeTrue();
+        });
+
+        it ('Should implement ReversePixelMapperWithEwaSupport( interface', () => {
+            expect(isReversePixelMapperWithEwaSupport(affine)).toBeTrue();
+        });
+
+        it ('Should implement ReversePixelMapperWithBestFit( interface', () => {
+            expect(isReversePixelMapperWithBestFit(affine)).toBeTrue();
         });
 
         describe('Affine.hasConstantPartialDerivatives', () => {

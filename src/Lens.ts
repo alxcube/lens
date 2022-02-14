@@ -8,7 +8,7 @@ import {ReversePixelMapper} from "./distortion/ReversePixelMapper";
 import {ViewportLiteral} from "./image/ViewportLiteral";
 import {DistortionOptions} from "./types/DistortionOptions";
 import {DistortionResult} from "./types/DistortionResult";
-import {resolve as resolveImageAdapter} from "./image/adaptersContainer";
+import {resolveImageAdapterForResource as resolveImageAdapter} from "./image/adaptersBindings";
 import {defaultOptions} from "./defaultOptions";
 import {ColorResampler} from "./resampler";
 import {FilterName} from "./filter/FilterName";

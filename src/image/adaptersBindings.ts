@@ -3,9 +3,9 @@
  * @module
  * @internal
  */
+import {NotFound} from "../exception/index";
 import {ImageAdapterFactory} from "./ImageAdapterFactory";
 import {ImageAdapter} from "./ImageAdapter";
-import {LensException} from "../exception/LensException";
 
 /**
  * Bindings map.
@@ -13,12 +13,12 @@ import {LensException} from "../exception/LensException";
 const bindings: Map<Function, ImageAdapterFactory<any>> = new Map();
 
 /**
- * Binds constructor to corresponding image adapter factory.
+ * Binds image adapter factory to corresponding resource constructor.
  *
  * @param constructor Image resource constructor (e.g. HTMLImageElement, HTMLCanvasElement, OffscreenCanvas...)
  * @param factory Image adapter factory.
  */
-export function bind<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>(
+export function bindImageAdapterFactory<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>(
     constructor: Function,
     factory: ImageAdapterFactory<ConcreteAdapter>
 ): void {
@@ -26,10 +26,11 @@ export function bind<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = Ima
 }
 
 /**
- * Unbinds given constructor's image adapter factory.
+ * Unbinds given image adapter factory from given resource constructor.
+ * 
  * @param constructor Image resource constructor.
  */
-export function unbind(constructor: Function): void {
+export function unbindImageAdapterFactory(constructor: Function): void {
     if (bindings.has(constructor)) {
         bindings.delete(constructor);
     }
@@ -40,9 +41,9 @@ export function unbind(constructor: Function): void {
  * factory binding.
  * @param resource Image resource object (e.g. HTMLImageElement, HTMLCanvasElement or any other instance of previously
  * bound class).
- * @throws {@link LensException}
+ * @throws {@link NotFound}
  */
-export function resolve<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>(
+export function resolveImageAdapterForResource<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>(
     resource: object
 ): ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>> {
     if (bindings.has(resource.constructor)) {
@@ -65,5 +66,5 @@ export function resolve<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = 
         return (foundFactory as ImageAdapterFactory<ConcreteAdapter>)(resource);
     }
 
-    throw new LensException(`Couldn't find image adapter factory for given resource.`);
+    throw new NotFound(`Couldn't find image adapter factory for given resource.`);
 }

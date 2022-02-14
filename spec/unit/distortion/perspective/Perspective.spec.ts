@@ -1,5 +1,10 @@
 import {Perspective} from "../../../../src/distortion/perspective/Perspective";
 import {Viewport} from "../../../../src/image/Viewport";
+import {
+    isReversePixelMapper,
+    isReversePixelMapperWithBestFit,
+    isReversePixelMapperWithEwaSupport
+} from "../../../../src/index";
 
 describe('Perspective reverse pixel mapper class', () => {
     describe('Static methods', () => {
@@ -19,6 +24,18 @@ describe('Perspective reverse pixel mapper class', () => {
         let perspective: Perspective;
         beforeEach(() => {
             perspective = Perspective.fromForwardMatrix([1, 0, 0, 0, 1, 0, 0, 0]);
+        });
+
+        it ('Should implement ReversePixelMapper interface', () => {
+            expect(isReversePixelMapper(perspective)).toBeTrue();
+        });
+
+        it ('Should implement ReversePixelMapperWithEwaSupport( interface', () => {
+            expect(isReversePixelMapperWithEwaSupport(perspective)).toBeTrue();
+        });
+
+        it ('Should implement ReversePixelMapperWithBestFit( interface', () => {
+            expect(isReversePixelMapperWithBestFit(perspective)).toBeTrue();
         });
 
         describe('Perspective.hasConstantPartialDerivatives', () => {

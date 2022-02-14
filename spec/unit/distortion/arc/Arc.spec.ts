@@ -1,10 +1,28 @@
-import {Arc, ArcFactory, Viewport} from "../../../../src/index";
+import {
+    Arc,
+    ArcFactory,
+    isReversePixelMapper, isReversePixelMapperWithBestFit,
+    isReversePixelMapperWithEwaSupport,
+    Viewport
+} from "../../../../src/index";
 
 describe('Arc reverse pixel mapper class', () => {
     describe('Arc instance', () => {
         let arc: Arc;
         beforeEach(() => {
             arc = ArcFactory([90], new Viewport(0, 0, 99, 99));
+        });
+
+        it ('Should implement ReversePixelMapper interface', () => {
+            expect(isReversePixelMapper(arc)).toBeTrue();
+        });
+
+        it ('Should implement ReversePixelMapperWithEwaSupport( interface', () => {
+            expect(isReversePixelMapperWithEwaSupport(arc)).toBeTrue();
+        });
+
+        it ('Should implement ReversePixelMapperWithBestFit( interface', () => {
+            expect(isReversePixelMapperWithBestFit(arc)).toBeTrue();
         });
 
         describe('Arc.hasConstantPartialDerivatives', () => {

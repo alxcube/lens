@@ -1,7 +1,7 @@
 import {
     Canvas,
     Color,
-    InterpolationMethod,
+    InterpolationMethod, isImageAdapter,
     makeCanvas,
     NotImplemented,
     preloadHtmlImage,
@@ -101,6 +101,10 @@ describe('Canvas image adapter class', () => {
             ctx!.fillRect(0, 0, 5, 5);
             ctx!.fillRect(5, 5, 5, 5);
             instance = new Canvas(canvas);
+        });
+
+        it ('Should implement ImageAdapter interface', () => {
+            expect(isImageAdapter(instance)).toBeTrue();
         });
 
         it ('Should have width and height', () => {

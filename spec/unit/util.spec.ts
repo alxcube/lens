@@ -1,22 +1,9 @@
+import {LensException} from "../../src/index";
 import * as utils from '../../src/util';
-import {degreesToRadians, EPSILON, perceptibleReciprocal} from "../../src";
 import expectToBeColor from "../heplers/expectToBeColor";
 
 describe('Utility functions', () => {
-    describe('perceptibleReciprocal()', () => {
-        it ('Should return 1/x when x >= EPSILON', () => {
-            expect(perceptibleReciprocal(2)).toBe(0.5);
-            expect(perceptibleReciprocal(-2)).toBe(-0.5);
-            expect(perceptibleReciprocal(EPSILON)).toBe(1 / EPSILON);
-        });
-
-        it ('Should return (-)1/EPSILON when x < EPSILON', () => {
-            expect(perceptibleReciprocal(0.0000000000000002220446049250313080847263336181640625 - 0.0000000000000000000000000000001))
-                .toBe(1 / EPSILON);
-        });
-    });
-
-    describe('blendColors()', () => {
+    describe('blendColors() function', () => {
         it ('Should return color', () => {
             const color = utils.blendColors([0, 0, 0, 0], [255, 255, 255, 255]);
             expectToBeColor(color);
@@ -45,30 +32,7 @@ describe('Utility functions', () => {
         });
     });
 
-    describe('degreesToRadians()', () => {
-        it ('Should convert degrees to radians', () => {
-            const PI = Math.PI;
-            [
-                [0, 0],
-                [15, PI/12],
-                [30, PI/6],
-                [45, PI/4],
-                [60, PI/3],
-                [75, 5*PI/12],
-                [90, PI/2],
-                [120, 2*PI/3],
-                [135, 3*PI/4],
-                [150, 5*PI/6],
-                [180, PI],
-                [270, 3*PI/2],
-                [360, 2*PI]
-            ].forEach(([deg, rad]) => {
-                expect(degreesToRadians(deg)).toBe(rad);
-            });
-        });
-    });
-
-    describe('makeCanvas()', () => {
+    describe('makeCanvas() function', () => {
         it ('Should return canvas with provided dimensions', () => {
             const canvas = utils.makeCanvas(100, 50);
             expect(canvas.width).toBe(100);
@@ -84,7 +48,7 @@ describe('Utility functions', () => {
         });
     });
 
-    describe('preloadHtmlImage()', () => {
+    describe('preloadHtmlImage() function', () => {
         it ('Should return promise resolving preloaded html image element', () => {
             return utils.preloadHtmlImage('base/spec/fixtures/rose.png')
                 .then(img => {
@@ -115,7 +79,7 @@ describe('Utility functions', () => {
         });
     });
 
-    describe('canvasToImg()', () => {
+    describe('canvasToImg() function', () => {
         it ('Should return promise of HTMLImageElement from given HTMLCanvasElement', () => {
             const canvas = document.createElement('canvas');
             canvas.width = 100;
@@ -147,7 +111,7 @@ describe('Utility functions', () => {
         });
     });
 
-    describe('canvasToBlob()', () => {
+    describe('canvasToBlob() function', () => {
         it ('Should return promise of Blob from given HTMLCanvasElement', () => {
             const canvas = document.createElement('canvas');
             canvas.width = 1;
@@ -165,6 +129,52 @@ describe('Utility functions', () => {
                 expect(blob).toBeInstanceOf(Blob);
                 expect(blob.type).toBe('image/jpeg');
             });
+        });
+    });
+
+    describe('isOffscreenCanvasSupported() function', () => {
+        it('Should return true if OffscreenCanvas is supported', () => {
+            expect(utils.isOffscreenCanvasSupported()).toBe(typeof OffscreenCanvas !== 'undefined');
+        });
+    });
+
+    describe('getCanvas2dContext() function', () => {
+        it ('Should return canvas rendering context 2d', () => {
+            const canvas = document.createElement('canvas');
+            const context = utils.getCanvas2dContext(canvas);
+            expect(typeof context.drawImage).toBe('function');
+        });
+
+        it ('Should throw LensException when context is null', () => {
+            expect(() => {
+                // @ts-ignore
+                utils.getCanvas2dContext({
+                    getContext() {
+                        return null
+                    }
+                })
+            }).toThrowError(LensException);
+        });
+    });
+
+    describe('offscreenCanvasToCanvasElement() function', () => {
+        it ('Should accept offscreen canvas and return html canvas element', () => {
+            const el = utils.offscreenCanvasToCanvasElement(new OffscreenCanvas(1, 2));
+            expect(el).toBeInstanceOf(HTMLCanvasElement);
+            expect(el.width).toBe(1);
+            expect(el.height).toBe(2);
+        });
+    });
+
+    describe('canvasElementToOffscreenCanvas() function', () => {
+        it ('Should accept html canvas element and return offscreen canvas', () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1;
+            canvas.height = 2;
+            const offscreen = utils.canvasElementToOffscreenCanvas(canvas);
+            expect(offscreen).toBeInstanceOf(OffscreenCanvas);
+            expect(offscreen.width).toBe(1);
+            expect(offscreen.height).toBe(2);
         });
     });
 });

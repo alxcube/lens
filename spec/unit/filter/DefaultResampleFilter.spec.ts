@@ -1,4 +1,4 @@
-import {DefaultResampleFilter, ResampleFilter} from "../../../src";
+import {DefaultResampleFilter, isResampleFilter, ResampleFilter} from "../../../src";
 import {BoxFactory} from "../../../src/weightingFunction/BoxFactory";
 import {CubicBCFactory} from "../../../src/weightingFunction/CubicBCFactory";
 
@@ -13,6 +13,10 @@ describe('Default resample filter', () => {
             1,
             1
         );
+    });
+
+    it ('Should implement ResampleFilter interface', () => {
+        expect(isResampleFilter(filter)).toBeTrue();
     });
 
     describe('DefaultResampleFilter.getWorkingSupport()', () => {
