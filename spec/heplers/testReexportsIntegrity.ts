@@ -1,7 +1,8 @@
 type MembersType = {
     constants?: {[key: string]: string},
     classes?: string[],
-    functions?: string[]
+    functions?: string[],
+    enums?: string[]
 };
 
 export function testReexportsIntegrity(mdl: object, members: MembersType): void {
@@ -42,6 +43,19 @@ export function testReexportsIntegrity(mdl: object, members: MembersType): void 
             it (`Should reexport ${functionName}() function`, () => {
                 // @ts-ignore
                 expect(typeof mdl[functionName]).toBe('function');
+            });
+        });
+    }
+
+    if (members.enums !== undefined) {
+        members.enums.forEach(enumName => {
+            describedMembers.push(enumName);
+
+            it (`Should reexport ${enumName} enum`, () => {
+                // @ts-ignore
+                expect(typeof mdl[enumName]).toBe('object');
+                // @ts-ignore
+                expect(mdl[enumName]).not.toBeNull();
             });
         });
     }
