@@ -10,7 +10,7 @@ module.exports  = {
         recurse: true,
         tutorials: 'tutorials/',
         package: '../package.json',
-        destination: './dist/docs',
+        destination: '../gh-pages/docs',
         readme: 'index.md',
         template: 'node_modules/docdash'
     },

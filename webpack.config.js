@@ -12,7 +12,7 @@ module.exports = env => {
     },
     output: {
       filename: 'js/[name].js',
-      path: path.resolve(__dirname, 'dist'),
+      path: path.resolve(__dirname, '..', 'gh-pages'),
       chunkFilename: 'js/chunks/[name].js?[chunkhash]',
       publicPath: ''
     },
@@ -26,7 +26,7 @@ module.exports = env => {
     resolve: {
       extensions: ['.wasm', '.mjs', '.js', '.vue', '.json'],
       alias: {
-        '@alxcube/lens': path.resolve(__dirname, 'lens-src/dist/lens.min.js')
+        '@alxcube/lens': path.resolve(__dirname, '..', 'dist/lens.min.js')
       }
     },
     module: {
@@ -86,7 +86,7 @@ module.exports = env => {
         },
         {
           test: /\.m?js$/,
-          exclude: /(node_modules(?!.(vuetify))|lens-src)/,
+          exclude: /(node_modules(?!.(vuetify))|lens)/,
           use: {
             loader: 'babel-loader'
           }
