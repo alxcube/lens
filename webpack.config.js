@@ -7,12 +7,13 @@ const packageInfo = require('./package.json');
 
 module.exports  = env => {
     const minify    = env && env.minify;
+    const production = env && env.production;
 
     const config    = {
         context: path.resolve(__dirname),
         entry: './lib/lens.js',
-        mode: minify ? 'production' : 'development',
-        devtool: minify ? 'source-map' : 'inline-source-map',
+        mode: production ? 'production' : 'development',
+        devtool: production ? 'source-map' : 'inline-source-map',
         output: {
             filename: 'lens' + (minify ? '.min' : '') + '.js',
             path: path.resolve(__dirname, 'dist'),
@@ -56,7 +57,7 @@ module.exports  = env => {
                 }
             }),
             new webpack.BannerPlugin({
-                banner: `${packageInfo.name} ${packageInfo.version}\n© 2020 ${packageInfo.author}\nLicense: ${packageInfo.license}`
+                banner: `${packageInfo.name} ${packageInfo.version}\n© 2020-2022 ${packageInfo.author}\nLicense: ${packageInfo.license}`
             })
         ]
     };
