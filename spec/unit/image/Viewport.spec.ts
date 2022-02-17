@@ -153,8 +153,8 @@ describe('Viewport class', () => {
             viewport.x2 = 2;
             viewport.y2 = 2;
             viewport.scale(2);
-            expect(viewport.getWidth()).toBe(5);
-            expect(viewport.getHeight()).toBe(3);
+            expect(viewport.getWidth()).toBe(4);
+            expect(viewport.getHeight()).toBe(2);
         });
     });
 
