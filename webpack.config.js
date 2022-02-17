@@ -19,7 +19,7 @@ module.exports = env => {
     mode: env.production ? 'production' : 'development',
     devtool: env.production ? 'source-map' : 'cheap-source-map',
     devServer: {
-      contentBase: path.join(__dirname, 'dist'),
+      contentBase: path.join(__dirname, '..', 'gh-pages'),
       compress: true,
       port: 9090
     },
