@@ -1,0 +1,8 @@
+{
+  "tsconfig": "../tsconfig.json",
+  "entryPoints": [
+    "../src/index.ts"
+  ],
+  "entryPointStrategy": "Resolve",
+  "out": "../gh-pages/docs/v1.x"
+}
