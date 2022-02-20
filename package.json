@@ -5,7 +5,8 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build --no-clean",
-    "lint": "vue-cli-service lint"
+    "lint": "vue-cli-service lint",
+    "gen-doc": "typedoc"
   },
   "dependencies": {
     "@alxcube/lens": "file:../",
@@ -14,6 +15,7 @@
     "panzoom": "^9.4.2",
     "portal-vue": "^2.1.7",
     "vue": "^2.6.11",
+    "vue-code-highlight": "^0.7.8",
     "vue-router": "^3.5.3",
     "vuetify": "^2.4.0",
     "vuex": "^3.6.2"

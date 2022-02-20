@@ -4,5 +4,7 @@
     "../src/index.ts"
   ],
   "entryPointStrategy": "Resolve",
-  "out": "../gh-pages/docs/v1.x"
+  "out": "../gh-pages/docs/v1.x",
+  "categorizeByGroup": true,
+  "defaultCategory": "Other"
 }
