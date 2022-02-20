@@ -1,3 +1,8 @@
+/**
+ * Plain object, describing image viewport.
+ *
+ * @category Image Adapter
+ */
 export type ViewportLiteral = {
     x1: number,
     y1: number,

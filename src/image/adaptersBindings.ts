@@ -17,6 +17,8 @@ const bindings: Map<Function, ImageAdapterFactory<any>> = new Map();
  *
  * @param constructor Image resource constructor (e.g. HTMLImageElement, HTMLCanvasElement, OffscreenCanvas...)
  * @param factory Image adapter factory.
+ *
+ * @category Image Adapter
  */
 export function bindImageAdapterFactory<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>(
     constructor: Function,
@@ -29,6 +31,8 @@ export function bindImageAdapterFactory<ConcreteAdapter extends ImageAdapter<Con
  * Unbinds given image adapter factory from given resource constructor.
  * 
  * @param constructor Image resource constructor.
+ *
+ * @category Image Adapter
  */
 export function unbindImageAdapterFactory(constructor: Function): void {
     if (bindings.has(constructor)) {
@@ -42,6 +46,8 @@ export function unbindImageAdapterFactory(constructor: Function): void {
  * @param resource Image resource object (e.g. HTMLImageElement, HTMLCanvasElement or any other instance of previously
  * bound class).
  * @throws {@link NotFound}
+ *
+ * @category Image Adapter
  */
 export function resolveImageAdapterForResource<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>(
     resource: object

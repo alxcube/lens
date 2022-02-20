@@ -12,6 +12,8 @@ import {ColorResampler} from "./ColorResampler";
  * that doesn't have partial derivatives.
  * It works most quickly when {@link ImageAdapter.interpolationMethod} is set to
  * {@link InterpolationMethod.INTEGER}
+ *
+ * @category Color Resampler
  */
 export class Point<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>
     implements ColorResampler {

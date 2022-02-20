@@ -1,5 +1,12 @@
 import {FilterPreset} from "./FilterPreset";
 
+/**
+ * Type guard fot filter preset.
+ *
+ * @param obj
+ *
+ * @category Resample Filter
+ */
 export function isFilterPreset(obj: any): obj is FilterPreset {
     return typeof obj === 'object' && obj !== null &&
         'filterFunctionFactory' in obj && typeof obj.filterFunctionFactory === 'string' &&

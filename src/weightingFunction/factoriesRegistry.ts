@@ -24,6 +24,8 @@ registry.set(WeightingFunctionName.CUBIC_BC, CubicBCFactory);
  * Checks if given name is reserved for inbuilt weighting function factories.
  *
  * @param name Weighting function factory name.
+ *
+ * @category Filter Weighting Function
  */
 export function isReservedWeightingFunctionName(name: string): boolean {
     return Object.values<string>(WeightingFunctionName).includes(name);
@@ -33,6 +35,8 @@ export function isReservedWeightingFunctionName(name: string): boolean {
  * Checks if weighting function factory with given name is registered.
  *
  * @param name Weighting function factory name.
+ *
+ * @category Filter Weighting Function
  */
 export function isRegisteredWeightingFunctionName(name: string): boolean {
     return registry.has(name);
@@ -47,6 +51,8 @@ export function isRegisteredWeightingFunctionName(name: string): boolean {
  * @throws {@link InvalidArgument} When trying to register factory under name which is already registered and not forced
  * to be replaced.
  * @throws {@link ReservedName} When trying to register factory under reserved name.
+ *
+ * @category Filter Weighting Function
  */
 export function registerWeightingFunctionFactory(name: string, factory: (...args: any[]) => WeightingFunction, replace: boolean = false): void {
     if (isReservedWeightingFunctionName(name)) {
@@ -67,6 +73,8 @@ export function registerWeightingFunctionFactory(name: string, factory: (...args
  *
  * @param name Weighting function factory name.
  * @throws {@link ReservedName} When trying to unregister factory under reserved name.
+ *
+ * @category Filter Weighting Function
  */
 export function unregisterWeightingFunctionFactory(name: string): void {
     if (isReservedWeightingFunctionName(name)) {
@@ -83,6 +91,8 @@ export function unregisterWeightingFunctionFactory(name: string): void {
  *
  * @param name Weighting function factory name.
  * @throws {@link NotFound} When factory under given name can't be found.
+ *
+ * @category Filter Weighting Function
  */
 export function getWeightingFunctionFactory(name: string): (...args: any[]) => WeightingFunction {
     if (isRegisteredWeightingFunctionName(name)) {
@@ -101,6 +111,8 @@ export function getWeightingFunctionFactory(name: string): (...args: any[]) => W
  * @param factoryName Weighting function name.
  * @param factoryArgs Weighting function factory arguments.
  * @throws {@link NotFound}
+ *
+ * @category Filter Weighting Function
  */
 export function createWeightingFunction(factoryName: string, factoryArgs: any[]): WeightingFunction {
     return getWeightingFunctionFactory(factoryName).apply(null, factoryArgs);

@@ -10,6 +10,7 @@ import {AffineMatrix} from "./AffineMatrix";
  * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
  * @returns Affine instance.
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00501 Generating affine distortion matrix from control points at ImageMagick source}
+ * @category Reverse Pixel Mapper
  */
 export function AffineFactory(controlPoints: number[]): Affine {
     if (!controlPoints.length || controlPoints.length % 4 !== 0) {

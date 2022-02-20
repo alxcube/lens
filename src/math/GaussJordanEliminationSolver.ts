@@ -72,6 +72,8 @@ function unsolvable() {
  *
  * @see {@link https://imagemagick.org/api/MagickCore/matrix_8c_source.html#l00480 GaussJordanElimination()} at
  * ImageMagick source.
+ *
+ * @category Math
  */
 export class GaussJordanEliminationSolver {
     /**

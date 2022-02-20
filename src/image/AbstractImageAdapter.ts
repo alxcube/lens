@@ -44,6 +44,8 @@ function getTileCoords(x: number, y: number, width: number, height: number): [nu
 
 /**
  * Abstract image class for ImageAdapter implementation.
+ *
+ * @category Image Adapter
  */
 export abstract class AbstractImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceType>, ResourceType = unknown>
     implements ImageAdapter<Concrete, ResourceType> {

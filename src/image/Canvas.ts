@@ -16,6 +16,8 @@ import {InvalidMethodCall} from "../exception/InvalidMethodCall";
 
 /**
  * ImageAdapter implementation for distortion using HTML5 Canvas objects.
+ *
+ * @category Image Adapter
  */
 export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
     implements ImageAdapter<Canvas, BrowserCanvas> {

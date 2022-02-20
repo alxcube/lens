@@ -2,6 +2,8 @@ import {LensException} from './LensException';
 
 /**
  * Exception for unsolvable matrix in Gauss-Jordan elimination.
+ *
+ * @category Exception
  */
 export class UnsolvableMatrix extends LensException {
 

@@ -28,6 +28,8 @@ const methods = [
  * Type guard for {@link ImageAdapter}.
  *
  * @param obj
+ *
+ * @category Image Adapter
  */
 export function isImageAdapter(obj: any): obj is ImageAdapter<any> {
     return typeof obj === 'object' && obj !== null &&

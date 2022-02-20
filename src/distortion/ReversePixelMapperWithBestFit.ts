@@ -3,6 +3,8 @@ import {Viewport} from "../image/Viewport";
 
 /**
  * Interface for reverse pixel coords mapping with support of calculation best-fit viewport for result image.
+ *
+ * @category Reverse Pixel Mapper
  */
 export interface ReversePixelMapperWithBestFit extends ReversePixelMapper {
     /**

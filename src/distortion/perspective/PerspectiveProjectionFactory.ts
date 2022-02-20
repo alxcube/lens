@@ -7,6 +7,7 @@ import {Perspective} from "./Perspective";
  * @param matrix Perspective matrix.
  * @returns Perspective instance.
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00853 Generating inverted perspective distortion matrix from forward perspective matrix at ImageMagick docs}
+ * @category Reverse Pixel Mapper
  */
 export function PerspectiveProjectionFactory(matrix: PerspectiveMatrix): Perspective {
     return Perspective.fromForwardMatrix(matrix);

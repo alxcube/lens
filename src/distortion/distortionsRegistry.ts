@@ -43,6 +43,8 @@ Object.values<string>(Distortion).filter(key => !implementedDistortions.includes
  * Checks if given name is reserved for inbuilt distortions.
  *
  * @param name
+ *
+ * @category Reverse Pixel Mapper
  */
 export function isReservedDistortionName(name: string): boolean {
     return Object.values<string>(Distortion).includes(name);
@@ -52,6 +54,8 @@ export function isReservedDistortionName(name: string): boolean {
  * Checks if distortion under given name is registered.
  *
  * @param name Distortion name.
+ *
+ * @category Reverse Pixel Mapper
  */
 export function isRegisteredDistortionName(name: string): boolean {
     return registry.has(name);
@@ -66,6 +70,8 @@ export function isRegisteredDistortionName(name: string): boolean {
  * @throws {@link InvalidArgument} When trying to register distortion under name which is already registered and not
  * forced to be replaced.
  * @throws {@link ReservedName} When trying to register distortion under reserved name.
+ *
+ * @category Reverse Pixel Mapper
  */
 export function registerDistortionFactory(name: string, factory: DistortionFactory, replace = false): void {
     if (isReservedDistortionName(name)) {
@@ -86,6 +92,8 @@ export function registerDistortionFactory(name: string, factory: DistortionFacto
  *
  * @param name Distortion name.
  * @throws {@link ReservedName} When trying to unregister distortion under reserved name.
+ *
+ * @category Reverse Pixel Mapper
  */
 export function unregisterDistortionFactory(name: string): void {
     if (isReservedDistortionName(name)) {
@@ -103,6 +111,8 @@ export function unregisterDistortionFactory(name: string): void {
  * @param name Distortion name.
  * @returns Distortion factory.
  * @throws {@link NotFound} When distortion under given name can't be found.
+ *
+ * @category Reverse Pixel Mapper
  */
 export function getDistortionFactory(name: string): DistortionFactory {
     if (isRegisteredDistortionName(name)) {
@@ -122,6 +132,8 @@ export function getDistortionFactory(name: string): DistortionFactory {
  * @param args Distortion arguments.
  * @param [viewport] Source image viewport.
  * @throws {@link NotFound}
+ *
+ * @category Reverse Pixel Mapper
  */
 export function resolveDistortion(name: string, args: number[], viewport?: Viewport): ReversePixelMapper {
     return getDistortionFactory(name).call(null, args, viewport);

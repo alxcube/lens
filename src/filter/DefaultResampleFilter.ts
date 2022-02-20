@@ -9,6 +9,8 @@ import {WeightingFunction} from "../weightingFunction";
  * @see {@link https://www2.eecs.berkeley.edu/Pubs/TechRpts/1989/CSD-89-516.pdf Fundamentals of Texture Mapping and Image Warping by Paul S. Heckbert}
  * page 41, section 3.4, 3.5
  * @see {@link https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00757 AquireResizeFilter at ImageMagick source}
+ *
+ * @category Resample Filter
  */
 export class DefaultResampleFilter implements ResampleFilter {
     /**

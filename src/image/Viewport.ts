@@ -4,6 +4,8 @@ import {ViewportLiteral} from "./ViewportLiteral";
  * Type guard for viewport literal.
  *
  * @param obj
+ *
+ * @category Image Adapter
  */
 export function isViewportLiteral(obj: any): obj is ViewportLiteral {
     return typeof obj === 'object' && obj !== null && (
@@ -23,6 +25,8 @@ export function isViewportLiteral(obj: any): obj is ViewportLiteral {
  * Represents image's virtual position at it's coordinate space.
  *
  * @see {@link https://www.imagemagick.org/Usage/basics/#page Virtual canvas offset} at ImageMagick docs.
+ *
+ * @category Image Adapter
  */
 export class Viewport {
     /**

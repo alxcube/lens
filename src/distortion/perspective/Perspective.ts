@@ -27,6 +27,7 @@ import {invertPerspectiveMatrix} from "./invertPerspectiveMatrix";
  *
  * @see {@link https://www.imagemagick.org/Usage/distorts/#perspective Perspective distortion details at ImageMagick docs}
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02450 Perspective distortion at ImageMagick source}
+ * @category Reverse Pixel Mapper
  */
 export class Perspective implements ReversePixelMapperWithEwaSupport, ReversePixelMapperWithBestFit, ForwardPixelMapper {
     /**

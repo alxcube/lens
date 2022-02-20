@@ -9,6 +9,8 @@ import {isReversePixelMapperWithBestFit} from "./isReversePixelMapperWithBestFit
 
 /**
  * Distortion processor class. Uses reverse pixel mapping to process distortions.
+ *
+ * @category Reverse Pixel Mapper
  */
 export class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>> {
     /**

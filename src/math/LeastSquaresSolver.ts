@@ -6,6 +6,8 @@ import {Vector} from "./Vector";
  * Solves system of equations using Least Squares method.
  * @see {@link https://imagemagick.org/api/MagickCore/matrix_8c_source.html#l00829 LeastSquaresAddTerms()} at
  * ImageMagick source.
+ *
+ * @category Math
  */
 export class LeastSquaresSolver extends GaussJordanEliminationSolver {
     /**

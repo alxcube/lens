@@ -2,6 +2,8 @@ import {LensException} from './LensException';
 
 /**
  * Invalid Argument Exception.
+ *
+ * @category Exception
  */
 export class InvalidArgument extends LensException {
     /**
