@@ -1,5 +1,7 @@
 /**
  * Color interpolation methods.
+ *
+ * @category Image Adapter
  */
 export declare enum InterpolationMethod {
     /**

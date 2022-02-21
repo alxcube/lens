@@ -5,6 +5,8 @@ import { ColorResampler } from "../resampler/ColorResampler";
 import { DistortionResult } from "../types/DistortionResult";
 /**
  * Distortion processor class. Uses reverse pixel mapping to process distortions.
+ *
+ * @category Reverse Pixel Mapper
  */
 export declare class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>> {
     /**

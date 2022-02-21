@@ -1,3 +1,8 @@
+/**
+ * Interface for reverse pixel coords mapper.
+ *
+ * @category Reverse Pixel Mapper
+ */
 export interface ReversePixelMapper {
     /**
      * Maps destination coordinates into source coordinates.

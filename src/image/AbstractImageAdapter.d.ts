@@ -5,6 +5,8 @@ import { InterpolationMethod } from "./InterpolationMethod";
 import { Color } from "../types/Color";
 /**
  * Abstract image class for ImageAdapter implementation.
+ *
+ * @category Image Adapter
  */
 export declare abstract class AbstractImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceType>, ResourceType = unknown> implements ImageAdapter<Concrete, ResourceType> {
     /**

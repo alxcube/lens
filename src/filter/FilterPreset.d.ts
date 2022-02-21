@@ -1,6 +1,8 @@
 import { WeightingFunctionName } from "../weightingFunction/WeightingFunctionName";
 /**
  * Filter preset object.
+ *
+ * @category Resample Filter
  */
 export declare type FilterPreset = {
     /**

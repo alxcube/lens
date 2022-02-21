@@ -1,6 +1,8 @@
 import { Color } from "../types/Color";
 /**
  * Color resampler interface.
+ *
+ * @category Color Resampler
  */
 export interface ColorResampler {
     /**

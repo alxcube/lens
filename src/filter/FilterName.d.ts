@@ -1,5 +1,7 @@
 /**
  * Built-in filter presets names.
+ *
+ * @category Resample Filter
  */
 export declare enum FilterName {
     /**

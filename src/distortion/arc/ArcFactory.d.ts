@@ -28,5 +28,6 @@ import { Viewport } from "../../image";
  *
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l01095 Generating coefficients} for arc
  * distortion at ImageMagick source.
+ * @category Reverse Pixel Mapper
  */
 export declare function ArcFactory(args: [number, number?, number?, number?], viewport: Viewport): Arc;

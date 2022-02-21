@@ -248,11 +248,9 @@ export abstract class AbstractImageAdapter<Concrete extends ImageAdapter<Concret
 
         if (x >= 0 && x < this.width && y >= 0 && y < this.height) {
             this.setImagePixelColor(x, y, color);
-
-            return this;
         }
 
-        throw new Error(`Given coords (${x}, ${y}) is out of image bounds`);
+        return this;
     }
 
     /**

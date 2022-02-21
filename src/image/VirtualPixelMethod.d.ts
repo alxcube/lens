@@ -2,6 +2,8 @@
  * Virtual pixel methods.
  *
  * @see {@link https://www.imagemagick.org/Usage/misc/#virtual-pixel Virtual pixel details} at ImageMagick docs.
+ *
+ * @category Image Adapter
  */
 export declare enum VirtualPixelMethod {
     /**

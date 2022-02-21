@@ -7,5 +7,7 @@ import { WeightingFunction } from "./WeightingFunction";
  *
  * @returns Box filter function.
  * @see {@link https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00181 Ox filter function at ImageMagick source}
+ *
+ * @category Filter Weighting Function
  */
 export declare function BoxFactory(): WeightingFunction;

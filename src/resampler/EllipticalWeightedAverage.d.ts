@@ -14,6 +14,8 @@ import { ColorResampler } from "./ColorResampler";
  * ImageMagick source.
  * @see {@link https://imagemagick.org/api/MagickCore/resample_8c_source.html#l00315 ResamplePixelColor()} at
  * ImageMagick source.
+ *
+ * @category Color Resampler
  */
 export declare class EllipticalWeightedAverage<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>> implements ColorResampler {
     /**

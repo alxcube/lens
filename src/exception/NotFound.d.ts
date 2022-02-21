@@ -1,6 +1,8 @@
 import { InvalidArgument } from "./InvalidArgument";
 /**
  * Exception for not found entities resolution.
+ *
+ * @category Exception
  */
 export declare class NotFound extends InvalidArgument {
     /**

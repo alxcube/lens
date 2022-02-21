@@ -1,5 +1,7 @@
 /**
  * Out of the box supported distortions.
+ *
+ * @category Reverse Pixel Mapper
  */
 export declare enum Distortion {
     /**

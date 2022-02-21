@@ -35,5 +35,7 @@ import { WeightingFunction } from "./WeightingFunction";
  * @param b B value.
  * @param c C value.
  * @returns Cubic BC filter function.
+ *
+ * @category Filter Weighting Function
  */
 export declare function CubicBCFactory(b: number, c: number): WeightingFunction;

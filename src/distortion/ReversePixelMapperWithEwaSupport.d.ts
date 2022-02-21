@@ -2,6 +2,8 @@ import { ReversePixelMapper } from "./ReversePixelMapper";
 /**
  * Interface for reverse pixel coords mapping with partial derivatives support which is required for Elliptical
  * Weighted Average resampling.
+ *
+ * @category Reverse Pixel Mapper
  */
 export interface ReversePixelMapperWithEwaSupport extends ReversePixelMapper {
     /**

@@ -4,6 +4,8 @@ import { InterpolationMethod } from "./InterpolationMethod";
 import { Color } from "../types/Color";
 /**
  * Image adapter interface.
+ *
+ * @category Image Adapter
  */
 export interface ImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceType>, ResourceType = unknown> {
     /**

@@ -1,5 +1,7 @@
 /**
  * Base Lens exception.
+ *
+ * @category Exception
  */
 export declare class LensException extends Error {
     /**
