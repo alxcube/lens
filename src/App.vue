@@ -73,6 +73,17 @@ const menuItems = [
     title: 'Examples',
     children: [
       {
+        title: 'Complex Drawing',
+        children: [
+          {
+            title: '3D Cube',
+            to: {
+              name: 'examples.drawing-3d-cube'
+            }
+          }
+        ]
+      },
+      {
         title: 'Affine',
         children: [
           {

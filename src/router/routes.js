@@ -43,5 +43,10 @@ export default [
         path: '/example-arc-text',
         name: 'examples.arc-text',
         component: () => import(/* webpackChunkName: 'example-arc-text' */ '../views/examples/arc/ArcText')
+    },
+    {
+        path: '/example-drawing-3d-cube',
+        name: 'examples.drawing-3d-cube',
+        component: () => import(/* webpackChunkName: 'example-drawing-3d-cube */ '../views/examples/complex-drawing/Drawing3dCube')
     }
 ];
