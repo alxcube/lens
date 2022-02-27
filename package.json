@@ -5,8 +5,7 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build --no-clean",
-    "lint": "vue-cli-service lint",
-    "gen-doc": "typedoc"
+    "lint": "vue-cli-service lint"
   },
   "dependencies": {
     "@alxcube/lens": "file:../",
