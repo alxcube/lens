@@ -5,6 +5,8 @@
   ],
   "entryPointStrategy": "Resolve",
   "out": "./gh-pages/docs/v1.x",
+  "cleanOutputDir": true,
   "categorizeByGroup": true,
-  "defaultCategory": "Other"
+  "defaultCategory": "Other",
+  "readme": "none"
 }
