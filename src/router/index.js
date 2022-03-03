@@ -6,7 +6,14 @@ Vue.use(VueRouter);
 
 const router = new VueRouter({
     mode: 'history',
-    routes,
+    routes
+});
+
+router.beforeEach((to, from, next) => {
+    if (to) {
+        document.title = `Lens - ${to.meta.title}`;
+    }
+    next();
 });
 
 export default router;

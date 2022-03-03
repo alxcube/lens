@@ -20,8 +20,8 @@
       </div>
 
       <div class="hero__buttons text-center">
-        <VBtn color="#0f3a53" x-large href="docs" target="_blank" class="mb-2 mx-3" width="200">
-          Documentation
+        <VBtn color="#0f3a53" x-large :to="{name: 'tutorials.index'}" class="mb-2 mx-3" width="200">
+          Tutorials
         </VBtn>
 
         <VBtn color="#98841a" x-large :to="{name: 'playground'}" class="mb-2 mx-3" width="200">
@@ -57,8 +57,16 @@
               is very easy to use if you are familiar with ImageMagick distortions.
               However, if you are new to image distortions,
               you can find many useful info in
-              <a href="docs/tutorial-02.00.basic-concepts.html" target="_blank">Basic Concepts</a> section of library
-              <a href="docs" target="_blank">documentation</a>.
+              <RouterLink
+                  :to="{name: 'tutorials.basic-concepts.index'}"
+              >
+                Basic Concepts
+              </RouterLink> section of
+              <RouterLink
+                  :to="{name: 'tutorials.index'}"
+              >
+                tutorials
+              </RouterLink>.
             </p>
 
             <p>
@@ -83,7 +91,13 @@
 
         <p>
           Following distortions are supported at the moment. More will be added in the future. You can also
-          make your own distortion by implementing <a href="docs/DistortionInterface.html" target="_blank">distortion interface</a>.
+          make your own distortion by implementing
+          <a
+              :href="`${$docsBaseUrl}/interfaces/ReversePixelMapper`"
+              target="_blank"
+          >
+            <code>ReversePixelMapper</code>
+          </a> interface.
         </p>
 
         <VRow>
@@ -106,7 +120,7 @@
               </VCardText>
 
               <VCardActions>
-                <VBtn :href="details" target="_blank">
+                <VBtn :to="details">
                   Details
                 </VBtn>
               </VCardActions>
@@ -137,7 +151,7 @@
 
               <VCardText>
                 <p>
-                  Out of the box Lens works in all modern browsers.
+                  Out of the box Lens works in all modern browsers. Also it is available in workers.
                 </p>
 
                 <p>
@@ -189,21 +203,21 @@ const supportedDistortions = [{
   paragraphs: [
     'Affine distortion incorporates scaling, rotation, translation and shearing of image.'
   ],
-  details: 'docs/tutorial-03.01.affine.html'
+  details: {name: 'tutorials.distortion.affine'}
 }, {
   title: 'Perspective',
   img: require('../img/distortions/perspective.png'),
   paragraphs: [
     'Perspective distortion makes 3D effect that some parts of image are looking closer to the viewer, and other parts are looking further.'
   ],
-  details: 'docs/tutorial-03.02.perspective.html'
+  details: {name: 'tutorials.distortion.perspective'}
 }, {
   title: 'Arc',
   img: require('../img/distortions/arc.png'),
   paragraphs: [
     'Arc distortion "bends" image into arc of given angle.'
   ],
-  details: 'docs/tutorial-03.03.arc.html'
+  details: {name: 'tutorials.distortion.arc'}
 }];
 
 export default {

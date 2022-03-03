@@ -65,9 +65,60 @@ const menuItems = [
     target: '_blank'
   },
   {
-    title: 'GitHub',
-    href: 'https://github.com/alxcube/lens',
-    target: '_blank'
+    title: 'Tutorials',
+    href: '#',
+    children: [
+      {
+        title: 'Basic Usage',
+        to: {name: 'tutorials.basic-usage'}
+      },
+      {
+        title: 'Basic Concepts',
+        children: [
+          {
+            title: 'ImageAdapter Interface',
+            to: {name: 'tutorials.basic-concepts.image-adapter'}
+          },
+          {
+            title: 'Reverse Pixel Mapping',
+            to: {name: 'tutorials.basic-concepts.reverse-pixel-mapping'}
+          },
+          {
+            title: 'Pixel Color Lookup',
+            to: {name: 'tutorials.basic-concepts.pixel-color-lookup'}
+          },
+          {
+            title: 'EWA Resampling And Filters',
+            to: {name: 'tutorials.basic-concepts.ewa-resampling-and-filters'}
+          },
+          {
+            title: 'Virtual Pixels And Matte',
+            to: {name: 'tutorials.basic-concepts.virtual-pixels-and-matte'}
+          },
+          {
+            title: 'Virtual Viewport',
+            to: {name: 'tutorials.basic-concepts.virtual-viewport'}
+          }
+        ]
+      },
+      {
+        title: 'Distortion',
+        children: [
+          {
+            title: 'Affine',
+            to: {name: 'tutorials.distortion.affine'}
+          },
+          {
+            title: 'Perspective',
+            to: {name: 'tutorials.distortion.perspective'}
+          },
+          {
+            title: 'Arc',
+            to: {name: 'tutorials.distortion.arc'}
+          }
+        ]
+      }
+    ]
   },
   {
     title: 'Examples',
@@ -141,7 +192,17 @@ const menuItems = [
         ]
       }
     ]
-  }
+  },
+  {
+    title: 'Reference',
+    href: 'docs/v1.x',
+    target: '_blank'
+  },
+  {
+    title: 'GitHub',
+    href: 'https://github.com/alxcube/lens',
+    target: '_blank'
+  },
 ];
 
 export default {

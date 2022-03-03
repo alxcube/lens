@@ -1,40 +1,38 @@
 const {CleanWebpackPlugin} = require('clean-webpack-plugin');
 
+const routes = require('./src/router/routeData');
+
 module.exports = {
+    publicPath: process.env.NODE_ENV === 'production' ? '/lens/' : '/',
     outputDir: '../gh-pages',
     transpileDependencies: [
         'vuetify'
     ],
     pages: {
-        ...[
-            'index',
-            'playground',
-            'examples/one-point-affine',
-            'examples/two-points-affine',
-            'examples/three-points-affine',
-            'examples/perspective-control',
-            'examples/drawing-3d-box',
-            'examples/drawing-radiation-sign',
-            'examples/arc-text',
-            'examples/drawing-3d-cube',
-        ].reduce((pages, outputPath) => {
+        ...routes.reduce((pages, route) => {
+            let outputPath = route.path.substr(1);
+            if (!outputPath.length) {
+                outputPath = 'index';
+            }
             pages[outputPath] = {
-                entry: './src/main.js'
+                entry: './src/main.js',
+                title: `Lens - ${route.meta.title}`,
             };
             return pages;
-        }, {})
+        }, {}),
     },
     configureWebpack: config => {
-        config.plugins.push(
-            new CleanWebpackPlugin({
-                dry: true,
-                cleanOnceBeforeBuildPatterns: [
-                    '**/*',
-                    '!.git/**',
-                    '!docs/**',
-                    '!.nojekyll'
-                ]
-            })
-        );
+        if (process.env.NODE_ENV === 'production') {
+            config.plugins.push(
+                new CleanWebpackPlugin({
+                    cleanOnceBeforeBuildPatterns: [
+                        '**/*',
+                        '!.git/**',
+                        '!docs/**',
+                        '!.nojekyll'
+                    ]
+                })
+            );
+        }
     }
-}
+};
