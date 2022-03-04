@@ -116,22 +116,16 @@ export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
      * @inheritDoc
      */
     protected resize(width: number, height: number): Promise<Canvas> {
-        return this.sync()
-            .then(() => {
-                const dst = makeCanvas(width, height);
-                getCanvas2dContext(dst).drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, width, height);
-                return new Canvas(dst);
-            });
+        const dst = makeCanvas(width, height);
+        getCanvas2dContext(dst).drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, width, height);
+        return Promise.resolve(new Canvas(dst));
     }
 
     /**
      * @inheritDoc
      */
     getResource(): Promise<BrowserCanvas> {
-        return this.sync()
-            .then(() => {
-                return this.canvas;
-            });
+        return Promise.resolve(this.canvas);
     }
 
     /**
@@ -193,9 +187,9 @@ export class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas>
     }
 
     /**
-     * Used internally to put ImageData back to canvas object before retrieving result image.
+     * @inheritDoc
      */
-    protected sync(): Promise<Canvas> {
+    commit(): Promise<Canvas> {
         getCanvas2dContext(this.canvas).putImageData(this.imageData, 0, 0);
         return Promise.resolve(this);
     }

@@ -223,7 +223,8 @@ export class DistortionProcessor<ConcreteAdapter extends ImageAdapter<ConcreteAd
             x = startX;
         }
 
-        this.resolve(destinationImage);
+        destinationImage.commit()
+            .then(() => this.resolve(destinationImage));
     }
 
     /**

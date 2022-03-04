@@ -114,4 +114,8 @@ export default class ImageAdapterMock implements ImageAdapter<ImageAdapterMock> 
     getResource(): Promise<any> {
         return Promise.resolve(null);
     }
+
+    commit(): Promise<ImageAdapterMock> {
+        return Promise.resolve(this);
+    }
 }

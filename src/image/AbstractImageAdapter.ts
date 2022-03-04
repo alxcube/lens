@@ -146,6 +146,11 @@ export abstract class AbstractImageAdapter<Concrete extends ImageAdapter<Concret
     /**
      * @inheritDoc
      */
+    abstract commit(): Promise<Concrete>;
+
+    /**
+     * @inheritDoc
+     */
     getViewport(): Viewport {
         return this.viewport;
     }

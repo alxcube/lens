@@ -106,4 +106,8 @@ export interface ImageAdapter<Concrete extends ImageAdapter<Concrete, ResourceTy
      * @returns Promise resolving resource.
      */
     getResource(): Promise<ResourceType>;
+    /**
+     * Method to be called after distortion process. May be used to commit pixel data changes to image resource if needed.
+     */
+    commit(): Promise<Concrete>;
 }

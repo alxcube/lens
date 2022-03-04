@@ -324,5 +324,12 @@ describe('Canvas image adapter class', () => {
                     });
             });
         });
+
+        describe('Canvas.commit()', () => {
+            it ('Should return promise of self', () => {
+                return instance.commit()
+                    .then(instance2 => expect(instance2).toBe(instance));
+            });
+        });
     });
 });

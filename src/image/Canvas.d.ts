@@ -88,7 +88,7 @@ export declare class Canvas extends AbstractImageAdapter<Canvas, BrowserCanvas> 
      */
     protected prepareBlank(width: number, height: number): Promise<Canvas>;
     /**
-     * Used internally to put ImageData back to canvas object before retrieving result image.
+     * @inheritDoc
      */
-    protected sync(): Promise<Canvas>;
+    commit(): Promise<Canvas>;
 }
