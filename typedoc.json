@@ -8,5 +8,6 @@
   "cleanOutputDir": true,
   "categorizeByGroup": true,
   "defaultCategory": "Other",
-  "readme": "none"
+  "readme": "none",
+  "gaID": "UA-161450939-1"
 }

@@ -5,7 +5,8 @@
 Lens is pure javascript library for image distortions using algorithms from [ImageMagick](https://imagemagick.org).
 
 It can be used in all browsers that support HTML5 canvas and in Node.js. While browsers usage supported out of the box,
-you will need some third party library that provides pixel manipulation to use Lens in Node.
+you will need some third party library that provides pixel manipulation to use Lens in Node (e.g.
+[Jimp](https://www.npmjs.com/package/jimp)). Lens also works in web workers.
 
 If you are familiar with ImageMagick distortions, it will be very easy for you to use Lens.
 
@@ -53,9 +54,7 @@ const controlPoints = [
 
 preloadHtmlImage(imgUrl)
     .then((img: HTMLImageElement) => {
-        
-        
-        // Distort using Perspective distortion with best fit output vieport
+        // Distort using Perspective distortion with best fit output viewport
         return distort<Canvas>(
             img,
             Distortion.PERSPECTIVE,
@@ -103,15 +102,19 @@ preloadHtmlImage(imgUrl)
 
 ## Documentation
 
-Detailed documentation is available [here](https://alxcube.github.io/lens/docs/index.html)
+Detailed documentation is available [here](https://alxcube.github.io/lens/tutotials)
 
 ## Browser support
 
 Lens supports all browsers that support HTML5 canvas pixel manipulations using [ImageData](https://developer.mozilla.org/en-US/docs/Web/API/ImageData)
-object. However, Lens uses some ES2015 features that you may need to polyfill:
+object. However, Lens uses some modern ES features that you may need to polyfill:
+* Map
 * Promise
+* Array.from()
+* Array.prototype.includes()
+* Array.prototype.fill()
+* Object.values()
 * Object.assign()
-* Array.fill()
 * Math.hypot()
 
 There also may be some limitations on image size depending on browser.
@@ -133,8 +136,7 @@ You can use [Jimp](https://www.npmjs.com/package/jimp) with [Lens Jimp adapter](
     * Cylinder To Plane
     * Plane To Cylinder
     * Shepards
-* Add more resample filter functions and filter presets
+* Add more weighting functions and filter presets
 * Add more interpolation methods
 * Add more virtual pixel methods
-* Implement image resizing using ImageMagick algorithms and filters
     

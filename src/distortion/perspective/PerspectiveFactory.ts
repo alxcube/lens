@@ -10,7 +10,7 @@ import {PerspectiveMatrix} from "./PerspectiveMatrix";
  * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
  * @returns Perspective instance.
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00745 Generating perspective distortion matrix from control points at ImageMagick source}
- * @category Reverse Pixel Mapper
+ * @category Reverse Pixel Mapper Factory
  */
 export function PerspectiveFactory(controlPoints: number[]): Perspective {
     if (controlPoints.length < 16 || controlPoints.length % 4 !== 0) {

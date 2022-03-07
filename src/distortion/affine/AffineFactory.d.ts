@@ -6,6 +6,6 @@ import { Affine } from "./Affine";
  * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
  * @returns Affine instance.
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00501 Generating affine distortion matrix from control points at ImageMagick source}
- * @category Reverse Pixel Mapper
+ * @category Reverse Pixel Mapper Factory
  */
 export declare function AffineFactory(controlPoints: number[]): Affine;
