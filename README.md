@@ -102,7 +102,7 @@ preloadHtmlImage(imgUrl)
 
 ## Documentation
 
-Detailed documentation is available [here](https://alxcube.github.io/lens/tutotials)
+Detailed documentation is available [here](https://alxcube.github.io/lens/tutorials)
 
 ## Browser support
 
