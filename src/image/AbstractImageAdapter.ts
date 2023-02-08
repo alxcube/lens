@@ -423,8 +423,8 @@ export abstract class AbstractImageAdapter<Concrete extends ImageAdapter<Concret
         const endY = startY + count;
         let color = [0, 0, 0, 0];
 
-        for (let u = startY; u < endY; u++) {
-            for (let v = startX; v < endX; v++) {
+        for (let v = startY; v < endY; v++) {
+            for (let u = startX; u < endX; u++) {
                 this.getPixelColor(u, v).forEach((channel, i) => color[i] += channel);
             }
         }
