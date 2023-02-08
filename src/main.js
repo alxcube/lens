@@ -7,8 +7,10 @@ import store from "./store";
 Vue.use(PortalVue);
 Vue.config.productionTip = false;
 
+const BASE_URL = process.env.VUE_APP_BASE_URL;
+
 Object.defineProperty(Vue.prototype, '$docsBaseUrl', {
-  value: '/docs/v1.x'
+  value: `${BASE_URL}/docs/v1.x`
 });
 
 

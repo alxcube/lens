@@ -49,6 +49,7 @@
 
 <script>
 import NavMenu from "@/components/NavMenu/NavMenu";
+const BASE_URL = process.env.VUE_APP_BASE_URL;
 
 const menuItems = [
   {
@@ -195,7 +196,7 @@ const menuItems = [
   },
   {
     title: 'Reference',
-    href: 'docs/v1.x',
+    href: `${BASE_URL}/docs/v1.x`,
     target: '_blank'
   },
   {
