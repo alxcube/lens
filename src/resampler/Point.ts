@@ -1,8 +1,8 @@
-import {blendColors} from "../util";
-import {ImageAdapter} from "../image/ImageAdapter";
-import {Color} from "../types/Color";
-import {ReversePixelMapper} from "../distortion/ReversePixelMapper";
-import {ColorResampler} from "./ColorResampler";
+import { blendColors } from "../util";
+import type { ImageAdapter } from "../image/ImageAdapter";
+import type { Color } from "../types/Color";
+import type { ReversePixelMapper } from "../distortion/ReversePixelMapper";
+import type { ColorResampler } from "./ColorResampler";
 
 /**
  * Simple implementation without resampling, using interpolation only.
@@ -15,79 +15,81 @@ import {ColorResampler} from "./ColorResampler";
  *
  * @category Color Resampler
  */
-export class Point<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>
-    implements ColorResampler {
-    /**
-     * Image being resampled.
-     */
-    private readonly image: ImageAdapter<ConcreteAdapter>;
+export class Point<
+  ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>
+> implements ColorResampler
+{
+  /**
+   * Image being resampled.
+   */
+  private readonly image: ImageAdapter<ConcreteAdapter>;
 
-    /**
-     * Distortion mapper.
-     */
-    private readonly pixelMapper: ReversePixelMapper;
+  /**
+   * Distortion mapper.
+   */
+  private readonly pixelMapper: ReversePixelMapper;
 
-    /**
-     * Matte color for invalid mappings.
-     */
-    private readonly matteColor: Color;
+  /**
+   * Matte color for invalid mappings.
+   */
+  private readonly matteColor: Color;
 
-    /**
-     * Output image scaling factor.
-     */
-    private scaling: number;
+  /**
+   * Output image scaling factor.
+   */
+  private scaling: number;
 
-    /**
-     * @param image Image being resampled.
-     * @param pixelMapper Distortion pixel mapper.
-     * @param [matteColor=[0, 0, 0, 0]] Matte color.
-     */
-    constructor(
-        image: ImageAdapter<ConcreteAdapter>,
-        pixelMapper: ReversePixelMapper,
-        matteColor: Color = [0, 0, 0, 0]
-    ) {
-        this.image = image;
-        this.pixelMapper = pixelMapper;
-        this.matteColor = matteColor;
-        this.scaling = 1;
+  /**
+   * @param image Image being resampled.
+   * @param pixelMapper Distortion pixel mapper.
+   * @param [matteColor=[0, 0, 0, 0]] Matte color.
+   */
+  constructor(
+    image: ImageAdapter<ConcreteAdapter>,
+    pixelMapper: ReversePixelMapper,
+    matteColor: Color = [0, 0, 0, 0]
+  ) {
+    this.image = image;
+    this.pixelMapper = pixelMapper;
+    this.matteColor = matteColor;
+    this.scaling = 1;
+  }
+
+  /**
+   * @inheritDoc
+   */
+  getScaling(): number {
+    return this.scaling;
+  }
+
+  /**
+   * @inheritDoc
+   */
+  setScaling(scaling: number): this {
+    this.scaling = scaling;
+    return this;
+  }
+
+  /**
+   * @inheritDoc
+   */
+  getResampledColor(x: number, y: number): Color {
+    x = (x + 0.5) * this.scaling;
+    y = (y + 0.5) * this.scaling;
+
+    const validity = this.pixelMapper.getValidity(x, y, this.scaling);
+
+    if (validity > 0) {
+      const [u, v] = this.pixelMapper.reverseMap(x, y);
+      const color = this.image.getInterpolatedPixelColor(u - 0.5, v - 0.5);
+
+      if (validity < 1) {
+        return blendColors(color, this.matteColor, validity);
+      }
+
+      return color;
     }
 
-    /**
-     * @inheritDoc
-     */
-    getScaling(): number {
-        return this.scaling;
-    }
-
-    /**
-     * @inheritDoc
-     */
-    setScaling(scaling: number): this {
-        this.scaling = scaling;
-        return this;
-    }
-
-    /**
-     * @inheritDoc
-     */
-    getResampledColor(x: number, y: number): Color {
-        x = (x + 0.5) * this.scaling;
-        y = (y + 0.5) * this.scaling;
-
-        const validity = this.pixelMapper.getValidity(x, y, this.scaling);
-
-        if (validity > 0) {
-            let [u, v] = this.pixelMapper.reverseMap(x, y);
-            let color = this.image.getInterpolatedPixelColor(u - 0.5, v - 0.5);
-
-            if (validity < 1) {
-                return blendColors(color, this.matteColor, validity);
-            }
-
-            return color;
-        }
-
-        return this.matteColor;
-    }
+    return this.matteColor;
+  }
 }

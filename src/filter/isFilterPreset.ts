@@ -1,4 +1,4 @@
-import {FilterPreset} from "./FilterPreset";
+import type { FilterPreset } from "./FilterPreset";
 
 /**
  * Type guard fot filter preset.
@@ -7,12 +7,23 @@ import {FilterPreset} from "./FilterPreset";
  *
  * @category Resample Filter
  */
-export function isFilterPreset(obj: any): obj is FilterPreset {
-    return typeof obj === 'object' && obj !== null &&
-        'filterFunctionFactory' in obj && typeof obj.filterFunctionFactory === 'string' &&
-        'filterFunctionFactoryArgs' in obj && Array.isArray(obj.filterFunctionFactoryArgs) &&
-        'windowFunctionFactory' in obj && typeof obj.windowFunctionFactory === 'string' &&
-        'windowFunctionFactoryArgs' in obj && Array.isArray(obj.windowFunctionFactoryArgs) &&
-        'support' in obj && typeof obj.support === 'number' &&
-        'scale' in obj && typeof obj.scale === 'number';
+export function isFilterPreset(obj: unknown): obj is FilterPreset {
+  if (typeof obj !== "object" || obj === null) {
+    return false;
+  }
+  const candidate = obj as Partial<FilterPreset>;
+  return (
+    "filterFunctionFactory" in candidate &&
+    typeof candidate.filterFunctionFactory === "string" &&
+    "filterFunctionFactoryArgs" in candidate &&
+    Array.isArray(candidate.filterFunctionFactoryArgs) &&
+    "windowFunctionFactory" in candidate &&
+    typeof candidate.windowFunctionFactory === "string" &&
+    "windowFunctionFactoryArgs" in obj &&
+    Array.isArray(candidate.windowFunctionFactoryArgs) &&
+    "support" in candidate &&
+    typeof candidate.support === "number" &&
+    "scale" in candidate &&
+    typeof candidate.scale === "number"
+  );
 }

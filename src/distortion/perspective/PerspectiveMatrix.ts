@@ -3,7 +3,13 @@
  * @category Reverse Pixel Mapper
  */
 export type PerspectiveMatrix = [
-    number, number, number,
-    number, number, number,
-    number, number, 1?
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  1?
 ];

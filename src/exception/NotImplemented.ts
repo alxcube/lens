@@ -1,4 +1,4 @@
-import {InvalidArgument} from "./InvalidArgument";
+import { InvalidArgument } from "./InvalidArgument";
 
 /**
  * Exception for not implemented functionality calls.
@@ -6,11 +6,11 @@ import {InvalidArgument} from "./InvalidArgument";
  * @category Exception
  */
 export class NotImplemented extends InvalidArgument {
-    /**
-     * @param message Error message.
-     */
-    constructor(message: string) {
-        super(message);
-        this.name = 'NotImplemented';
-    }
+  /**
+   * @param message Error message.
+   */
+  constructor(message: string) {
+    super(message);
+    this.name = "NotImplemented";
+  }
 }

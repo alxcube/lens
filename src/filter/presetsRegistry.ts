@@ -3,13 +3,13 @@
  * @module
  * @internal
  */
-import {NotFound, NotImplemented, ReservedName} from "../exception/index";
-import {InvalidArgument} from "../exception/InvalidArgument";
-import {createWeightingFunction} from "../weightingFunction/index";
-import {WeightingFunctionName} from "../weightingFunction/WeightingFunctionName";
-import {DefaultResampleFilter} from "./DefaultResampleFilter";
-import {FilterName} from "./FilterName";
-import {FilterPreset} from "./FilterPreset";
+import { NotFound, NotImplemented, ReservedName } from "../exception/index";
+import { InvalidArgument } from "../exception/InvalidArgument";
+import { createWeightingFunction } from "../weightingFunction/index";
+import { WeightingFunctionName } from "../weightingFunction/WeightingFunctionName";
+import { DefaultResampleFilter } from "./DefaultResampleFilter";
+import { FilterName } from "./FilterName";
+import type { FilterPreset } from "./FilterPreset";
 
 /**
  * Filter presets registry.
@@ -17,40 +17,33 @@ import {FilterPreset} from "./FilterPreset";
 const registry: Map<string, FilterPreset> = new Map();
 
 // Register inbuilt filter presets
-registry.set(
-    FilterName.ROBIDOUX,
-    {
-        filterFunctionFactory: WeightingFunctionName.CUBIC_BC,
-        filterFunctionFactoryArgs: [0.37821575509399867, 0.31089212245300067], // [b, c]
-        windowFunctionFactory: WeightingFunctionName.BOX,
-        windowFunctionFactoryArgs: [],
-        support: 2,
-        scale: 1.1685777620836932
-    });
+registry.set(FilterName.ROBIDOUX, {
+  filterFunctionFactory: WeightingFunctionName.CUBIC_BC,
+  // eslint-disable-next-line @typescript-eslint/no-loss-of-precision
+  filterFunctionFactoryArgs: [0.37821575509399867, 0.31089212245300067], // [b, c]
+  windowFunctionFactory: WeightingFunctionName.BOX,
+  windowFunctionFactoryArgs: [],
+  support: 2,
+  scale: 1.1685777620836932,
+});
 
-registry.set(
-        FilterName.ROBIDOUX_SHARP,
-        {
-            filterFunctionFactory: WeightingFunctionName.CUBIC_BC,
-            filterFunctionFactoryArgs: [0.2620145123990142, 0.3689927438004929], // [b, c]
-            windowFunctionFactory: WeightingFunctionName.BOX,
-            windowFunctionFactoryArgs: [],
-            support: 2,
-            scale: 1.105822933719019
-        }
-    );
+registry.set(FilterName.ROBIDOUX_SHARP, {
+  filterFunctionFactory: WeightingFunctionName.CUBIC_BC,
+  filterFunctionFactoryArgs: [0.2620145123990142, 0.3689927438004929], // [b, c]
+  windowFunctionFactory: WeightingFunctionName.BOX,
+  windowFunctionFactoryArgs: [],
+  support: 2,
+  scale: 1.105822933719019,
+});
 
-registry.set(
-    FilterName.BOX,
-    {
-        filterFunctionFactory: WeightingFunctionName.BOX,
-        filterFunctionFactoryArgs: [],
-        windowFunctionFactory: WeightingFunctionName.BOX,
-        windowFunctionFactoryArgs: [],
-        support: 0.5,
-        scale: 0.5
-    }
-)
+registry.set(FilterName.BOX, {
+  filterFunctionFactory: WeightingFunctionName.BOX,
+  filterFunctionFactoryArgs: [],
+  windowFunctionFactory: WeightingFunctionName.BOX,
+  windowFunctionFactoryArgs: [],
+  support: 0.5,
+  scale: 0.5,
+});
 
 // TODO add more filter presets
 
@@ -62,7 +55,7 @@ registry.set(
  * @category Resample Filter
  */
 export function isReservedFilterPresetName(name: string): boolean {
-    return Object.values<string>(FilterName).includes(name);
+  return Object.values<string>(FilterName).includes(name);
 }
 
 /**
@@ -73,7 +66,7 @@ export function isReservedFilterPresetName(name: string): boolean {
  * @category Resample Filter
  */
 export function isRegisteredFilterPresetName(name: string): boolean {
-    return registry.has(name);
+  return registry.has(name);
 }
 
 /**
@@ -88,18 +81,22 @@ export function isRegisteredFilterPresetName(name: string): boolean {
  *
  * @category Resample Filter
  */
-export function registerFilterPreset(name: string, preset: FilterPreset, replace: boolean = false): void {
-    if (isReservedFilterPresetName(name)) {
-        throw new ReservedName(`Filter preset name '${name}' is reserved.`);
-    }
+export function registerFilterPreset(
+  name: string,
+  preset: FilterPreset,
+  replace = false
+): void {
+  if (isReservedFilterPresetName(name)) {
+    throw new ReservedName(`Filter preset name '${name}' is reserved.`);
+  }
 
-    if (isRegisteredFilterPresetName(name) && !replace) {
-        throw new InvalidArgument(
-            `Filter preset name '${name}' is already registered. Choose another name or set 'replace' param to true.`
-        );
-    }
+  if (isRegisteredFilterPresetName(name) && !replace) {
+    throw new InvalidArgument(
+      `Filter preset name '${name}' is already registered. Choose another name or set 'replace' param to true.`
+    );
+  }
 
-    registry.set(name, preset);
+  registry.set(name, preset);
 }
 
 /**
@@ -111,13 +108,15 @@ export function registerFilterPreset(name: string, preset: FilterPreset, replace
  * @category Resample Filter
  */
 export function unregisterFilterPreset(name: string): void {
-    if (isReservedFilterPresetName(name)) {
-        throw new ReservedName(`Can't unregister filter preset '${name}', because it's reserved.`);
-    }
+  if (isReservedFilterPresetName(name)) {
+    throw new ReservedName(
+      `Can't unregister filter preset '${name}', because it's reserved.`
+    );
+  }
 
-    if (isRegisteredFilterPresetName(name)) {
-        registry.delete(name);
-    }
+  if (isRegisteredFilterPresetName(name)) {
+    registry.delete(name);
+  }
 }
 
 /**
@@ -130,16 +129,16 @@ export function unregisterFilterPreset(name: string): void {
  * @category Resample Filter
  */
 export function getFilterPreset(name: string): FilterPreset {
-    if (isRegisteredFilterPresetName(name)) {
-        const preset = registry.get(name);
-        if (preset) {
-            return preset;
-        }
-    } else if (isReservedFilterPresetName(name)) {
-        throw new NotImplemented(`Filter preset ${name} is not implemented yet.`);
+  if (isRegisteredFilterPresetName(name)) {
+    const preset = registry.get(name);
+    if (preset) {
+      return preset;
     }
+  } else if (isReservedFilterPresetName(name)) {
+    throw new NotImplemented(`Filter preset ${name} is not implemented yet.`);
+  }
 
-    throw new NotFound(`Filter preset '${name}' was not found.`);
+  throw new NotFound(`Filter preset '${name}' was not found.`);
 }
 
 /**
@@ -154,18 +153,24 @@ export function getFilterPreset(name: string): FilterPreset {
  * @category Resample Filter
  */
 export function createResampleFilterUsingPreset(
-    preset: FilterPreset,
-    blur: number = 1,
-    windowSupport: number | null = null
+  preset: FilterPreset,
+  blur = 1,
+  windowSupport: number | null = null
 ): DefaultResampleFilter {
-    return new DefaultResampleFilter(
-        createWeightingFunction(preset.filterFunctionFactory, preset.filterFunctionFactoryArgs),
-        createWeightingFunction(preset.windowFunctionFactory, preset.windowFunctionFactoryArgs),
-        preset.support,
-        preset.scale,
-        blur,
-        windowSupport
-    );
+  return new DefaultResampleFilter(
+    createWeightingFunction(
+      preset.filterFunctionFactory,
+      preset.filterFunctionFactoryArgs
+    ),
+    createWeightingFunction(
+      preset.windowFunctionFactory,
+      preset.windowFunctionFactoryArgs
+    ),
+    preset.support,
+    preset.scale,
+    blur,
+    windowSupport
+  );
 }
 
 /**
@@ -179,10 +184,10 @@ export function createResampleFilterUsingPreset(
  * @category Resample Filter
  */
 export function createResampleFilterByPresetName(
-    presetName: string,
-    blur: number = 1,
-    windowSupport: number | null = null
+  presetName: string,
+  blur = 1,
+  windowSupport: number | null = null
 ): DefaultResampleFilter {
-    const preset = getFilterPreset(presetName);
-    return createResampleFilterUsingPreset(preset, blur, windowSupport);
+  const preset = getFilterPreset(presetName);
+  return createResampleFilterUsingPreset(preset, blur, windowSupport);
 }

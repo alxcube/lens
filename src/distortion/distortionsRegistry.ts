@@ -3,17 +3,20 @@
  * @internal
  * @module
  */
-import {InvalidArgument} from "../exception/InvalidArgument";
-import {NotFound} from "../exception/NotFound";
-import {NotImplemented} from "../exception/NotImplemented";
-import {ReservedName} from "../exception/ReservedName";
-import {Viewport} from "../image/index";
-import {AffineFactory, AffineProjectionFactory} from "./affine";
-import {ArcFactory} from "./arc";
-import {Distortion} from "./Distortion";
-import {DistortionFactory} from "./DistortionFactory";
-import {PerspectiveFactory, PerspectiveProjectionFactory} from "./perspective";
-import {ReversePixelMapper} from "./ReversePixelMapper";
+import { InvalidArgument } from "../exception/InvalidArgument";
+import { NotFound } from "../exception/NotFound";
+import { NotImplemented } from "../exception/NotImplemented";
+import { ReservedName } from "../exception/ReservedName";
+import { Viewport } from "../image/index";
+import { AffineFactory, AffineProjectionFactory } from "./affine";
+import { ArcFactory } from "./arc";
+import { Distortion } from "./Distortion";
+import type { DistortionFactory } from "./DistortionFactory";
+import {
+  PerspectiveFactory,
+  PerspectiveProjectionFactory,
+} from "./perspective";
+import type { ReversePixelMapper } from "./ReversePixelMapper";
 
 /**
  * Distortion factories registry.
@@ -23,21 +26,33 @@ import {ReversePixelMapper} from "./ReversePixelMapper";
 const registry: Map<string, DistortionFactory> = new Map();
 
 // Register factories for inbuilt distortions
-registry.set(Distortion.ARC, (ArcFactory as DistortionFactory));
+registry.set(Distortion.ARC, ArcFactory as unknown as DistortionFactory);
 registry.set(Distortion.AFFINE, AffineFactory);
-registry.set(Distortion.AFFINE_PROJECTION, AffineProjectionFactory);
+registry.set(
+  Distortion.AFFINE_PROJECTION,
+  AffineProjectionFactory as unknown as DistortionFactory
+);
 registry.set(Distortion.PERSPECTIVE, PerspectiveFactory);
-registry.set(Distortion.PERSPECTIVE_PROJECTION, (PerspectiveProjectionFactory as DistortionFactory));
+registry.set(
+  Distortion.PERSPECTIVE_PROJECTION,
+  PerspectiveProjectionFactory as unknown as DistortionFactory
+);
 
 // Throw NotImplemented exception when try to instantiate not implemented distortion.
-const notImplemented = (name: string): (() => never) => () => {
+const notImplemented =
+  (name: string): (() => never) =>
+  () => {
     throw new NotImplemented(`Distortion '${name}' is not implemented yet.`);
-};
+  };
 const implementedDistortions = Array.from(registry.keys());
-Object.values<string>(Distortion).filter(key => !implementedDistortions.includes(key))
-    .forEach(notImplementedDistortion => {
-        registry.set(notImplementedDistortion, notImplemented(notImplementedDistortion));
-    });
+Object.values<string>(Distortion)
+  .filter((key) => !implementedDistortions.includes(key))
+  .forEach((notImplementedDistortion) => {
+    registry.set(
+      notImplementedDistortion,
+      notImplemented(notImplementedDistortion)
+    );
+  });
 
 /**
  * Checks if given name is reserved for inbuilt distortions.
@@ -47,7 +62,7 @@ Object.values<string>(Distortion).filter(key => !implementedDistortions.includes
  * @category Reverse Pixel Mapper
  */
 export function isReservedDistortionName(name: string): boolean {
-    return Object.values<string>(Distortion).includes(name);
+  return Object.values<string>(Distortion).includes(name);
 }
 
 /**
@@ -58,7 +73,7 @@ export function isReservedDistortionName(name: string): boolean {
  * @category Reverse Pixel Mapper
  */
 export function isRegisteredDistortionName(name: string): boolean {
-    return registry.has(name);
+  return registry.has(name);
 }
 
 /**
@@ -73,18 +88,22 @@ export function isRegisteredDistortionName(name: string): boolean {
  *
  * @category Reverse Pixel Mapper
  */
-export function registerDistortionFactory(name: string, factory: DistortionFactory, replace = false): void {
-    if (isReservedDistortionName(name)) {
-        throw new ReservedName(`Distortion name '${name}' is reserved.`);
-    }
+export function registerDistortionFactory(
+  name: string,
+  factory: DistortionFactory,
+  replace = false
+): void {
+  if (isReservedDistortionName(name)) {
+    throw new ReservedName(`Distortion name '${name}' is reserved.`);
+  }
 
-    if (isRegisteredDistortionName(name) && !replace) {
-        throw new InvalidArgument(
-            `Distortion name '${name}' is already registered. Choose another name or set 'replace' param to true.`
-        );
-    }
+  if (isRegisteredDistortionName(name) && !replace) {
+    throw new InvalidArgument(
+      `Distortion name '${name}' is already registered. Choose another name or set 'replace' param to true.`
+    );
+  }
 
-    registry.set(name, factory);
+  registry.set(name, factory);
 }
 
 /**
@@ -96,13 +115,15 @@ export function registerDistortionFactory(name: string, factory: DistortionFacto
  * @category Reverse Pixel Mapper
  */
 export function unregisterDistortionFactory(name: string): void {
-    if (isReservedDistortionName(name)) {
-        throw new ReservedName(`Can't unregister distortion '${name}', because it's reserved.`);
-    }
+  if (isReservedDistortionName(name)) {
+    throw new ReservedName(
+      `Can't unregister distortion '${name}', because it's reserved.`
+    );
+  }
 
-    if (isRegisteredDistortionName(name)) {
-        registry.delete(name);
-    }
+  if (isRegisteredDistortionName(name)) {
+    registry.delete(name);
+  }
 }
 
 /**
@@ -115,14 +136,14 @@ export function unregisterDistortionFactory(name: string): void {
  * @category Reverse Pixel Mapper
  */
 export function getDistortionFactory(name: string): DistortionFactory {
-    if (isRegisteredDistortionName(name)) {
-        const factory = registry.get(name);
-        if (factory) {
-            return factory;
-        }
+  if (isRegisteredDistortionName(name)) {
+    const factory = registry.get(name);
+    if (factory) {
+      return factory;
     }
+  }
 
-    throw new NotFound(`Distortion '${name}' was not found.`);
+  throw new NotFound(`Distortion '${name}' was not found.`);
 }
 
 /**
@@ -135,6 +156,10 @@ export function getDistortionFactory(name: string): DistortionFactory {
  *
  * @category Reverse Pixel Mapper
  */
-export function resolveDistortion(name: string, args: number[], viewport?: Viewport): ReversePixelMapper {
-    return getDistortionFactory(name).call(null, args, viewport);
+export function resolveDistortion(
+  name: string,
+  args: number[],
+  viewport?: Viewport
+): ReversePixelMapper {
+  return getDistortionFactory(name).call(null, args, viewport);
 }

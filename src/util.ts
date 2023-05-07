@@ -1,6 +1,6 @@
-import {Color} from "./types/Color";
-import {BrowserCanvas} from "./types/BrowserCanvas";
-import {LensException} from "./exception";
+import type { Color } from "./types/Color";
+import type { BrowserCanvas } from "./types/BrowserCanvas";
+import { LensException } from "./exception";
 
 /**
  * Blends two colors by given weights.
@@ -12,22 +12,22 @@ import {LensException} from "./exception";
  * @returns Color blending result.
  */
 export function blendColors(
-    color1: Color,
-    color2: Color,
-    weight1: number = 0.5,
-    weight2: number|null = null
+  color1: Color,
+  color2: Color,
+  weight1 = 0.5,
+  weight2: number | null = null
 ): Color {
-    if (weight2 === null) {
-        weight2 = 1 - weight1;
-    }
+  if (weight2 === null) {
+    weight2 = 1 - weight1;
+  }
 
-    let result: Color = [0, 0, 0, 0];
+  const result: Color = [0, 0, 0, 0];
 
-    for (let i = 0; i < 4; i++) {
-        result[i] = Math.round(color1[i] * weight1 + color2[i] * weight2);
-    }
+  for (let i = 0; i < 4; i++) {
+    result[i] = Math.round(color1[i] * weight1 + color2[i] * weight2);
+  }
 
-    return result;
+  return result;
 }
 
 /**
@@ -38,15 +38,19 @@ export function blendColors(
  * @param [forceOnscreen=false] Force to create HTMLCanvasElement.
  * @returns HTMLCanvasElement or OffscreenCanvas.
  */
-export function makeCanvas(width: number, height: number, forceOnscreen: boolean = false): BrowserCanvas {
-    if (!isOffscreenCanvasSupported() || forceOnscreen) {
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        return canvas;
-    }
+export function makeCanvas(
+  width: number,
+  height: number,
+  forceOnscreen = false
+): BrowserCanvas {
+  if (!isOffscreenCanvasSupported() || forceOnscreen) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  }
 
-    return new OffscreenCanvas(width, height);
+  return new OffscreenCanvas(width, height);
 }
 
 /**
@@ -56,20 +60,23 @@ export function makeCanvas(width: number, height: number, forceOnscreen: boolean
  * @param [img=null] Use specified HTMLImageElement as preloader. Creates new if null.
  * @returns Promise resolving preloaded HTMLImageElement.
  */
-export function preloadHtmlImage(src: string, img: HTMLImageElement|null = null): Promise<HTMLImageElement> {
-    img = img || new Image();
+export function preloadHtmlImage(
+  src: string,
+  img: HTMLImageElement | null = null
+): Promise<HTMLImageElement> {
+  const image = img || new Image();
 
-    return new Promise((resolve, reject) => {
-        img!.onload = () => {
-            img!.onload = null;
-            img!.onerror = null;
-            resolve(img!);
-        };
+  return new Promise((resolve, reject) => {
+    image.onload = () => {
+      image.onload = null;
+      image.onerror = null;
+      resolve(image);
+    };
 
-        img!.onerror = () => reject(new Error("Couldn't load image"));
+    image.onerror = () => reject(new Error("Couldn't load image"));
 
-        img!.src = src;
-    });
+    image.src = src;
+  });
 }
 
 /**
@@ -79,14 +86,26 @@ export function preloadHtmlImage(src: string, img: HTMLImageElement|null = null)
  * @param [img=null] Use given image as result.
  * @returns Preloaded image element.
  */
-export function canvasToImg(canvas: BrowserCanvas, img: HTMLImageElement|null = null): Promise<HTMLImageElement> {
-    if (canvas instanceof HTMLCanvasElement) {
-        return preloadHtmlImage(canvas.toDataURL(), img);
+export function canvasToImg(
+  canvas: BrowserCanvas,
+  img: HTMLImageElement | null = null
+): Promise<HTMLImageElement> {
+  if (canvas instanceof HTMLCanvasElement) {
+    return preloadHtmlImage(canvas.toDataURL(), img);
+  } else {
+    const domCanvas = makeCanvas(
+      canvas.width,
+      canvas.height,
+      true
+    ) as HTMLCanvasElement;
+    const context = domCanvas.getContext("2d");
+    if (context) {
+      context.drawImage(canvas, 0, 0);
+      return preloadHtmlImage(domCanvas.toDataURL(), img);
     } else {
-        const domCanvas = makeCanvas(canvas.width, canvas.height, true) as HTMLCanvasElement;
-        domCanvas.getContext('2d')!.drawImage(canvas, 0, 0);
-        return preloadHtmlImage(domCanvas.toDataURL(), img);
+      throw new Error("Couldn't get canvas context");
     }
+  }
 }
 
 /**
@@ -96,19 +115,25 @@ export function canvasToImg(canvas: BrowserCanvas, img: HTMLImageElement|null = 
  * @param [type] Optional image type. Defaults to png.
  * @param [quality] Optional image quality.
  */
-export function canvasToBlob(canvas: BrowserCanvas, type?: string, quality?: number): Promise<Blob> {
-    if (canvas instanceof HTMLCanvasElement) {
-        return new Promise<Blob>(resolve => canvas.toBlob(resolve as BlobCallback, type, quality));
-    } else {
-        return canvas.convertToBlob({type, quality});
-    }
+export function canvasToBlob(
+  canvas: BrowserCanvas,
+  type?: string,
+  quality?: number
+): Promise<Blob> {
+  if (canvas instanceof HTMLCanvasElement) {
+    return new Promise<Blob>((resolve) =>
+      canvas.toBlob(resolve as BlobCallback, type, quality)
+    );
+  } else {
+    return canvas.convertToBlob({ type, quality });
+  }
 }
 
 /**
  * Checks for OffscreenCanvas support.
  */
 export function isOffscreenCanvasSupported(): boolean {
-    return typeof OffscreenCanvas !== "undefined";
+  return typeof OffscreenCanvas !== "undefined";
 }
 
 /**
@@ -117,14 +142,16 @@ export function isOffscreenCanvasSupported(): boolean {
  * @param canvas
  * @throws {@link LensException} When can't get context.
  */
-export function getCanvas2dContext(canvas: BrowserCanvas): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D {
-    const context = canvas.getContext('2d');
+export function getCanvas2dContext(
+  canvas: BrowserCanvas
+): CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D {
+  const context = canvas.getContext("2d");
 
-    if (context) {
-        return context;
-    }
+  if (context) {
+    return context;
+  }
 
-    throw new LensException("Couldn't get canvas context 2d.");
+  throw new LensException("Couldn't get canvas context 2d.");
 }
 
 /**
@@ -133,12 +160,14 @@ export function getCanvas2dContext(canvas: BrowserCanvas): CanvasRenderingContex
  * @param offscreen Offscreen canvas.
  * @return HTML Canvas.
  */
-export function offscreenCanvasToCanvasElement(offscreen: OffscreenCanvas): HTMLCanvasElement {
-    const html = document.createElement('canvas');
-    html.width = offscreen.width;
-    html.height = offscreen.height;
-    getCanvas2dContext(html).drawImage(offscreen, 0, 0);
-    return html;
+export function offscreenCanvasToCanvasElement(
+  offscreen: OffscreenCanvas
+): HTMLCanvasElement {
+  const html = document.createElement("canvas");
+  html.width = offscreen.width;
+  html.height = offscreen.height;
+  getCanvas2dContext(html).drawImage(offscreen, 0, 0);
+  return html;
 }
 
 /**
@@ -147,11 +176,13 @@ export function offscreenCanvasToCanvasElement(offscreen: OffscreenCanvas): HTML
  * @param html HTML Canvas.
  * @return Offscreen canvas.
  */
-export function canvasElementToOffscreenCanvas(html: HTMLCanvasElement): OffscreenCanvas {
-    if ('transferControlToOffscreen' in html) {
-        return html.transferControlToOffscreen();
-    }
-    const offscreen = new OffscreenCanvas(html.width, html.height);
-    getCanvas2dContext(offscreen).drawImage(html, 0, 0);
-    return offscreen;
+export function canvasElementToOffscreenCanvas(
+  html: HTMLCanvasElement
+): OffscreenCanvas {
+  if ("transferControlToOffscreen" in html) {
+    return html.transferControlToOffscreen();
+  }
+  const offscreen = new OffscreenCanvas(html.width, html.height);
+  getCanvas2dContext(offscreen).drawImage(html, 0, 0);
+  return offscreen;
 }

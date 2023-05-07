@@ -3,7 +3,8 @@
  *
  * @category Math
  */
-export const EPSILON = Number.EPSILON === undefined ? Math.pow(2, -52) : Number.EPSILON;
+export const EPSILON =
+  Number.EPSILON === undefined ? Math.pow(2, -52) : Number.EPSILON;
 
 /**
  * @category Math

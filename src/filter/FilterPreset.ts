@@ -1,4 +1,4 @@
-import {WeightingFunctionName} from "../weightingFunction/WeightingFunctionName";
+import { WeightingFunctionName } from "../weightingFunction/WeightingFunctionName";
 
 /**
  * Filter preset object.
@@ -6,33 +6,33 @@ import {WeightingFunctionName} from "../weightingFunction/WeightingFunctionName"
  * @category Resample Filter
  */
 export type FilterPreset = {
-    /**
-     * Filter function factory.
-     */
-    filterFunctionFactory: WeightingFunctionName|string,
+  /**
+   * Filter function factory.
+   */
+  filterFunctionFactory: WeightingFunctionName | string;
 
-    /**
-     * Filter function factory arguments array.
-     */
-    filterFunctionFactoryArgs: any[],
+  /**
+   * Filter function factory arguments array.
+   */
+  filterFunctionFactoryArgs: any[];
 
-    /**
-     * Window function factory.
-     */
-    windowFunctionFactory: WeightingFunctionName|string,
+  /**
+   * Window function factory.
+   */
+  windowFunctionFactory: WeightingFunctionName | string;
 
-    /**
-     * Window function factory array.
-     */
-    windowFunctionFactoryArgs: any[],
+  /**
+   * Window function factory array.
+   */
+  windowFunctionFactoryArgs: any[];
 
-    /**
-     * Filter support.
-     */
-    support: number,
+  /**
+   * Filter support.
+   */
+  support: number;
 
-    /**
-     * DefaultResampleFilter scale.
-     */
-    scale: number
+  /**
+   * DefaultResampleFilter scale.
+   */
+  scale: number;
 };

@@ -7,5 +7,5 @@
  * @category Math
  */
 export function degreesToRadians(degrees: number): number {
-    return Math.PI * degrees / 180;
+  return (Math.PI * degrees) / 180;
 }

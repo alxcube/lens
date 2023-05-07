@@ -1,4 +1,4 @@
-import {ReversePixelMapper} from "./ReversePixelMapper";
+import type { ReversePixelMapper } from "./ReversePixelMapper";
 
 /**
  * Checks if object implements ReversePixelMapper interface.
@@ -7,8 +7,13 @@ import {ReversePixelMapper} from "./ReversePixelMapper";
  *
  * @category Reverse Pixel Mapper
  */
-export function isReversePixelMapper(obj: any): obj is ReversePixelMapper {
-    return typeof obj === 'object' && obj !== null &&
-        'reverseMap' in obj && typeof obj.reverseMap === 'function' &&
-        'getValidity' in obj && typeof obj.getValidity === 'function';
+export function isReversePixelMapper(obj: unknown): obj is ReversePixelMapper {
+  return (
+    typeof obj === "object" &&
+    obj !== null &&
+    "reverseMap" in obj &&
+    typeof (obj as Partial<ReversePixelMapper>).reverseMap === "function" &&
+    "getValidity" in obj &&
+    typeof (obj as Partial<ReversePixelMapper>).getValidity === "function"
+  );
 }

@@ -1,2 +1,2 @@
-export * from './Arc';
-export * from './ArcFactory';
+export * from "./Arc";
+export * from "./ArcFactory";

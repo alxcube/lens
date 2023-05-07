@@ -1,4 +1,4 @@
-import {LensException} from './LensException';
+import { LensException } from "./LensException";
 
 /**
  * Invalid method call exception.
@@ -6,11 +6,11 @@ import {LensException} from './LensException';
  * @category Exception
  */
 export class InvalidMethodCall extends LensException {
-    /**
-     * @param message Error message.
-     */
-    constructor(message: string) {
-        super(message);
-        this.name = 'InvalidMethodCall';
-    }
+  /**
+   * @param message Error message.
+   */
+  constructor(message: string) {
+    super(message);
+    this.name = "InvalidMethodCall";
+  }
 }

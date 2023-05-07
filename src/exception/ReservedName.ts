@@ -1,4 +1,4 @@
-import {InvalidArgument} from "./InvalidArgument";
+import { InvalidArgument } from "./InvalidArgument";
 
 /**
  * Reserved Name exception. Should be thrown when consumers code trying to register or unregister something under name
@@ -7,11 +7,11 @@ import {InvalidArgument} from "./InvalidArgument";
  * @category Exception
  */
 export class ReservedName extends InvalidArgument {
-    /**
-     * @param message Error message.
-     */
-    constructor(message: string) {
-        super(message);
-        this.name = 'ReservedName';
-    }
+  /**
+   * @param message Error message.
+   */
+  constructor(message: string) {
+    super(message);
+    this.name = "ReservedName";
+  }
 }

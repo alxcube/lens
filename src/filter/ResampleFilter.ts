@@ -6,13 +6,13 @@
  * @category Resample Filter
  */
 export interface ResampleFilter {
-    /**
-     * Returns filter practical working support.
-     */
-    getWorkingSupport(): number;
+  /**
+   * Returns filter practical working support.
+   */
+  getWorkingSupport(): number;
 
-    /**
-     * @param x
-     */
-    getWeight(x: number): number;
+  /**
+   * @param x
+   */
+  getWeight(x: number): number;
 }

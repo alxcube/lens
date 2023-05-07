@@ -1,5 +1,5 @@
-import {ReversePixelMapperWithEwaSupport} from "./ReversePixelMapperWithEwaSupport";
-import {isReversePixelMapper} from "./isReversePixelMapper";
+import type { ReversePixelMapperWithEwaSupport } from "./ReversePixelMapperWithEwaSupport";
+import { isReversePixelMapper } from "./isReversePixelMapper";
 
 /**
  * Checks if object implements ReversePixelMapperWithEwaSupport interface.
@@ -8,8 +8,18 @@ import {isReversePixelMapper} from "./isReversePixelMapper";
  *
  * @category Reverse Pixel Mapper
  */
-export function isReversePixelMapperWithEwaSupport(obj: any): obj is ReversePixelMapperWithEwaSupport {
-    return (isReversePixelMapper(obj) as boolean) &&
-        'hasConstantPartialDerivatives' in obj && typeof obj.hasConstantPartialDerivatives === 'boolean' &&
-        'getPartialDerivatives' in obj && typeof obj.getPartialDerivatives === 'function';
+export function isReversePixelMapperWithEwaSupport(
+  obj: unknown
+): obj is ReversePixelMapperWithEwaSupport {
+  return (
+    (isReversePixelMapper(obj) as boolean) &&
+    "hasConstantPartialDerivatives" in
+      (obj as Partial<ReversePixelMapperWithEwaSupport>) &&
+    typeof (obj as Partial<ReversePixelMapperWithEwaSupport>)
+      .hasConstantPartialDerivatives === "boolean" &&
+    "getPartialDerivatives" in
+      (obj as Partial<ReversePixelMapperWithEwaSupport>) &&
+    typeof (obj as Partial<ReversePixelMapperWithEwaSupport>)
+      .getPartialDerivatives === "function"
+  );
 }

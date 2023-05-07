@@ -1,4 +1,4 @@
-import {LensException} from './LensException';
+import { LensException } from "./LensException";
 
 /**
  * Exception for cases when invalid number of arguments passed.
@@ -6,11 +6,11 @@ import {LensException} from './LensException';
  * @category Exception
  */
 export class InvalidArgumentsLength extends LensException {
-    /**
-     * @param message Error message.
-     */
-    constructor(message: string) {
-        super(message);
-        this.name = 'InvalidArgumentsLength';
-    }
+  /**
+   * @param message Error message.
+   */
+  constructor(message: string) {
+    super(message);
+    this.name = "InvalidArgumentsLength";
+  }
 }

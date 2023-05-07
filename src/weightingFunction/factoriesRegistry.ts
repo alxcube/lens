@@ -3,13 +3,13 @@
  * @module
  * @internal
  */
-import {InvalidArgument} from "../exception/InvalidArgument";
-import {NotFound} from "../exception/NotFound";
-import {ReservedName} from "../exception/ReservedName";
-import {BoxFactory} from "./BoxFactory";
-import {CubicBCFactory} from "./CubicBCFactory";
-import {WeightingFunction} from "./WeightingFunction";
-import {WeightingFunctionName} from "./WeightingFunctionName";
+import { InvalidArgument } from "../exception/InvalidArgument";
+import { NotFound } from "../exception/NotFound";
+import { ReservedName } from "../exception/ReservedName";
+import { BoxFactory } from "./BoxFactory";
+import { CubicBCFactory } from "./CubicBCFactory";
+import type { WeightingFunction } from "./WeightingFunction";
+import { WeightingFunctionName } from "./WeightingFunctionName";
 
 /**
  * Weighting function factories registry.
@@ -28,7 +28,7 @@ registry.set(WeightingFunctionName.CUBIC_BC, CubicBCFactory);
  * @category Filter Weighting Function
  */
 export function isReservedWeightingFunctionName(name: string): boolean {
-    return Object.values<string>(WeightingFunctionName).includes(name);
+  return Object.values<string>(WeightingFunctionName).includes(name);
 }
 
 /**
@@ -39,7 +39,7 @@ export function isReservedWeightingFunctionName(name: string): boolean {
  * @category Filter Weighting Function
  */
 export function isRegisteredWeightingFunctionName(name: string): boolean {
-    return registry.has(name);
+  return registry.has(name);
 }
 
 /**
@@ -54,18 +54,24 @@ export function isRegisteredWeightingFunctionName(name: string): boolean {
  *
  * @category Filter Weighting Function
  */
-export function registerWeightingFunctionFactory(name: string, factory: (...args: any[]) => WeightingFunction, replace: boolean = false): void {
-    if (isReservedWeightingFunctionName(name)) {
-        throw new ReservedName(`Weighting function factory name '${name}' is reserved.`);
-    }
+export function registerWeightingFunctionFactory(
+  name: string,
+  factory: (...args: any[]) => WeightingFunction,
+  replace = false
+): void {
+  if (isReservedWeightingFunctionName(name)) {
+    throw new ReservedName(
+      `Weighting function factory name '${name}' is reserved.`
+    );
+  }
 
-    if (isRegisteredWeightingFunctionName(name) && !replace) {
-        throw new InvalidArgument(
-            `Weighting function factory name '${name}' is already registered. Choose another name or set 'replace' param to true.`
-        );
-    }
+  if (isRegisteredWeightingFunctionName(name) && !replace) {
+    throw new InvalidArgument(
+      `Weighting function factory name '${name}' is already registered. Choose another name or set 'replace' param to true.`
+    );
+  }
 
-    registry.set(name, factory);
+  registry.set(name, factory);
 }
 
 /**
@@ -77,13 +83,15 @@ export function registerWeightingFunctionFactory(name: string, factory: (...args
  * @category Filter Weighting Function
  */
 export function unregisterWeightingFunctionFactory(name: string): void {
-    if (isReservedWeightingFunctionName(name)) {
-        throw new ReservedName(`Can't unregister weighting function factory '${name}', because it's reserved.`);
-    }
+  if (isReservedWeightingFunctionName(name)) {
+    throw new ReservedName(
+      `Can't unregister weighting function factory '${name}', because it's reserved.`
+    );
+  }
 
-    if (isRegisteredWeightingFunctionName(name)) {
-        registry.delete(name);
-    }
+  if (isRegisteredWeightingFunctionName(name)) {
+    registry.delete(name);
+  }
 }
 
 /**
@@ -94,15 +102,19 @@ export function unregisterWeightingFunctionFactory(name: string): void {
  *
  * @category Filter Weighting Function
  */
-export function getWeightingFunctionFactory(name: string): (...args: any[]) => WeightingFunction {
-    if (isRegisteredWeightingFunctionName(name)) {
-        const factory = registry.get(name);
-        if (factory !== undefined) {
-            return factory;
-        }
+export function getWeightingFunctionFactory(
+  name: string
+): (...args: any[]) => WeightingFunction {
+  if (isRegisteredWeightingFunctionName(name)) {
+    const factory = registry.get(name);
+    if (factory !== undefined) {
+      return factory;
     }
+  }
 
-    throw new NotFound(`Weighting function factory '${name}' not found in registry.`);
+  throw new NotFound(
+    `Weighting function factory '${name}' not found in registry.`
+  );
 }
 
 /**
@@ -114,6 +126,9 @@ export function getWeightingFunctionFactory(name: string): (...args: any[]) => W
  *
  * @category Filter Weighting Function
  */
-export function createWeightingFunction(factoryName: string, factoryArgs: any[]): WeightingFunction {
-    return getWeightingFunctionFactory(factoryName).apply(null, factoryArgs);
+export function createWeightingFunction(
+  factoryName: string,
+  factoryArgs: any[]
+): WeightingFunction {
+  return getWeightingFunctionFactory(factoryName)(...factoryArgs);
 }

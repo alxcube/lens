@@ -1,4 +1,4 @@
-import {InvalidArgument} from "./InvalidArgument";
+import { InvalidArgument } from "./InvalidArgument";
 
 /**
  * Exception for not found entities resolution.
@@ -6,11 +6,11 @@ import {InvalidArgument} from "./InvalidArgument";
  * @category Exception
  */
 export class NotFound extends InvalidArgument {
-    /**
-     * @param message Error message.
-     */
-    constructor(message: string) {
-        super(message);
-        this.name = 'NotFound';
-    }
+  /**
+   * @param message Error message.
+   */
+  constructor(message: string) {
+    super(message);
+    this.name = "NotFound";
+  }
 }

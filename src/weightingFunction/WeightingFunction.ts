@@ -3,4 +3,8 @@
  *
  * @category Filter Weighting Function
  */
-export type WeightingFunction = (x?: number, support?: number, windowSupport?: number) => number;
+export type WeightingFunction = (
+  x?: number,
+  support?: number,
+  windowSupport?: number
+) => number;

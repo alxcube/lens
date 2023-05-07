@@ -1,32 +1,32 @@
-import {DistortionOptions} from "./types/DistortionOptions";
-import {FilterName} from "./filter/FilterName";
-import {InterpolationMethod} from "./image/InterpolationMethod";
-import {VirtualPixelMethod} from "./image/VirtualPixelMethod";
+import type { DistortionOptions } from "./types/DistortionOptions";
+import { FilterName } from "./filter/FilterName";
+import { InterpolationMethod } from "./image/InterpolationMethod";
+import { VirtualPixelMethod } from "./image/VirtualPixelMethod";
 
 export const defaultOptions: DistortionOptions = {
-    asyncTimeout: 50,
+  asyncTimeout: 50,
 
-    viewport: null,
+  viewport: null,
 
-    resampler: 'ewa',
+  resampler: "ewa",
 
-    filter: FilterName.ROBIDOUX,
+  filter: FilterName.ROBIDOUX,
 
-    filterBlur: 1,
+  filterBlur: 1,
 
-    filterWindowSupport: null,
+  filterWindowSupport: null,
 
-    repage: false,
+  repage: false,
 
-    matteColor: [0, 0, 0, 0],
+  matteColor: [0, 0, 0, 0],
 
-    outputScaling: 1,
+  outputScaling: 1,
 
-    imageViewportOffset: null,
+  imageViewportOffset: null,
 
-    imageBackgroundColor: null,
+  imageBackgroundColor: null,
 
-    imageVirtualPixelMethod: VirtualPixelMethod.TRANSPARENT,
+  imageVirtualPixelMethod: VirtualPixelMethod.TRANSPARENT,
 
-    imageInterpolationMethod: InterpolationMethod.AVERAGE,
-}
+  imageInterpolationMethod: InterpolationMethod.AVERAGE,
+};

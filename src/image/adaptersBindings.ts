@@ -3,14 +3,16 @@
  * @module
  * @internal
  */
-import {NotFound} from "../exception/index";
-import {ImageAdapterFactory} from "./ImageAdapterFactory";
-import {ImageAdapter} from "./ImageAdapter";
+import { NotFound } from "../exception/index";
+import type { ImageAdapterFactory } from "./ImageAdapterFactory";
+import type { ImageAdapter } from "./ImageAdapter";
+
+type Constructor = new (...args: any) => object; // eslint-disable-line
 
 /**
  * Bindings map.
  */
-const bindings: Map<Function, ImageAdapterFactory<any>> = new Map();
+const bindings: Map<Constructor, ImageAdapterFactory<any>> = new Map(); // eslint-disable-line
 
 /**
  * Binds image adapter factory to corresponding resource constructor.
@@ -20,24 +22,27 @@ const bindings: Map<Function, ImageAdapterFactory<any>> = new Map();
  *
  * @category Image Adapter
  */
-export function bindImageAdapterFactory<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>(
-    constructor: Function,
-    factory: ImageAdapterFactory<ConcreteAdapter>
+export function bindImageAdapterFactory<
+  // eslint-disable-next-line
+  ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>
+>(
+  constructor: Constructor,
+  factory: ImageAdapterFactory<ConcreteAdapter>
 ): void {
-    bindings.set(constructor, factory);
+  bindings.set(constructor, factory);
 }
 
 /**
  * Unbinds given image adapter factory from given resource constructor.
- * 
+ *
  * @param constructor Image resource constructor.
  *
  * @category Image Adapter
  */
-export function unbindImageAdapterFactory(constructor: Function): void {
-    if (bindings.has(constructor)) {
-        bindings.delete(constructor);
-    }
+export function unbindImageAdapterFactory(constructor: Constructor): void {
+  if (bindings.has(constructor)) {
+    bindings.delete(constructor);
+  }
 }
 
 /**
@@ -49,28 +54,36 @@ export function unbindImageAdapterFactory(constructor: Function): void {
  *
  * @category Image Adapter
  */
-export function resolveImageAdapterForResource<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>>(
-    resource: object
-): ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>> {
-    if (bindings.has(resource.constructor)) {
-        const binding = bindings.get(resource.constructor);
+export function resolveImageAdapterForResource<
+  // eslint-disable-next-line
+  ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>
+>(
+  resource: object
+): ImageAdapter<ConcreteAdapter> | Promise<ImageAdapter<ConcreteAdapter>> {
+  if (bindings.has(resource.constructor as Constructor)) {
+    const binding = bindings.get(resource.constructor as Constructor);
 
-        if (binding) {
-            return binding(resource);
-        }
+    if (binding) {
+      return binding(resource);
     }
+  }
 
-    // Assume that resource may be subclass of constructor
-    let foundFactory: ImageAdapterFactory<ConcreteAdapter>|null = null;
-    bindings.forEach((factory: ImageAdapterFactory<ConcreteAdapter>, constructor: Function) => {
-        if (resource instanceof constructor) {
-            foundFactory = factory;
-        }
-    });
-
-    if (foundFactory !== null) {
-        return (foundFactory as ImageAdapterFactory<ConcreteAdapter>)(resource);
+  // Assume that resource may be subclass of constructor
+  let foundFactory: ImageAdapterFactory<ConcreteAdapter> | null = null;
+  bindings.forEach(
+    (
+      factory: ImageAdapterFactory<ConcreteAdapter>,
+      constructor: Constructor
+    ) => {
+      if (resource instanceof constructor) {
+        foundFactory = factory;
+      }
     }
+  );
 
-    throw new NotFound(`Couldn't find image adapter factory for given resource.`);
+  if (foundFactory !== null) {
+    return (foundFactory as ImageAdapterFactory<ConcreteAdapter>)(resource);
+  }
+
+  throw new NotFound(`Couldn't find image adapter factory for given resource.`);
 }

@@ -1,4 +1,4 @@
-import {Affine} from "./Affine";
+import { Affine } from "./Affine";
 
 /**
  * Creates affine distortion using forward affine matrix.
@@ -8,8 +8,13 @@ import {Affine} from "./Affine";
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00609 Generating inverted affine distortion matrix from forward affine matrix at ImageMagick source}
  * @category Reverse Pixel Mapper Factory
  */
-export function AffineProjectionFactory(
-    [sx, ry, rx, sy, tx, ty]: [number, number, number, number, number, number]
-): Affine {
-    return Affine.fromForwardMatrix([sx, rx, tx, ry, sy, ty]);
+export function AffineProjectionFactory([sx, ry, rx, sy, tx, ty]: [
+  number,
+  number,
+  number,
+  number,
+  number,
+  number
+]): Affine {
+  return Affine.fromForwardMatrix([sx, rx, tx, ry, sy, ty]);
 }

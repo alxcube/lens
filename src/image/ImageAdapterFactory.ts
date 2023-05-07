@@ -1,4 +1,4 @@
-import {ImageAdapter} from "./ImageAdapter";
+import type { ImageAdapter } from "./ImageAdapter";
 
 /**
  * Image adapter factory. Receives image resource as its only argument and should return corresponding image adapter
@@ -6,5 +6,8 @@ import {ImageAdapter} from "./ImageAdapter";
  *
  * @category Image Adapter
  */
-export type ImageAdapterFactory<ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>> =
-    (resource: any) => ImageAdapter<ConcreteAdapter>|Promise<ImageAdapter<ConcreteAdapter>>;
+export type ImageAdapterFactory<
+  ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any> // eslint-disable-line
+> = (
+  resource: any
+) => ImageAdapter<ConcreteAdapter> | Promise<ImageAdapter<ConcreteAdapter>>;

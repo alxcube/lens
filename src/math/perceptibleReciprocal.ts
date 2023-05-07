@@ -1,4 +1,4 @@
-import {EPSILON} from "./constants";
+import { EPSILON } from "./constants";
 
 /**
  * Return 1/x where x is perceptible (not unlimited or infinitesimal).
@@ -10,11 +10,11 @@ import {EPSILON} from "./constants";
  * @category Math
  */
 export function perceptibleReciprocal(x: number): number {
-    const sign = x < 0 ? -1 : 1;
+  const sign = x < 0 ? -1 : 1;
 
-    if (sign * x >= EPSILON) {
-        return 1 / x;
-    }
+  if (sign * x >= EPSILON) {
+    return 1 / x;
+  }
 
-    return sign / EPSILON;
+  return sign / EPSILON;
 }

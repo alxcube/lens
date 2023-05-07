@@ -1,13 +1,17 @@
 {
   "compilerOptions": {
-    "module": "commonjs",
+    "module": "es2015",
     "target": "es2017",
+    "moduleResolution": "Node",
     "sourceMap": true,
     "types": ["offscreencanvas", "jasmine"],
     "declaration": false,
     "allowSyntheticDefaultImports": true,
     "noImplicitAny": true,
-    "strictNullChecks": true
+    "strictNullChecks": true,
+    "strict": true,
+    "isolatedModules": true,
+    "preserveValueImports": true
   },
   "exclude": [
     "node_modules"

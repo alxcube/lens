@@ -1,4 +1,4 @@
-import {WeightingFunction} from "./WeightingFunction";
+import type { WeightingFunction } from "./WeightingFunction";
 
 /**
  * Makes box filter function.
@@ -12,7 +12,7 @@ import {WeightingFunction} from "./WeightingFunction";
  * @category Filter Weighting Function
  */
 export function BoxFactory(): WeightingFunction {
-    return function box(): 1 {
-        return 1;
-    }
+  return function box(): 1 {
+    return 1;
+  };
 }

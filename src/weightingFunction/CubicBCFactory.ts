@@ -1,4 +1,4 @@
-import {WeightingFunction} from "./WeightingFunction";
+import type { WeightingFunction } from "./WeightingFunction";
 
 /**
  * Makes cubicBC filter function.
@@ -40,22 +40,23 @@ import {WeightingFunction} from "./WeightingFunction";
  * @category Filter Weighting Function
  */
 export function CubicBCFactory(b: number, c: number): WeightingFunction {
-    const p0 = (6 - 2 * b) / 6;
-    // const p1 = 0;
-    const p2 = (-18 + 12 * b + 6 * c) / 6;
-    const p3 = (12 - 9 * b - 6 * c) / 6;
-    const q0 = (8 * b + 24 * c) / 6;
-    const q1 = (-12 * b - 48 * c) / 6;
-    const q2 = (6 * b + 30 * c) / 6;
-    const q3 = (-1 * b - 6 * c) / 6;
+  const p0 = (6 - 2 * b) / 6;
+  // const p1 = 0;
+  const p2 = (-18 + 12 * b + 6 * c) / 6;
+  const p3 = (12 - 9 * b - 6 * c) / 6;
+  const q0 = (8 * b + 24 * c) / 6;
+  const q1 = (-12 * b - 48 * c) / 6;
+  const q2 = (6 * b + 30 * c) / 6;
+  const q3 = (-1 * b - 6 * c) / 6;
 
-    return function cubicBC (x: number): number {
-        if (x < 1) {
-            return p0 + x * (x * (p2 + x * p3));
-        } else if (x < 2) {
-            return q0 + x * (q1 + x * (q2 + x * q3));
-        } else {
-            return 0;
-        }
+  return function cubicBC(x?: number): number {
+    if (typeof x === "number") {
+      if (x < 1) {
+        return p0 + x * (x * (p2 + x * p3));
+      } else if (x < 2) {
+        return q0 + x * (q1 + x * (q2 + x * q3));
+      }
     }
+    return 0;
+  };
 }

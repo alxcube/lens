@@ -1,27 +1,24 @@
-import {ImageAdapter} from "./ImageAdapter";
+import type { ImageAdapter } from "./ImageAdapter";
 
-const props = {
-    width: 'number',
-    height: 'number'
-};
+const numberProps: (keyof Partial<ImageAdapter<any>>)[] = ["width", "height"];
 
-const methods = [
-    'getViewport',
-    'setViewport',
-    'getBackgroundColor',
-    'setBackgroundColor',
-    'getVirtualPixelMethod',
-    'setVirtualPixelMethod',
-    'getInterpolationMethod',
-    'setInterpolationMethod',
-    'getQuantumRange',
-    'getPixelColor',
-    'setPixelColor',
-    'getAverageColor',
-    'getBlank',
-    'getInterpolatedPixelColor',
-    'scale',
-    'getResource'
+const methods: (keyof Partial<ImageAdapter<any>>)[] = [
+  "getViewport",
+  "setViewport",
+  "getBackgroundColor",
+  "setBackgroundColor",
+  "getVirtualPixelMethod",
+  "setVirtualPixelMethod",
+  "getInterpolationMethod",
+  "setInterpolationMethod",
+  "getQuantumRange",
+  "getPixelColor",
+  "setPixelColor",
+  "getAverageColor",
+  "getBlank",
+  "getInterpolatedPixelColor",
+  "scale",
+  "getResource",
 ];
 
 /**
@@ -31,12 +28,17 @@ const methods = [
  *
  * @category Image Adapter
  */
-export function isImageAdapter(obj: any): obj is ImageAdapter<any> {
-    return typeof obj === 'object' && obj !== null &&
-        Object.keys(props).reduce((prevCheck: boolean, key: keyof {width: string, height: string}): boolean => {
-            return prevCheck && key in obj && typeof obj[key] === props[key];
-        }, true) &&
-        methods.reduce((prevCheck: boolean, methodName: string): boolean => {
-            return prevCheck && methodName in obj && typeof obj[methodName] === 'function';
-        }, true);
+export function isImageAdapter(obj: unknown): obj is ImageAdapter<any> {
+  if (typeof obj !== "object" || obj === null) {
+    return false;
+  }
+  const candidate = obj as Partial<ImageAdapter<any>>;
+  return (
+    numberProps.every(
+      (prop) => prop in candidate && typeof candidate[prop] === "number"
+    ) &&
+    methods.every(
+      (method) => method in candidate && typeof candidate[method] === "function"
+    )
+  );
 }
