@@ -6,6 +6,7 @@ import type { FilterPreset } from "./FilterPreset";
  * @param obj
  *
  * @category Resample Filter
+ * @public
  */
 export function isFilterPreset(obj: unknown): obj is FilterPreset {
   if (typeof obj !== "object" || obj === null) {

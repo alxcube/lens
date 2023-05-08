@@ -10,6 +10,7 @@ import { LensException } from "./exception";
  * @param [weight1=0.5] First color's weight.
  * @param [weight2] Second color's weight. If not passed -- will be calculated as 1 - weight1.
  * @returns Color blending result.
+ * @public
  */
 export function blendColors(
   color1: Color,
@@ -37,6 +38,7 @@ export function blendColors(
  * @param height Canvas height.
  * @param [forceOnscreen=false] Force to create HTMLCanvasElement.
  * @returns HTMLCanvasElement or OffscreenCanvas.
+ * @public
  */
 export function makeCanvas(
   width: number,
@@ -59,6 +61,7 @@ export function makeCanvas(
  * @param src Image url/data-url.
  * @param [img=null] Use specified HTMLImageElement as preloader. Creates new if null.
  * @returns Promise resolving preloaded HTMLImageElement.
+ * @public
  */
 export function preloadHtmlImage(
   src: string,
@@ -85,6 +88,7 @@ export function preloadHtmlImage(
  * @param canvas HTML5 canvas or OffscreenCanvas.
  * @param [img=null] Use given image as result.
  * @returns Preloaded image element.
+ * @public
  */
 export function canvasToImg(
   canvas: BrowserCanvas,
@@ -98,13 +102,8 @@ export function canvasToImg(
       canvas.height,
       true
     ) as HTMLCanvasElement;
-    const context = domCanvas.getContext("2d");
-    if (context) {
-      context.drawImage(canvas, 0, 0);
-      return preloadHtmlImage(domCanvas.toDataURL(), img);
-    } else {
-      throw new Error("Couldn't get canvas context");
-    }
+    getCanvas2dContext(domCanvas).drawImage(canvas, 0, 0);
+    return preloadHtmlImage(domCanvas.toDataURL(), img);
   }
 }
 
@@ -114,6 +113,7 @@ export function canvasToImg(
  * @param canvas Browser canvas.
  * @param [type] Optional image type. Defaults to png.
  * @param [quality] Optional image quality.
+ * @public
  */
 export function canvasToBlob(
   canvas: BrowserCanvas,
@@ -131,6 +131,7 @@ export function canvasToBlob(
 
 /**
  * Checks for OffscreenCanvas support.
+ * @public
  */
 export function isOffscreenCanvasSupported(): boolean {
   return typeof OffscreenCanvas !== "undefined";
@@ -141,6 +142,7 @@ export function isOffscreenCanvasSupported(): boolean {
  *
  * @param canvas
  * @throws {@link LensException} When can't get context.
+ * @public
  */
 export function getCanvas2dContext(
   canvas: BrowserCanvas
@@ -159,6 +161,7 @@ export function getCanvas2dContext(
  *
  * @param offscreen Offscreen canvas.
  * @return HTML Canvas.
+ * @public
  */
 export function offscreenCanvasToCanvasElement(
   offscreen: OffscreenCanvas
@@ -175,6 +178,7 @@ export function offscreenCanvasToCanvasElement(
  *
  * @param html HTML Canvas.
  * @return Offscreen canvas.
+ * @public
  */
 export function canvasElementToOffscreenCanvas(
   html: HTMLCanvasElement

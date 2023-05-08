@@ -43,6 +43,7 @@ function buildWeightLookupTable(filter: ResampleFilter): number[] {
  * @param value Color channel value.
  * @param quantumRange Quantum range.
  * @returns Color channel value, clamped to given range.
+ * @public
  */
 function clampToQuantum(value: number, quantumRange: number): number {
   return Math.max(0, Math.min(quantumRange, value));

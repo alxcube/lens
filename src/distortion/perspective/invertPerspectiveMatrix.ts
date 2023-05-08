@@ -8,6 +8,7 @@ import { perceptibleReciprocal } from "../../math/perceptibleReciprocal";
  * @param matrix Perspective matrix.
  * @returns Inverted perspective matrix.
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00109 Inverting perspective matrix at ImageMagick source}
+ * @public
  */
 export function invertPerspectiveMatrix(
   matrix: PerspectiveMatrix

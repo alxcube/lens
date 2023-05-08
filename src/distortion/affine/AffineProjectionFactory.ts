@@ -7,6 +7,7 @@ import { Affine } from "./Affine";
  * @returns Affine instance.
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00609 Generating inverted affine distortion matrix from forward affine matrix at ImageMagick source}
  * @category Reverse Pixel Mapper Factory
+ * @public
  */
 export function AffineProjectionFactory([sx, ry, rx, sy, tx, ty]: [
   number,

@@ -53,6 +53,7 @@ function getTileCoords(
  * Abstract image class for ImageAdapter implementation.
  *
  * @category Image Adapter
+ * @public
  */
 export abstract class AbstractImageAdapter<
   Concrete extends ImageAdapter<Concrete, ResourceType>,

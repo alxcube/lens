@@ -647,7 +647,7 @@ export class UnsolvableMatrix extends LensException {
 export type Vector = number[];
 
 // @public
-export const VERSION = "1.0.1";
+export const VERSION = "1.1.0";
 
 // @public
 export class Viewport {

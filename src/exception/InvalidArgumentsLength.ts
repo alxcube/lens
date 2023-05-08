@@ -4,6 +4,7 @@ import { LensException } from "./LensException";
  * Exception for cases when invalid number of arguments passed.
  *
  * @category Exception
+ * @public
  */
 export class InvalidArgumentsLength extends LensException {
   /**

@@ -8,6 +8,7 @@ import type { Vector } from "./Vector";
  * ImageMagick source.
  *
  * @category Math
+ * @public
  */
 export class LeastSquaresSolver extends GaussJordanEliminationSolver {
   /**

@@ -5,6 +5,7 @@ import type { ImageAdapter } from "./ImageAdapter";
  * or promise resolving such adapter.
  *
  * @category Image Adapter
+ * @public
  */
 export type ImageAdapterFactory<
   ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any> // eslint-disable-line

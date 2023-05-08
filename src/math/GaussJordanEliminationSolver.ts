@@ -82,6 +82,7 @@ function unsolvable() {
  * ImageMagick source.
  *
  * @category Math
+ * @public
  */
 export class GaussJordanEliminationSolver {
   /**

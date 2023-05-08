@@ -38,7 +38,11 @@ registry.set(
   PerspectiveProjectionFactory as unknown as DistortionFactory
 );
 
-// Throw NotImplemented exception when try to instantiate not implemented distortion.
+/**
+ * Throw NotImplemented exception when try to instantiate not implemented distortion.
+ * @param name
+ * @internal
+ */
 const notImplemented =
   (name: string): (() => never) =>
   () => {
@@ -60,6 +64,7 @@ Object.values<string>(Distortion)
  * @param name
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export function isReservedDistortionName(name: string): boolean {
   return Object.values<string>(Distortion).includes(name);
@@ -71,6 +76,7 @@ export function isReservedDistortionName(name: string): boolean {
  * @param name Distortion name.
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export function isRegisteredDistortionName(name: string): boolean {
   return registry.has(name);
@@ -87,6 +93,7 @@ export function isRegisteredDistortionName(name: string): boolean {
  * @throws {@link ReservedName} When trying to register distortion under reserved name.
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export function registerDistortionFactory(
   name: string,
@@ -113,6 +120,7 @@ export function registerDistortionFactory(
  * @throws {@link ReservedName} When trying to unregister distortion under reserved name.
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export function unregisterDistortionFactory(name: string): void {
   if (isReservedDistortionName(name)) {
@@ -134,6 +142,7 @@ export function unregisterDistortionFactory(name: string): void {
  * @throws {@link NotFound} When distortion under given name can't be found.
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export function getDistortionFactory(name: string): DistortionFactory {
   if (isRegisteredDistortionName(name)) {
@@ -155,6 +164,7 @@ export function getDistortionFactory(name: string): DistortionFactory {
  * @throws {@link NotFound}
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export function resolveDistortion(
   name: string,

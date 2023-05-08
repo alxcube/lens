@@ -2,6 +2,7 @@
  * Built-in filter presets names.
  *
  * @category Resample Filter
+ * @public
  */
 export enum FilterName {
   /**

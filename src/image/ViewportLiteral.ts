@@ -2,6 +2,7 @@
  * Plain object, describing image viewport.
  *
  * @category Image Adapter
+ * @public
  */
 export type ViewportLiteral =
   | {

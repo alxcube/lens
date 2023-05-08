@@ -4,6 +4,7 @@
  * @see {@link https://www.imagemagick.org/Usage/filter/#filter Resampling Filters} at ImageMagick docs
  *
  * @category Resample Filter
+ * @public
  */
 export interface ResampleFilter {
   /**

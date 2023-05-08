@@ -8,6 +8,7 @@ import { perceptibleReciprocal } from "../../math/perceptibleReciprocal";
  * @param matrix Affine matrix.
  * @returns Inverted affine matrix.
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00095 Inverting affine matrix at ImageMagick source}
+ * @public
  */
 export function invertAffineMatrix(matrix: AffineMatrix): AffineMatrix {
   /* From "Digital Image Warping" by George Wolberg, page 50 */

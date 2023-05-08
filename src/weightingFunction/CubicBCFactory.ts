@@ -38,6 +38,7 @@ import type { WeightingFunction } from "./WeightingFunction";
  * @returns Cubic BC filter function.
  *
  * @category Filter Weighting Function
+ * @public
  */
 export function CubicBCFactory(b: number, c: number): WeightingFunction {
   const p0 = (6 - 2 * b) / 6;

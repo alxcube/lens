@@ -10,6 +10,7 @@ import type { WeightingFunction } from "./WeightingFunction";
  * @see {@link https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00181 Ox filter function at ImageMagick source}
  *
  * @category Filter Weighting Function
+ * @public
  */
 export function BoxFactory(): WeightingFunction {
   return function box(): 1 {

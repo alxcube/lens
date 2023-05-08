@@ -7,6 +7,7 @@ import type { AffineMatrix } from "./AffineMatrix";
  * @param y Y-coordinate.
  * @param matrix Affine matrix.
  * @returns Mapped coords pair.
+ * @public
  */
 export function applyAffineMatrix(
   x: number,

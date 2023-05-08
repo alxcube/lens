@@ -21,6 +21,7 @@ const bindings: Map<Constructor, ImageAdapterFactory<any>> = new Map(); // eslin
  * @param factory Image adapter factory.
  *
  * @category Image Adapter
+ * @public
  */
 export function bindImageAdapterFactory<
   // eslint-disable-next-line
@@ -38,6 +39,7 @@ export function bindImageAdapterFactory<
  * @param constructor Image resource constructor.
  *
  * @category Image Adapter
+ * @public
  */
 export function unbindImageAdapterFactory(constructor: Constructor): void {
   if (bindings.has(constructor)) {
@@ -53,6 +55,7 @@ export function unbindImageAdapterFactory(constructor: Constructor): void {
  * @throws {@link NotFound}
  *
  * @category Image Adapter
+ * @public
  */
 export function resolveImageAdapterForResource<
   // eslint-disable-next-line

@@ -1,35 +1,34 @@
-import {Color, ColorResampler} from "../../src";
+import type { Color, ColorResampler } from "../../src";
 
 export default class ResamplerMock implements ColorResampler {
-    private scaling: number;
+  private scaling: number;
 
-    constructor() {
-        this.scaling = 1;
-    }
+  constructor() {
+    this.scaling = 1;
+  }
 
-    static create() {
-        const instance = new ResamplerMock();
-        [
-            'getResampledColor',
-            'getScaling',
-            'setScaling'
-        ].forEach(method => {
-            // @ts-ignore
-            instance[method] = jasmine.createSpy(method, instance[method].bind(instance)).and.callThrough();
-        });
-        return instance;
-    }
+  static create() {
+    const instance = new ResamplerMock();
+    ["getResampledColor", "getScaling", "setScaling"].forEach((method) => {
+      // @ts-ignore
+      instance[method] = jasmine
+        // @ts-ignore
+        .createSpy(method, instance[method].bind(instance))
+        .and.callThrough();
+    });
+    return instance;
+  }
 
-    getResampledColor(x: number, y: number): Color {
-        return [0, 0, 0, 0];
-    }
+  getResampledColor(x: number, y: number): Color {
+    return [0, 0, 0, 0];
+  }
 
-    getScaling(): number {
-        return this.scaling;
-    }
+  getScaling(): number {
+    return this.scaling;
+  }
 
-    setScaling(scaling: number): any {
-        this.scaling = scaling;
-        return this;
-    }
+  setScaling(scaling: number): any {
+    this.scaling = scaling;
+    return this;
+  }
 }

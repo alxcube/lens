@@ -5,6 +5,7 @@ import type { ReversePixelMapper } from "./ReversePixelMapper";
  * Weighted Average resampling.
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export interface ReversePixelMapperWithEwaSupport extends ReversePixelMapper {
   /**

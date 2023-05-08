@@ -7,6 +7,7 @@ import type { PerspectiveMatrix } from "./PerspectiveMatrix";
  * @param y Y-coordinate.
  * @param matrix Perspective matrix.
  * @returns Mapped coords pair.
+ * @public
  */
 export function applyPerspectiveMatrix(
   x: number,

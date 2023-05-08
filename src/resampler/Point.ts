@@ -14,6 +14,7 @@ import type { ColorResampler } from "./ColorResampler";
  * {@link InterpolationMethod.INTEGER}
  *
  * @category Color Resampler
+ * @public
  */
 export class Point<
   ConcreteAdapter extends ImageAdapter<ConcreteAdapter> = ImageAdapter<any>

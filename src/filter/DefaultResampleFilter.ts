@@ -11,6 +11,7 @@ import type { WeightingFunction } from "../weightingFunction";
  * @see {@link https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00757 AquireResizeFilter at ImageMagick source}
  *
  * @category Resample Filter
+ * @public
  */
 export class DefaultResampleFilter implements ResampleFilter {
   /**

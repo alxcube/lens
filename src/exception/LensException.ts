@@ -2,6 +2,7 @@
  * Base Lens exception.
  *
  * @category Exception
+ * @public
  */
 export class LensException extends Error {
   /**

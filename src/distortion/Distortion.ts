@@ -2,6 +2,7 @@
  * Out of the box supported distortions.
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export enum Distortion {
   /**

@@ -26,6 +26,7 @@ registry.set(WeightingFunctionName.CUBIC_BC, CubicBCFactory);
  * @param name Weighting function factory name.
  *
  * @category Filter Weighting Function
+ * @public
  */
 export function isReservedWeightingFunctionName(name: string): boolean {
   return Object.values<string>(WeightingFunctionName).includes(name);
@@ -37,6 +38,7 @@ export function isReservedWeightingFunctionName(name: string): boolean {
  * @param name Weighting function factory name.
  *
  * @category Filter Weighting Function
+ * @public
  */
 export function isRegisteredWeightingFunctionName(name: string): boolean {
   return registry.has(name);
@@ -53,6 +55,7 @@ export function isRegisteredWeightingFunctionName(name: string): boolean {
  * @throws {@link ReservedName} When trying to register factory under reserved name.
  *
  * @category Filter Weighting Function
+ * @public
  */
 export function registerWeightingFunctionFactory(
   name: string,
@@ -81,6 +84,7 @@ export function registerWeightingFunctionFactory(
  * @throws {@link ReservedName} When trying to unregister factory under reserved name.
  *
  * @category Filter Weighting Function
+ * @public
  */
 export function unregisterWeightingFunctionFactory(name: string): void {
   if (isReservedWeightingFunctionName(name)) {
@@ -101,6 +105,7 @@ export function unregisterWeightingFunctionFactory(name: string): void {
  * @throws {@link NotFound} When factory under given name can't be found.
  *
  * @category Filter Weighting Function
+ * @public
  */
 export function getWeightingFunctionFactory(
   name: string
@@ -125,6 +130,7 @@ export function getWeightingFunctionFactory(
  * @throws {@link NotFound}
  *
  * @category Filter Weighting Function
+ * @public
  */
 export function createWeightingFunction(
   factoryName: string,

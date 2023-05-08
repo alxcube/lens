@@ -9,6 +9,7 @@ import type { Color } from "./Color";
 
 /**
  * Distortion options.
+ * @public
  */
 export type DistortionOptions = {
   /**

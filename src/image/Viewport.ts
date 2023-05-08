@@ -6,6 +6,7 @@ import type { ViewportLiteral } from "./ViewportLiteral";
  * @param obj
  *
  * @category Image Adapter
+ * @public
  */
 export function isViewportLiteral(obj: unknown): obj is ViewportLiteral {
   if (typeof obj !== "object" || obj === null) {

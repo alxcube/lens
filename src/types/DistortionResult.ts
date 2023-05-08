@@ -3,6 +3,7 @@ import type { ReversePixelMapper } from "../distortion/ReversePixelMapper";
 
 /**
  * Distortion result object.
+ * @public
  */
 export type DistortionResult<
   ConcreteAdapter extends ImageAdapter<ConcreteAdapter, ResourceType>,

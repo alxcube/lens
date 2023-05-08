@@ -7,6 +7,7 @@ import { isReversePixelMapper } from "./isReversePixelMapper";
  * @param obj
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export function isReversePixelMapperWithEwaSupport(
   obj: unknown

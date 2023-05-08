@@ -4,6 +4,7 @@ import { InvalidArgument } from "./InvalidArgument";
  * Exception for not implemented functionality calls.
  *
  * @category Exception
+ * @public
  */
 export class NotImplemented extends InvalidArgument {
   /**

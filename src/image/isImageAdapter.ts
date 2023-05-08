@@ -27,6 +27,7 @@ const methods: (keyof Partial<ImageAdapter<any>>)[] = [
  * @param obj
  *
  * @category Image Adapter
+ * @public
  */
 export function isImageAdapter(obj: unknown): obj is ImageAdapter<any> {
   if (typeof obj !== "object" || obj === null) {

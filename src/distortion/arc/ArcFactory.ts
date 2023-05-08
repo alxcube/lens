@@ -33,6 +33,7 @@ import { degreesToRadians } from "../../math/degreesToRadians";
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l01095 Generating coefficients} for arc
  * distortion at ImageMagick source.
  * @category Reverse Pixel Mapper Factory
+ * @public
  */
 export function ArcFactory(
   args: [number, number?, number?, number?],

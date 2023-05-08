@@ -12,6 +12,7 @@ import { invertAffineMatrix } from "./invertAffineMatrix";
  * @see {@link https://www.imagemagick.org/Usage/distorts/#affine Affine distortion details at ImageMagick docs}
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02443 Affine distortion at ImageMagick source}
  * @category Reverse Pixel Mapper
+ * @public
  */
 export class Affine
   implements

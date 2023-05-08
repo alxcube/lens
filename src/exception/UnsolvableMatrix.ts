@@ -4,6 +4,7 @@ import { LensException } from "./LensException";
  * Exception for unsolvable matrix in Gauss-Jordan elimination.
  *
  * @category Exception
+ * @public
  */
 export class UnsolvableMatrix extends LensException {
   /**

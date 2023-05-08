@@ -4,6 +4,7 @@ import { WeightingFunctionName } from "../weightingFunction/WeightingFunctionNam
  * Filter preset object.
  *
  * @category Resample Filter
+ * @public
  */
 export type FilterPreset = {
   /**

@@ -13,6 +13,7 @@ import type { FilterPreset } from "./FilterPreset";
 
 /**
  * Filter presets registry.
+ * @internal
  */
 const registry: Map<string, FilterPreset> = new Map();
 
@@ -53,6 +54,7 @@ registry.set(FilterName.BOX, {
  * @param name
  *
  * @category Resample Filter
+ * @public
  */
 export function isReservedFilterPresetName(name: string): boolean {
   return Object.values<string>(FilterName).includes(name);
@@ -64,6 +66,7 @@ export function isReservedFilterPresetName(name: string): boolean {
  * @param name Preset name.
  *
  * @category Resample Filter
+ * @public
  */
 export function isRegisteredFilterPresetName(name: string): boolean {
   return registry.has(name);
@@ -80,6 +83,7 @@ export function isRegisteredFilterPresetName(name: string): boolean {
  * @throws {@link ReservedName} When trying to register preset under reserved name.
  *
  * @category Resample Filter
+ * @public
  */
 export function registerFilterPreset(
   name: string,
@@ -106,6 +110,7 @@ export function registerFilterPreset(
  * @throws {@link ReservedName} When trying to unregister preset under reserved name.
  *
  * @category Resample Filter
+ * @public
  */
 export function unregisterFilterPreset(name: string): void {
   if (isReservedFilterPresetName(name)) {
@@ -127,6 +132,7 @@ export function unregisterFilterPreset(name: string): void {
  * @throws {@link NotImplemented} When preset under given reserved name is not implemented.
  *
  * @category Resample Filter
+ * @public
  */
 export function getFilterPreset(name: string): FilterPreset {
   if (isRegisteredFilterPresetName(name)) {
@@ -151,6 +157,7 @@ export function getFilterPreset(name: string): FilterPreset {
  * @throws {@link NotImplemented}
  *
  * @category Resample Filter
+ * @public
  */
 export function createResampleFilterUsingPreset(
   preset: FilterPreset,
@@ -182,6 +189,7 @@ export function createResampleFilterUsingPreset(
  * @throws {@link InvalidArgument}
  *
  * @category Resample Filter
+ * @public
  */
 export function createResampleFilterByPresetName(
   presetName: string,

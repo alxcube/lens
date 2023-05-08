@@ -1,5 +1,6 @@
 /**
  * Interface for forward pixel coords mapping.
+ * @public
  */
 export interface ForwardPixelMapper {
   /**

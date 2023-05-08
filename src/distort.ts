@@ -12,6 +12,7 @@ import { Lens } from "./Lens";
  * @param distortion Distortion name.
  * @param args Distortion arguments.
  * @param [options] Distortion options.
+ * @public
  */
 export function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
   image:
@@ -29,6 +30,7 @@ export function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
  * @param image Image to distort.
  * @param distortion Prepared distortion object (reverse pixel mapper).
  * @param [options] Distortion options.
+ * @public
  */
 export function distort<ConcreteAdapter extends ImageAdapter<ConcreteAdapter>>(
   image:

@@ -6,6 +6,7 @@ import { Viewport } from "../image/Viewport";
  * and should return {@link ReversePixelMapper}.
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export type DistortionFactory = (
   args: number[],

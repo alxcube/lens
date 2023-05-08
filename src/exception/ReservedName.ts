@@ -5,6 +5,7 @@ import { InvalidArgument } from "./InvalidArgument";
  * that is reserved by Lens library.
  *
  * @category Exception
+ * @public
  */
 export class ReservedName extends InvalidArgument {
   /**

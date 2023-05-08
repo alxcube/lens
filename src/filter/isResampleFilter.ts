@@ -6,6 +6,7 @@ import type { ResampleFilter } from "./ResampleFilter";
  * @param obj
  *
  * @category Resample Filter
+ * @public
  */
 export function isResampleFilter(obj: unknown): obj is ResampleFilter {
   return (

@@ -6,6 +6,7 @@ import type { ReversePixelMapper } from "./ReversePixelMapper";
  * @param obj
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export function isReversePixelMapper(obj: unknown): obj is ReversePixelMapper {
   return (

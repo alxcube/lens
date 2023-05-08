@@ -7,6 +7,7 @@ import type { Color } from "../types/Color";
  * Image adapter interface.
  *
  * @category Image Adapter
+ * @public
  */
 export interface ImageAdapter<
   Concrete extends ImageAdapter<Concrete, ResourceType>,

@@ -2,6 +2,7 @@
  * Built-in filter function names.
  *
  * @category Filter Weighting Function
+ * @public
  */
 export enum WeightingFunctionName {
   /**

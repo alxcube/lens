@@ -2,6 +2,7 @@
  * Interface for reverse pixel coords mapper.
  *
  * @category Reverse Pixel Mapper
+ * @public
  */
 export interface ReversePixelMapper {
   /**

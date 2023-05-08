@@ -8,6 +8,7 @@ import { EPSILON } from "./constants";
  * at ImageMagick source.
  *
  * @category Math
+ * @public
  */
 export function perceptibleReciprocal(x: number): number {
   const sign = x < 0 ? -1 : 1;

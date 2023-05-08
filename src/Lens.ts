@@ -43,6 +43,7 @@ function mergeOptions(
 
 /**
  * Lens class. Handles image distortion flow.
+ * @public
  */
 export class Lens {
   /**

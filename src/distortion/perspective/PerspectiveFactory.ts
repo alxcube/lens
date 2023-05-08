@@ -11,6 +11,7 @@ import type { PerspectiveMatrix } from "./PerspectiveMatrix";
  * @returns Perspective instance.
  * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00745 Generating perspective distortion matrix from control points at ImageMagick source}
  * @category Reverse Pixel Mapper Factory
+ * @public
  */
 export function PerspectiveFactory(controlPoints: number[]): Perspective {
   if (controlPoints.length < 16 || controlPoints.length % 4 !== 0) {
