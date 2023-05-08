@@ -8,6 +8,7 @@ module.exports = {
     transpileDependencies: [
         'vuetify'
     ],
+    lintOnSave: false,
     pages: {
         ...routes.reduce((pages, route) => {
             let outputPath = route.path.substr(1);
@@ -34,5 +35,14 @@ module.exports = {
                 })
             );
         }
+        config.module.rules.push({
+            test: /\.(js|vue)$/,
+            loader: 'eslint-loader',
+            enforce: 'pre',
+            include: [/* путь к вашему файлу конфигурации */],
+            options: {
+                formatter: require('eslint').CLIEngine.getFormatter('stylish')
+            }
+        });
     }
 };
