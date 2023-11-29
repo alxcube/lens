@@ -1,0 +1,19 @@
+/**
+ * Resample filter interface.
+ *
+ * @see https://www.imagemagick.org/Usage/filter/#filter Resampling Filters at ImageMagick docs
+ *
+ * @category Resample Filter
+ * @public
+ */
+export interface ResampleFilter {
+  /**
+   * Returns filter practical working support.
+   */
+  getWorkingSupport(): number;
+
+  /**
+   * @param x
+   */
+  getWeight(x: number): number;
+}
