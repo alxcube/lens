@@ -1,8 +1,6 @@
 import type { OutputViewportResolver } from "./OutputViewportResolver";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
-import type { ReversePixelMapper } from "../pixel-mapper/ReversePixelMapper";
-import type { ViewportLiteral } from "../image-adapter/ViewportLiteral";
-import { Viewport } from "../image-adapter/Viewport";
+import type { ImageAdapter, Viewport, ViewportLiteral } from "../image-adapter";
+import type { ReversePixelMapper } from "../pixel-mapper";
 import type { OutputViewportStrategiesPool } from "./OutputViewportStrategiesPool";
 
 export class BaseOutputViewportResolver implements OutputViewportResolver {

@@ -1,10 +1,10 @@
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
+import type { ImageAdapter } from "../image-adapter";
 import type { ColorResamplerFactory } from "./ColorResamplerFactory";
 import type { ColorResampler } from "./ColorResampler";
 import { EwaResampler } from "./EwaResampler";
-import type { Color } from "../Color";
-import type { ResampleFilter } from "../resample-filter/ResampleFilter";
-import type { ReversePixelMapper } from "../pixel-mapper/ReversePixelMapper";
+import type { Color } from "../types";
+import type { ResampleFilter } from "../resample-filter";
+import type { ReversePixelMapper } from "../pixel-mapper";
 
 export class EwaResamplerFactory implements ColorResamplerFactory {
   readonly supportsEwa = true;

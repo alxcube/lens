@@ -1,4 +1,4 @@
-import { createServiceContainer } from "./service-container/createServiceContainer";
+import { createServiceContainer } from "./service-container";
 import { colorResamplerProvider } from "./color-resampler/colorResamplerProvider";
 import { distortionProcessingProvider } from "./distortion-processing/distortionProcessingProvider";
 import { imageAdapterProvider } from "./image-adapter/imageAdapterProvider";

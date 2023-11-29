@@ -1,6 +1,6 @@
 import { Perspective } from "./Perspective";
 import { InvalidArgumentsLength } from "../../../exception";
-import { LeastSquares } from "../../../utils/LeastSquares";
+import { LeastSquares } from "../../../utils";
 import type { PerspectiveMatrix } from "./Perspective";
 import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory";
 
@@ -9,9 +9,8 @@ import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory"
  *
  * @param controlPoints Mappings of control points [u0, v0, x0, y0, ... , un, vn, xn, yn] where
  * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
- * @returns Perspective instance.
- * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00745 Generating perspective distortion matrix from control points at ImageMagick source}
- * @category Reverse Pixel Mapper Factory
+ *
+ * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00745 Generating perspective distortion matrix from control points at ImageMagick source
  * @public
  */
 export class PerspectiveFactory implements ReversePixelMapperFactory {

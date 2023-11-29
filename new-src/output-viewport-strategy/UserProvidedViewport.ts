@@ -1,8 +1,7 @@
 import type { OutputViewportStrategy } from "./OutputViewportStrategy";
-import type { ReversePixelMapper } from "../pixel-mapper/ReversePixelMapper";
-import { isViewportLiteral, Viewport } from "../image-adapter/Viewport";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
-import type { ViewportLiteral } from "../image-adapter/ViewportLiteral";
+import type { ReversePixelMapper } from "../pixel-mapper";
+import { isViewportLiteral, Viewport } from "../image-adapter";
+import type { ImageAdapter, ViewportLiteral } from "../image-adapter";
 
 export class UserProvidedViewport implements OutputViewportStrategy {
   readonly priority = 1;

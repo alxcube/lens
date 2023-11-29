@@ -2,8 +2,7 @@ import type { ImageAdapter } from "./ImageAdapter";
 import { Viewport } from "./Viewport";
 import { VirtualPixelMethod } from "./VirtualPixelMethod";
 import { InterpolationMethod } from "./InterpolationMethod";
-import type { Color } from "../Color";
-import type { Point } from "../Point";
+import type { Color, Point } from "../types";
 
 /**
  * Returns nearest edge coords.

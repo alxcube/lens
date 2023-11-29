@@ -1,5 +1,6 @@
+import type { Viewport } from "../image-adapter";
 import type { ReversePixelMapper } from "./ReversePixelMapper";
-import { Viewport } from "../image-adapter/Viewport";
+import { isReversePixelMapper } from "./ReversePixelMapper";
 
 export interface BestFitReversePixelMapper extends ReversePixelMapper {
   /**
@@ -15,4 +16,14 @@ export interface BestFitReversePixelMapper extends ReversePixelMapper {
    * @returns Best-fit viewport for distortion result.
    */
   getBestFitViewport(viewport: Viewport): Viewport;
+}
+
+export function isBestFitReversePixelMapper(
+  obj: unknown
+): obj is BestFitReversePixelMapper {
+  type C = Partial<BestFitReversePixelMapper>;
+  return (
+    isReversePixelMapper(obj) &&
+    typeof (obj as C).getBestFitViewport === "function"
+  );
 }

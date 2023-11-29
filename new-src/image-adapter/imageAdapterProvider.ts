@@ -1,7 +1,6 @@
-import type { ServiceProvider } from "../service-container/ServiceProvider";
-import type { ServiceContainer } from "../service-container/ServiceContainer";
+import type { ServiceProvider, ServiceContainer } from "../service-container";
 import type { ImageAdapterFactoriesPool } from "./ImageAdapterFactoriesPool";
-import { BasePool } from "../pool/BasePool";
+import { BasePool } from "../pool";
 import { CanvasFactory } from "./CanvasFactory";
 import { BaseImageAdapterResolver } from "./BaseImageAdapterResolver";
 

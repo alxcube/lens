@@ -1,19 +1,21 @@
+import type { FilterPreset } from "../../src";
+import type { ImageAdapter } from "../image-adapter";
+import type { ReversePixelMapper } from "../pixel-mapper";
 import type {
-  ColorResamplerResolver,
-  ColorResamplerResolverOptions,
-} from "./ColorResamplerResolver";
+  ResampleFilterResolver,
+  ResampleFilter,
+  ResampleFilterPresetsPoolKeyMap,
+} from "../resample-filter";
+import type { ColorResampler } from "./ColorResampler";
 import type {
   ColorResamplerFactoriesPool,
   ColorResamplerFactoriesPoolKeyMap,
 } from "./ColorResamplerFactoriesPool";
-import type { ResampleFilterResolver } from "../resample-filter/ResampleFilterResolver";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
-import type { ReversePixelMapper } from "../pixel-mapper/ReversePixelMapper";
-import type { ColorResampler } from "./ColorResampler";
 import type { ColorResamplerFactory } from "./ColorResamplerFactory";
-import type { ResampleFilterPresetsPoolKeyMap } from "../resample-filter/ResampleFilterPresetsPool";
-import type { FilterPreset } from "../../src";
-import type { ResampleFilter } from "../resample-filter/ResampleFilter";
+import type {
+  ColorResamplerResolver,
+  ColorResamplerResolverOptions,
+} from "./ColorResamplerResolver";
 
 export class BaseColorResamplerResolver implements ColorResamplerResolver {
   constructor(

@@ -1,4 +1,4 @@
-import type { Color } from "../Color";
+import type { Color } from "../types";
 
 /**
  * Color resampler interface.
@@ -27,4 +27,17 @@ export interface ColorResampler {
    * Returns scaling factor for supersampling.
    */
   getScaling(): number;
+}
+
+export function isColorResampler(
+  candidate: unknown
+): candidate is ColorResampler {
+  type C = Partial<ColorResampler>;
+  return (
+    typeof candidate === "object" &&
+    candidate !== null &&
+    typeof (candidate as C).getResampledColor === "function" &&
+    typeof (candidate as C).setScaling === "function" &&
+    typeof (candidate as C).getScaling === "function"
+  );
 }

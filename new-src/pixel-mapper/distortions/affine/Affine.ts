@@ -1,8 +1,12 @@
-import { Viewport } from "../../../image-adapter/Viewport";
-import type { EwaReversePixelMapper } from "../../EwaReversePixelMapper";
+import { Viewport } from "../../../image-adapter";
+import type { Point } from "../../../types";
+import type {
+  EwaReversePixelMapper,
+  PartialDerivatives,
+} from "../../EwaReversePixelMapper";
 import type { BestFitReversePixelMapper } from "../../BestFitReversePixelMapper";
 import type { ForwardPixelMapper } from "../../ForwardPixelMapper";
-import { perceptibleReciprocal } from "../../../utils/perceptibleReciprocal";
+import { perceptibleReciprocal } from "../../../utils";
 import { InvalidArgument } from "../../../exception";
 
 /**
@@ -37,7 +41,8 @@ export function applyAffineMatrix(
  *
  * @param matrix Affine matrix.
  * @returns Inverted affine matrix.
- * @see {@link https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00095 Inverting affine matrix at ImageMagick source}
+ *
+ * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00095 Inverting affine matrix at ImageMagick source
  * @public
  */
 export function invertAffineMatrix(matrix: AffineMatrix): AffineMatrix {
@@ -76,25 +81,21 @@ export class Affine
     ForwardPixelMapper
 {
   /**
-   * Reverse matrix.
-   */
-  readonly matrix: AffineMatrix;
-
-  /**
    * Forward matrix.
    */
   readonly forwardMatrix: AffineMatrix;
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   readonly isConstantPartialDerivatives = true;
 
   /**
-   * @param matrix Affine matrix.
+   * Affine constructor.
+   *
+   * @param matrix Reverse Affine matrix.
    */
-  constructor(matrix: AffineMatrix) {
-    this.matrix = matrix;
+  constructor(private readonly matrix: AffineMatrix) {
     this.forwardMatrix = invertAffineMatrix(matrix);
   }
 
@@ -110,47 +111,35 @@ export class Affine
   }
 
   /**
-   * Maps source coords into destination coords.
-   *
-   * @param x
-   * @param y
-   * @returns Reverse mapped coordinates pair.
+   * {@inheritDoc}
    */
-  reverseMap(x: number, y: number): [number, number] {
+  reverseMap(x: number, y: number): Point {
     return applyAffineMatrix(x, y, this.matrix);
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
-  getValidity(
-    /* eslint-disable */ x: number,
-    y: number /* eslint-enable */
-  ): 1 {
+  getValidity(): 1 {
     return 1;
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
-  getPartialDerivatives(
-    /* eslint-disable */
-    x: number,
-    y: number
-    /* eslint-enable */
-  ): [number, number, number, number] {
+  getPartialDerivatives(): PartialDerivatives {
     return [this.matrix[0], this.matrix[1], this.matrix[3], this.matrix[4]];
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
-  forwardMap(u: number, v: number): [number, number] {
+  forwardMap(u: number, v: number): Point {
     return applyAffineMatrix(u, v, this.forwardMatrix);
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getBestFitViewport(viewport: Viewport): Viewport {
     const u1 = viewport.x1,
@@ -165,10 +154,8 @@ export class Affine
         [u2, v1],
         [u2, v2],
         [u1, v2],
-      ] as [number, number][]
-    ).forEach((apex: [number, number]) =>
-      bestFit.expand(...this.forwardMap(...apex))
-    );
+      ] as Point[]
+    ).forEach((apex) => bestFit.expand(...this.forwardMap(...apex)));
 
     bestFit.fixBounds();
 

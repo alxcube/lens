@@ -1,6 +1,10 @@
 import { EPSILON, M_2PI, M_PI2 } from "../../../constants";
-import { Viewport } from "../../../image-adapter/Viewport";
-import type { EwaReversePixelMapper } from "../../EwaReversePixelMapper";
+import { Viewport } from "../../../image-adapter";
+import type { Point } from "../../../types";
+import type {
+  EwaReversePixelMapper,
+  PartialDerivatives,
+} from "../../EwaReversePixelMapper";
 import type { BestFitReversePixelMapper } from "../../BestFitReversePixelMapper";
 
 /**
@@ -13,17 +17,16 @@ import type { BestFitReversePixelMapper } from "../../BestFitReversePixelMapper"
  * @see https://www.imagemagick.org/Usage/distorts/#arc Arc distortion details at ImageMagick docs.
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02561 Arc distortion at ImageMagick
  * source.
- * @category Reverse Pixel Mapper
  * @public
  */
 export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   readonly isConstantPartialDerivatives = false;
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   readonly forceBestFit = true;
 
@@ -68,6 +71,8 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   private viewport: Viewport;
 
   /**
+   * Arc constructor.
+   *
    * @param viewport Source image viewport.
    * @param c0 Angle for center of source image.
    * @param c1 Angle scale for mapping to source image.
@@ -100,9 +105,9 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
-  reverseMap(x: number, y: number): [number, number] {
+  reverseMap(x: number, y: number): Point {
     let [u, v] = this.getUV(x, y);
 
     // now scale the angle and radius for source image lookup point
@@ -115,22 +120,16 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
-  getValidity(
-    /* eslint-disable */ x: number,
-    y: number /* eslint-enable */
-  ): 1 {
+  getValidity(): 1 {
     return 1;
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
-  getPartialDerivatives(
-    x: number,
-    y: number
-  ): [number, number, number, number] {
+  getPartialDerivatives(x: number, y: number): PartialDerivatives {
     const [, v] = this.getUV(x, y);
 
     /*
@@ -147,7 +146,7 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   getBestFitViewport(viewport: Viewport): Viewport {
@@ -195,8 +194,9 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   /**
    * @param x
    * @param y
+   * @private
    */
-  private getUV(x: number, y: number): [number, number] {
+  private getUV(x: number, y: number): Point {
     // what is the angle and radius in the destination image
     let u = (Math.atan2(y, x) - this.c0) / M_2PI;
     u -= Math.round(u);

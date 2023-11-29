@@ -1,3 +1,5 @@
+import { isResampleFilter } from "./ResampleFilter";
+import { isResampleFilterPreset } from "./ResampleFilterPreset";
 import type { ResampleFilterResolver } from "./ResampleFilterResolver";
 import type {
   ResampleFilterPresetsPool,
@@ -5,8 +7,6 @@ import type {
 } from "./ResampleFilterPresetsPool";
 import type { ResampleFilterPreset } from "./ResampleFilterPreset";
 import type { ResampleFilter } from "./ResampleFilter";
-import { isResampleFilter } from "./isResampleFilter";
-import { isResampleFilterPreset } from "./isResampleFilterPreset";
 import type { ResampleFilterFactory } from "./ResampleFilterFactory";
 
 export class BaseResampleFilterResolver implements ResampleFilterResolver {

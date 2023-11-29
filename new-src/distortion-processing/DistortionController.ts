@@ -1,10 +1,9 @@
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
-import type { ViewportLiteral } from "../image-adapter/ViewportLiteral";
-import type { OutputViewportResolver } from "../output-viewport-strategy/OutputViewportResolver";
-import type { ReversePixelMapper } from "../pixel-mapper/ReversePixelMapper";
+import type { ViewportLiteral, ImageAdapter } from "../image-adapter";
+import type { OutputViewportResolver } from "../output-viewport-strategy";
+import type { ReversePixelMapper } from "../pixel-mapper";
 import type { ColorResampler } from "../color-resampler";
 import type { DistortionProcessorFactory } from "./DistortionProcessorFactory";
-import type { Point } from "../Point";
+import type { Point } from "../types";
 
 export interface DistortionControllerOptions {
   viewport?: "bestFit" | true | ViewportLiteral;

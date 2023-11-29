@@ -1,5 +1,5 @@
 import type { ColorResampler } from "../color-resampler";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
+import type { ImageAdapter } from "../image-adapter";
 
 export interface DistortionProcessor {
   process<ResourceType>(

@@ -1,4 +1,4 @@
-import { Viewport } from "../image-adapter/Viewport";
+import type { Viewport } from "../image-adapter";
 import type { ReversePixelMapper } from "./ReversePixelMapper";
 
 export interface ReversePixelMapperFactory<T extends number[] = number[]> {

@@ -1,4 +1,4 @@
-import type { Pool } from "../pool/Pool";
+import type { Pool } from "../pool";
 import type { ResampleFilterPreset } from "./ResampleFilterPreset";
 import { FilterName } from "./FilterName";
 

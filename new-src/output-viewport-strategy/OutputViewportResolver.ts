@@ -1,7 +1,5 @@
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
-import type { ReversePixelMapper } from "../pixel-mapper/ReversePixelMapper";
-import { Viewport } from "../image-adapter/Viewport";
-import type { ViewportLiteral } from "../image-adapter/ViewportLiteral";
+import type { ImageAdapter, Viewport, ViewportLiteral } from "../image-adapter";
+import type { ReversePixelMapper } from "../pixel-mapper";
 
 export interface OutputViewportResolver {
   resolve(

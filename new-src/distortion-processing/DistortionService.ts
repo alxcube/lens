@@ -1,31 +1,31 @@
+import { isEwaColorResampler } from "../color-resampler";
+import {
+  isImageAdapter,
+  VirtualPixelMethod,
+  InterpolationMethod,
+} from "../image-adapter";
+import { isReversePixelMapper } from "../pixel-mapper";
 import type {
   DistortionController,
   DistortionControllerOptions,
 } from "./DistortionController";
-import type { ReversePixelMapperResolver } from "../pixel-mapper/ReversePixelMapperResolver";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
+import type {
+  ReversePixelMapperResolver,
+  GetReversePixelMapperFactoryArgs,
+  ReversePixelMapperFactoriesPoolKeyMap,
+  ReversePixelMapper,
+} from "../pixel-mapper";
+import type { ImageAdapter, ImageAdapterResolver } from "../image-adapter";
 import type {
   ColorResamplerResolver,
   ColorResamplerResolverOptions,
 } from "../color-resampler/ColorResamplerResolver";
 import type {
-  GetReversePixelMapperFactoryArgs,
-  ReversePixelMapperFactoriesPoolKeyMap,
-} from "../pixel-mapper/ReversePixelMapperFactoriesPool";
-import type { ReversePixelMapper } from "../pixel-mapper/ReversePixelMapper";
-import { isReversePixelMapper } from "../pixel-mapper/isReversePixelMapper";
-import type {
   ColorResamplerFactoriesPool,
   ColorResamplerFactoriesPoolKeyMap,
-} from "../color-resampler/ColorResamplerFactoriesPool";
-import type { ColorResampler } from "../color-resampler";
-import { isEwaColorResampler } from "../color-resampler/isEwaColorResampler";
-import type { ImageAdapterResolver } from "../image-adapter/ImageAdapterResolver";
-import { isImageAdapter } from "../image-adapter/isImageAdapter";
-import type { Color } from "../Color";
-import { VirtualPixelMethod } from "../image-adapter/VirtualPixelMethod";
-import { InterpolationMethod } from "../image-adapter/InterpolationMethod";
-import type { Point } from "../Point";
+  ColorResampler,
+} from "../color-resampler";
+import type { Color, Point } from "../types";
 
 export type DistortionServiceOptions = DistortionControllerOptions &
   Omit<ColorResamplerResolverOptions, "preferredResampler"> & {

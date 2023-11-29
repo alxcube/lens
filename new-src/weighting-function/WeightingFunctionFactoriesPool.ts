@@ -1,7 +1,7 @@
 import type { WeightingFunctionFactory } from "./WeightingFunctionFactory";
-import type { Pool } from "../pool/Pool";
-import { BoxFactory } from "./BoxFactory";
-import { CubicBCFactory } from "./CubicBCFactory";
+import type { Pool } from "../pool";
+import type { BoxFactory } from "./BoxFactory";
+import type { CubicBCFactory } from "./CubicBCFactory";
 
 export interface WeightingFunctionFactoriesPoolKeyMap {
   Box: BoxFactory;

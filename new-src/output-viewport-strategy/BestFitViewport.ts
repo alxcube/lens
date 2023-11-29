@@ -1,9 +1,7 @@
+import { isBestFitReversePixelMapper } from "../pixel-mapper";
 import type { OutputViewportStrategy } from "./OutputViewportStrategy";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
-import type { ReversePixelMapper } from "../pixel-mapper/ReversePixelMapper";
-import { Viewport } from "../image-adapter/Viewport";
-import { isBestFitReversePixelMapper } from "../pixel-mapper/isBestFitReversePixelMapper";
-import type { ViewportLiteral } from "../image-adapter/ViewportLiteral";
+import type { ImageAdapter, Viewport, ViewportLiteral } from "../image-adapter";
+import type { ReversePixelMapper } from "../pixel-mapper";
 
 export class BestFitViewport implements OutputViewportStrategy {
   readonly priority = 2;

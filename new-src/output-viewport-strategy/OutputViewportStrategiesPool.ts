@@ -1,5 +1,5 @@
 import type { OutputViewportStrategy } from "./OutputViewportStrategy";
-import type { Pool } from "../pool/Pool";
+import type { Pool } from "../pool";
 
 export interface OutputViewportStrategiesPoolKeyMap {
   "user-provided": OutputViewportStrategy;

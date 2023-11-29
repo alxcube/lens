@@ -1,4 +1,7 @@
-import type { Point } from "./Point";
+/**
+ * Tuple of X and Y coordinates.
+ */
+export type Point = [number, number];
 
 export function isPoint(candidate: unknown): candidate is Point {
   return (

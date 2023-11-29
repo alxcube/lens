@@ -1,8 +1,8 @@
 import type { ColorResamplerFactory } from "./ColorResamplerFactory";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
-import type { Color } from "../Color";
+import type { ImageAdapter } from "../image-adapter";
+import type { Color } from "../types";
 import { PointResampler } from "./PointResampler";
-import type { ReversePixelMapper } from "../pixel-mapper/ReversePixelMapper";
+import type { ReversePixelMapper } from "../pixel-mapper";
 
 export class PointResamplerFactory implements ColorResamplerFactory {
   readonly supportsEwa = false;

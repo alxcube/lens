@@ -1,6 +1,6 @@
 import { EPSILON } from "../constants";
 import type { ResampleFilter } from "./ResampleFilter";
-import type { WeightingFunction } from "../weighting-function/WeightingFunction";
+import type { WeightingFunction } from "../weighting-function";
 
 /**
  * Resample filter.
@@ -13,7 +13,7 @@ import type { WeightingFunction } from "../weighting-function/WeightingFunction"
  * @category Resample Filter
  * @public
  */
-export class DefaultResampleFilter implements ResampleFilter {
+export class BaseResampleFilter implements ResampleFilter {
   /**
    * Window support, usually equal to support (expert only).
    */

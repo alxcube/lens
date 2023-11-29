@@ -1,5 +1,5 @@
 import type { DistortionProcessor } from "./DistortionProcessor";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
+import type { ImageAdapter } from "../image-adapter";
 import type { ColorResampler } from "../color-resampler";
 
 export class SuperSamplingProxy implements DistortionProcessor {

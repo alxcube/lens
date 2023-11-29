@@ -5,7 +5,7 @@
     "./src/index.ts"
   ],
   "entryPointStrategy": "Resolve",
-  "out": "./gh-pages/docs/v1.x",
+  "out": "./gh-pages/docs/v2.x",
   "cleanOutputDir": true,
   "categorizeByGroup": true,
   "defaultCategory": "Other",

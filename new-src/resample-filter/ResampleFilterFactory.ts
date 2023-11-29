@@ -1,7 +1,7 @@
 import type {
   GetWeightingFunctionFactoryArgs,
   WeightingFunctionFactoriesPoolKeyMap,
-} from "../weighting-function/WeightingFunctionFactoriesPool";
+} from "../weighting-function";
 import type { ResampleFilter } from "./ResampleFilter";
 
 export interface ResampleFilterFactory {

@@ -1,14 +1,14 @@
 import { MAXIMUM_VALUE } from "../constants";
-import { blendColors } from "../util";
-import type { Color } from "../Color";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
-import { InterpolationMethod } from "../image-adapter/InterpolationMethod";
-import { Viewport } from "../image-adapter/Viewport";
-import { VirtualPixelMethod } from "../image-adapter/VirtualPixelMethod";
-import { InvalidArgument } from "../exception/InvalidArgument";
-import type { EwaReversePixelMapper } from "../pixel-mapper/EwaReversePixelMapper";
-import { isEwaReversePixelMapper } from "../pixel-mapper/isEwaReversePixelMapper";
-import type { ReversePixelMapper } from "../pixel-mapper/ReversePixelMapper";
+import { isEwaReversePixelMapper } from "../pixel-mapper";
+import type { Color } from "../types";
+import type { ImageAdapter, Viewport } from "../image-adapter";
+import { InterpolationMethod, VirtualPixelMethod } from "../image-adapter";
+import { InvalidArgument } from "../exception";
+import type {
+  EwaReversePixelMapper,
+  ReversePixelMapper,
+} from "../pixel-mapper";
+import { blendColors } from "../utils";
 import type { EwaColorResampler } from "./EwaColorResampler";
 
 /**

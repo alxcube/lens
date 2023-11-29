@@ -1,7 +1,6 @@
-import type { ServiceProvider } from "../service-container/ServiceProvider";
-import type { ServiceContainer } from "../service-container/ServiceContainer";
+import type { ServiceProvider, ServiceContainer } from "../service-container";
 import type { ColorResamplerFactoriesPool } from "./ColorResamplerFactoriesPool";
-import { BasePool } from "../pool/BasePool";
+import { BasePool } from "../pool";
 import { EwaResamplerFactory } from "./EwaResamplerFactory";
 import { PointResamplerFactory } from "./PointResamplerFactory";
 import { BaseColorResamplerResolver } from "./BaseColorResamplerResolver";

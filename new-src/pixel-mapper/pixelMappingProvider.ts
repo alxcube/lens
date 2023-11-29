@@ -1,14 +1,14 @@
-import type { ServiceProvider } from "../service-container/ServiceProvider";
-import type { ServiceContainer } from "../service-container/ServiceContainer";
+import type { ServiceProvider, ServiceContainer } from "../service-container";
 import type { ReversePixelMapperFactoriesPool } from "./ReversePixelMapperFactoriesPool";
-import { BasePool } from "../pool/BasePool";
+import { BasePool } from "../pool";
 import { Distortion } from "./Distortion";
-import { ArcFactory } from "./distortions/arc";
-import { AffineFactory, AffineProjectionFactory } from "./distortions/affine";
 import {
+  ArcFactory,
+  AffineFactory,
+  AffineProjectionFactory,
   PerspectiveFactory,
   PerspectiveProjectionFactory,
-} from "./distortions/perspective";
+} from "./distortions";
 import { BaseReversePixelMapperResolver } from "./BaseReversePixelMapperResolver";
 
 export const pixelMappingProvider: ServiceProvider = {

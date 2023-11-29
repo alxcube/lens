@@ -1,6 +1,6 @@
 import type { ColorResampler } from "../color-resampler";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
-import { createDeferred, type Deferred } from "../utils/createDeferred";
+import type { ImageAdapter } from "../image-adapter";
+import { createDeferred, type Deferred } from "../utils";
 import type { DistortionProcessor } from "./DistortionProcessor";
 
 interface ProcessScope<ResourceType> {

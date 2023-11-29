@@ -2,7 +2,7 @@ import type {
   GetReversePixelMapperFactoryArgs,
   ReversePixelMapperFactoriesPoolKeyMap,
 } from "./ReversePixelMapperFactoriesPool";
-import { Viewport } from "../image-adapter/Viewport";
+import type { Viewport } from "../image-adapter";
 import type { ReversePixelMapper } from "./ReversePixelMapper";
 
 export interface ReversePixelMapperResolver {

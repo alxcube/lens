@@ -1,7 +1,7 @@
-import type { Pool } from "../pool/Pool";
+import type { Pool } from "../pool";
 import type { ColorResamplerFactory } from "./ColorResamplerFactory";
-import { EwaResamplerFactory } from "./EwaResamplerFactory";
-import { PointResamplerFactory } from "./PointResamplerFactory";
+import type { EwaResamplerFactory } from "./EwaResamplerFactory";
+import type { PointResamplerFactory } from "./PointResamplerFactory";
 
 export interface ColorResamplerFactoriesPoolKeyMap {
   ewa: EwaResamplerFactory;

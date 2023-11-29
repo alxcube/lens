@@ -1,13 +1,16 @@
-import { Viewport } from "../../../image-adapter/Viewport";
-import type { EwaReversePixelMapper } from "../../EwaReversePixelMapper";
+import { Viewport } from "../../../image-adapter";
+import type { Point } from "../../../types";
+import type {
+  EwaReversePixelMapper,
+  PartialDerivatives,
+} from "../../EwaReversePixelMapper";
 import type { BestFitReversePixelMapper } from "../../BestFitReversePixelMapper";
 import type { ForwardPixelMapper } from "../../ForwardPixelMapper";
-import { perceptibleReciprocal } from "../../../utils/perceptibleReciprocal";
+import { perceptibleReciprocal } from "../../../utils";
 import { InvalidArgument } from "../../../exception";
 
 /**
  * Perspective matrix: [sx, ry, tx, rx, sy, ty, px, py].
- * @category Reverse Pixel Mapper
  * @public
  */
 export type PerspectiveMatrix = [
@@ -25,7 +28,7 @@ export type PerspectiveMatrix = [
  * Creates inverted perspective matrix from perspective matrix.
  *
  * @param matrix Perspective matrix.
- * @returns Inverted perspective matrix.
+ *
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00109 Inverting perspective matrix at ImageMagick source
  * @public
  */
@@ -119,7 +122,7 @@ export class Perspective
   readonly forwardMatrix: PerspectiveMatrix;
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   readonly isConstantPartialDerivatives = false;
 
@@ -159,14 +162,14 @@ export class Perspective
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
-  reverseMap(x: number, y: number): [number, number] {
+  reverseMap(x: number, y: number): Point {
     return applyPerspectiveMatrix(x, y, this.matrix);
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getValidity(x: number, y: number, scaling: number): number {
     const r = this.matrix[6] * x + this.matrix[7] * y + 1;
@@ -187,12 +190,9 @@ export class Perspective
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
-  getPartialDerivatives(
-    x: number,
-    y: number
-  ): [number, number, number, number] {
+  getPartialDerivatives(x: number, y: number): PartialDerivatives {
     const p = this.matrix[0] * x + this.matrix[1] * y + this.matrix[2],
       q = this.matrix[3] * x + this.matrix[4] * y + this.matrix[5],
       r = this.matrix[6] * x + this.matrix[7] * y + 1,
@@ -207,9 +207,9 @@ export class Perspective
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
-  forwardMap(u: number, v: number): [number, number] {
+  forwardMap(u: number, v: number): Point {
     return applyPerspectiveMatrix(u, v, this.forwardMatrix);
   }
 

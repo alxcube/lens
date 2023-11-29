@@ -1,4 +1,4 @@
-import type { Point } from "../Point";
+import type { Point } from "../types";
 import type { DistortionProcessor } from "./DistortionProcessor";
 
 export interface DistortionProcessorFactoryOptions {

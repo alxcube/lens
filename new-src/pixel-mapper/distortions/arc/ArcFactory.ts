@@ -1,8 +1,8 @@
 import { Arc } from "./Arc";
-import { Viewport } from "../../../image-adapter/Viewport";
+import type { Viewport } from "../../../image-adapter";
 import { EPSILON, M_2PI, M_PI2 } from "../../../constants";
 import { InvalidArgument } from "../../../exception";
-import { degreesToRadians } from "../../../utils/degreesToRadians";
+import { degreesToRadians } from "../../../utils";
 import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory";
 
 export type ArcDistortionArgs =

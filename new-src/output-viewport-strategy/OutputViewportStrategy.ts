@@ -1,7 +1,5 @@
-import type { ReversePixelMapper } from "../pixel-mapper/ReversePixelMapper";
-import { Viewport } from "../image-adapter/Viewport";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
-import type { ViewportLiteral } from "../image-adapter/ViewportLiteral";
+import type { ReversePixelMapper } from "../pixel-mapper";
+import type { Viewport, ViewportLiteral, ImageAdapter } from "../image-adapter";
 
 export interface OutputViewportStrategy {
   readonly priority: number;

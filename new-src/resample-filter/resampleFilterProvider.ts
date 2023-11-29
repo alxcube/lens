@@ -1,8 +1,7 @@
-import type { ServiceProvider } from "../service-container/ServiceProvider";
-import type { ServiceContainer } from "../service-container/ServiceContainer";
+import type { ServiceProvider, ServiceContainer } from "../service-container";
 import type { ResampleFilterPresetsPool } from "./ResampleFilterPresetsPool";
-import { BasePool } from "../pool/BasePool";
-import { DefaultResampleFilterFactory } from "./DefaultResampleFilterFactory";
+import { BasePool } from "../pool";
+import { BaseResampleFilterFactory } from "./BaseResampleFilterFactory";
 import { BaseResampleFilterResolver } from "./BaseResampleFilterResolver";
 
 export const resampleFilterProvider: ServiceProvider = {
@@ -37,7 +36,7 @@ export const resampleFilterProvider: ServiceProvider = {
     container.register("ResampleFilterPresetsPool", pool);
 
     container.register("ResampleFilterFactory", (c) => {
-      return new DefaultResampleFilterFactory(
+      return new BaseResampleFilterFactory(
         c.resolve("WeightingFunctionFactoriesPool")
       );
     });

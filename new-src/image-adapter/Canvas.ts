@@ -1,7 +1,7 @@
+import { preloadHtmlImage, makeCanvas } from "../utils";
 import { AbstractImageAdapter } from "./AbstractImageAdapter";
 import type { ImageAdapter } from "./ImageAdapter";
-import { makeCanvas, preloadHtmlImage } from "../util";
-import type { Color } from "../Color";
+import type { Color } from "../types";
 
 export type BrowserCanvas = HTMLCanvasElement | OffscreenCanvas;
 export type BrowserCanvasContext2d =

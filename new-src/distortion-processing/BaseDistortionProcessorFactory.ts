@@ -1,3 +1,4 @@
+import { isPoint } from "../types";
 import type {
   DistortionProcessorFactory,
   DistortionProcessorFactoryOptions,
@@ -6,7 +7,6 @@ import type { DistortionProcessor } from "./DistortionProcessor";
 import { ReversePixelMappingProcessor } from "./ReversePixelMappingProcessor";
 import { SuperSamplingProxy } from "./SuperSamplingProxy";
 import { RepageProxy } from "./RepageProxy";
-import { isPoint } from "../isPoint";
 
 export class BaseDistortionProcessorFactory
   implements DistortionProcessorFactory

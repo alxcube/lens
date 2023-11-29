@@ -1,3 +1,3 @@
+export * from "./Perspective";
 export * from "./PerspectiveFactory";
 export * from "./PerspectiveProjectionFactory";
-export * from "./Perspective";

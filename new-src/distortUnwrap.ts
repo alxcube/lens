@@ -1,9 +1,9 @@
-import type { ImageAdapter } from "./image-adapter/ImageAdapter";
+import type { ImageAdapter } from "./image-adapter";
 import type {
   GetReversePixelMapperFactoryArgs,
   ReversePixelMapperFactoriesPoolKeyMap,
-} from "./pixel-mapper/ReversePixelMapperFactoriesPool";
-import type { DistortionServiceOptions } from "./distortion-processing/DistortionService";
+} from "./pixel-mapper";
+import type { DistortionServiceOptions } from "./distortion-processing";
 import { distort } from "./distort";
 
 export async function distortUnwrap<

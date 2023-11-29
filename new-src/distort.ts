@@ -1,14 +1,14 @@
 import type {
   DistortionResult,
   DistortionServiceOptions,
-} from "./distortion-processing/DistortionService";
+} from "./distortion-processing";
 import { serviceContainer } from "./serviceContainer";
 import type {
   GetReversePixelMapperFactoryArgs,
   ReversePixelMapperFactoriesPoolKeyMap,
-} from "./pixel-mapper/ReversePixelMapperFactoriesPool";
-import type { ImageAdapter } from "./image-adapter/ImageAdapter";
-import type { ReversePixelMapper } from "./pixel-mapper/ReversePixelMapper";
+  ReversePixelMapper,
+} from "./pixel-mapper";
+import type { ImageAdapter } from "./image-adapter";
 
 export function distort<
   ResourceType,

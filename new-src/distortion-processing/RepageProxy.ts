@@ -1,8 +1,8 @@
+import { isPoint } from "../types";
 import type { DistortionProcessor } from "./DistortionProcessor";
-import type { ImageAdapter } from "../image-adapter/ImageAdapter";
+import type { ImageAdapter } from "../image-adapter";
 import type { ColorResampler } from "../color-resampler";
-import type { Point } from "../Point";
-import { isPoint } from "../isPoint";
+import type { Point } from "../types";
 
 export class RepageProxy implements DistortionProcessor {
   constructor(

@@ -1,41 +1,8 @@
-import type { ViewportLiteral } from "./ViewportLiteral";
-
-/**
- * Type guard for viewport literal.
- *
- * @param obj
- *
- * @category Image Adapter
- * @public
- */
-export function isViewportLiteral(obj: unknown): obj is ViewportLiteral {
-  if (typeof obj !== "object" || obj === null) {
-    return false;
-  }
-  const candidate = obj as Partial<ViewportLiteral>;
-  return (
-    ("x1" in candidate &&
-      typeof candidate.x1 === "number" &&
-      "y1" in candidate &&
-      typeof candidate.y1 === "number" &&
-      "x2" in candidate &&
-      typeof candidate.x2 === "number" &&
-      "y2" in candidate &&
-      typeof candidate.y2 === "number") ||
-    ("width" in candidate &&
-      typeof candidate.width === "number" &&
-      "height" in candidate &&
-      typeof candidate.height === "number" &&
-      (!("x" in candidate) || typeof candidate.x === "number") &&
-      (!("y" in candidate) || typeof candidate.y === "number"))
-  );
-}
-
 /**
  * Virtual viewport class.
- * Represents image's virtual position at it's coordinate space.
+ * Represents image's virtual position at its coordinate space.
  *
- * @see {@link https://www.imagemagick.org/Usage/basics/#page Virtual canvas offset} at ImageMagick docs.
+ * @see https://www.imagemagick.org/Usage/basics/#page Virtual canvas offset at ImageMagick docs.
  *
  * @category Image Adapter
  */
@@ -199,4 +166,55 @@ export class Viewport {
     this.y2 += y;
     return this;
   }
+}
+
+/**
+ * Plain object, describing image viewport.
+ *
+ * @category Image Adapter
+ * @public
+ */
+export type ViewportLiteral =
+  | {
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+    }
+  | {
+      width: number;
+      height: number;
+      x?: number;
+      y?: number;
+    };
+
+/**
+ * Type guard for viewport literal.
+ *
+ * @param obj
+ *
+ * @category Image Adapter
+ * @public
+ */
+export function isViewportLiteral(obj: unknown): obj is ViewportLiteral {
+  if (typeof obj !== "object" || obj === null) {
+    return false;
+  }
+  const candidate = obj as Partial<ViewportLiteral>;
+  return (
+    ("x1" in candidate &&
+      typeof candidate.x1 === "number" &&
+      "y1" in candidate &&
+      typeof candidate.y1 === "number" &&
+      "x2" in candidate &&
+      typeof candidate.x2 === "number" &&
+      "y2" in candidate &&
+      typeof candidate.y2 === "number") ||
+    ("width" in candidate &&
+      typeof candidate.width === "number" &&
+      "height" in candidate &&
+      typeof candidate.height === "number" &&
+      (!("x" in candidate) || typeof candidate.x === "number") &&
+      (!("y" in candidate) || typeof candidate.y === "number"))
+  );
 }

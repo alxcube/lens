@@ -16,7 +16,7 @@ module.exports = {
   settings: {
     "import/resolver": {
       node: {
-        paths: ["./src"],
+        paths: ["./src", "./new-src"],
         extensions: [".ts", ".d.ts"],
       },
     },

@@ -1,5 +1,4 @@
-import type { ServiceProvider } from "../service-container/ServiceProvider";
-import type { ServiceContainer } from "../service-container/ServiceContainer";
+import type { ServiceProvider, ServiceContainer } from "../service-container";
 import { BaseDistortionProcessorFactory } from "./BaseDistortionProcessorFactory";
 import { DistortionController } from "./DistortionController";
 import { DistortionService } from "./DistortionService";

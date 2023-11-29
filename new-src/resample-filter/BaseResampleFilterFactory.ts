@@ -2,11 +2,11 @@ import type {
   GetWeightingFunctionFactoryArgs,
   WeightingFunctionFactoriesPool,
   WeightingFunctionFactoriesPoolKeyMap,
-} from "../weighting-function/WeightingFunctionFactoriesPool";
-import { DefaultResampleFilter } from "./DefaultResampleFilter";
+} from "../weighting-function";
+import { BaseResampleFilter } from "./BaseResampleFilter";
 import type { ResampleFilterFactory } from "./ResampleFilterFactory";
 
-export class DefaultResampleFilterFactory implements ResampleFilterFactory {
+export class BaseResampleFilterFactory implements ResampleFilterFactory {
   constructor(
     private readonly weightingFunctionFactoriesPool: WeightingFunctionFactoriesPool
   ) {}
@@ -23,7 +23,7 @@ export class DefaultResampleFilterFactory implements ResampleFilterFactory {
     scale: number,
     blur = 1,
     windowSupport?: number
-  ): DefaultResampleFilter {
+  ): BaseResampleFilter {
     const filterFunctionFactory =
       this.weightingFunctionFactoriesPool.get(filterFunctionName);
     const filterFunction = filterFunctionFactory.create(
@@ -35,7 +35,7 @@ export class DefaultResampleFilterFactory implements ResampleFilterFactory {
     const windowFunction = windowFunctionFactory.create(
       ...windowFunctionFactoryArgs
     );
-    return new DefaultResampleFilter(
+    return new BaseResampleFilter(
       filterFunction,
       windowFunction,
       support,

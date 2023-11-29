@@ -1,12 +1,13 @@
 import type { ReversePixelMapperFactory } from "./ReversePixelMapperFactory";
-import type { Pool } from "../pool/Pool";
+import type { Pool } from "../pool";
 import { Distortion } from "./Distortion";
-import { AffineFactory, AffineProjectionFactory } from "./distortions/affine";
-import { ArcFactory } from "./distortions/arc";
-import {
+import type {
+  AffineFactory,
+  AffineProjectionFactory,
+  ArcFactory,
   PerspectiveFactory,
   PerspectiveProjectionFactory,
-} from "./distortions/perspective";
+} from "./distortions";
 
 export interface ReversePixelMapperFactoriesPoolKeyMap {
   [Distortion.ARC]: ArcFactory;

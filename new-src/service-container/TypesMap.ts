@@ -1,18 +1,28 @@
-import type { DistortionProcessorFactory } from "../distortion-processing/DistortionProcessorFactory";
-import { DistortionController } from "../distortion-processing/DistortionController";
-import { DistortionService } from "../distortion-processing/DistortionService";
-import type { OutputViewportResolver } from "../output-viewport-strategy/OutputViewportResolver";
-import type { OutputViewportStrategiesPool } from "../output-viewport-strategy/OutputViewportStrategiesPool";
-import type { ReversePixelMapperFactoriesPool } from "../pixel-mapper/ReversePixelMapperFactoriesPool";
-import type { ReversePixelMapperResolver } from "../pixel-mapper/ReversePixelMapperResolver";
-import type { ResampleFilterResolver } from "../resample-filter/ResampleFilterResolver";
-import type { ResampleFilterFactory } from "../resample-filter/ResampleFilterFactory";
-import type { ResampleFilterPresetsPool } from "../resample-filter/ResampleFilterPresetsPool";
-import type { ColorResamplerFactoriesPool } from "../color-resampler/ColorResamplerFactoriesPool";
+import type {
+  DistortionProcessorFactory,
+  DistortionController,
+  DistortionService,
+} from "../distortion-processing";
+import type {
+  OutputViewportResolver,
+  OutputViewportStrategiesPool,
+} from "../output-viewport-strategy";
+import type {
+  ReversePixelMapperFactoriesPool,
+  ReversePixelMapperResolver,
+} from "../pixel-mapper";
+import type {
+  ResampleFilterResolver,
+  ResampleFilterFactory,
+  ResampleFilterPresetsPool,
+} from "../resample-filter";
+import type { ColorResamplerFactoriesPool } from "../color-resampler";
 import type { ColorResamplerResolver } from "../color-resampler/ColorResamplerResolver";
-import type { WeightingFunctionFactoriesPool } from "../weighting-function/WeightingFunctionFactoriesPool";
-import type { ImageAdapterFactoriesPool } from "../image-adapter/ImageAdapterFactoriesPool";
-import type { ImageAdapterResolver } from "../image-adapter/ImageAdapterResolver";
+import type { WeightingFunctionFactoriesPool } from "../weighting-function";
+import type {
+  ImageAdapterFactoriesPool,
+  ImageAdapterResolver,
+} from "../image-adapter";
 
 export interface TypesMap {
   DistortionProcessorFactory: DistortionProcessorFactory;
