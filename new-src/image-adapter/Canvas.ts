@@ -63,7 +63,9 @@ export class Canvas
    * @returns Canvas instance.
    */
   static createFromImage(
-    image: Exclude<CanvasImageSource, SVGImageElement> | OffscreenCanvas
+    image:
+      | Exclude<CanvasImageSource, SVGImageElement | VideoFrame>
+      | OffscreenCanvas
   ): Canvas {
     const canvas = makeCanvas(image.width, image.height);
     getCanvasContext(canvas).drawImage(image, 0, 0);
@@ -75,8 +77,9 @@ export class Canvas
    * @param url Image url.
    * @returns Promise resolving new Canvas instance.
    */
-  static createFromUrl(url: string): Promise<Canvas> {
-    return preloadHtmlImage(url).then((img) => this.createFromImage(img));
+  static async createFromUrl(url: string): Promise<Canvas> {
+    const image = await preloadHtmlImage(url);
+    return this.createFromImage(image);
   }
 
   /**
@@ -84,10 +87,9 @@ export class Canvas
    * @param blob Image blob/file.
    * @returns Promise resolving new Canvas instance.
    */
-  static createFromBlob(blob: Blob): Promise<Canvas> {
-    return createImageBitmap(blob).then((bitmap) =>
-      this.createFromImage(bitmap)
-    );
+  static async createFromBlob(blob: Blob): Promise<Canvas> {
+    const bitmap = await createImageBitmap(blob);
+    return this.createFromImage(bitmap);
   }
 
   /**

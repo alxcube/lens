@@ -2,25 +2,29 @@
  * Preloads image.
  *
  * @param src Image url/data-url.
- * @param [img=null] Use specified HTMLImageElement as preloader. Creates new if null.
+ * @param image Use specified HTMLImageElement as preloader. Creates new if null.
  * @returns Promise resolving preloaded HTMLImageElement.
  * @public
  */
 export function preloadHtmlImage(
   src: string,
-  img: HTMLImageElement | null = null
+  image = new Image()
 ): Promise<HTMLImageElement> {
-  const image = img || new Image();
-
   return new Promise((resolve, reject) => {
-    image.onload = () => {
+    const cleanup = () => {
       image.onload = null;
       image.onerror = null;
+    };
+
+    image.onload = () => {
+      cleanup();
       resolve(image);
     };
 
-    image.onerror = () => reject(new Error("Couldn't load image"));
-
+    image.onerror = () => {
+      cleanup();
+      reject(new Error(`Couldn't load image "${src}"`));
+    };
     image.src = src;
   });
 }
