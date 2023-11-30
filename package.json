@@ -1,9 +1,17 @@
 {
   "name": "@alxcube/lens",
-  "version": "1.1.0",
+  "version": "2.0.0",
+  "type": "module",
   "description": "Pure javascript library for high quality image transforms like affine, perspective, arc using algorithms from ImageMagick and incorporates reverse pixel mapping technique and elliptical weighted average resampling.",
-  "main": "dist/lens.min.js",
-  "types": "dist/lens.d.ts",
+  "main": "./dist/lens.umd.cjs",
+  "module": "./dist/lens.js",
+  "types": "./dist/lens.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/lens.js",
+      "require": "./dist/lens.umd.cjs"
+    }
+  },
   "scripts": {
     "dev": "webpack --config=webpack.config.js --progress && webpack --config=webpack.config.js --progress --env minify",
     "prebuild": "node -p \"'/**\\n * Library version\\n * @public\\n */\\nexport const VERSION = ' + JSON.stringify(require('./package.json').version) + ';'\" > src/version.ts",
@@ -73,8 +81,10 @@
     "pixelmatch": "^5.2.1",
     "prettier": "^2.8.8",
     "rimraf": "^5.0.0",
-    "typedoc": "^0.22.12",
-    "typescript": "^4.5.2",
+    "typedoc": "^0.25.4",
+    "typescript": "^5.3.2",
+    "vite": "^5.0.4",
+    "vitest": "^0.34.6",
     "webpack": "^5.64.4",
     "webpack-cli": "^4.9.1"
   },

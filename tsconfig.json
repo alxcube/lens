@@ -1,10 +1,10 @@
 {
   "compilerOptions": {
-    "module": "es2015",
-    "target": "es2017",
-    "moduleResolution": "Node",
+    "module": "ESNext",
+    "target": "ES2020",
+    "moduleResolution": "bundler",
     "sourceMap": true,
-    "types": ["offscreencanvas", "jasmine"],
+    "types": ["offscreencanvas"],
     "declaration": false,
     "allowSyntheticDefaultImports": true,
     "noImplicitAny": true,
@@ -12,7 +12,10 @@
     "strict": true,
     "isolatedModules": true,
     "preserveValueImports": true,
-    "importsNotUsedAsValues": "error"
+    "importsNotUsedAsValues": "error",
+    "resolveJsonModule": true,
+    "noFallthroughCasesInSwitch": true,
+    "noEmit": true
   },
   "exclude": [
     "node_modules"
@@ -20,6 +23,7 @@
   "include": [
     "src/**/*",
     "spec/**/*",
-    "new-src/**/*"
+    "new-src/**/*",
+    "new-spec/**/*"
   ]
 }

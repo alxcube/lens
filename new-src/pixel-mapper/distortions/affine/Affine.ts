@@ -29,7 +29,7 @@ export function applyAffineMatrix(
   x: number,
   y: number,
   matrix: AffineMatrix
-): [number, number] {
+): Point {
   return [
     matrix[0] * x + matrix[1] * y + matrix[2],
     matrix[3] * x + matrix[4] * y + matrix[5],
