@@ -14,11 +14,11 @@ export function blendColors(
   balance = 0.5
 ): Color {
   const weight2 = 1 - balance;
-  const result: Color = [0, 0, 0, 0];
+  const result = [0, 0, 0, 0];
 
   for (let i = 0; i < 4; i++) {
     result[i] = Math.round(color1[i] * balance + color2[i] * weight2);
   }
 
-  return result;
+  return result as unknown as Color;
 }

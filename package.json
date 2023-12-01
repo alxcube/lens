@@ -16,7 +16,6 @@
     "dev": "webpack --config=webpack.config.js --progress && webpack --config=webpack.config.js --progress --env minify",
     "prebuild": "node -p \"'/**\\n * Library version\\n * @public\\n */\\nexport const VERSION = ' + JSON.stringify(require('./package.json').version) + ';'\" > src/version.ts",
     "build": "npm run build:js && npm run build:types",
-    "build:types": "rimraf temp && npx tsc --emitDeclarationOnly --project tsconfig.build-types.json && api-extractor run --local && rimraf temp",
     "build:js": "webpack --config=webpack.config.js --progress --env production && webpack --config=webpack.config.js --progress --env minify --env production",
     "watch": "webpack --config=webpack.config.js --progress --env development --watch",
     "test": "karma start",

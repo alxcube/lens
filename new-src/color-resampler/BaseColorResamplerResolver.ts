@@ -1,10 +1,10 @@
-import type { FilterPreset } from "../../src";
 import type { ImageAdapter } from "../image-adapter";
 import type { ReversePixelMapper } from "../pixel-mapper";
 import type {
   ResampleFilterResolver,
   ResampleFilter,
   ResampleFilterPresetsPoolKeyMap,
+  ResampleFilterPreset,
 } from "../resample-filter";
 import type { ColorResampler } from "./ColorResampler";
 import type {
@@ -46,7 +46,7 @@ export class BaseColorResamplerResolver implements ColorResamplerResolver {
     preferredResampler?: keyof ColorResamplerFactoriesPoolKeyMap | string,
     filter?:
       | keyof ResampleFilterPresetsPoolKeyMap
-      | FilterPreset
+      | ResampleFilterPreset
       | ResampleFilter
   ): ColorResamplerFactory {
     let factory: ColorResamplerFactory | undefined;

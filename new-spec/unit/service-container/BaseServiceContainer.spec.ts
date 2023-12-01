@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  BaseServiceContainer,
-  type TypesMap,
-} from "../../../new-src/service-container";
+import { BaseServiceContainer, type TypesMap } from "../../../new-src";
 
 interface TestTypesMap extends TypesMap {
   MockDependency1: { dependency: string };

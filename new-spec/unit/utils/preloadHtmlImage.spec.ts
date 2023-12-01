@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { preloadHtmlImage } from "../../../new-src/utils";
+import { preloadHtmlImage } from "../../../new-src";
 import { createFakeImage, mockImage, restoreImage } from "../../mock/FakeImage";
 
 describe("preloadHtmlImage() function", () => {

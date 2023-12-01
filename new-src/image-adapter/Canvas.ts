@@ -13,7 +13,7 @@ function getCanvasContext(canvas: BrowserCanvas): BrowserCanvasContext2d {
   if (!context) {
     throw new Error("Couldn't get canvas context");
   }
-  return context;
+  return context as BrowserCanvasContext2d;
 }
 
 /**
@@ -97,7 +97,11 @@ export class Canvas
    */
   getImagePixelColor(x: number, y: number): Color {
     const offset = (y * this.width + x) * 4;
-    return Array.prototype.slice.call(this.data, offset, offset + 4) as Color;
+    return Array.prototype.slice.call(
+      this.data,
+      offset,
+      offset + 4
+    ) as unknown as Color;
   }
 
   /**
@@ -117,7 +121,7 @@ export class Canvas
     context.drawImage(this.canvas, 0, 0, this.width, this.height, 0, 0, 1, 1);
     return Array.prototype.slice.call(
       context.getImageData(0, 0, 1, 1).data
-    ) as Color;
+    ) as unknown as Color;
   }
 
   /**

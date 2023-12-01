@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { LeastSquares } from "../../../new-src/utils";
+import { LeastSquares } from "../../../new-src";
 
 describe("LeastSquares class", () => {
   it("should solve equations system", () => {

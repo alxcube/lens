@@ -1,7 +1,7 @@
 /**
  * Virtual pixel methods.
  *
- * @see {@link https://www.imagemagick.org/Usage/misc/#virtual-pixel Virtual pixel details} at ImageMagick docs.
+ * @see https://www.imagemagick.org/Usage/misc/#virtual-pixel Virtual pixel details at ImageMagick docs.
  *
  * @category Image Adapter
  * @public
@@ -12,10 +12,10 @@ export enum VirtualPixelMethod {
    */
   BACKGROUND = 1,
 
-  /**
-   * Dither virtual pixel method. (Not implemented, will throw NotImplemented exception)
-   */
-  DITHER = 2, // TODO: implement
+  // /**
+  //  * Dither virtual pixel method. (Not implemented, will throw NotImplemented exception)
+  //  */
+  // DITHER = 2, // TODO: implement
 
   /**
    * Closest edge color.
@@ -77,8 +77,8 @@ export enum VirtualPixelMethod {
    */
   VERTICAL_TILE_EDGE = 15,
 
-  /**
-   * Checker tile.  (Not implemented, will throw NotImplemented exception)
-   */
-  CHECKER_TILE = 16, // TODO: implement
+  // /**
+  //  * Checker tile.  (Not implemented, will throw NotImplemented exception)
+  //  */
+  // CHECKER_TILE = 16, // TODO: implement
 }

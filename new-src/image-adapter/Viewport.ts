@@ -133,10 +133,12 @@ export class Viewport {
    * @param scale Scale value.
    */
   scale(scale: number): this {
+    const scaledWidth = this.getWidth() * scale;
+    const scaledHeight = this.getHeight() * scale;
     this.x1 = this.x1 * scale;
     this.y1 = this.y1 * scale;
-    this.x2 = this.x2 * scale;
-    this.y2 = this.y2 * scale;
+    this.x2 = this.x1 + scaledWidth - 1;
+    this.y2 = this.y1 + scaledHeight - 1;
     return this;
   }
 

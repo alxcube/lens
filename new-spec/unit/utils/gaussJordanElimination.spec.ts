@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { gaussJordanElimination, type Matrix } from "../../../new-src/utils";
+import { gaussJordanElimination, type Matrix } from "../../../new-src";
 
 describe("gaussJordanElimination() function", () => {
   it("should solve a simple system of equations", () => {

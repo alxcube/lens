@@ -127,7 +127,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   abstract setImagePixelColor(x: number, y: number, color: Color): void;
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   abstract getAverageColor(): Color;
 
@@ -144,7 +144,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   ): Promise<ImageAdapter<ResourceType>>;
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   abstract getResource(): Promise<ResourceType>;
 
@@ -160,19 +160,19 @@ export abstract class AbstractImageAdapter<ResourceType>
   ): Promise<ImageAdapter<ResourceType>>;
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   abstract commit(): Promise<ImageAdapter<ResourceType>>;
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getViewport(): Viewport {
     return this.viewport;
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   setViewport(viewport: Viewport): this {
     this.viewport = viewport;
@@ -180,14 +180,14 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getBackgroundColor(): Color {
     return this.backgroundColor;
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   setBackgroundColor(color: Color): this {
     this.backgroundColor = color;
@@ -195,68 +195,44 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getInterpolationMethod(): InterpolationMethod {
     return this.interpolationMethod;
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   setInterpolationMethod(method: InterpolationMethod): this {
-    if (
-      [
-        InterpolationMethod.BILINEAR,
-        InterpolationMethod.BLEND,
-        InterpolationMethod.CATROM,
-        InterpolationMethod.MESH,
-        InterpolationMethod.NEAREST,
-        InterpolationMethod.SPLINE,
-      ].includes(method)
-    ) {
-      throw new TypeError(
-        "Selected interpolation method is not implemented yet."
-      );
-    }
-
     this.interpolationMethod = method;
     return this;
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getVirtualPixelMethod(): VirtualPixelMethod {
     return this.virtualPixelMethod;
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   setVirtualPixelMethod(method: VirtualPixelMethod): this {
-    if (
-      method === VirtualPixelMethod.CHECKER_TILE ||
-      method === VirtualPixelMethod.DITHER
-    ) {
-      throw new TypeError(
-        "Selected virtual pixel method is not implemented yet."
-      );
-    }
-
     this.virtualPixelMethod = method;
     return this;
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getQuantumRange(): number {
     return this.quantumRange;
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getPixelColor(x: number, y: number): Color {
     x = Math.floor(x - this.viewport.x1);
@@ -270,7 +246,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   setPixelColor(x: number, y: number, color: Color): this {
     x = Math.floor(x - this.viewport.x1);
@@ -284,7 +260,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   async getBlank(viewport: Viewport): Promise<ImageAdapter<ResourceType>> {
     const blank = await this.prepareBlank(
@@ -296,7 +272,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   async scale(scale: number): Promise<ImageAdapter<ResourceType>> {
     const viewport = this.viewport.clone();
@@ -406,7 +382,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getInterpolatedPixelColor(
     x: number,
@@ -425,15 +401,6 @@ export abstract class AbstractImageAdapter<ResourceType>
       case InterpolationMethod.INTEGER:
       default:
         return this.getPixelColor(Math.floor(x), Math.floor(y));
-      case InterpolationMethod.BILINEAR:
-      case InterpolationMethod.BLEND:
-      case InterpolationMethod.CATROM:
-      case InterpolationMethod.MESH:
-      case InterpolationMethod.NEAREST:
-      case InterpolationMethod.SPLINE:
-        throw new TypeError(
-          "Selected interpolation method is not implemented yet."
-        );
     }
   }
 
@@ -478,7 +445,9 @@ export abstract class AbstractImageAdapter<ResourceType>
 
     const gamma = 1 / (count * count);
 
-    return color.map((channel) => Math.round(channel * gamma)) as Color;
+    return color.map((channel) =>
+      Math.round(channel * gamma)
+    ) as unknown as Color;
   }
 
   /**
@@ -491,7 +460,9 @@ export abstract class AbstractImageAdapter<ResourceType>
   ): ImageAdapter<ResourceType> {
     instance.setInterpolationMethod(this.interpolationMethod);
     instance.setVirtualPixelMethod(this.virtualPixelMethod);
-    instance.setBackgroundColor(this.backgroundColor.slice() as Color);
+    instance.setBackgroundColor(
+      this.backgroundColor.slice() as unknown as Color
+    );
     return instance;
   }
 }
