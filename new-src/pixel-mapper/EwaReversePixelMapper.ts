@@ -14,6 +14,7 @@ export function isEwaReversePixelMapper(
   type C = Partial<EwaReversePixelMapper>;
   return (
     isReversePixelMapper(obj) &&
-    typeof (obj as C).getPartialDerivatives === "function"
+    typeof (obj as C).getPartialDerivatives === "function" &&
+    typeof (obj as C).isConstantPartialDerivatives === "boolean"
   );
 }

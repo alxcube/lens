@@ -6,10 +6,10 @@ import { degreesToRadians } from "../../../utils";
 import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory";
 
 export type ArcDistortionArgs =
-  | [number]
-  | [number, number]
+  | [number, number, number, number]
   | [number, number, number]
-  | [number, number, number, number];
+  | [number, number]
+  | [number];
 
 /**
  * Creates arc distortion class from arguments.
