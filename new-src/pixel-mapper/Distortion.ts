@@ -13,7 +13,7 @@ export enum Distortion {
 
   /**
    * Affine distortion using forward affine matrix. Arguments are affine matrix coefficients: [sx, ry, rx, sy, tx, ty].
-   * *IMPORTANT NOTE: Arguments order differs from {@link Affine.fromForwardMatrix} arguments order which is
+   * *IMPORTANT NOTE: Arguments order differs from Affine.fromForwardMatrix arguments order which is
    * [sx, rx, tx, ry, sy, ty]*
    */
   AFFINE_PROJECTION = "AffineProjection",

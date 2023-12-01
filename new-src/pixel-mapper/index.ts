@@ -1,3 +1,4 @@
+export * from "./distortions";
 export * from "./BaseReversePixelMapperResolver";
 export * from "./BestFitReversePixelMapper";
 export * from "./Distortion";

@@ -95,7 +95,7 @@ export class Affine
    *
    * @param matrix Reverse Affine matrix.
    */
-  constructor(private readonly matrix: AffineMatrix) {
+  constructor(readonly matrix: AffineMatrix) {
     this.forwardMatrix = invertAffineMatrix(matrix);
   }
 
