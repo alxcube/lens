@@ -3,7 +3,7 @@ import type { Point } from "../types";
 export interface ReversePixelMapper {
   reverseMap(x: number, y: number): Point;
 
-  getValidity(x: number, y: number, scaling?: number): number;
+  getValidity(x: number, y: number, scaling: number): number;
 }
 
 export function isReversePixelMapper(obj: unknown): obj is ReversePixelMapper {
