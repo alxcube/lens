@@ -105,7 +105,7 @@ export abstract class AbstractImageAdapter<ResourceType>
     this.backgroundColor = [0, 0, 0, 0];
     this.virtualPixelMethod = VirtualPixelMethod.TRANSPARENT;
     this.quantumRange = 255;
-    this.interpolationMethod = InterpolationMethod.INTEGER;
+    this.interpolationMethod = InterpolationMethod.AVERAGE;
   }
 
   /**

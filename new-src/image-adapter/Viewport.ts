@@ -84,16 +84,6 @@ export class Viewport {
   }
 
   /**
-   * Checks if viewport contains given coords.
-   *
-   * @param x X-coordinate.
-   * @param y Y-coordinate.
-   */
-  contains(x: number, y: number): boolean {
-    return x >= this.x1 && x <= this.x2 && y >= this.y1 && y <= this.y2;
-  }
-
-  /**
    * Expands viewport to contain given coords.
    *
    * @param x X-coordinate.
