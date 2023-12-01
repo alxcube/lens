@@ -37,8 +37,6 @@ export function createFakeImage(
 export class FakeImage {
   onload: (() => void) | null = null;
 
-  onerror: (() => void) | null = null;
-
   private _src: string | undefined;
 
   private _complete = true;
