@@ -2,14 +2,14 @@ import type { ViewportLiteral, ImageAdapter } from "../image-adapter";
 import type { OutputViewportResolver } from "../output-viewport-strategy";
 import type { ReversePixelMapper } from "../pixel-mapper";
 import type { ColorResampler } from "../color-resampler";
-import type { DistortionProcessorFactory } from "./DistortionProcessorFactory";
-import type { Point } from "../types";
+import type {
+  DistortionProcessorFactory,
+  DistortionProcessorFactoryOptions,
+} from "./DistortionProcessorFactory";
 
-export interface DistortionControllerOptions {
+export interface DistortionControllerOptions
+  extends DistortionProcessorFactoryOptions {
   viewport?: "bestFit" | true | ViewportLiteral;
-  outputScaling?: number;
-  asyncTimeout?: number;
-  repage?: boolean | Point;
 }
 export class DistortionController {
   constructor(
