@@ -170,7 +170,7 @@ export class DistortionService {
     options: DistortionServiceOptions
   ): ColorResampler {
     const preferredResampler = this.getPreferredResamplerOption(options);
-    const { matteColor, filter } = options;
+    const { matteColor, filter = "RobidouxSharp" } = options;
 
     return this.colorResamplerResolver.resolve(image, reversePixelMapper, {
       preferredResampler,
