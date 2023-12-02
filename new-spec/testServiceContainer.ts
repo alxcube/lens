@@ -1,13 +1,28 @@
 import { serviceContainer } from "../new-src";
 import { FakeImageAdapterFactory } from "./mock/FakeImageAdapterFactory";
+import { FakeReversePixelMapperFactory } from "./mock/FakeReversePixelMapperFactory";
 
-export const TEST_IMAGE_ADAPTER_FACTORY = "test";
+export const TEST_IMAGE_ADAPTER_FACTORY = "test-image-adapter-factory";
 const imageAdapterFactoriesPool = serviceContainer.resolve(
   "ImageAdapterFactoriesPool"
 );
 imageAdapterFactoriesPool.add(
   TEST_IMAGE_ADAPTER_FACTORY,
   new FakeImageAdapterFactory()
+);
+
+export const TEST_REVERSE_PIXEL_MAPPER_FACTORY = "test-reverse-pixel-mapper";
+declare module "../new-src/pixel-mapper/ReversePixelMapperFactoriesPool" {
+  export interface ReversePixelMapperFactoriesPoolKeyMap {
+    [TEST_REVERSE_PIXEL_MAPPER_FACTORY]: FakeReversePixelMapperFactory;
+  }
+}
+const reversePixelMapperFactoriesPool = serviceContainer.resolve(
+  "ReversePixelMapperFactoriesPool"
+);
+reversePixelMapperFactoriesPool.add(
+  TEST_REVERSE_PIXEL_MAPPER_FACTORY,
+  new FakeReversePixelMapperFactory()
 );
 
 export { serviceContainer as testServiceContainer };

@@ -18,8 +18,15 @@ export class BaseReversePixelMapperResolver
     name: K,
     args: GetReversePixelMapperFactoryArgs<K>,
     viewport: Viewport
-  ): ReversePixelMapper {
+  ): K extends keyof ReversePixelMapperFactoriesPoolKeyMap
+    ? ReturnType<ReversePixelMapperFactoriesPoolKeyMap[K]["create"]>
+    : ReversePixelMapper {
     const factory = this.reversePixelMapperFactoriesPool.get(name);
-    return factory.create(args, viewport);
+    return factory.create(
+      args,
+      viewport
+    ) as K extends keyof ReversePixelMapperFactoriesPoolKeyMap
+      ? ReturnType<ReversePixelMapperFactoriesPoolKeyMap[K]["create"]>
+      : ReversePixelMapper;
   }
 }

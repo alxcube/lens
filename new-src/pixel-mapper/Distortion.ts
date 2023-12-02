@@ -36,58 +36,58 @@ export enum Distortion {
    */
   ARC = "Arc",
 
-  /**
-   * Not implemented.
-   */
-  SCALE_ROTATE_TRANSLATE = "ScaleRotateTranslate", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  BILINEAR_FORWARD = "BilinearForward", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  BILINEAR_REVERSE = "BilinearReverse", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  POLYNOMIAL = "Polynomial", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  POLAR = "Polar", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  DE_POLAR = "DePolar", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  CYLINDER_TO_PLANE = "Cylinder2Plane", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  PLANE_TO_CYLINDER = "Plane2Cylinder", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  BARREL = "Barrel", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  BARREL_INVERSE = "BarrelInverse", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  SHEPARDS = "Shepards", // TODO: implement
+  // /**
+  //  * Not implemented.
+  //  */
+  // SCALE_ROTATE_TRANSLATE = "ScaleRotateTranslate", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // BILINEAR_FORWARD = "BilinearForward", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // BILINEAR_REVERSE = "BilinearReverse", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // POLYNOMIAL = "Polynomial", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // POLAR = "Polar", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // DE_POLAR = "DePolar", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // CYLINDER_TO_PLANE = "Cylinder2Plane", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // PLANE_TO_CYLINDER = "Plane2Cylinder", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // BARREL = "Barrel", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // BARREL_INVERSE = "BarrelInverse", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // SHEPARDS = "Shepards", // TODO: implement
 }

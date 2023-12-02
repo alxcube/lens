@@ -10,5 +10,7 @@ export interface ReversePixelMapperResolver {
     name: K,
     args: GetReversePixelMapperFactoryArgs<K>,
     viewport: Viewport
-  ): ReversePixelMapper;
+  ): K extends keyof ReversePixelMapperFactoriesPoolKeyMap
+    ? ReturnType<ReversePixelMapperFactoriesPoolKeyMap[K]["create"]>
+    : ReversePixelMapper;
 }
