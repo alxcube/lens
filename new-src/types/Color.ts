@@ -16,7 +16,7 @@ export function isColor(candidate: unknown): candidate is Color {
   if (!Array.isArray(candidate)) {
     return false;
   }
-  if (candidate.length < 4) {
+  if (candidate.length !== 4) {
     return false;
   }
   return candidate.every((channel) => typeof channel === "number");

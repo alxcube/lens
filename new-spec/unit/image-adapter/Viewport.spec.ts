@@ -19,6 +19,10 @@ describe("Viewport class", () => {
     vp = new Viewport(0, 0, 99, 99);
   });
 
+  it("should be ViewportLiteral", () => {
+    expect(isViewportLiteral(vp)).toBe(true);
+  });
+
   describe("fromLiteral() static method", () => {
     it("should create Viewport instance", () => {
       const literal1: ViewportLiteral = { x1: 2, y1: 2, x2: 3, y2: 3 };
