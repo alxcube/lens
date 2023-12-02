@@ -1,3 +1,4 @@
+import { colorStringParserProvider } from "./color-string-parser/colorStringParserProvider";
 import { createServiceContainer } from "./service-container";
 import { colorResamplerProvider } from "./color-resampler/colorResamplerProvider";
 import { distortionProcessingProvider } from "./distortion-processing/distortionProcessingProvider";
@@ -9,6 +10,7 @@ import { weightingFunctionProvider } from "./weighting-function/weightingFunctio
 
 export const serviceContainer = createServiceContainer([
   colorResamplerProvider,
+  colorStringParserProvider,
   distortionProcessingProvider,
   imageAdapterProvider,
   outputViewportStrategyProvider,

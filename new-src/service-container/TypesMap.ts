@@ -1,4 +1,8 @@
 import type {
+  ColorStringParser,
+  ColorStringParsersPool,
+} from "../color-string-parser";
+import type {
   DistortionProcessorFactory,
   DistortionController,
   DistortionService,
@@ -40,4 +44,6 @@ export interface TypesMap {
   WeightingFunctionFactoriesPool: WeightingFunctionFactoriesPool;
   ImageAdapterFactoriesPool: ImageAdapterFactoriesPool;
   ImageAdapterResolver: ImageAdapterResolver;
+  ColorStringParsersPool: ColorStringParsersPool;
+  ColorStringParser: ColorStringParser;
 }

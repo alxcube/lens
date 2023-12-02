@@ -1,4 +1,5 @@
 export * from "./color-resampler";
+export * from "./color-string-parser";
 export * from "./distortion-processing";
 export * from "./exception";
 export * from "./image-adapter";

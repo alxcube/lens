@@ -22,7 +22,8 @@ export const distortionProcessingProvider: ServiceProvider = {
         c.resolve("ReversePixelMapperResolver"),
         c.resolve("ColorResamplerResolver"),
         c.resolve("DistortionController"),
-        c.resolve("ImageAdapterResolver")
+        c.resolve("ImageAdapterResolver"),
+        c.resolve("ColorStringParser")
       );
     });
   },

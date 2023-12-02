@@ -72,7 +72,7 @@ describe("DistortionService class", () => {
         imageViewportOffset: [10, 10],
         imageVirtualPixelMethod: VirtualPixelMethod.BLACK,
         imageInterpolationMethod: InterpolationMethod.INTEGER,
-        imageBackgroundColor: [255, 255, 255, 255],
+        imageBackgroundColor: "#fff",
       });
 
       expect(imageAdapter.getBackgroundColor()).toEqual([255, 255, 255, 255]);

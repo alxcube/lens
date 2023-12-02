@@ -1,10 +1,12 @@
 import { isEwaColorResampler } from "../color-resampler";
+import type { ColorStringParser } from "../color-string-parser";
 import {
   isImageAdapter,
   VirtualPixelMethod,
   InterpolationMethod,
 } from "../image-adapter";
 import { isReversePixelMapper } from "../pixel-mapper";
+import { isColor } from "../types";
 import type {
   DistortionController,
   DistortionControllerOptions,
@@ -28,9 +30,10 @@ import type {
 import type { Color, Point } from "../types";
 
 export type DistortionServiceOptions = DistortionControllerOptions &
-  Omit<ColorResamplerResolverOptions, "preferredResampler"> & {
+  Omit<ColorResamplerResolverOptions, "preferredResampler" | "matteColor"> & {
+    matteColor?: Color | string;
     resample?: boolean | keyof ColorResamplerFactoriesPool;
-    imageBackgroundColor?: Color;
+    imageBackgroundColor?: Color | string;
     imageVirtualPixelMethod?: VirtualPixelMethod;
     imageInterpolationMethod?: InterpolationMethod;
     imageViewportOffset?: Point;
@@ -49,7 +52,8 @@ export class DistortionService {
     private readonly reversePixelMapperResolver: ReversePixelMapperResolver,
     private readonly colorResamplerResolver: ColorResamplerResolver,
     private readonly distortionController: DistortionController,
-    private readonly imageAdapterResolver: ImageAdapterResolver
+    private readonly imageAdapterResolver: ImageAdapterResolver,
+    private readonly colorStringParser: ColorStringParser
   ) {}
 
   distort<ResourceType, K extends keyof ReversePixelMapperFactoriesPoolKeyMap>(
@@ -171,10 +175,14 @@ export class DistortionService {
   ): ColorResampler {
     const preferredResampler = this.getPreferredResamplerOption(options);
     const { matteColor, filter = "RobidouxSharp" } = options;
+    const realMatteColor = this.resolveColor(
+      matteColor,
+      image.getQuantumRange()
+    );
 
     return this.colorResamplerResolver.resolve(image, reversePixelMapper, {
       preferredResampler,
-      matteColor,
+      matteColor: realMatteColor,
       filter,
     });
   }
@@ -196,17 +204,37 @@ export class DistortionService {
     options: DistortionServiceOptions
   ): void {
     const {
-      imageBackgroundColor = [0, 0, 0, 0],
+      imageBackgroundColor,
       imageVirtualPixelMethod = VirtualPixelMethod.TRANSPARENT,
       imageInterpolationMethod = InterpolationMethod.AVERAGE,
       imageViewportOffset,
     } = options;
 
-    image.setBackgroundColor(imageBackgroundColor);
+    image.setBackgroundColor(
+      this.resolveColor(imageBackgroundColor, image.getQuantumRange())
+    );
     image.setVirtualPixelMethod(imageVirtualPixelMethod);
     image.setInterpolationMethod(imageInterpolationMethod);
     if (imageViewportOffset) {
       image.getViewport().offset(...imageViewportOffset);
     }
+  }
+
+  private resolveColor(
+    color: Color | string | undefined,
+    quantumRange: number,
+    defaultValue: Color = [0, 0, 0, 0]
+  ): Color {
+    if (color === undefined) {
+      return defaultValue;
+    }
+    if (isColor(color)) {
+      return color;
+    }
+    const parsedColor = this.colorStringParser.parse(color, quantumRange);
+    if (!parsedColor) {
+      return defaultValue;
+    }
+    return parsedColor;
   }
 }
