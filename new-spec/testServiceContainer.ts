@@ -1,4 +1,5 @@
 import { serviceContainer } from "../new-src";
+import { FakeDistortionProcessorFactory } from "./mock/FakeDistortionProcessorFactory";
 import { FakeImageAdapterFactory } from "./mock/FakeImageAdapterFactory";
 import { FakeResampleFilterFactory } from "./mock/FakeResampleFilterFactory";
 import { FakeReversePixelMapperFactory } from "./mock/FakeReversePixelMapperFactory";
@@ -29,6 +30,11 @@ reversePixelMapperFactoriesPool.add(
 serviceContainer.register(
   "ResampleFilterFactory",
   new FakeResampleFilterFactory()
+);
+
+serviceContainer.register(
+  "DistortionProcessorFactory",
+  new FakeDistortionProcessorFactory()
 );
 
 export { serviceContainer as testServiceContainer };
