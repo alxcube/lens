@@ -1,12 +1,13 @@
-import type { ImageAdapter } from "./image-adapter";
+import type { DistortionServiceOptions } from "./distortion-processing";
+import { serviceContainer } from "./serviceContainer";
 import type {
   GetReversePixelMapperFactoryArgs,
   ReversePixelMapperFactoriesPoolKeyMap,
+  ReversePixelMapper,
 } from "./pixel-mapper";
-import type { DistortionServiceOptions } from "./distortion-processing";
-import { distort } from "./distort";
+import type { ImageAdapter } from "./image-adapter";
 
-export async function distortUnwrap<
+export function distortUnwrap<
   ResourceType,
   K extends keyof ReversePixelMapperFactoriesPoolKeyMap
 >(
@@ -14,7 +15,25 @@ export async function distortUnwrap<
   distortion: K,
   args: GetReversePixelMapperFactoryArgs<K>,
   options?: DistortionServiceOptions
+): Promise<ResourceType>;
+
+export function distortUnwrap<ResourceType>(
+  image: ResourceType | ImageAdapter<ResourceType>,
+  reversePixelMapper: ReversePixelMapper,
+  options?: DistortionServiceOptions
+): Promise<ResourceType>;
+
+export async function distortUnwrap<ResourceType>(
+  image: ResourceType | ImageAdapter<ResourceType>,
+  distortionOrMapper:
+    | keyof ReversePixelMapperFactoriesPoolKeyMap
+    | string
+    | ReversePixelMapper,
+  argsOrOptions: number[] | DistortionServiceOptions | undefined,
+  mayBeOptions?: DistortionServiceOptions
 ): Promise<ResourceType> {
-  const result = await distort(image, distortion, args, options);
+  const result = await serviceContainer
+    .resolve("DistortionService")
+    .distort(image, distortionOrMapper, argsOrOptions, mayBeOptions);
   return result.image.getResource();
 }
