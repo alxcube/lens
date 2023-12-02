@@ -9,4 +9,5 @@ export interface ServiceContainer<M extends TypesMap = TypesMap> {
   resolve<K extends keyof M>(key: K): M[K];
   backup(): void;
   restore(): void;
+  createChild(): ServiceContainer<M>;
 }

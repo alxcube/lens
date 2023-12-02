@@ -4,7 +4,8 @@ import type { TypesMap } from "./TypesMap";
 export class BaseServiceContainer<M extends TypesMap = TypesMap>
   implements ServiceContainer<M>
 {
-  private services: Map<keyof M, unknown>;
+  protected parent: BaseServiceContainer<M> | null = null;
+  protected services: Map<keyof M, unknown>;
   private backups: Map<keyof M, unknown>[];
   constructor() {
     this.services = new Map();
@@ -24,6 +25,9 @@ export class BaseServiceContainer<M extends TypesMap = TypesMap>
   resolve<K extends keyof M>(key: K): M[K] {
     const service = this.services.get(key);
     if (service === undefined) {
+      if (this.parent) {
+        return this.parent.resolve(key);
+      }
       throw new RangeError(`Service "${service}" was not found in container.`);
     }
     if (typeof service === "function") {
@@ -43,5 +47,11 @@ export class BaseServiceContainer<M extends TypesMap = TypesMap>
       this.services.clear();
       this.services = backup;
     }
+  }
+
+  createChild(): BaseServiceContainer<M> {
+    const child = new BaseServiceContainer<M>();
+    child.parent = this;
+    return child;
   }
 }

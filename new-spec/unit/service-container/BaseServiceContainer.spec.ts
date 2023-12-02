@@ -70,4 +70,18 @@ describe("BaseServiceContainer class", () => {
     container.restore();
     expect(container.resolve("MockService")).toBe(service1);
   });
+
+  it("should resolve service from parent container if it is not found in current container", () => {
+    const child = container.createChild();
+    container.register("MockDependency2", "test-dependency");
+    child.register("MockDependency1", (c) => ({
+      dependency: c.resolve("MockDependency2"),
+    }));
+    child.register("MockService", (c) => ({
+      dependency: c.resolve("MockDependency1"),
+    }));
+
+    const service = child.resolve("MockService");
+    expect(service.dependency?.dependency).toBe("test-dependency");
+  });
 });
