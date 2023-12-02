@@ -51,7 +51,13 @@ export class BaseColorResamplerResolver implements ColorResamplerResolver {
   ): ColorResamplerFactory {
     let factory: ColorResamplerFactory | undefined;
     if (preferredResampler !== undefined) {
-      return this.colorResamplerFactoriesPool.get(preferredResampler);
+      const factory = this.colorResamplerFactoriesPool.get(preferredResampler);
+      if (factory.requiresResampleFilter && !filter) {
+        throw new TypeError(
+          `Preferred color resampler "${preferredResampler}" requires ResampleFilter`
+        );
+      }
+      return factory;
     } else if (filter !== undefined) {
       factory = this.colorResamplerFactoriesPool
         .items()
@@ -60,7 +66,9 @@ export class BaseColorResamplerResolver implements ColorResamplerResolver {
         return factory;
       }
     }
-    const factories = this.colorResamplerFactoriesPool.items();
+    const factories = this.colorResamplerFactoriesPool
+      .items()
+      .filter((f) => !f.requiresResampleFilter);
     if (!factories.length) {
       throw new Error("No color resampler factories in pool.");
     }

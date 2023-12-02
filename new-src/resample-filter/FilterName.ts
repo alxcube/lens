@@ -32,138 +32,138 @@ export enum FilterName {
    */
   BOX = "Box",
 
-  /**
-   * Not implemented.
-   */
-  TRIANGLE = "Triangle", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  HERMITE = "Hermite", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  HANN = "Hann", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  HAMMING = "Hamming", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  BLACKMAN = "Blackman", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  GAUSSIAN = "Gaussian", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  QUADRATIC = "Quadratic", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  CUBIC = "Cubic", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  CATROM = "Catrom", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  MITCHELL = "Mitchell", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  JINC = "Jinc", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  SINC = "Sinc", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  SINC_FAST = "SincFast", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  KAISER = "Kaiser", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  WELCH = "Welch", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  PARZEN = "Parzen", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  BOHMAN = "Bohman", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  BARTLETT = "Bartlett", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  LAGRANGE = "Lagrange", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  LANCZOS = "Lanczos", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  LANCZOS_SHARP = "LanczosSharp", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  LANCZOS_2 = "Lanczos2", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  LANCZOS_2_SHARP = "Lanczos2Sharp", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  COSINE = "Cosine", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  SPLINE = "Spline", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  LANCZOS_RADIUS = "LanczosRadius", // TODO: implement
-
-  /**
-   * Not implemented.
-   */
-  CUBIC_SPLINE = "CubicSpline", // TODO: implement
+  // /**
+  //  * Not implemented.
+  //  */
+  // TRIANGLE = "Triangle", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // HERMITE = "Hermite", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // HANN = "Hann", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // HAMMING = "Hamming", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // BLACKMAN = "Blackman", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // GAUSSIAN = "Gaussian", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // QUADRATIC = "Quadratic", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // CUBIC = "Cubic", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // CATROM = "Catrom", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // MITCHELL = "Mitchell", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // JINC = "Jinc", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // SINC = "Sinc", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // SINC_FAST = "SincFast", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // KAISER = "Kaiser", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // WELCH = "Welch", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // PARZEN = "Parzen", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // BOHMAN = "Bohman", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // BARTLETT = "Bartlett", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // LAGRANGE = "Lagrange", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // LANCZOS = "Lanczos", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // LANCZOS_SHARP = "LanczosSharp", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // LANCZOS_2 = "Lanczos2", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // LANCZOS_2_SHARP = "Lanczos2Sharp", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // COSINE = "Cosine", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // SPLINE = "Spline", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // LANCZOS_RADIUS = "LanczosRadius", // TODO: implement
+  //
+  // /**
+  //  * Not implemented.
+  //  */
+  // CUBIC_SPLINE = "CubicSpline", // TODO: implement
 }

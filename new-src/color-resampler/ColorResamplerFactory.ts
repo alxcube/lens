@@ -6,6 +6,7 @@ import type { ReversePixelMapper } from "../pixel-mapper";
 
 export interface ColorResamplerFactory {
   readonly supportsEwa: boolean;
+  readonly requiresResampleFilter: boolean;
 
   create(
     image: ImageAdapter<unknown>,

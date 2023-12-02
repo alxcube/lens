@@ -1,5 +1,6 @@
 import { serviceContainer } from "../new-src";
 import { FakeImageAdapterFactory } from "./mock/FakeImageAdapterFactory";
+import { FakeResampleFilterFactory } from "./mock/FakeResampleFilterFactory";
 import { FakeReversePixelMapperFactory } from "./mock/FakeReversePixelMapperFactory";
 
 export const TEST_IMAGE_ADAPTER_FACTORY = "test-image-adapter-factory";
@@ -23,6 +24,11 @@ const reversePixelMapperFactoriesPool = serviceContainer.resolve(
 reversePixelMapperFactoriesPool.add(
   TEST_REVERSE_PIXEL_MAPPER_FACTORY,
   new FakeReversePixelMapperFactory()
+);
+
+serviceContainer.register(
+  "ResampleFilterFactory",
+  new FakeResampleFilterFactory()
 );
 
 export { serviceContainer as testServiceContainer };

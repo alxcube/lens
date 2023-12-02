@@ -1,6 +1,5 @@
 import type { ImageAdapter } from "../image-adapter";
 import type { ColorResamplerFactory } from "./ColorResamplerFactory";
-import type { ColorResampler } from "./ColorResampler";
 import { EwaResampler } from "./EwaResampler";
 import type { Color } from "../types";
 import type { ResampleFilter } from "../resample-filter";
@@ -8,12 +7,13 @@ import type { ReversePixelMapper } from "../pixel-mapper";
 
 export class EwaResamplerFactory implements ColorResamplerFactory {
   readonly supportsEwa = true;
+  readonly requiresResampleFilter = true;
   create(
     image: ImageAdapter<unknown>,
     reversePixelMapper: ReversePixelMapper,
     matteColor: Color,
     resampleFilter: ResampleFilter
-  ): ColorResampler {
+  ): EwaResampler {
     const weightLookupTable = buildWeightLookupTable(resampleFilter);
     const workingSupport = resampleFilter.getWorkingSupport();
 

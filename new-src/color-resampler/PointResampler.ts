@@ -6,12 +6,12 @@ import type { ReversePixelMapper } from "../pixel-mapper";
 
 /**
  * Simple implementation without resampling, using interpolation only.
- * It uses pixel color interpolation and works much faster than {@link EllipticalWeightedAverage} but produces aliasing
+ * It uses pixel color interpolation and works much faster than EllipticalWeightedAverage but produces aliasing
  * effects.
- * It is good for quick creation of distortion previews and also used for {@link ReversePixelMapper} implementations
+ * It is good for quick creation of distortion previews and also used for ReversePixelMapper implementations
  * that doesn't have partial derivatives.
- * It works most quickly when {@link ImageAdapter.interpolationMethod} is set to
- * {@link InterpolationMethod.INTEGER}
+ * It works most quickly when ImageAdapter.interpolationMethod is set to
+ * InterpolationMethod.INTEGER
  *
  * @category Color Resampler
  * @public

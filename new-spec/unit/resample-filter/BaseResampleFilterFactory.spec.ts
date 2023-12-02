@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   BaseResampleFilter,
   BaseResampleFilterFactory,
@@ -7,6 +7,18 @@ import type { ResampleFilterFactory } from "../../../new-src";
 import { testServiceContainer } from "../../testServiceContainer";
 
 describe("BaseResampleFilterFactory class", () => {
+  beforeAll(() => {
+    testServiceContainer.backup();
+    testServiceContainer.register("ResampleFilterFactory", (c) => {
+      return new BaseResampleFilterFactory(
+        c.resolve("WeightingFunctionFactoriesPool")
+      );
+    });
+  });
+  afterAll(() => {
+    testServiceContainer.restore();
+  });
+
   let factory: ResampleFilterFactory;
   beforeEach(() => {
     factory = testServiceContainer.resolve("ResampleFilterFactory");

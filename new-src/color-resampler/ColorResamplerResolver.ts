@@ -4,15 +4,15 @@ import type { ReversePixelMapper } from "../pixel-mapper";
 import type {
   ResampleFilterPresetsPoolKeyMap,
   ResampleFilter,
+  ResampleFilterPreset,
 } from "../resample-filter";
-import type { FilterPreset } from "../../src";
 import type { Color } from "../types";
 import type { ColorResamplerFactoriesPoolKeyMap } from "./ColorResamplerFactoriesPool";
 
 export type ColorResamplerResolverOptions = {
   filter?:
     | keyof ResampleFilterPresetsPoolKeyMap
-    | FilterPreset
+    | ResampleFilterPreset
     | ResampleFilter;
   matteColor?: Color;
   preferredResampler?: keyof ColorResamplerFactoriesPoolKeyMap | string;
