@@ -214,7 +214,7 @@ export class Perspective
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getBestFitViewport(viewport: Viewport): Viewport {
     const u1 = viewport.x1,

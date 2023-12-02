@@ -491,14 +491,14 @@ export class EwaResampler implements EwaColorResampler {
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getScaling(): number {
     return this.scaling;
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   setScaling(scaling: number): this {
     this.scaling = scaling;
@@ -506,7 +506,7 @@ export class EwaResampler implements EwaColorResampler {
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getResampledColor(x: number, y: number): Color {
     x = (x + 0.5) * this.scaling;

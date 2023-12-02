@@ -54,14 +54,14 @@ export class PointResampler implements ColorResampler {
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getScaling(): number {
     return this.scaling;
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   setScaling(scaling: number): this {
     this.scaling = scaling;
@@ -69,7 +69,7 @@ export class PointResampler implements ColorResampler {
   }
 
   /**
-   * @inheritDoc
+   * {@inheritDoc}
    */
   getResampledColor(x: number, y: number): Color {
     x = (x + 0.5) * this.scaling;
