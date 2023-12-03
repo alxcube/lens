@@ -7,8 +7,7 @@ export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
-      //include: ["./new-spec/**/*"],
-      exclude: [...configDefaults.exclude, "./spec"],
+      exclude: [...configDefaults.exclude],
       root: fileURLToPath(new URL("./", import.meta.url)),
       browser: { enabled: false, name: "chrome" },
     },

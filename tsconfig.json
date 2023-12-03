@@ -20,7 +20,7 @@
     "node_modules"
   ],
   "include": [
-    "new-src/**/*",
-    "new-spec/**/*"
+    "src/**/*",
+    "spec/**/*"
   ]
 }

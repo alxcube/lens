@@ -15,11 +15,10 @@
   "scripts": {
     "dev": "",
     "prebuild": "node -p \"'/**\\n * Library version\\n * @public\\n */\\nexport const VERSION = ' + JSON.stringify(require('./package.json').version) + ';'\" > src/version.ts",
-    "build": "",
-    "build:js": "",
+    "build": "tsc && vite build",
     "test": "vitest",
     "build:docs": "typedoc",
-    "lint": "eslint ./src --ext .ts && npm run prettier",
+    "lint": "eslint ./src --ext .ts && eslint ./spec --ext .ts && npm run prettier",
     "prettier": "prettier --write \"src/**/*.ts\""
   },
   "keywords": [
@@ -66,6 +65,8 @@
     "webdriverio": "^8.24.6"
   },
   "dependencies": {
-    "@types/offscreencanvas": "^2019.6.4"
+    "@types/offscreencanvas": "^2019.6.4",
+    "vite-plugin-banner": "^0.7.1",
+    "vite-plugin-dts": "^3.6.4"
   }
 }

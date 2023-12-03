@@ -2,7 +2,7 @@ module.exports = {
   root: true,
   parser: "@typescript-eslint/parser",
   parserOptions: {
-    ecmaVersion: 2018,
+    ecmaVersion: 2020,
     sourceType: "module",
   },
   plugins: ["import", "@typescript-eslint", "prettier"],
@@ -16,12 +16,9 @@ module.exports = {
   settings: {
     "import/resolver": {
       node: {
-        paths: ["./new-src", "./new-spec"],
+        paths: ["./src", "./spec"],
         extensions: [".ts", ".d.ts"],
       },
     },
-  },
-  rules: {
-    "@typescript-eslint/no-explicit-any": "off",
   },
 };
