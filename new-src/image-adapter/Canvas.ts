@@ -3,11 +3,24 @@ import { AbstractImageAdapter } from "./AbstractImageAdapter";
 import type { ImageAdapter } from "./ImageAdapter";
 import type { Color } from "../types";
 
+/**
+ * Canvas element or offscreen canvas.
+ */
 export type BrowserCanvas = HTMLCanvasElement | OffscreenCanvas;
+
+/**
+ * Browser canvas rendering context 2d.
+ */
 export type BrowserCanvasContext2d =
   | CanvasRenderingContext2D
   | OffscreenCanvasRenderingContext2D;
 
+/**
+ * Returns canvas rendering context.
+ *
+ * @param canvas
+ * @internal
+ */
 function getCanvasContext(canvas: BrowserCanvas): BrowserCanvasContext2d {
   const context = canvas.getContext("2d");
   if (!context) {
@@ -18,9 +31,6 @@ function getCanvasContext(canvas: BrowserCanvas): BrowserCanvasContext2d {
 
 /**
  * ImageAdapter implementation for distortion using HTML5 Canvas objects.
- *
- * @category Image Adapter
- * @public
  */
 export class Canvas
   extends AbstractImageAdapter<BrowserCanvas>
@@ -42,6 +52,8 @@ export class Canvas
   protected data: Uint8ClampedArray;
 
   /**
+   * Canvas constructor.
+   *
    * @param canvas HTML5 Canvas or offscreen canvas with image data.
    */
   constructor(canvas: BrowserCanvas) {
@@ -59,8 +71,7 @@ export class Canvas
   /**
    * Creates new instance using CanvasImageSource.
    *
-   * @param image Any CanvasImageSource.
-   * @returns Canvas instance.
+   * @param image
    */
   static createFromImage(
     image:
@@ -74,8 +85,8 @@ export class Canvas
 
   /**
    * Asynchronously creates Canvas instance from image url.
-   * @param url Image url.
-   * @returns Promise resolving new Canvas instance.
+   *
+   * @param url
    */
   static async createFromUrl(url: string): Promise<Canvas> {
     const image = await preloadHtmlImage(url);
@@ -84,8 +95,8 @@ export class Canvas
 
   /**
    * Asynchronously creates Canvas instance from Blob or File.
-   * @param blob Image blob/file.
-   * @returns Promise resolving new Canvas instance.
+   *
+   * @param blob
    */
   static async createFromBlob(blob: Blob): Promise<Canvas> {
     const bitmap = await createImageBitmap(blob);

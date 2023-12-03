@@ -2,7 +2,13 @@ import type { ImageAdapterFactory } from "./ImageAdapterFactory";
 import { type BrowserCanvas, Canvas } from "./Canvas";
 import type { ImageAdapter } from "./ImageAdapter";
 
+/**
+ * Canvas image adapter factory.
+ */
 export class CanvasFactory implements ImageAdapterFactory<BrowserCanvas> {
+  /**
+   * @inheritDoc
+   */
   match(resource: unknown): boolean {
     return (
       (typeof HTMLCanvasElement !== "undefined" &&
@@ -12,6 +18,9 @@ export class CanvasFactory implements ImageAdapterFactory<BrowserCanvas> {
     );
   }
 
+  /**
+   * @inheritDoc
+   */
   create(resource: BrowserCanvas): ImageAdapter<BrowserCanvas> {
     return new Canvas(resource);
   }

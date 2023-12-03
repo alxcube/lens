@@ -3,8 +3,6 @@
  * Represents image's virtual position at its coordinate space.
  *
  * @see https://www.imagemagick.org/Usage/basics/#page Virtual canvas offset at ImageMagick docs.
- *
- * @category Image Adapter
  */
 export class Viewport {
   /**
@@ -28,6 +26,8 @@ export class Viewport {
   y2: number;
 
   /**
+   * Viewport constructor.
+   *
    * @param x1 Left edge coordinate of viewport.
    * @param y1 Top edge coordinate  of viewport.
    * @param x2 Right edge coordinate of viewport.
@@ -42,6 +42,7 @@ export class Viewport {
 
   /**
    * Creates Viewport instance from viewport literal.
+   *
    * @param obj
    */
   static fromLiteral(obj: ViewportLiteral): Viewport {
@@ -162,9 +163,6 @@ export class Viewport {
 
 /**
  * Plain object, describing image viewport.
- *
- * @category Image Adapter
- * @public
  */
 export type ViewportLiteral =
   | {
@@ -181,12 +179,9 @@ export type ViewportLiteral =
     };
 
 /**
- * Type guard for viewport literal.
+ * Checks if passed object implements ViewportLiteral interface.
  *
  * @param obj
- *
- * @category Image Adapter
- * @public
  */
 export function isViewportLiteral(obj: unknown): obj is ViewportLiteral {
   if (typeof obj !== "object" || obj === null) {

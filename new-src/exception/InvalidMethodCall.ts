@@ -2,9 +2,6 @@ import { LensException } from "./LensException";
 
 /**
  * Invalid method call exception.
- *
- * @category Exception
- * @public
  */
 export class InvalidMethodCall extends LensException {
   /**

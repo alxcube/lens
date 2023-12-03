@@ -3,8 +3,20 @@ import type { ImageAdapter } from "./ImageAdapter";
 import type { ImageAdapterFactoriesPool } from "./ImageAdapterFactoriesPool";
 import type { ImageAdapterFactory } from "./ImageAdapterFactory";
 
+/**
+ * Base implementation of ImageAdapterResolver interface.
+ */
 export class BaseImageAdapterResolver implements ImageAdapterResolver {
+  /**
+   * BaseImageAdapterResolver constructor.
+   *
+   * @param factoriesPool
+   */
   constructor(private readonly factoriesPool: ImageAdapterFactoriesPool) {}
+
+  /**
+   * @inheritDoc
+   */
   resolve<ResourceType>(resource: ResourceType): ImageAdapter<ResourceType> {
     const factories = this.factoriesPool.items();
     const factory = factories.find((f) => f.match(resource));

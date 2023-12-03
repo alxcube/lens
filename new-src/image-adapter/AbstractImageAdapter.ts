@@ -5,54 +5,7 @@ import { InterpolationMethod } from "./InterpolationMethod";
 import type { Color, Point } from "../types";
 
 /**
- * Returns nearest edge coords.
- *
- * @internal
- * @param x X image coordinate.
- * @param y Y image coordinate.
- * @param width Image width.
- * @param height Image height.
- * @returns Image nearest edge coords.
- */
-function getEdgeCoords(
-  x: number,
-  y: number,
-  width: number,
-  height: number
-): Point {
-  return [
-    Math.max(0, Math.min(width - 1, x)),
-    Math.max(0, Math.min(height - 1, y)),
-  ];
-}
-
-/**
- * Returns image coords like if image is repeated infinitely both vertically and horizontally. X and Y may be out of image
- * bounds.
- *
- * @internal
- * @param x X image coordinate.
- * @param y Y image coordinate.
- * @param width Image width.
- * @param height Image height.
- */
-function getTileCoords(
-  x: number,
-  y: number,
-  width: number,
-  height: number
-): Point {
-  const rx = x % width,
-    ry = y % height;
-
-  return [rx < 0 ? width + rx : rx, ry < 0 ? height + ry : ry];
-}
-
-/**
  * Abstract image class for ImageAdapter implementation.
- *
- * @category Image Adapter
- * @public
  */
 export abstract class AbstractImageAdapter<ResourceType>
   implements ImageAdapter<ResourceType>
@@ -465,4 +418,48 @@ export abstract class AbstractImageAdapter<ResourceType>
     );
     return instance;
   }
+}
+
+/**
+ * Returns nearest edge coords.
+ *
+ * @param x X image coordinate.
+ * @param y Y image coordinate.
+ * @param width Image width.
+ * @param height Image height.
+ * @returns Image nearest edge coords.
+ * @internal
+ */
+function getEdgeCoords(
+  x: number,
+  y: number,
+  width: number,
+  height: number
+): Point {
+  return [
+    Math.max(0, Math.min(width - 1, x)),
+    Math.max(0, Math.min(height - 1, y)),
+  ];
+}
+
+/**
+ * Returns image coords like if image is repeated infinitely both vertically and horizontally. X and Y may be out of image
+ * bounds.
+ *
+ * @param x X image coordinate.
+ * @param y Y image coordinate.
+ * @param width Image width.
+ * @param height Image height.
+ * @internal
+ */
+function getTileCoords(
+  x: number,
+  y: number,
+  width: number,
+  height: number
+): Point {
+  const rx = x % width,
+    ry = y % height;
+
+  return [rx < 0 ? width + rx : rx, ry < 0 ? height + ry : ry];
 }
