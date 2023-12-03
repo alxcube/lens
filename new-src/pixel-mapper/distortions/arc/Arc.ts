@@ -21,12 +21,12 @@ import type { BestFitReversePixelMapper } from "../../BestFitReversePixelMapper"
  */
 export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   readonly isConstantPartialDerivatives = false;
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   readonly forceBestFit = true;
 
@@ -105,7 +105,7 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   reverseMap(x: number, y: number): Point {
     let [u, v] = this.getUV(x, y);
@@ -120,14 +120,14 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getValidity(): 1 {
     return 1;
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getPartialDerivatives(x: number, y: number): PartialDerivatives {
     const [, v] = this.getUV(x, y);
@@ -146,7 +146,7 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   getBestFitViewport(viewport: Viewport): Viewport {

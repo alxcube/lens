@@ -34,21 +34,23 @@ function clampToQuantum(value: number, quantumRange: number): number {
  * Robidoux and his Masters student Chantal Racette.
  *
  * Reference: "We Recommend Singular Value Decomposition", David Austin
- *   {@link http://www.ams.org/samplings/feature-column/fcarc-svd}
+ *   @link http://www.ams.org/samplings/feature-column/fcarc-svd
  *
  * By generating major and minor axis vectors, we can actually use the
  * ellipse in its "canonical form", by remapping the dx,dy of the
  * sampled point into distances along the major and minor axis unit
  * vectors.
  *
- * Reference: {@link http://en.wikipedia.org/wiki/Ellipse#Canonical_form}
+ * Reference: @link http://en.wikipedia.org/wiki/Ellipse#Canonical_form
  *
- * @internal
+ * @see https://imagemagick.org/api/MagickCore/resample_8c_source.html#l00709 ClampUpAxes() at ImageMagick source
+ *
  * @param dux
  * @param duy
  * @param dvx
  * @param dvy
- * @see {@link https://imagemagick.org/api/MagickCore/resample_8c_source.html#l00709 ClampUpAxes() at ImageMagick source}
+ *
+ * @internal
  */
 function clampEllipseAxes(
   dux: number,
@@ -62,29 +64,23 @@ function clampEllipseAxes(
    * [ a b ] = [ dux duy ]
    * [ c d ] = [ dvx dvy ]
    *
-   * and computes from it the major and minor axis vectors [major_x,
-   * major_y] and [minor_x,minor_y] of the smallest ellipse containing
-   * both the unit disk and the ellipse which is the image of the unit
-   * disk by the linear transformation
+   * and computes from it the major and minor axis vectors [major_x, major_y] and [minor_x,minor_y] of the smallest
+   * ellipse containing both the unit disk and the ellipse which is the image of the unit disk by the linear
+   * transformation
    *
    * [ dux duy ] [S] = [s]
    * [ dvx dvy ] [T] = [t]
    *
-   * (The vector [S,T] is the difference between a position in output
-   * space and [X,Y]; the vector [s,t] is the difference between a
-   * position in input space and [x,y].)
-   */
-  /*
+   * (The vector [S,T] is the difference between a position in output space and [X,Y]; the vector [s,t] is the
+   * difference between a position in input space and [x,y].)
+   *
    * Output:
    *
-   * major_mag is the half-length of the major axis of the "new"
-   * ellipse.
+   * major_mag is the half-length of the major axis of the "new" ellipse.
    *
-   * minor_mag is the half-length of the minor axis of the "new"
-   * ellipse.
+   * minor_mag is the half-length of the minor axis of the "new" ellipse.
    *
-   * major_unit_x is the x-coordinate of the major axis direction vector
-   * of both the "old" and "new" ellipses.
+   * major_unit_x is the x-coordinate of the major axis direction vector of both the "old" and "new" ellipses.
    *
    * major_unit_y is the y-coordinate of the major axis direction vector.
    *
@@ -92,22 +88,19 @@ function clampEllipseAxes(
    *
    * minor_unit_y is the y-coordinate of the minor axis direction vector.
    *
-   * Unit vectors are useful for computing projections, in particular,
-   * to compute the distance between a point in output space and the
-   * center of a unit disk in output space, using the position of the
-   * corresponding point [s,t] in input space. Following the clamping,
-   * the square of this distance is
+   * Unit vectors are useful for computing projections, in particular, to compute the distance between a point in
+   * output space and the center of a unit disk in output space, using the position of the corresponding point [s,t]
+   * in input space. Following the clamping, the square of this distance is
    *
    * ( ( s * major_unit_x + t * major_unit_y ) / major_mag )^2
    * +
    * ( ( s * minor_unit_x + t * minor_unit_y ) / minor_mag )^2
    *
-   * If such distances will be computed for many [s,t]'s, it makes
-   * sense to actually compute the reciprocal of major_mag and
-   * minor_mag and multiply them by the above unit lengths.
+   * If such distances will be computed for many [s,t]'s, it makes sense to actually compute the reciprocal
+   * of major_mag and minor_mag and multiply them by the above unit lengths.
    *
-   * Now, if you want to modify the input pair of tangent vectors so
-   * that it defines the modified ellipse, all you have to do is set
+   * Now, if you want to modify the input pair of tangent vectors so that it defines the modified ellipse,
+   * all you have to do is set
    *
    * newdux = major_mag * major_unit_x
    * newdvx = major_mag * major_unit_y
@@ -115,108 +108,84 @@ function clampEllipseAxes(
    * newdvy = minor_mag * minor_unit_y = minor_mag *  major_unit_x
    *
    * and use these tangent vectors as if they were the original ones.
-   * Usually, this is a drastic change in the tangent vectors even if
-   * the singular values are not clamped; for example, the minor axis
-   * vector always points in a direction which is 90 degrees
-   * counterclockwise from the direction of the major axis vector.
-   */
-  /*
+   * Usually, this is a drastic change in the tangent vectors even if the singular values are not clamped; for example,
+   * the minor axis vector always points in a direction which is 90 degrees counterclockwise from the direction of the
+   * major axis vector.
+   *
    * Discussion:
    *
-   * GOAL: Fix things so that the pullback, in input space, of a disk
-   * of radius r in output space is an ellipse which contains, at
-   * least, a disc of radius r. (Make this hold for any r>0.)
+   * GOAL: Fix things so that the pullback, in input space, of a disk of radius r in output space is an ellipse which
+   * contains, at least, a disc of radius r. (Make this hold for any r>0.)
    *
-   * ESSENCE OF THE METHOD: Compute the product of the first two
-   * factors of an SVD of the linear transformation defining the
-   * ellipse and make sure that both its columns have norm at least 1.
-   * Because rotations and reflexions map disks to themselves, it is
-   * not necessary to compute the third (rightmost) factor of the SVD.
+   * ESSENCE OF THE METHOD: Compute the product of the first two factors of an SVD of the linear transformation
+   * defining the ellipse and make sure that both its columns have norm at least 1.
+   * Because rotations and reflexions map disks to themselves, it is not necessary to compute the third (rightmost)
+   * factor of the SVD.
    *
-   * DETAILS: Find the singular values and (unit) left singular
-   * vectors of Jinv, clampling up the singular values to 1, and
-   * multiply the unit left singular vectors by the new singular
-   * values in order to get the minor and major ellipse axis vectors.
+   * DETAILS: Find the singular values and (unit) left singular vectors of Jinv, clampling up the singular values to 1,
+   * and multiply the unit left singular vectors by the new singular values in order to get the minor and major ellipse
+   * axis vectors.
    *
    * Image resampling context:
    *
-   * The Jacobian matrix of the transformation at the output point
-   * under consideration is defined as follows:
+   * The Jacobian matrix of the transformation at the output point under consideration is defined as follows:
    *
-   * Consider the transformation (x,y) -> (X,Y) from input locations
-   * to output locations. (Anthony Thyssen, elsewhere in resample.c,
-   * uses the notation (u,v) -> (x,y).)
+   * Consider the transformation (x,y) -> (X,Y) from input locations to output locations.
+   * (Anthony Thyssen, elsewhere in resample.c, uses the notation (u,v) -> (x,y).)
    *
    * The Jacobian matrix of the transformation at (x,y) is equal to
    *
    *   J = [ A, B ] = [ dX/dx, dX/dy ]
    *       [ C, D ]   [ dY/dx, dY/dy ]
    *
-   * that is, the vector [A,C] is the tangent vector corresponding to
-   * input changes in the horizontal direction, and the vector [B,D]
-   * is the tangent vector corresponding to input changes in the
-   * vertical direction.
+   * that is, the vector [A,C] is the tangent vector corresponding to input changes in the horizontal direction, and
+   * the vector [B,D] is the tangent vector corresponding to input changes in the vertical direction.
    *
-   * In the context of resampling, it is natural to use the inverse
-   * Jacobian matrix Jinv because resampling is generally performed by
-   * pulling pixel locations in the output image back to locations in
-   * the input image. Jinv is
+   * In the context of resampling, it is natural to use the inverse Jacobian matrix Jinv because resampling is
+   * generally performed by pulling pixel locations in the output image back to locations in the input image.
+   * Jinv is
    *
    *   Jinv = [ a, b ] = [ dx/dX, dx/dY ]
    *          [ c, d ]   [ dy/dX, dy/dY ]
    *
-   * Note: Jinv can be computed from J with the following matrix
-   * formula:
+   * Note: Jinv can be computed from J with the following matrix formula:
    *
    *   Jinv = 1/(A*D-B*C) [  D, -B ]
    *                      [ -C,  A ]
    *
-   * What we do is modify Jinv so that it generates an ellipse which
-   * is as close as possible to the original but which contains the
-   * unit disk. This can be accomplished as follows:
+   * What we do is modify Jinv so that it generates an ellipse which is as close as possible to the original but which
+   * contains the unit disk. This can be accomplished as follows:
    *
    * Let
    *
    *   Jinv = U Sigma V^T
    *
-   * be an SVD decomposition of Jinv. (The SVD is not unique, but the
-   * final ellipse does not depend on the particular SVD.)
+   * be an SVD decomposition of Jinv. (The SVD is not unique, but the final ellipse does not depend on the
+   * particular SVD.)
    *
-   * We could clamp up the entries of the diagonal matrix Sigma so
-   * that they are at least 1, and then set
+   * We could clamp up the entries of the diagonal matrix Sigma so that they are at least 1, and then set
    *
    *   Jinv = U newSigma V^T.
    *
-   * However, we do not need to compute V for the following reason:
-   * V^T is an orthogonal matrix (that is, it represents a combination
-   * of rotations and reflexions) so that it maps the unit circle to
-   * itself. For this reason, the exact value of V does not affect the
-   * final ellipse, and we can choose V to be the identity
-   * matrix. This gives
+   * However, we do not need to compute V for the following reason: V^T is an orthogonal matrix (that is, it represents
+   * a combination of rotations and reflexions) so that it maps the unit circle to itself. For this reason, the exact
+   * value of V does not affect the final ellipse, and we can choose V to be the identity matrix. This gives
    *
    *   Jinv = U newSigma.
    *
-   * In the end, we return the two diagonal entries of newSigma
-   * together with the two columns of U.
-   */
-  /*
-   * ClampUpAxes was written by Nicolas Robidoux and Chantal Racette
-   * of Laurentian University with insightful suggestions from Anthony
-   * Thyssen and funding from the National Science and Engineering
-   * Research Council of Canada. It is distinguished from its
-   * predecessors by its efficient handling of degenerate cases.
+   * In the end, we return the two diagonal entries of newSigma together with the two columns of U.
    *
-   * The idea of clamping up the EWA ellipse's major and minor axes so
-   * that the result contains the reconstruction kernel filter support
-   * is taken from Andreas Gustaffson's Masters thesis "Interactive
-   * Image Warping", Helsinki University of Technology, Faculty of
-   * Information Technology, 59 pages, 1993 (see Section 3.6).
+   * ClampUpAxes was written by Nicolas Robidoux and Chantal Racette of Laurentian University with insightful
+   * suggestions from Anthony Thyssen and funding from the National Science and Engineering Research Council of Canada.
+   * It is distinguished from its predecessors by its efficient handling of degenerate cases.
    *
-   * The use of the SVD to clamp up the singular values of the
-   * Jacobian matrix of the pullback transformation for EWA resampling
-   * is taken from the astrophysicist Craig DeForest.  It is
-   * implemented in his PDL::Transform code (PDL = Perl Data
-   * Language).
+   * The idea of clamping up the EWA ellipse's major and minor axes so that the result contains the reconstruction
+   * kernel filter support is taken from Andreas Gustaffson's Masters thesis "Interactive Image Warping", Helsinki
+   * University of Technology, Faculty of Information Technology, 59 pages, 1993 (see Section 3.6).
+   *
+   * The use of the SVD to clamp up the singular values of the Jacobian matrix of the pullback transformation for
+   * EWA resampling is taken from the astrophysicist Craig DeForest.  It is implemented in his PDL::Transform code
+   * (PDL = Perl Data Language).
    */
 
   const a = dux;
@@ -225,8 +194,7 @@ function clampEllipseAxes(
   const d = dvy;
 
   /*
-   * n is the matrix Jinv * transpose(Jinv). Eigenvalues of n are the
-   * squares of the singular values of Jinv.
+   * n is the matrix Jinv * transpose(Jinv). Eigenvalues of n are the squares of the singular values of Jinv.
    */
   const aa = a * a;
   const bb = b * b;
@@ -247,27 +215,23 @@ function clampEllipseAxes(
     (frobenius_squared + twice_det) * (frobenius_squared - twice_det);
 
   /*
-   * In exact arithmetic, discriminant can't be negative. In floating
-   * point, it can, because of the bad conditioning of SVD
-   * decompositions done through the associated normal matrix.
+   * In exact arithmetic, discriminant can't be negative. In floating point, it can, because of the bad conditioning
+   * of SVD decompositions done through the associated normal matrix.
    */
   const sqrt_discriminant = Math.sqrt(discriminant > 0 ? discriminant : 0);
 
   /*
-   * s1 is the largest singular value of the inverse Jacobian
-   * matrix. In other words, its reciprocal is the smallest singular
-   * value of the Jacobian matrix itself.
-   * If s1 = 0, both singular values are 0, and any orthogonal pair of
-   * left and right factors produces a singular decomposition of Jinv.
-   */
-  /*
+   * s1 is the largest singular value of the inverse Jacobian matrix. In other words, its reciprocal is the smallest
+   * singular value of the Jacobian matrix itself.
+   * If s1 = 0, both singular values are 0, and any orthogonal pair of left and right factors produces a singular
+   * decomposition of Jinv.
+   *
    * Initially, we only compute the squares of the singular values.
    */
   const s1s1 = 0.5 * (frobenius_squared + sqrt_discriminant);
 
   /*
-   * s2 the smallest singular value of the inverse Jacobian
-   * matrix. Its reciprocal is the largest singular value of the
+   * s2 the smallest singular value of the inverse Jacobian matrix. Its reciprocal is the largest singular value of the
    * Jacobian matrix itself.
    */
   const s2s2 = 0.5 * (frobenius_squared - sqrt_discriminant);
@@ -275,23 +239,18 @@ function clampEllipseAxes(
   const s1s1minusn22 = s1s1 - n22;
 
   /*
-   * u1, the first column of the U factor of a singular decomposition
-   * of Jinv, is a (non-normalized) left singular vector corresponding
-   * to s1. It has entries u11 and u21. We compute u1 from the fact
-   * that it is an eigenvector of n corresponding to the eigenvalue
-   * s1^2.
+   * u1, the first column of the U factor of a singular decomposition of Jinv, is a (non-normalized) left singular
+   * vector corresponding to s1. It has entries u11 and u21. We compute u1 from the fact that it is an eigenvector
+   * of n corresponding to the eigenvalue s1^2.
    */
   const s1s1minusn11_squared = s1s1minusn11 * s1s1minusn11;
   const s1s1minusn22_squared = s1s1minusn22 * s1s1minusn22;
 
   /*
-   * The following selects the largest row of n-s1^2 I as the one
-   * which is used to find the eigenvector. If both s1^2-n11 and
-   * s1^2-n22 are zero, n-s1^2 I is the zero matrix.  In that case,
-   * any vector is an eigenvector; in addition, norm below is equal to
-   * zero, and, in exact arithmetic, this is the only case in which
-   * norm = 0. So, setting u1 to the simple but arbitrary vector [1,0]
-   * if norm = 0 safely takes care of all cases.
+   * The following selects the largest row of n-s1^2 I as the one which is used to find the eigenvector.
+   * If both s1^2-n11 and s1^2-n22 are zero, n-s1^2 I is the zero matrix.  In that case, any vector is an eigenvector;
+   * in addition, norm below is equal to zero, and, in exact arithmetic, this is the only case in which norm = 0.
+   * So, setting u1 to the simple but arbitrary vector [1,0] if norm = 0 safely takes care of all cases.
    */
   const temp_u11 =
     s1s1minusn11_squared >= s1s1minusn22_squared ? n12 : s1s1minusn22;
@@ -300,8 +259,7 @@ function clampEllipseAxes(
   const norm = Math.sqrt(temp_u11 * temp_u11 + temp_u21 * temp_u21);
 
   /*
-   * Finalize the entries of first left singular vector (associated
-   * with the largest singular value).
+   * Finalize the entries of first left singular vector (associated with the largest singular value).
    */
   const u11 = norm > 0 ? temp_u11 / norm : 1;
   const u21 = norm > 0 ? temp_u21 / norm : 0;
@@ -321,7 +279,7 @@ function clampEllipseAxes(
 }
 
 /**
- * Elliptical Weighted Average.
+ * Elliptical Weighted Average color resampler.
  * Resamples pixel color using Elliptical Weighted Average technique.
  *
  * @see https://www.imagemagick.org/Usage/distorts/#distort_ewa EWA details at ImageMagick docs.
@@ -351,7 +309,7 @@ export class EwaResampler implements EwaColorResampler {
   /**
    * Lookup table of weights for filtered average in elliptical area.
    */
-  readonly weightLookupTable: number[];
+  private readonly weightLookupTable: number[];
 
   /**
    * Image being resampled.
@@ -439,15 +397,20 @@ export class EwaResampler implements EwaColorResampler {
    */
   private readonly quantumRange: number;
 
+  /**
+   * Cached weight lookup table length.
+   * @private
+   */
   private readonly weightLookupTableSize: number;
 
   /**
-   * @param image Image being resampled.
-   * @param pixelMapper Distortion pixel mapper.
+   * EwaResampler constructor.
+   *
+   * @param image
+   * @param pixelMapper
    * @param weightLookupTable
    * @param workingSupport
-   * @param [matteColor=[0, 0, 0, 0]] Matte color.
-   * @throws {@link InvalidArgument}
+   * @param matteColor
    */
   constructor(
     image: ImageAdapter<unknown>,
@@ -486,19 +449,22 @@ export class EwaResampler implements EwaColorResampler {
     this.quantumRange = image.getQuantumRange();
   }
 
+  /**
+   * @inheritDoc
+   */
   getWeightLookupTable(): number[] {
     return this.weightLookupTable;
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getScaling(): number {
     return this.scaling;
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   setScaling(scaling: number): this {
     this.scaling = scaling;
@@ -506,7 +472,7 @@ export class EwaResampler implements EwaColorResampler {
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getResampledColor(x: number, y: number): Color {
     x = (x + 0.5) * this.scaling;
@@ -538,18 +504,20 @@ export class EwaResampler implements EwaColorResampler {
   /**
    * Calculates ellipse once for distortions with constant partial derivatives.
    *
-   * @param derivatives
-   * @param derivatives[0] dux.
-   * @param derivatives[1] duy.
-   * @param derivatives[2] dvx.
-   * @param derivatives[3] dvy.
+   * @param dux
+   * @param duy
+   * @param dvx
+   * @param dvy
    */
   private setupEllipseOnce(
-    ...derivatives: [number, number, number, number]
+    dux: number,
+    duy: number,
+    dvx: number,
+    dvy: number
   ): this {
     if (!this.ellipseIsSetUp) {
       this.ellipseIsSetUp = true;
-      return this.setupEllipse(...derivatives);
+      return this.setupEllipse(dux, duy, dvx, dvy);
     }
 
     return this;
@@ -558,34 +526,38 @@ export class EwaResampler implements EwaColorResampler {
   /**
    * Calculates ellipse for EWA resampling using partial derivatives.
    *
-   * @param derivatives
-   * @param derivatives[0] dux.
-   * @param derivatives[1] duy.
-   * @param derivatives[2] dvx.
-   * @param derivatives[3] dvy.
+   * @param dux
+   * @param duy
+   * @param dvx
+   * @param dvy
    */
-  private setupEllipse(...derivatives: [number, number, number, number]): this {
+  private setupEllipse(
+    dux: number,
+    duy: number,
+    dvx: number,
+    dvy: number
+  ): this {
     this.limitReached = false;
-
-    derivatives = derivatives.map(
-      (derivative) => derivative * this.scaling
-    ) as [number, number, number, number];
-
-    return this.initEllipse(...derivatives).scaleEllipse();
+    const s = this.scaling;
+    return this.initEllipse(dux * s, duy * s, dvx * s, dvy * s).scaleEllipse();
   }
 
   /**
    * Calculates ellipse equation for given distortion partial derivatives.
    *
-   * @param derivatives
-   * @param derivatives[0] dux.
-   * @param derivatives[1] duy.
-   * @param derivatives[2] dvx.
-   * @param derivatives[3] dvy.
+   * @param dux
+   * @param duy
+   * @param dvx
+   * @param dvy
    */
-  private initEllipse(...derivatives: [number, number, number, number]): this {
+  private initEllipse(
+    dux: number,
+    duy: number,
+    dvx: number,
+    dvy: number
+  ): this {
     const [major_x, major_y, minor_x, minor_y, major_mag, minor_mag] =
-      clampEllipseAxes(...derivatives);
+      clampEllipseAxes(dux, duy, dvx, dvy);
 
     this.A = major_y * major_y + minor_y * minor_y;
     this.B = -2 * (major_x * major_y + minor_x * minor_y);
@@ -594,12 +566,10 @@ export class EwaResampler implements EwaColorResampler {
     this.F *= this.F;
 
     /*
-     * If one or both of the scaling vectors is impossibly large
-     * (producing a very large raw F value), we may as well not bother
-     * doing any form of resampling since resampled area is very large.
-     * In this case some alternative means of pixel sampling, such as
-     * the average of the whole image is needed to get a reasonable
-     * result. Calculate only as needed.
+     * If one or both of the scaling vectors is impossibly large (producing a very large raw F value), we may as well
+     * not bother doing any form of resampling since resampled area is very large.
+     * In this case some alternative means of pixel sampling, such as the average of the whole image is needed to get
+     * a reasonable result. Calculate only as needed.
      */
     this.limitReached = 4 * this.A * this.C - this.B * this.B > MAXIMUM_VALUE;
 
@@ -623,8 +593,7 @@ export class EwaResampler implements EwaColorResampler {
 
       /*
        * Check the absolute area of the parallelogram involved.
-       * This limit needs more work, as it is too slow for larger images
-       * with tiled views of the horizon.
+       * This limit needs more work, as it is too slow for larger images with tiled views of the horizon.
        */
       if (this.uWidth * this.vLimit > 4 * this.imageArea) {
         this.limitReached = true;
@@ -649,9 +618,7 @@ export class EwaResampler implements EwaColorResampler {
    */
   private getWeightedAverage(u0: number, v0: number): Color {
     if (this.doesntNeedResampling(u0, v0)) {
-      /* The area being resampled is simply a solid color
-       * just return a single lookup color.
-       */
+      /* The area being resampled is simply a solid color just return a single lookup color. */
       return this.image.getPixelColor(u0, v0);
     }
 
@@ -696,8 +663,8 @@ export class EwaResampler implements EwaColorResampler {
       alpha = 0;
 
     /*
-     * Determine the parallelogram bounding box fitted to the ellipse
-     * centered at u0,v0.  This area is bounding by the lines...
+     * Determine the parallelogram bounding box fitted to the ellipse centered at u0,v0.
+     * This area is bounding by the lines...
      */
     const v1 = Math.ceil(v0 - this.vLimit);
     const v2 = Math.floor(v0 + this.vLimit);
@@ -733,7 +700,7 @@ export class EwaResampler implements EwaColorResampler {
 
       // count up the weighted pixel colors
       for (let u = ustart; u < uend; u++) {
-        // Note that the ellipse has been pre-scaled so F = $this->weightLookupTableWidth
+        // Note that the ellipse has been pre-scaled so F = this.weightLookupTableLength
         if (Q < this.weightLookupTableSize) {
           let weight = weightLookupTable[Math.floor(Q)];
           const [r, g, b, a] = image.getPixelColor(u, v);
@@ -756,8 +723,7 @@ export class EwaResampler implements EwaColorResampler {
     // Result sanity check -- this should NOT happen
     if (!divisorC || !divisorM) {
       /*
-       * not enough pixels, or bad weighting in resampling,
-       * resort to direct interpolation
+       * not enough pixels, or bad weighting in resampling, resort to direct interpolation
        */
       return image.getInterpolatedPixelColor(u0, v0);
     }

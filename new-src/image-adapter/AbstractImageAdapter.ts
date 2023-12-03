@@ -127,7 +127,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   abstract setImagePixelColor(x: number, y: number, color: Color): void;
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   abstract getAverageColor(): Color;
 
@@ -144,7 +144,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   ): Promise<ImageAdapter<ResourceType>>;
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   abstract getResource(): Promise<ResourceType>;
 
@@ -160,19 +160,19 @@ export abstract class AbstractImageAdapter<ResourceType>
   ): Promise<ImageAdapter<ResourceType>>;
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   abstract commit(): Promise<ImageAdapter<ResourceType>>;
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getViewport(): Viewport {
     return this.viewport;
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   setViewport(viewport: Viewport): this {
     this.viewport = viewport;
@@ -180,14 +180,14 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getBackgroundColor(): Color {
     return this.backgroundColor;
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   setBackgroundColor(color: Color): this {
     this.backgroundColor = color;
@@ -195,14 +195,14 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getInterpolationMethod(): InterpolationMethod {
     return this.interpolationMethod;
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   setInterpolationMethod(method: InterpolationMethod): this {
     this.interpolationMethod = method;
@@ -210,14 +210,14 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getVirtualPixelMethod(): VirtualPixelMethod {
     return this.virtualPixelMethod;
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   setVirtualPixelMethod(method: VirtualPixelMethod): this {
     this.virtualPixelMethod = method;
@@ -225,14 +225,14 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getQuantumRange(): number {
     return this.quantumRange;
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getPixelColor(x: number, y: number): Color {
     x = Math.floor(x - this.viewport.x1);
@@ -246,7 +246,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   setPixelColor(x: number, y: number, color: Color): this {
     x = Math.floor(x - this.viewport.x1);
@@ -260,7 +260,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   async getBlank(viewport: Viewport): Promise<ImageAdapter<ResourceType>> {
     const blank = await this.prepareBlank(
@@ -272,7 +272,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   async scale(scale: number): Promise<ImageAdapter<ResourceType>> {
     const viewport = this.viewport.clone();
@@ -382,7 +382,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getInterpolatedPixelColor(
     x: number,

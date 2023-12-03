@@ -93,7 +93,7 @@ export class Canvas
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getImagePixelColor(x: number, y: number): Color {
     const offset = (y * this.width + x) * 4;
@@ -105,7 +105,7 @@ export class Canvas
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   setImagePixelColor(x: number, y: number, color: Color): void {
     const offset = (y * this.width + x) * 4;
@@ -113,7 +113,7 @@ export class Canvas
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getAverageColor(): Color {
     const canvas = makeCanvas(1, 1);
@@ -125,7 +125,7 @@ export class Canvas
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   protected resize(width: number, height: number): Promise<Canvas> {
     const dst = makeCanvas(width, height);
@@ -144,21 +144,21 @@ export class Canvas
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getResource(): Promise<BrowserCanvas> {
     return Promise.resolve(this.canvas);
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   protected prepareBlank(width: number, height: number): Promise<Canvas> {
     return Promise.resolve(new Canvas(makeCanvas(width, height)));
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   commit(): Promise<Canvas> {
     getCanvasContext(this.canvas).putImageData(this.imageData, 0, 0);

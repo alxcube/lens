@@ -86,7 +86,7 @@ export class Affine
   readonly forwardMatrix: AffineMatrix;
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   readonly isConstantPartialDerivatives = true;
 
@@ -111,35 +111,35 @@ export class Affine
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   reverseMap(x: number, y: number): Point {
     return applyAffineMatrix(x, y, this.matrix);
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getValidity(): 1 {
     return 1;
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getPartialDerivatives(): PartialDerivatives {
     return [this.matrix[0], this.matrix[1], this.matrix[3], this.matrix[4]];
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   forwardMap(u: number, v: number): Point {
     return applyAffineMatrix(u, v, this.forwardMatrix);
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getBestFitViewport(viewport: Viewport): Viewport {
     const u1 = viewport.x1,

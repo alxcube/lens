@@ -2,9 +2,6 @@ import type { Color } from "../types";
 
 /**
  * Color resampler interface.
- *
- * @category Color Resampler
- * @public
  */
 export interface ColorResampler {
   /**
@@ -17,18 +14,23 @@ export interface ColorResampler {
   getResampledColor(x: number, y: number): Color;
 
   /**
-   * Sets scaling factor for supersampling.
+   * Sets scaling factor for super-sampling.
    *
    * @param scaling Scaling factor.
    */
   setScaling(scaling: number): any;
 
   /**
-   * Returns scaling factor for supersampling.
+   * Returns scaling factor for super-sampling.
    */
   getScaling(): number;
 }
 
+/**
+ * Checks if given argument implements ColorResampler interface.
+ *
+ * @param candidate
+ */
 export function isColorResampler(
   candidate: unknown
 ): candidate is ColorResampler {

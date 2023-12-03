@@ -5,9 +5,23 @@ import type { Color } from "../types";
 import type { ResampleFilter } from "../resample-filter";
 import type { ReversePixelMapper } from "../pixel-mapper";
 
+/**
+ * EwaResampler factory class.
+ */
 export class EwaResamplerFactory implements ColorResamplerFactory {
+  /**
+   * @inheritDoc
+   */
   readonly supportsEwa = true;
+
+  /**
+   * @inheritDoc
+   */
   readonly requiresResampleFilter = true;
+
+  /**
+   * @inheritDoc
+   */
   create(
     image: ImageAdapter<unknown>,
     reversePixelMapper: ReversePixelMapper,

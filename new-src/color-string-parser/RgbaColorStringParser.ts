@@ -2,7 +2,14 @@ import { isColor } from "../types";
 import type { Color } from "../types";
 import type { ColorStringParser } from "./ColorStringParser";
 
+/**
+ * RGBA color string parser. Parses color string in rgb(R, G, B) and rgba(R, G, B, A) formats.
+ * @example "rgb(100%, 50%, 25%)", "rgba(255, 127, 63, .5)"
+ */
 export class RgbaColorStringParser implements ColorStringParser {
+  /**
+   * @inheritDoc
+   */
   parse(colorString: string, quantumRange = 255): Color | undefined {
     if (!/^\s*rgba?/.test(colorString)) {
       return;

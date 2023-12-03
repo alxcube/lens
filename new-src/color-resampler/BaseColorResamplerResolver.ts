@@ -17,12 +17,24 @@ import type {
   ColorResamplerResolverOptions,
 } from "./ColorResamplerResolver";
 
+/**
+ * Base implementation of ColorResamplerResolver interface.
+ */
 export class BaseColorResamplerResolver implements ColorResamplerResolver {
+  /**
+   * BaseColorResamplerResolver constructor.
+   *
+   * @param colorResamplerFactoriesPool
+   * @param resampleFilterResolver
+   */
   constructor(
     private readonly colorResamplerFactoriesPool: ColorResamplerFactoriesPool,
     private readonly resampleFilterResolver: ResampleFilterResolver
   ) {}
 
+  /**
+   * @inheritDoc
+   */
   resolve(
     image: ImageAdapter<unknown>,
     reversePixelMapper: ReversePixelMapper,
@@ -42,6 +54,13 @@ export class BaseColorResamplerResolver implements ColorResamplerResolver {
     );
   }
 
+  /**
+   * Returns matching color resampler factory.
+   *
+   * @param preferredResampler
+   * @param filter
+   * @private
+   */
   private getColorResamplerFactory(
     preferredResampler?: keyof ColorResamplerFactoriesPoolKeyMap | string,
     filter?:

@@ -40,14 +40,14 @@ export class BaseResampleFilter implements ResampleFilter {
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getWorkingSupport(): number {
     return this.support * this.blur;
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getWeight(x: number): number {
     const xBlur = x / this.blur;

@@ -5,16 +5,12 @@ import type { ColorResampler } from "./ColorResampler";
 import type { ReversePixelMapper } from "../pixel-mapper";
 
 /**
- * Simple implementation without resampling, using interpolation only.
+ * Simple ColorResampler implementation without resampling, using interpolation only.
  * It uses pixel color interpolation and works much faster than EllipticalWeightedAverage but produces aliasing
  * effects.
  * It is good for quick creation of distortion previews and also used for ReversePixelMapper implementations
  * that doesn't have partial derivatives.
- * It works most quickly when ImageAdapter.interpolationMethod is set to
- * InterpolationMethod.INTEGER
- *
- * @category Color Resampler
- * @public
+ * It works most quickly when ImageAdapter.interpolationMethod is set to InterpolationMethod.INTEGER.
  */
 export class PointResampler implements ColorResampler {
   /**
@@ -38,9 +34,11 @@ export class PointResampler implements ColorResampler {
   private scaling: number;
 
   /**
-   * @param image Image being resampled.
-   * @param pixelMapper Distortion pixel mapper.
-   * @param [matteColor=[0, 0, 0, 0]] Matte color.
+   * PointResampler constructor.
+   *
+   * @param image
+   * @param pixelMapper
+   * @param matteColor
    */
   constructor(
     image: ImageAdapter<unknown>,
@@ -54,14 +52,14 @@ export class PointResampler implements ColorResampler {
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getScaling(): number {
     return this.scaling;
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   setScaling(scaling: number): this {
     this.scaling = scaling;
@@ -69,7 +67,7 @@ export class PointResampler implements ColorResampler {
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getResampledColor(x: number, y: number): Color {
     x = (x + 0.5) * this.scaling;

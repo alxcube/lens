@@ -122,7 +122,7 @@ export class Perspective
   readonly forwardMatrix: PerspectiveMatrix;
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   readonly isConstantPartialDerivatives = false;
 
@@ -162,14 +162,14 @@ export class Perspective
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   reverseMap(x: number, y: number): Point {
     return applyPerspectiveMatrix(x, y, this.matrix);
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getValidity(x: number, y: number, scaling: number): number {
     const r = this.matrix[6] * x + this.matrix[7] * y + 1;
@@ -190,7 +190,7 @@ export class Perspective
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getPartialDerivatives(x: number, y: number): PartialDerivatives {
     const p = this.matrix[0] * x + this.matrix[1] * y + this.matrix[2],
@@ -207,14 +207,14 @@ export class Perspective
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   forwardMap(u: number, v: number): Point {
     return applyPerspectiveMatrix(u, v, this.forwardMatrix);
   }
 
   /**
-   * {@inheritDoc}
+   * @inheritDoc
    */
   getBestFitViewport(viewport: Viewport): Viewport {
     const u1 = viewport.x1,
