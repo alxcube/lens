@@ -5,6 +5,7 @@ import type {
   ResampleFilterPresetsPoolKeyMap,
   ResampleFilter,
   ResampleFilterPreset,
+  ResampleFilterResolverOptions,
 } from "../resample-filter";
 import type { Color } from "../types";
 import type { ColorResamplerFactoriesPoolKeyMap } from "./ColorResamplerFactoriesPool";
@@ -12,7 +13,8 @@ import type { ColorResamplerFactoriesPoolKeyMap } from "./ColorResamplerFactorie
 /**
  * ColorResamplerResolver options.
  */
-export type ColorResamplerResolverOptions = {
+export interface ColorResamplerResolverOptions
+  extends ResampleFilterResolverOptions {
   /**
    * Resample filter. Can be filter preset name (member of FilterName enum), filter preset or ResampleFilter instance.
    */
@@ -31,7 +33,7 @@ export type ColorResamplerResolverOptions = {
    * Preferred resampler name.
    */
   preferredResampler?: keyof ColorResamplerFactoriesPoolKeyMap | string;
-};
+}
 
 /**
  * Interface for resolving appropriate color resampler for given image and reverse pixel mapper.

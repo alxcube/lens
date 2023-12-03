@@ -44,7 +44,7 @@ export class BaseColorResamplerResolver implements ColorResamplerResolver {
     const factory = this.getColorResamplerFactory(preferredResampler, filter);
     let resampleFilter: ResampleFilter | undefined;
     if (filter && factory.supportsEwa) {
-      resampleFilter = this.resampleFilterResolver.resolve(filter);
+      resampleFilter = this.resampleFilterResolver.resolve(filter, options);
     }
     return factory.create(
       image,

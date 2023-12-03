@@ -1,6 +1,9 @@
 import { isResampleFilter } from "./ResampleFilter";
 import { isResampleFilterPreset } from "./ResampleFilterPreset";
-import type { ResampleFilterResolver } from "./ResampleFilterResolver";
+import type {
+  ResampleFilterResolver,
+  ResampleFilterResolverOptions,
+} from "./ResampleFilterResolver";
 import type {
   ResampleFilterPresetsPool,
   ResampleFilterPresetsPoolKeyMap,
@@ -19,7 +22,8 @@ export class BaseResampleFilterResolver implements ResampleFilterResolver {
     filter:
       | keyof ResampleFilterPresetsPoolKeyMap
       | ResampleFilterPreset
-      | ResampleFilter
+      | ResampleFilter,
+    options: ResampleFilterResolverOptions = {}
   ): ResampleFilter {
     if (isResampleFilter(filter)) {
       return filter;
@@ -30,7 +34,8 @@ export class BaseResampleFilterResolver implements ResampleFilterResolver {
     } else {
       preset = this.filterPresetsPool.get(filter);
     }
-    const { blur = 1 } = preset;
+    const { blur = 1, windowSupport } = preset;
+    const { filterBlur = blur, filterWindowSupport = windowSupport } = options;
     return this.filterFactory.create(
       preset.filterFunctionFactory,
       preset.filterFunctionFactoryArgs,
@@ -38,8 +43,8 @@ export class BaseResampleFilterResolver implements ResampleFilterResolver {
       preset.windowFunctionFactoryArgs,
       preset.support,
       preset.scale,
-      blur,
-      preset.windowSupport
+      filterBlur,
+      filterWindowSupport
     );
   }
 }
