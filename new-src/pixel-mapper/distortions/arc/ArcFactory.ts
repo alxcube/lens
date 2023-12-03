@@ -5,6 +5,9 @@ import { InvalidArgument } from "../../../exception";
 import { degreesToRadians } from "../../../utils";
 import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory";
 
+/**
+ * Arc distortion arguments.
+ */
 export type ArcDistortionArgs =
   | [number, number, number, number]
   | [number, number, number]
@@ -28,23 +31,23 @@ export type ArcDistortionArgs =
  *
  * The arguments are converted to distortion coefficients.
  *
- * @param viewport Source image viewport.
- * @param args Arguments:
- * * 0: **angle** - The angle over which to arc the image side-to-side.
- * * 1: **rotation** - Angle to rotate image from vertical center.
- * * 2: **outer_radius** - Set top edge of source image at this radius.
- * * 3: **inner_radius** - Set bottom edge to this radius (radial scaling).
- * @returns Arc instance.
- * @throws {@link InvalidArgument} Thrown when first (angle) or third (outer radius) arguments are too small.
  *
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l01095 Generating coefficients for arc
  * distortion at ImageMagick source.
- * @category Reverse Pixel Mapper Factory
- * @public
  */
 export class ArcFactory
   implements ReversePixelMapperFactory<ArcDistortionArgs>
 {
+  /**
+   * Creates Arc instance.
+   *
+   * @param args Arguments:
+   * * 0: **angle** - The angle over which to arc the image side-to-side.
+   * * 1: **rotation** - Angle to rotate image from vertical center.
+   * * 2: **outer_radius** - Set top edge of source image at this radius.
+   * * 3: **inner_radius** - Set bottom edge to this radius (radial scaling).
+   * @param viewport Source image viewport.
+   */
   create(args: ArcDistortionArgs, viewport: Viewport): Arc {
     if (args.length >= 1 && args[0] < EPSILON) {
       throw new InvalidArgument("Angle too small");

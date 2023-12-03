@@ -9,15 +9,41 @@ import type {
   PerspectiveProjectionFactory,
 } from "./distortions";
 
+/**
+ * Reverse pixel mapper factories pool key map.
+ */
 export interface ReversePixelMapperFactoriesPoolKeyMap {
+  /**
+   * Arc distortion.
+   */
   [Distortion.ARC]: ArcFactory;
+
+  /**
+   * Affine distortion.
+   */
   [Distortion.AFFINE]: AffineFactory;
+
+  /**
+   * AffineProjection distortion.
+   */
   [Distortion.AFFINE_PROJECTION]: AffineProjectionFactory;
+
+  /**
+   * Perspective distortion.
+   */
   [Distortion.PERSPECTIVE]: PerspectiveFactory;
+
+  /**
+   * PerspectiveProjection distortion.
+   */
   [Distortion.PERSPECTIVE_PROJECTION]: PerspectiveProjectionFactory;
+
   [key: Distortion | string]: ReversePixelMapperFactory;
 }
 
+/**
+ * Utility type to infer ReversePixelMapperFactory args type by its name.
+ */
 export type GetReversePixelMapperFactoryArgs<
   T extends keyof ReversePixelMapperFactoriesPoolKeyMap | string
 > = T extends keyof ReversePixelMapperFactoriesPoolKeyMap
@@ -28,6 +54,9 @@ export type GetReversePixelMapperFactoryArgs<
     : number[]
   : number[];
 
+/**
+ * Reverse pixel mapper factories pool.
+ */
 export type ReversePixelMapperFactoriesPool = Pool<
   ReversePixelMapperFactory,
   ReversePixelMapperFactoriesPoolKeyMap

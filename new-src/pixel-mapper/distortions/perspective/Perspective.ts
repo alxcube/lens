@@ -9,28 +9,25 @@ import type { ForwardPixelMapper } from "../../ForwardPixelMapper";
 import { perceptibleReciprocal } from "../../../utils";
 import { InvalidArgument } from "../../../exception";
 
+// prettier-ignore
 /**
- * Perspective matrix: [sx, ry, tx, rx, sy, ty, px, py].
- * @public
+ * Perspective matrix:
+ * [ sx, ry, tx,
+ *   rx, sy, ty,
+ *   px, py, 1 ].
  */
 export type PerspectiveMatrix = [
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number
+  number, number, number,
+  number, number, number,
+  number, number
 ];
 
 /**
- * Creates inverted perspective matrix from perspective matrix.
+ * Returns inverted perspective matrix.
  *
- * @param matrix Perspective matrix.
+ * @param matrix
  *
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00109 Inverting perspective matrix at ImageMagick source
- * @public
  */
 export function invertPerspectiveMatrix(
   matrix: PerspectiveMatrix
@@ -56,13 +53,11 @@ export function invertPerspectiveMatrix(
 }
 
 /**
- * Project coordinates using projection matrix.
+ * Project coordinates using perspective projection matrix.
  *
- * @param x X-coordinate.
- * @param y Y-coordinate.
- * @param matrix Perspective matrix.
- * @returns Mapped coords pair.
- * @public
+ * @param x
+ * @param y
+ * @param matrix
  */
 export function applyPerspectiveMatrix(
   x: number,
@@ -90,15 +85,12 @@ export function applyPerspectiveMatrix(
  * ```
  *
  * denominator = Sign of 'r', or the denominator affine, for the actual image.
- * This determines what part of the distorted image is 'ground'
- * side of the horizon, the other part is 'sky' or invalid.
+ * This determines what part of the distorted image is 'ground' side of the horizon, the other part is 'sky' or invalid.
  * Valid values are  +1.0  or  -1.0  only.
  *
  *
  * @see https://www.imagemagick.org/Usage/distorts/#perspective Perspective distortion details at ImageMagick docs
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02450 Perspective distortion at ImageMagick source
- * @category Reverse Pixel Mapper
- * @public
  */
 export class Perspective
   implements
@@ -127,6 +119,7 @@ export class Perspective
   readonly isConstantPartialDerivatives = false;
 
   /**
+   * Perspective constructor.
    *
    * @param reverseMatrix Perspective projection matrix for reverse pixel mapping.
    * @param denominator Sign of 'r', or the denominator affine, for the actual image.
@@ -140,11 +133,12 @@ export class Perspective
   }
 
   /**
-   * Creates perspective distortion using perspective matrix.
+   * Creates Perspective instance using perspective matrix.
    *
    * @param matrix Perspective matrix.
-   * @returns Perspective instance.
-   * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00853 Generating inverted perspective distortion matrix from forward perspective matrix at ImageMagick docs
+   *
+   * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00853 Generating inverted perspective
+   * distortion matrix from forward perspective matrix at ImageMagick docs
    */
   static fromForwardMatrix(matrix: PerspectiveMatrix): Perspective {
     const inverse = invertPerspectiveMatrix(matrix);

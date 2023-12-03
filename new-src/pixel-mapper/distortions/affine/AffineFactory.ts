@@ -6,13 +6,15 @@ import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory"
 /**
  * Creates affine distortion using control points array.
  *
- * @param controlPoints Mappings of control points [u0, v0, x0, y0, ... , un, vn, xn, yn] where
- * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
- *
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00501 Generating affine distortion matrix from control points at ImageMagick source
- * @public
  */
 export class AffineFactory implements ReversePixelMapperFactory {
+  /**
+   * Returns Affine instance.
+   *
+   * @param controlPoints Mappings of control points [u0, v0, x0, y0, ... , un, vn, xn, yn] where
+   * (u*, v*) are source(x, y) point and (x*, y*) are destination (x, y) point.
+   */
   create(controlPoints: number[]): Affine {
     if (!controlPoints.length || controlPoints.length % 4 !== 0) {
       throw new InvalidArgumentsLength(

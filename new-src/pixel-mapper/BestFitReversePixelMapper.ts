@@ -4,8 +4,7 @@ import { isReversePixelMapper } from "./ReversePixelMapper";
 
 export interface BestFitReversePixelMapper extends ReversePixelMapper {
   /**
-   * Shows if distortion forces best fit for its performing.
-   * This property is optional.
+   * Flags that distortion forces best fit for its performing.
    */
   readonly forceBestFit?: boolean;
 
@@ -13,11 +12,15 @@ export interface BestFitReversePixelMapper extends ReversePixelMapper {
    * Returns calculated best-fit viewport for given source image viewport.
    *
    * @param viewport Source image viewport.
-   * @returns Best-fit viewport for distortion result.
    */
   getBestFitViewport(viewport: Viewport): Viewport;
 }
 
+/**
+ * Checks if passed object implements BestFitReversePixelMapper interface.
+ *
+ * @param obj
+ */
 export function isBestFitReversePixelMapper(
   obj: unknown
 ): obj is BestFitReversePixelMapper {

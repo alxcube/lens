@@ -11,19 +11,15 @@ import { InvalidArgument } from "../../../exception";
 
 /**
  * Affine matrix represented by 1-dimension array: [sx, rx, tx, ry, sy, ty].
- * @category Reverse Pixel Mapper
- * @public
  */
 export type AffineMatrix = [number, number, number, number, number, number];
 
 /**
  * Project coordinates using affine projection matrix.
  *
- * @param x X-coordinate.
- * @param y Y-coordinate.
- * @param matrix Affine matrix.
- * @returns Mapped coords pair.
- * @public
+ * @param x
+ * @param y
+ * @param matrix
  */
 export function applyAffineMatrix(
   x: number,
@@ -37,13 +33,11 @@ export function applyAffineMatrix(
 }
 
 /**
- * Creates inverted affine matrix from affine matrix.
+ * Returns inverted affine matrix.
  *
- * @param matrix Affine matrix.
- * @returns Inverted affine matrix.
+ * @param matrix
  *
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00095 Inverting affine matrix at ImageMagick source
- * @public
  */
 export function invertAffineMatrix(matrix: AffineMatrix): AffineMatrix {
   /* From "Digital Image Warping" by George Wolberg, page 50 */
@@ -71,8 +65,6 @@ export function invertAffineMatrix(matrix: AffineMatrix): AffineMatrix {
  *
  * @see https://www.imagemagick.org/Usage/distorts/#affine Affine distortion details at ImageMagick docs
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02443 Affine distortion at ImageMagick source
- * @category Reverse Pixel Mapper
- * @public
  */
 export class Affine
   implements
@@ -103,7 +95,6 @@ export class Affine
    * Creates affine distortion using affine matrix.
    *
    * @param matrix Affine projection coefficients: [sx, rx, tx, ry, sy, ty].
-   * @returns Affine instance.
    * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00609 Generating inverted affine distortion matrix from forward affine matrix at ImageMagick source
    */
   static fromForwardMatrix(matrix: AffineMatrix): Affine {

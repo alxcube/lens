@@ -5,15 +5,18 @@ import type { PerspectiveMatrix } from "./Perspective";
 import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory";
 
 /**
- * Creates perspective distortion using control points array.
+ * Perspective distortion factory.
  *
- * @param controlPoints Mappings of control points [u0, v0, x0, y0, ... , un, vn, xn, yn] where
- * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
- *
- * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00745 Generating perspective distortion matrix from control points at ImageMagick source
- * @public
+ * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00745 Generating perspective distortion matrix
+ * from control points at ImageMagick source
  */
 export class PerspectiveFactory implements ReversePixelMapperFactory {
+  /**
+   * Creates Perspective instance using control points array.
+   *
+   * @param controlPoints Mappings of control points [u0, v0, x0, y0, ... , un, vn, xn, yn] where
+   * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
+   */
   create(controlPoints: number[]): Perspective {
     if (controlPoints.length < 16 || controlPoints.length % 4 !== 0) {
       throw new InvalidArgumentsLength(

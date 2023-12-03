@@ -11,7 +11,16 @@ import {
 } from "./distortions";
 import { BaseReversePixelMapperResolver } from "./BaseReversePixelMapperResolver";
 
+/**
+ * Pixel mapping service provider.
+ * @internal
+ */
 export const pixelMappingProvider: ServiceProvider = {
+  /**
+   * Registers entities, related to pixel mapping, in service container.
+   *
+   * @param container
+   */
   register(container: ServiceContainer) {
     const pool: ReversePixelMapperFactoriesPool = new BasePool();
     pool.add(Distortion.ARC, new ArcFactory());

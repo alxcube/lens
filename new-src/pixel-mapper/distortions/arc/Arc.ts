@@ -17,7 +17,6 @@ import type { BestFitReversePixelMapper } from "../../BestFitReversePixelMapper"
  * @see https://www.imagemagick.org/Usage/distorts/#arc Arc distortion details at ImageMagick docs.
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l02561 Arc distortion at ImageMagick
  * source.
- * @public
  */
 export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   /**
