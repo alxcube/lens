@@ -3,18 +3,68 @@ import type { ImageAdapter } from "../image-adapter";
 import { createDeferred, type Deferred } from "../utils";
 import type { DistortionProcessor } from "./DistortionProcessor";
 
+/**
+ * Reverse pixel mapping process scope.
+ */
 interface ProcessScope<ResourceType> {
+  /**
+   * Deferred object which will be resolved when all image pixels are processed.
+   */
   deferred: Deferred<void>;
+
+  /**
+   * Target image.
+   */
   image: ImageAdapter<ResourceType>;
+
+  /**
+   * Color resampler.
+   */
   resampler: ColorResampler;
+
+  /**
+   * Current X position, remembered between partial image pixels loops.
+   */
   currentX: number;
+
+  /**
+   * Current Y position, remembered between partial image pixels loops.
+   */
   currentY: number;
+
+  /**
+   * Start X position, remembered between partial image pixels loops.
+   */
   startX: number;
+
+  /**
+   * End X position, remembered between partial image pixels loops.
+   */
   endX: number;
+
+  /**
+   * End Y position, remembered between partial image pixels loops.
+   */
   endY: number;
 }
+
+/**
+ * Reverse Pixel Mapping processor.
+ */
 export class ReversePixelMappingProcessor implements DistortionProcessor {
+  /**
+   * ReversePixelMappingProcessor constructor.
+   *
+   * @param asyncTimeout Timeout for delaying further pixel processing.
+   */
   constructor(private asyncTimeout: number) {}
+
+  /**
+   * Processes reverse pixel mapping.
+   *
+   * @param targetImage
+   * @param resampler
+   */
   async process<ResourceType>(
     targetImage: ImageAdapter<ResourceType>,
     resampler: ColorResampler
@@ -25,6 +75,13 @@ export class ReversePixelMappingProcessor implements DistortionProcessor {
     return targetImage.commit();
   }
 
+  /**
+   * Creates scope for particular image processing.
+   *
+   * @param image
+   * @param resampler
+   * @private
+   */
   private createProcessScope<ResourceType>(
     image: ImageAdapter<ResourceType>,
     resampler: ColorResampler
@@ -47,6 +104,13 @@ export class ReversePixelMappingProcessor implements DistortionProcessor {
     };
   }
 
+  /**
+   * Processes copying of resampled colors of source image to target image.
+   *
+   * @param scope
+   * @param asyncTimeout
+   * @private
+   */
   private doProcess<ResourceType>(
     scope: ProcessScope<ResourceType>,
     asyncTimeout: number

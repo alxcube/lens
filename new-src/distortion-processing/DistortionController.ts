@@ -7,15 +7,44 @@ import type {
   DistortionProcessorFactoryOptions,
 } from "./DistortionProcessorFactory";
 
+/**
+ * DistortionController options.
+ */
 export interface DistortionControllerOptions
   extends DistortionProcessorFactoryOptions {
-  viewport?: "bestFit" | true | ViewportLiteral;
+  /**
+   * Destination image viewport option.
+   * * When set to ViewportLiteral (or Viewport, which also implements ViewportLiteral) object, output image will
+   *  have such viewport.
+   * * When set to 'bestFit' string or boolean true, best-fit viewport will be used if possible.
+   * * When set to false or omitted, source image viewport will be used.
+   */
+  viewport?: "bestFit" | boolean | ViewportLiteral;
 }
+
+/**
+ * Distortion process controller.
+ */
 export class DistortionController {
+  /**
+   * DistortionController constructor.
+   *
+   * @param outputViewportResolver
+   * @param distortionProcessorFactory
+   */
   constructor(
     private outputViewportResolver: OutputViewportResolver,
     private distortionProcessorFactory: DistortionProcessorFactory
   ) {}
+
+  /**
+   * Performs distortion of given image and returns distorted image.
+   *
+   * @param image
+   * @param reversePixelMapper
+   * @param resampler
+   * @param options
+   */
   async distort<ResourceType>(
     image: ImageAdapter<ResourceType>,
     reversePixelMapper: ReversePixelMapper,
@@ -44,6 +73,15 @@ export class DistortionController {
     return distortionProcessor.process(targetImage, resampler);
   }
 
+  /**
+   * Creates blank target image which will be filled by pixel colors in distortion processor.
+   *
+   * @param image
+   * @param reversePixelMapper
+   * @param viewport
+   * @param outputScaling
+   * @private
+   */
   private createTargetImage<ResourceType>(
     image: ImageAdapter<ResourceType>,
     reversePixelMapper: ReversePixelMapper,

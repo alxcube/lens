@@ -8,9 +8,15 @@ import { ReversePixelMappingProcessor } from "./ReversePixelMappingProcessor";
 import { SuperSamplingProxy } from "./SuperSamplingProxy";
 import { RepageProxy } from "./RepageProxy";
 
+/**
+ * Base implementation of DistortionProcessor factory.
+ */
 export class BaseDistortionProcessorFactory
   implements DistortionProcessorFactory
 {
+  /**
+   * @inheritDoc
+   */
   create(options: DistortionProcessorFactoryOptions = {}): DistortionProcessor {
     const { asyncTimeout = 50, outputScaling = 1, repage = false } = options;
     let processor: DistortionProcessor = new ReversePixelMappingProcessor(

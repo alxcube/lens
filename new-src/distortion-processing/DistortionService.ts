@@ -29,25 +29,103 @@ import type {
 } from "../color-resampler";
 import type { Color, Point } from "../types";
 
+/**
+ * Distortion service options.
+ */
 export type DistortionServiceOptions = DistortionControllerOptions &
   Omit<ColorResamplerResolverOptions, "preferredResampler" | "matteColor"> & {
+    /**
+     * Matte color. Used for invalid pixel mappings, for which no real color can be calculated from source image.
+     * @default [0, 0, 0, 0]
+     */
     matteColor?: Color | string;
-    resample?: boolean | keyof ColorResamplerFactoriesPool;
+
+    /**
+     * Resampler option.
+     * * When set to 'ewa' or boolean true or omitted, Elliptical Weighted Average resampler will be used.
+     * * When set to 'point' or boolean false, simple Point resampler will be used (no resampling actually).
+     *
+     * @default "ewa"
+     */
+    resampler?: boolean | keyof ColorResamplerFactoriesPool;
+
+    /**
+     * Image background color. May be used as virtual pixel color or interpolation color.
+     *
+     * @default [0, 0, 0, 0] (transparent).
+     */
     imageBackgroundColor?: Color | string;
+
+    /**
+     * Virtual pixel method for mappings outside of image bounds.
+     *
+     * @default VirtualPixelMethod.TRANSPARENT
+     *
+     * @see https://www.imagemagick.org/Usage/misc/#virtual-pixel Virtual pixel details at ImageMagick docs.
+     */
     imageVirtualPixelMethod?: VirtualPixelMethod;
+
+    /**
+     * Default color interpolation method for image.
+     *
+     * @default InterpolationMethod.AVERAGE
+     */
     imageInterpolationMethod?: InterpolationMethod;
+
+    /**
+     * Source image viewport offset. May impact on pixel mapping calculation.
+     */
     imageViewportOffset?: Point;
   };
 
+/**
+ * Distortion result interface.
+ */
 export interface DistortionResult<ResourceType> {
+  /**
+   * Distorted image.
+   */
   image: ImageAdapter<ResourceType>;
+
+  /**
+   * Reverse pixel mapper instance, used for distortion.
+   */
   distortion: ReversePixelMapper;
+
+  /**
+   * Distortion process start timestamp.
+   */
   startTimestamp: number;
+
+  /**
+   * Distortion process end timestamp.
+   */
   endTimestamp: number;
+
+  /**
+   * Distortion process duration (ms)
+   */
   duration: number;
+
+  /**
+   * Color weight lookup table used in EWA resampler.
+   */
   weightLookupTable?: number[];
 }
+
+/**
+ * Distortion service class.
+ */
 export class DistortionService {
+  /**
+   * DistortionService constructor.
+   *
+   * @param reversePixelMapperResolver
+   * @param colorResamplerResolver
+   * @param distortionController
+   * @param imageAdapterResolver
+   * @param colorStringParser
+   */
   constructor(
     private readonly reversePixelMapperResolver: ReversePixelMapperResolver,
     private readonly colorResamplerResolver: ColorResamplerResolver,
@@ -56,17 +134,42 @@ export class DistortionService {
     private readonly colorStringParser: ColorStringParser
   ) {}
 
+  /**
+   * Distorts image using distortion name and distortion arguments.
+   *
+   * @param image
+   * @param distortion
+   * @param args
+   * @param options
+   */
   distort<ResourceType, K extends keyof ReversePixelMapperFactoriesPoolKeyMap>(
     image: ResourceType | ImageAdapter<ResourceType>,
     distortion: K,
     args: GetReversePixelMapperFactoryArgs<K>,
     options?: DistortionServiceOptions
   ): Promise<DistortionResult<ResourceType>>;
+
+  /**
+   * Distorts image using provided ReversePixelMapper.
+   *
+   * @param image
+   * @param reversePixelMapper
+   * @param options
+   */
   distort<ResourceType>(
     image: ResourceType | ImageAdapter<ResourceType>,
     reversePixelMapper: ReversePixelMapper,
     options?: DistortionServiceOptions
   ): Promise<DistortionResult<ResourceType>>;
+
+  /**
+   * Distorts image.
+   *
+   * @param image
+   * @param distortionOrMapper
+   * @param argsOrOptions
+   * @param mayBeOptions
+   */
   distort<ResourceType>(
     image: ResourceType | ImageAdapter<ResourceType>,
     distortionOrMapper:
@@ -76,6 +179,15 @@ export class DistortionService {
     argsOrOptions: number[] | DistortionServiceOptions | undefined,
     mayBeOptions?: DistortionServiceOptions
   ): Promise<DistortionResult<ResourceType>>;
+
+  /**
+   * distort method implementation.
+   *
+   * @param image
+   * @param distortionOrMapper
+   * @param argsOrOptions
+   * @param mayBeOptions
+   */
   async distort<ResourceType>(
     image: ResourceType | ImageAdapter<ResourceType>,
     distortionOrMapper:
@@ -118,6 +230,12 @@ export class DistortionService {
     };
   }
 
+  /**
+   * Resolves source image adapter for distortion.
+   *
+   * @param image
+   * @private
+   */
   private resolveImageAdapter<ResourceType>(
     image: ResourceType | ImageAdapter<ResourceType>
   ): ImageAdapter<ResourceType> {
@@ -127,6 +245,15 @@ export class DistortionService {
     return this.imageAdapterResolver.resolve(image);
   }
 
+  /**
+   * Clarifies ambiguous arguments.
+   *
+   * @param image
+   * @param distortionOrMapper
+   * @param argsOrOptions
+   * @param mayBeOptions
+   * @private
+   */
   private clarifyArguments<ResourceType>(
     image: ResourceType | ImageAdapter<ResourceType>,
     distortionOrMapper:
@@ -168,6 +295,14 @@ export class DistortionService {
     return [imageAdapter, reversePixelMapper, options || {}];
   }
 
+  /**
+   * Returns color resampler for image distortion.
+   *
+   * @param image
+   * @param reversePixelMapper
+   * @param options
+   * @private
+   */
   private getColorResampler<T>(
     image: ImageAdapter<T>,
     reversePixelMapper: ReversePixelMapper,
@@ -187,18 +322,32 @@ export class DistortionService {
     });
   }
 
+  /**
+   * Returns 'preferredResampler' option based on 'resampler' option.
+   * This is done for backward compatibility with lens 1.x.
+   *
+   * @param options
+   * @private
+   */
   private getPreferredResamplerOption(
     options: DistortionServiceOptions
   ): keyof ColorResamplerFactoriesPoolKeyMap | string {
-    const { resample = true } = options;
-    if (resample === true) {
+    const { resampler = true } = options;
+    if (resampler === true) {
       return "ewa";
-    } else if (resample === false) {
+    } else if (resampler === false) {
       return "point";
     }
-    return resample;
+    return resampler;
   }
 
+  /**
+   * Sets image adapter options from provided distortion options.
+   *
+   * @param image
+   * @param options
+   * @private
+   */
   private setImageAdapterOptions<T>(
     image: ImageAdapter<T>,
     options: DistortionServiceOptions
@@ -220,6 +369,14 @@ export class DistortionService {
     }
   }
 
+  /**
+   * Resolves color from color options.
+   *
+   * @param color
+   * @param quantumRange
+   * @param defaultValue
+   * @private
+   */
   private resolveColor(
     color: Color | string | undefined,
     quantumRange: number,

@@ -3,7 +3,15 @@ import { BaseDistortionProcessorFactory } from "./BaseDistortionProcessorFactory
 import { DistortionController } from "./DistortionController";
 import { DistortionService } from "./DistortionService";
 
+/**
+ * Distortion processing service provider.
+ * @internal
+ */
 export const distortionProcessingProvider: ServiceProvider = {
+  /**
+   * Registers entities, related to distortion processing, in service container.
+   * @param container
+   */
   register(container: ServiceContainer) {
     container.register(
       "DistortionProcessorFactory",
