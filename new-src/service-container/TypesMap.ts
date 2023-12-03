@@ -28,6 +28,9 @@ import type {
   ImageAdapterResolver,
 } from "../image-adapter";
 
+/**
+ * Lens library types map.
+ */
 export interface TypesMap {
   DistortionProcessorFactory: DistortionProcessorFactory;
   DistortionController: DistortionController;

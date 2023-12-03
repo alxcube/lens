@@ -6,11 +6,22 @@ import type {
 import { BaseResampleFilter } from "./BaseResampleFilter";
 import type { ResampleFilterFactory } from "./ResampleFilterFactory";
 
+/**
+ * BaseResampleFilter factory class.
+ */
 export class BaseResampleFilterFactory implements ResampleFilterFactory {
+  /**
+   * BaseResampleFilterFactory constructor.
+   *
+   * @param weightingFunctionFactoriesPool
+   */
   constructor(
     private readonly weightingFunctionFactoriesPool: WeightingFunctionFactoriesPool
   ) {}
 
+  /**
+   * @inheritDoc
+   */
   create<
     F extends keyof WeightingFunctionFactoriesPoolKeyMap | string,
     W extends keyof WeightingFunctionFactoriesPoolKeyMap | string

@@ -1,10 +1,8 @@
 /**
- * Preloads image.
+ * Returns promise of preloaded HTMLImageElement.
  *
- * @param src Image url/data-url.
- * @param image Use specified HTMLImageElement as preloader. Creates new if null.
- * @returns Promise resolving preloaded HTMLImageElement.
- * @public
+ * @param src
+ * @param image
  */
 export function preloadHtmlImage(
   src: string,

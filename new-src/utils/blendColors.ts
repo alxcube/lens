@@ -1,12 +1,12 @@
 import type { Color } from "../types";
 
 /**
- * Blends two colors by given weights.
+ * Blends two colors by given balance. Balance should be number between 0 and 1.
+ * Balance is weight of first color. Second color weight is (1 - balance).
  *
- * @param color1 First color to blend.
- * @param color2 Second color to blend.
- * @param balance First color's weight.
- * @public
+ * @param color1
+ * @param color2
+ * @param balance
  */
 export function blendColors(
   color1: Color,

@@ -3,11 +3,10 @@ import { EPSILON } from "../constants";
 /**
  * Return 1/x where x is perceptible (not unlimited or infinitesimal).
  *
- * @param x Number
+ * @param x
+ *
  * @see https://imagemagick.org/api/MagickCore/pixel-accessor_8h_source.html#l00234 PerceptibleReciprocal()
  * at ImageMagick source.
- *
- * @public
  */
 export function perceptibleReciprocal(x: number): number {
   const sign = x < 0 ? -1 : 1;

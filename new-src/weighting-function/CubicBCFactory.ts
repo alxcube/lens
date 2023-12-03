@@ -2,7 +2,8 @@ import type { WeightingFunction } from "./WeightingFunction";
 import type { WeightingFunctionFactory } from "./WeightingFunctionFactory";
 
 /**
- * Makes cubicBC filter function.
+ * CubicBC weighting function factory.
+ *
  * Cubic Filters using B,C determined values:
  * ```
  *     Mitchell-Netravali  B = 1/3 C = 1/3  "Balanced" cubic spline filter
@@ -11,9 +12,9 @@ import type { WeightingFunctionFactory } from "./WeightingFunctionFactory";
  *     Hermite             B = 0   C = 0    B-Spline interpolator
  * ```
  *
- * See paper by Mitchell and Netravali, Reconstruction Filters in Computer
- * Graphics Computer Graphics, Volume 22, Number 4, August 1988
- * {@link http://www.cs.utexas.edu/users/fussell/courses/cs384g/lectures/mitchell/Mitchell.pdf}.
+ * See paper by Mitchell and Netravali, Reconstruction Filters in Computer Graphics Computer Graphics,
+ * Volume 22, Number 4, August 1988
+ * @link http://www.cs.utexas.edu/users/fussell/courses/cs384g/lectures/mitchell/Mitchell.pdf.
  *
  * Coefficents are determined from B,C values:
  * ```
@@ -39,6 +40,8 @@ export class CubicBCFactory
   implements WeightingFunctionFactory<[number, number]>
 {
   /**
+   * Creates cubicBC() function.
+   *
    * @param b B value.
    * @param c C value.
    */

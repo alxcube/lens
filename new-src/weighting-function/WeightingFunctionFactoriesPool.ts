@@ -2,13 +2,20 @@ import type { WeightingFunctionFactory } from "./WeightingFunctionFactory";
 import type { Pool } from "../pool";
 import type { BoxFactory } from "./BoxFactory";
 import type { CubicBCFactory } from "./CubicBCFactory";
+import { WeightingFunctionName } from "./WeightingFunctionName";
 
+/**
+ * Weighting function factories pool key map.
+ */
 export interface WeightingFunctionFactoriesPoolKeyMap {
-  Box: BoxFactory;
-  CubicBC: CubicBCFactory;
+  [WeightingFunctionName.BOX]: BoxFactory;
+  [WeightingFunctionName.CUBIC_BC]: CubicBCFactory;
   [key: string]: WeightingFunctionFactory;
 }
 
+/**
+ * Utility type for inference of weighting function factory arguments type by its name.
+ */
 export type GetWeightingFunctionFactoryArgs<
   K extends keyof WeightingFunctionFactoriesPoolKeyMap | string
 > = K extends keyof WeightingFunctionFactoriesPoolKeyMap
@@ -19,6 +26,9 @@ export type GetWeightingFunctionFactoryArgs<
     : number[]
   : number[];
 
+/**
+ * Weighting function factories pool.
+ */
 export type WeightingFunctionFactoriesPool = Pool<
   WeightingFunctionFactory,
   WeightingFunctionFactoriesPoolKeyMap

@@ -4,9 +4,20 @@ import { BasePool } from "../pool";
 import { BaseResampleFilterFactory } from "./BaseResampleFilterFactory";
 import { BaseResampleFilterResolver } from "./BaseResampleFilterResolver";
 
+/**
+ * Resample filter service provider.
+ * @internal
+ */
 export const resampleFilterProvider: ServiceProvider = {
+  /**
+   * Registers entities, related to resample filter, in service container.
+   *
+   * @param container
+   */
   register(container: ServiceContainer) {
     const pool: ResampleFilterPresetsPool = new BasePool();
+
+    // Register filter presets
     pool.add("Robidoux", {
       filterFunctionFactory: "CubicBC",
       // eslint-disable-next-line @typescript-eslint/no-loss-of-precision

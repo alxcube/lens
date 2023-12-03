@@ -1,8 +1,5 @@
 /**
- * Built-in filter presets names.
- *
- * @category Resample Filter
- * @public
+ * Built-in resample filter presets names.
  */
 export enum FilterName {
   /**

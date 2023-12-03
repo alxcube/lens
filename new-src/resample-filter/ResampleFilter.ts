@@ -2,9 +2,6 @@
  * Resample filter interface.
  *
  * @see https://www.imagemagick.org/Usage/filter/#filter Resampling Filters at ImageMagick docs
- *
- * @category Resample Filter
- * @public
  */
 export interface ResampleFilter {
   /**
@@ -13,11 +10,18 @@ export interface ResampleFilter {
   getWorkingSupport(): number;
 
   /**
+   * Returns color weight at given distance of EWA ellipse center.
+   *
    * @param x
    */
   getWeight(x: number): number;
 }
 
+/**
+ * Checks if passed object implements ResampleFilter interface.
+ *
+ * @param candidate
+ */
 export function isResampleFilter(
   candidate: unknown
 ): candidate is ResampleFilter {

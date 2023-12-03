@@ -12,12 +12,24 @@ import type { ResampleFilterPreset } from "./ResampleFilterPreset";
 import type { ResampleFilter } from "./ResampleFilter";
 import type { ResampleFilterFactory } from "./ResampleFilterFactory";
 
+/**
+ * Base implementation of ResampleFilterResolver interface.
+ */
 export class BaseResampleFilterResolver implements ResampleFilterResolver {
+  /**
+   * BaseResampleFilterResolver constructor.
+   *
+   * @param filterPresetsPool
+   * @param filterFactory
+   */
   constructor(
     private readonly filterPresetsPool: ResampleFilterPresetsPool,
     private readonly filterFactory: ResampleFilterFactory
   ) {}
 
+  /**
+   * @inheritDoc
+   */
   resolve(
     filter:
       | keyof ResampleFilterPresetsPoolKeyMap

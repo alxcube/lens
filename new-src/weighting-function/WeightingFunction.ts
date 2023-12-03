@@ -1,6 +1,9 @@
+/**
+ * Weighting function interface.
+ */
 export interface WeightingFunction {
   /**
-   * Filter function used in ResampleFilter.
+   * Function for calculation color weights in ResampleFilter.
    *
    * @param x
    * @param support

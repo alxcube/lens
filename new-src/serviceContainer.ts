@@ -1,5 +1,5 @@
 import { colorStringParserProvider } from "./color-string-parser/colorStringParserProvider";
-import { createServiceContainer } from "./service-container";
+import { createServiceContainer } from "./service-container/createServiceContainer";
 import { colorResamplerProvider } from "./color-resampler/colorResamplerProvider";
 import { distortionProcessingProvider } from "./distortion-processing/distortionProcessingProvider";
 import { imageAdapterProvider } from "./image-adapter/imageAdapterProvider";

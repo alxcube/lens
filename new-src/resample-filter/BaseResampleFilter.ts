@@ -3,15 +3,12 @@ import type { ResampleFilter } from "./ResampleFilter";
 import type { WeightingFunction } from "../weighting-function";
 
 /**
- * Resample filter.
+ * Base ResampleFilter interface implementation.
  *
  * @see https://www.imagemagick.org/Usage/filter/#filter Resampling Filters at ImageMagick docs
- * @see https://www2.eecs.berkeley.edu/Pubs/TechRpts/1989/CSD-89-516.pdf Fundamentals of Texture Mapping and Image Warping by Paul S. Heckbert
- * page 41, section 3.4, 3.5
+ * @see https://www2.eecs.berkeley.edu/Pubs/TechRpts/1989/CSD-89-516.pdf Fundamentals of Texture Mapping and
+ * Image Warping by Paul S. Heckbert, page 41, section 3.4, 3.5
  * @see https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00757 AquireResizeFilter at ImageMagick source
- *
- * @category Resample Filter
- * @public
  */
 export class BaseResampleFilter implements ResampleFilter {
   /**
@@ -20,6 +17,8 @@ export class BaseResampleFilter implements ResampleFilter {
   private readonly windowSupport: number;
 
   /**
+   * BaseResampleFilter constructor.
+   *
    * @param filterFunction Filtering function.
    * @param windowingFunction Windowing function.
    * @param support Filter region of support - the filter support limit.
