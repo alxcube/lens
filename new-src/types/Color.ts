@@ -12,6 +12,11 @@
  */
 export type Color = readonly [number, number, number, number];
 
+/**
+ * Checks if given argument is assignable to color type.
+ *
+ * @param candidate
+ */
 export function isColor(candidate: unknown): candidate is Color {
   if (!Array.isArray(candidate)) {
     return false;

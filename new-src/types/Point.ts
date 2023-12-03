@@ -3,6 +3,11 @@
  */
 export type Point = [number, number];
 
+/**
+ * Checks if given argument is assignable to Point type.
+ *
+ * @param candidate
+ */
 export function isPoint(candidate: unknown): candidate is Point {
   return (
     Array.isArray(candidate) &&

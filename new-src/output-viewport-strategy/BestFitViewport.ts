@@ -3,9 +3,20 @@ import type { OutputViewportStrategy } from "./OutputViewportStrategy";
 import type { ImageAdapter, Viewport, ViewportLiteral } from "../image-adapter";
 import type { ReversePixelMapper } from "../pixel-mapper";
 
+/**
+ * Best fit viewport resolution strategy.
+ * Matches if reverse pixel mapper supports best-fit viewport calculation and when 'viewport' option is set to
+ * "bestFit" or true, or if pixel mapper forces best-fit viewport.
+ */
 export class BestFitViewport implements OutputViewportStrategy {
+  /**
+   * @inheritDoc
+   */
   readonly priority = 2;
 
+  /**
+   * @inheritDoc
+   */
   match(
     reversePixelMapper: ReversePixelMapper,
     viewport: "bestFit" | boolean | ViewportLiteral
@@ -17,6 +28,10 @@ export class BestFitViewport implements OutputViewportStrategy {
         viewport === true)
     );
   }
+
+  /**
+   * @inheritDoc
+   */
   getOutputViewport(
     image: ImageAdapter<unknown>,
     reversePixelMapper: ReversePixelMapper
