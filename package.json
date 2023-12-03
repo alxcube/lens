@@ -13,14 +13,13 @@
     }
   },
   "scripts": {
-    "dev": "webpack --config=webpack.config.js --progress && webpack --config=webpack.config.js --progress --env minify",
+    "dev": "",
     "prebuild": "node -p \"'/**\\n * Library version\\n * @public\\n */\\nexport const VERSION = ' + JSON.stringify(require('./package.json').version) + ';'\" > src/version.ts",
-    "build": "npm run build:js && npm run build:types",
-    "build:js": "webpack --config=webpack.config.js --progress --env production && webpack --config=webpack.config.js --progress --env minify --env production",
-    "watch": "webpack --config=webpack.config.js --progress --env development --watch",
-    "test": "karma start",
-    "gen-docs": "typedoc",
-    "lint": "npm run prettier && eslint ./src --ext .ts",
+    "build": "",
+    "build:js": "",
+    "test": "vitest",
+    "build:docs": "typedoc",
+    "lint": "eslint ./src --ext .ts && npm run prettier",
     "prettier": "prettier --write \"src/**/*.ts\""
   },
   "keywords": [
@@ -33,7 +32,8 @@
     "reverse pixel mapping",
     "elliptical weighted average",
     "resampling",
-    "supersampling"
+    "supersampling",
+    "imagemagick"
   ],
   "author": "Alexander Alexandrov <alxcube@gmail.com>",
   "homepage": "https://alxcube.github.io/lens",
@@ -51,43 +51,19 @@
     "NOTICE"
   ],
   "devDependencies": {
-    "@babel/cli": "^7.16.0",
-    "@babel/core": "^7.16.0",
-    "@babel/plugin-proposal-class-properties": "^7.16.0",
-    "@babel/plugin-transform-runtime": "^7.16.10",
-    "@babel/preset-env": "^7.16.4",
-    "@babel/preset-typescript": "^7.16.0",
-    "@babel/runtime": "^7.16.7",
-    "@babel/runtime-corejs3": "^7.16.8",
-    "@microsoft/api-extractor": "^7.34.8",
-    "@types/jasmine": "^3.10.3",
     "@typescript-eslint/eslint-plugin": "^5.59.2",
     "@typescript-eslint/parser": "^5.59.2",
     "@vitest/browser": "^0.34.6",
-    "babel-loader": "^8.2.3",
-    "core-js": "^3.20.3",
     "eslint": "^8.40.0",
     "eslint-config-prettier": "^8.8.0",
     "eslint-plugin-import": "^2.27.5",
     "eslint-plugin-prettier": "^4.2.1",
-    "jasmine-core": "^3.10.1",
-    "karma": "^6.3.12",
-    "karma-chrome-launcher": "^3.1.0",
-    "karma-jasmine": "^4.0.1",
-    "karma-jasmine-html-reporter": "^1.7.0",
-    "karma-opera-launcher": "^1.0.0",
-    "karma-sourcemap-loader": "^0.3.8",
-    "karma-webpack": "^5.0.0",
-    "pixelmatch": "^5.2.1",
     "prettier": "^2.8.8",
-    "rimraf": "^5.0.0",
     "typedoc": "^0.25.4",
     "typescript": "^5.3.2",
     "vite": "^5.0.4",
     "vitest": "^0.34.6",
-    "webdriverio": "^8.24.6",
-    "webpack": "^5.64.4",
-    "webpack-cli": "^4.9.1"
+    "webdriverio": "^8.24.6"
   },
   "dependencies": {
     "@types/offscreencanvas": "^2019.6.4"
