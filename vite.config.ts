@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import { resolve } from "path";
 import dts from "vite-plugin-dts";
 import banner from "vite-plugin-banner";
+import { terser } from "rollup-plugin-terser";
 import packageInfo from "./package.json";
 
 export default defineConfig({
@@ -19,6 +20,7 @@ export default defineConfig({
         packageInfo.license
       }`
     ),
+    terser({ format: { comments: false } }),
   ],
   build: {
     sourcemap: true,
