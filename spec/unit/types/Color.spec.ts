@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isColor } from "../../src";
+import { isColor } from "../../../src";
 
 describe("isColor() function", () => {
   it("should return true if passed array of 4 numbers and false otherwise", () => {

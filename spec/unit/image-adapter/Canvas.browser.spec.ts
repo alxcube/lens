@@ -1,0 +1,98 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { Canvas, preloadHtmlImage, Viewport } from "../../../src";
+import { createCheckerBoardImage } from "../../helper/createCheckerBoardImage";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+import rosePng from "../../fixtures/rose.png";
+
+describe("Canvas class", () => {
+  let image: OffscreenCanvas;
+  let canvas: Canvas;
+  beforeEach(() => {
+    image = createCheckerBoardImage(true, 2, 10, "#000", "#fff");
+    canvas = new Canvas(image);
+  });
+
+  describe("createFromImage() static method", () => {
+    it("should create Canvas instance from canvas", () => {
+      expect(Canvas.createFromImage(image)).toBeInstanceOf(Canvas);
+    });
+
+    it("should create Canvas instance from HTMLImageElement", async () => {
+      const img = await preloadHtmlImage(rosePng);
+      expect(Canvas.createFromImage(img)).toBeInstanceOf(Canvas);
+    });
+  });
+
+  describe("createFromUrl() static method", () => {
+    it("should return promise of Canvas instance from image url", async () => {
+      expect(await Canvas.createFromUrl(rosePng)).toBeInstanceOf(Canvas);
+    });
+  });
+
+  describe("createFromBlob() static method", () => {
+    it("should return promise of Canvas instance from Blob object", async () => {
+      const response = await fetch(rosePng);
+      const blob = await response.blob();
+      const instance = await Canvas.createFromBlob(blob);
+      expect(instance).toBeInstanceOf(Canvas);
+    });
+  });
+
+  describe("getImagePixelColor() method", () => {
+    it("should return canvas pixel color", () => {
+      expect(canvas.getImagePixelColor(0, 0)).toEqual([0, 0, 0, 255]);
+      expect(canvas.getImagePixelColor(10, 0)).toEqual([255, 255, 255, 255]);
+    });
+  });
+
+  describe("setImagePixelColor() method", () => {
+    it("should set image pixel color", () => {
+      const color = [255, 127, 63, 127] as const;
+      canvas.setImagePixelColor(0, 0, color);
+      expect(canvas.getImagePixelColor(0, 0)).toEqual(color);
+    });
+  });
+
+  describe("getAverageColor() method", () => {
+    it("should return grey color for checker board image", () => {
+      expect(canvas.getAverageColor()).toEqual([128, 128, 128, 255]);
+    });
+  });
+
+  describe("getResource() method", () => {
+    it("should return promise of OffscreenCanvas of HTMLCanvasElement", async () => {
+      const resource = await canvas.getResource();
+      expect(
+        resource instanceof OffscreenCanvas ||
+          resource instanceof HTMLCanvasElement
+      ).toBe(true);
+    });
+  });
+
+  describe("getBlank() method", () => {
+    it("should return instance of Canvas with blank image", async () => {
+      const vp = Viewport.fromLiteral({ width: 2, height: 2 });
+      const blank = await canvas.getBlank(vp);
+      expect(blank).toBeInstanceOf(Canvas);
+      const resource = await blank.getResource();
+      const context = resource.getContext("2d") as
+        | OffscreenCanvasRenderingContext2D
+        | CanvasRenderingContext2D;
+      const imageData = context.getImageData(
+        0,
+        0,
+        resource.width,
+        resource.height
+      );
+      for (let y = 0; y < resource.height; y++) {
+        for (let x = 0; x < resource.width; x++) {
+          const offset = y * resource.width + x;
+          for (let i = 0; i < 4; i++) {
+            expect(imageData.data[offset + i]).toBe(0);
+          }
+        }
+      }
+    });
+  });
+});

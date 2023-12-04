@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { makeCanvas } from "../../../src";
 
-describe.skip("makeCanvas() function", () => {
+describe("makeCanvas() function", () => {
   it("Should return canvas with provided dimensions", () => {
     const canvas = makeCanvas(100, 50);
     expect(canvas.width).toBe(100);

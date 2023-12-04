@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPoint } from "../../src";
+import { isPoint } from "../../../src";
 
 describe("isPoint() function", () => {
   it("should return true if passed array of 2 numbers and false otherwise", () => {
