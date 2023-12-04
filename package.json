@@ -20,7 +20,10 @@
     "test:browser": "vitest --config vitest.config.browser.ts",
     "build:docs": "typedoc",
     "lint": "eslint ./src --ext .ts && eslint ./spec --ext .ts && npm run prettier",
-    "prettier": "prettier --write \"src/**/*.ts\""
+    "prettier": "prettier --write \"src/**/*.ts\"",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "keywords": [
     "image distortion",
@@ -62,6 +65,7 @@
     "typedoc": "^0.25.4",
     "typescript": "^5.3.2",
     "vite": "^5.0.4",
+    "vitepress": "^1.0.0-rc.31",
     "vitest": "^0.34.6",
     "webdriverio": "^8.24.6"
   },
