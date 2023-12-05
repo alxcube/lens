@@ -38,8 +38,19 @@ export interface ReversePixelMapperFactoriesPoolKeyMap {
    */
   [Distortion.PERSPECTIVE_PROJECTION]: PerspectiveProjectionFactory;
 
+  /**
+   * Custom ReversePixelMapperFactory.
+   */
   [key: Distortion | string]: ReversePixelMapperFactory;
 }
+
+/**
+ * Reverse pixel mapper factories pool.
+ */
+export type ReversePixelMapperFactoriesPool = Pool<
+  ReversePixelMapperFactory,
+  ReversePixelMapperFactoriesPoolKeyMap
+>;
 
 /**
  * Utility type to infer ReversePixelMapperFactory args type by its name.
@@ -53,11 +64,3 @@ export type GetReversePixelMapperFactoryArgs<
     ? A
     : number[]
   : number[];
-
-/**
- * Reverse pixel mapper factories pool.
- */
-export type ReversePixelMapperFactoriesPool = Pool<
-  ReversePixelMapperFactory,
-  ReversePixelMapperFactoriesPoolKeyMap
->;

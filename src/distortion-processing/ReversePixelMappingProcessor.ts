@@ -5,8 +5,9 @@ import type { DistortionProcessor } from "./DistortionProcessor";
 
 /**
  * Reverse pixel mapping process scope.
+ * @internal
  */
-interface ProcessScope<ResourceType> {
+export interface ProcessScope<ResourceType> {
   /**
    * Deferred object which will be resolved when all image pixels are processed.
    */
