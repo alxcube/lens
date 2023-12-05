@@ -21,6 +21,35 @@ export default defineConfig({
         ],
       },
       {
+        text: "Basic Concepts",
+        items: [
+          {
+            text: "Reverse Pixel Mapping",
+            link: "/basic-concepts/reverse-pixel-mapping",
+          },
+          {
+            text: "Pixel Color Lookup",
+            link: "/basic-concepts/pixel-color-lookup",
+          },
+          {
+            text: "EWA Resampling and Filters",
+            link: "/basic-concepts/ewa-resampling-and-filters",
+          },
+          {
+            text: "Virtual Pixels and Matte",
+            link: "/basic-concepts/virtual-pixels-and-matte",
+          },
+          {
+            text: "Virtual Viewport",
+            link: "/basic-concepts/virtual-viewport",
+          },
+          {
+            text: "Image Adapter",
+            link: "/basic-concepts/image-adapter",
+          },
+        ],
+      },
+      {
         text: "Distortions",
         items: [
           { text: "Affine", link: "/distortions/affine" },
