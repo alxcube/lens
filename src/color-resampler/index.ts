@@ -2,7 +2,7 @@ export * from "./BaseColorResamplerResolver";
 export * from "./ColorResampler";
 export * from "./ColorResamplerFactoriesPool";
 export * from "./ColorResamplerFactory";
-export * from "./BaseColorResamplerResolver";
+export * from "./ColorResamplerResolver";
 export * from "./EwaColorResampler";
 export * from "./EwaResampler";
 export * from "./EwaResamplerFactory";
