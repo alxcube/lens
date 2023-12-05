@@ -1,11 +1,11 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "tsconfig": "./tsconfig.json",
+  "tsconfig": "./tsconfig.typedoc.json",
   "entryPoints": [
     "./src/index.ts"
   ],
-  "entryPointStrategy": "Resolve",
-  "out": "./gh-pages/docs/v2.x",
+  "entryPointStrategy": "resolve",
+  "out": "./docs/public/reference/v2.x",
   "cleanOutputDir": true,
   "categorizeByGroup": true,
   "defaultCategory": "Other",

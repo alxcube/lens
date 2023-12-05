@@ -18,12 +18,12 @@
     "test": "vitest --run && vitest --run --config vitest.config.browser.ts",
     "test:node": "vitest",
     "test:browser": "vitest --config vitest.config.browser.ts",
-    "build:docs": "typedoc",
     "lint": "eslint ./src --ext .ts && eslint ./spec --ext .ts && npm run prettier",
     "prettier": "prettier --write \"src/**/*.ts\"",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "docs:reference": "typedoc"
   },
   "keywords": [
     "image distortion",
