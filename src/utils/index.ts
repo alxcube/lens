@@ -6,3 +6,4 @@ export * from "./LeastSquares";
 export * from "./makeCanvas";
 export * from "./perceptibleReciprocal";
 export * from "./preloadHtmlImage";
+export * from "./toHTMLCanvasElement";

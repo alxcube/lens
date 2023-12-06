@@ -19,7 +19,6 @@ export type BrowserCanvasContext2d =
  * Returns canvas rendering context.
  *
  * @param canvas
- * @internal
  */
 function getCanvasContext(canvas: BrowserCanvas): BrowserCanvasContext2d {
   const context = canvas.getContext("2d");
@@ -139,7 +138,7 @@ export class Canvas
    * @inheritDoc
    */
   protected resize(width: number, height: number): Promise<Canvas> {
-    const dst = makeCanvas(width, height);
+    const dst = makeCanvas(width, height, !this.isOffscreen());
     getCanvasContext(dst).drawImage(
       this.canvas,
       0,
@@ -165,7 +164,9 @@ export class Canvas
    * @inheritDoc
    */
   protected prepareBlank(width: number, height: number): Promise<Canvas> {
-    return Promise.resolve(new Canvas(makeCanvas(width, height)));
+    return Promise.resolve(
+      new Canvas(makeCanvas(width, height, !this.isOffscreen()))
+    );
   }
 
   /**
@@ -174,5 +175,15 @@ export class Canvas
   commit(): Promise<Canvas> {
     getCanvasContext(this.canvas).putImageData(this.imageData, 0, 0);
     return Promise.resolve(this);
+  }
+
+  /**
+   * Returns true if underlying canvas resource is OffscreenCanvas
+   */
+  isOffscreen(): boolean {
+    return (
+      typeof OffscreenCanvas !== undefined &&
+      this.canvas instanceof OffscreenCanvas
+    );
   }
 }

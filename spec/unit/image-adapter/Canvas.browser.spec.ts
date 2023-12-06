@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { Canvas, preloadHtmlImage, Viewport } from "../../../src";
+import { Canvas, makeCanvas, preloadHtmlImage, Viewport } from "../../../src";
 import { createCheckerBoardImage } from "../../helper/createCheckerBoardImage";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -93,6 +93,40 @@ describe("Canvas class", () => {
           }
         }
       }
+    });
+
+    it("should return instance with underlying resource of type OffscreenCanvas if underlying instance of current adapter is OffscreenCanvas", async () => {
+      const instance = new Canvas(makeCanvas(1, 1, false));
+      const blank = await instance.getBlank(
+        Viewport.fromLiteral({ width: 1, height: 1 })
+      );
+      const resource = await blank.getResource();
+      expect(resource).toBeInstanceOf(OffscreenCanvas);
+    });
+
+    it("should return instance with underlying resource of type HTMLCanvasElement if underlying instance of current adapter is HTMLCanvasElement", async () => {
+      const instance = new Canvas(makeCanvas(1, 1, true));
+      const blank = await instance.getBlank(
+        Viewport.fromLiteral({ width: 1, height: 1 })
+      );
+      const resource = await blank.getResource();
+      expect(resource).toBeInstanceOf(HTMLCanvasElement);
+    });
+  });
+
+  describe("scale() method", () => {
+    it("should return instance with underlying resource of type OffscreenCanvas if underlying instance of current adapter is OffscreenCanvas", async () => {
+      const instance = new Canvas(makeCanvas(1, 1, false));
+      const blank = await instance.scale(2);
+      const resource = await blank.getResource();
+      expect(resource).toBeInstanceOf(OffscreenCanvas);
+    });
+
+    it("should return instance with underlying resource of type HTMLCanvasElement if underlying instance of current adapter is HTMLCanvasElement", async () => {
+      const instance = new Canvas(makeCanvas(1, 1, true));
+      const blank = await instance.scale(2);
+      const resource = await blank.getResource();
+      expect(resource).toBeInstanceOf(HTMLCanvasElement);
     });
   });
 });
