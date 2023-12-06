@@ -61,6 +61,14 @@ export default defineConfig({
         text: "Examples",
         items: [
           {
+            text: "Affine",
+            items: [
+              { text: "One Point", link: "/examples/affine/one-point" },
+              { text: "Two Points", link: "/examples/affine/two-points" },
+              { text: "Three Points", link: "/examples/affine/three-points" },
+            ],
+          },
+          {
             text: "Arc",
             items: [
               {
