@@ -94,6 +94,15 @@ export default defineConfig({
               },
             ],
           },
+          {
+            text: "Complex Drawing",
+            items: [
+              {
+                text: "Drawing 3d Cube",
+                link: "/examples/complex-drawing/3d-cube",
+              },
+            ],
+          },
         ],
       },
     ],
