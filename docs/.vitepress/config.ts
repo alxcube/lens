@@ -67,6 +67,10 @@ export default defineConfig({
                 text: "Drawing Radiation Sign",
                 link: "/examples/arc/draw-radiation-sign",
               },
+              {
+                text: "Arc text",
+                link: "/examples/arc/arc-text",
+              },
             ],
           },
           {
@@ -75,6 +79,10 @@ export default defineConfig({
               {
                 text: "Perspective Control",
                 link: "/examples/perspective/perspective-control",
+              },
+              {
+                text: "Drawing 3D box",
+                link: "/examples/perspective/draw-3d-box",
               },
             ],
           },
