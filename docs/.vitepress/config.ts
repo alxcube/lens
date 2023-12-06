@@ -60,8 +60,24 @@ export default defineConfig({
       {
         text: "Examples",
         items: [
-          { text: "Markdown Examples", link: "/markdown-examples" },
-          { text: "Runtime API Examples", link: "/api-examples" },
+          {
+            text: "Arc",
+            items: [
+              {
+                text: "Drawing Radiation Sign",
+                link: "/examples/arc/draw-radiation-sign",
+              },
+            ],
+          },
+          {
+            text: "Perspective",
+            items: [
+              {
+                text: "Perspective Control",
+                link: "/examples/perspective/perspective-control",
+              },
+            ],
+          },
         ],
       },
     ],
