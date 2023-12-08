@@ -21,9 +21,6 @@ import type { ImageAdapter, ImageAdapterResolver } from "../image-adapter";
 import type {
   ColorResamplerResolver,
   ColorResamplerResolverOptions,
-} from "../color-resampler/ColorResamplerResolver";
-import type {
-  ColorResamplerFactoriesPool,
   ColorResamplerFactoriesPoolKeyMap,
   ColorResampler,
 } from "../color-resampler";
@@ -47,7 +44,7 @@ export type DistortionServiceOptions = DistortionControllerOptions &
      *
      * @default "ewa"
      */
-    resampler?: boolean | keyof ColorResamplerFactoriesPool;
+    resampler?: boolean | keyof ColorResamplerFactoriesPoolKeyMap;
 
     /**
      * Image background color. May be used as virtual pixel color or interpolation color.
