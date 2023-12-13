@@ -14,10 +14,10 @@ export default defineConfig({
 
     sidebar: [
       {
-        text: "Guide",
+        text: "Introduction",
         items: [
-          { text: "Installation", link: "/installation" },
-          { text: "Image distortion", link: "/distortion" },
+          { text: "What is Lens?", link: "/what-is-lens" },
+          { text: "Getting Started", link: "/getting-started" },
         ],
       },
       {

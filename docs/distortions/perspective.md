@@ -18,10 +18,8 @@ The use cases of perspective distortion are e.g.
 
 Perspective distortion is defined by following equations:
 
-$$
-X_d = \frac{s_x \cdot X_s + r_y \cdot Y_s + t_x}{p_x \cdot X_s + p_y \cdot Y_s + 1},
-Y_d = \frac{r_x \cdot X_s + s_y \cdot Y_s + t_y}{p_x \cdot X_s + p_y \cdot Y_s + 1}
-$$
+$$ X_d = \frac{s_x \cdot X_s + r_y \cdot Y_s + t_x}{p_x \cdot X_s + p_y \cdot Y_s + 1}$$
+$$Y_d = \frac{r_x \cdot X_s + s_y \cdot Y_s + t_y}{p_x \cdot X_s + p_y \cdot Y_s + 1}$$
 
 where $X_d$, $Y_d$ are destination image coords,
 $X_s$, $Y_s$ are source image coords and
