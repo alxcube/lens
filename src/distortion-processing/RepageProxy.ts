@@ -1,6 +1,11 @@
 import { isPoint } from "../types";
 import type { DistortionProcessor } from "./DistortionProcessor";
-import type { ImageAdapter } from "../image-adapter";
+import {
+  type ImageAdapter,
+  isViewportLiteral,
+  Viewport,
+  type ViewportLiteral,
+} from "../image-adapter";
 import type { ColorResampler } from "../color-resampler";
 import type { Point } from "../types";
 
@@ -12,11 +17,11 @@ export class RepageProxy implements DistortionProcessor {
    * RepageProxy constructor.
    *
    * @param processor
-   * @param offset
+   * @param repage
    */
   constructor(
     private readonly processor: DistortionProcessor,
-    private readonly offset?: Point
+    private readonly repage?: Point | ViewportLiteral
   ) {}
 
   /**
@@ -30,10 +35,11 @@ export class RepageProxy implements DistortionProcessor {
     resampler: ColorResampler
   ): Promise<ImageAdapter<ResourceType>> {
     const result = await this.processor.process(targetImage, resampler);
-    if (isPoint(this.offset)) {
-      result.getViewport().offset(...this.offset);
-    } else {
-      result.getViewport().reset();
+    result.getViewport().reset();
+    if (isPoint(this.repage)) {
+      result.getViewport().offset(...this.repage);
+    } else if (isViewportLiteral(this.repage)) {
+      result.setViewport(Viewport.fromLiteral(this.repage));
     }
     return result;
   }

@@ -1,3 +1,4 @@
+import type { ViewportLiteral } from "../image-adapter";
 import type { Point } from "../types";
 import type { DistortionProcessor } from "./DistortionProcessor";
 
@@ -11,7 +12,7 @@ export interface DistortionProcessorFactoryOptions {
    * When set to false, viewport offset stays untouched.
    * @default false
    */
-  repage?: boolean | Point;
+  repage?: boolean | Point | ViewportLiteral;
 
   /**
    * Output scaling factor for supersampling. Must be >= 1.

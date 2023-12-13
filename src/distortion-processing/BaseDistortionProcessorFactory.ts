@@ -1,3 +1,4 @@
+import { isViewportLiteral } from "../image-adapter";
 import { isPoint } from "../types";
 import type {
   DistortionProcessorFactory,
@@ -28,7 +29,7 @@ export class BaseDistortionProcessorFactory
     if (repage) {
       processor = new RepageProxy(
         processor,
-        isPoint(repage) ? repage : undefined
+        isPoint(repage) || isViewportLiteral(repage) ? repage : undefined
       );
     }
     return processor;

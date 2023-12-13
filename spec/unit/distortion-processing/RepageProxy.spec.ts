@@ -28,12 +28,27 @@ describe("RepageProxy class", () => {
   });
 
   describe("process() method", () => {
-    it("should add specified offset to image viewport if Point value was provided", async () => {
+    it("should change offset of image viewport if Point value was provided", async () => {
       const proxy = new RepageProxy(processor, [20, 30]);
       const resultImage = await proxy.process(targetImage, resampler);
       const vp = resultImage.getViewport();
-      expect(vp.x1).toBe(21);
-      expect(vp.y1).toBe(31);
+      expect(vp.x1).toBe(20);
+      expect(vp.y1).toBe(30);
+    });
+
+    it("should set image viewport if ViewportLiteral value was provided", async () => {
+      const proxy = new RepageProxy(processor, {
+        width: 50,
+        height: 50,
+        x: 5,
+        y: 10,
+      });
+      const resultImage = await proxy.process(targetImage, resampler);
+      const vp = resultImage.getViewport();
+      expect(vp.x1).toBe(5);
+      expect(vp.y1).toBe(10);
+      expect(vp.x2).toBe(54);
+      expect(vp.y2).toBe(59);
     });
 
     it("should reset target image offset to (0, 0) if no offset was specified in constructor", async () => {
