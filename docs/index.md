@@ -12,10 +12,13 @@ hero:
   actions:
     - theme: brand
       text: Get Started
-      link: /what-is-lens
+      link: /guide/what-is-lens
     - theme: alt
-      text: API Examples
+      text: API
       link: /api-examples
+    - theme: alt
+      text: Playground
+      link: https://alxcube.github.io/lens-playground
 
 features:
   - title: Cross environment

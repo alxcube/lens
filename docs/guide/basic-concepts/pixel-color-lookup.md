@@ -2,7 +2,7 @@
 
 [[toc]]
 
-There are still a few problems with the [Reverse Pixel Mapping](./reverse-pixel-mapping)
+There are still a few problems with the [Reverse Pixel Mapping](/guide/basic-concepts/reverse-pixel-mapping)
 technique. First of all is that when mapping a pixel from a fixed integer position in
 the destination, you can end up with a non-integer position in the source image.
 That is a location that falls somewhere between the individual pixels on the source
@@ -35,8 +35,8 @@ seemingly random, isolated pixels, Moire effects, and aliased 'stair-casing' eff
 Thin lines also start to look more like dotted and dashed lines, or could disappear
 entirely. All these effects are known collectively as Aliasing Artifacts.
 
-One solution to this to more color lookups from the source image, for each and every
-pixel in the destination, so as to try and determine a more correct color for each
+One solution to this to do more color lookups from the source image, for each and every
+pixel in the destination to try to determine a more correct color for each
 pixel in the destination image. The simplest solution is generally known as
 supersampling, or oversampling.
 See the [Wikipedia Entry on Supersampling](https://en.wikipedia.org/wiki/Supersampling).

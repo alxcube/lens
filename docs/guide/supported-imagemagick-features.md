@@ -1,7 +1,7 @@
 # Supported ImageMagick features
 
 ::: tip
-See [cheatsheet](/cheatsheet) of using corresponding ImageMagick features in Lens.
+See [cheatsheet](/guide/cheatsheet) of using corresponding ImageMagick features in Lens.
 :::
 
 ## Distortions

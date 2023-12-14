@@ -118,7 +118,7 @@ You can set specified viewport with one of the following ways:
 
 By providing Viewport class instance:
 
-```ts{6}
+```ts {6}
 import { distort, Viewport } from "@alxcube/lens";
 
 // ...
@@ -130,7 +130,7 @@ const result = await distort(img, distortionName, args, {
 
 By providing viewport literal object:
 
-```ts{2-7,13-18}
+```ts {2-7,13-18}
 distort(image, distortionName, args, {
   viewport: {
     x1: topLeftX,

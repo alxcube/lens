@@ -24,7 +24,11 @@ const { image: outputImage } = await distort(
 );
 ```
 
+---
+
 ### AffineProjection
+
+ImageMagick:
 
 ```shell
 magick "<input-image>" \
@@ -43,6 +47,8 @@ const { image: outputImage } = await distort(
 );
 ```
 <!-- prettier-ignore-end -->
+
+---
 
 ### Arc
 
@@ -66,6 +72,8 @@ const { image: outputImage } = await distort(
 ```
 <!-- prettier-ignore-end -->
 
+---
+
 ### Perspective
 
 ImageMagick:
@@ -83,6 +91,8 @@ const { image: outputImage } = await distort(
   controlPoints
 );
 ```
+
+---
 
 ### PerspectiveProjection
 
@@ -104,11 +114,13 @@ const { image: outputImage } = await distort(
 );
 ```
 
+---
+
 ## Resampling
 
 ### EWA
 
-EWA resampling is used by default in ImageMagick and Lens.
+## EWA resampling is used by default in ImageMagick and Lens.
 
 ### Interpolated Color Lookup
 
@@ -128,6 +140,8 @@ distort(image, distortion, args, {
 });
 ```
 
+---
+
 ### Supersampling
 
 ImageMagick:
@@ -146,10 +160,12 @@ distort(image, distortion, args, {
 });
 ```
 
+---
+
 ## Resample filter
 
 ::: tip
-See list of [supported filters](/supported-imagemagick-features#resample-filters).
+See list of [supported filters](/guide/supported-imagemagick-features.md#resample-filters).
 :::
 
 ImageMagick:
@@ -168,11 +184,13 @@ distort(image, distortion, args, {
 });
 ```
 
+---
+
 ## Virtual Pixel Method
 
 ::: tip
 In following example "transparent" virtual pixel method is used for clarity. You can use any of supported methods.
-See list of [supported virtual pixel methods](/supported-imagemagick-features#virtual-pixel-methods).
+See list of [supported virtual pixel methods](/guide/supported-imagemagick-features.md#virtual-pixel-methods).
 :::
 
 ImageMagick:
@@ -193,11 +211,13 @@ distort(image, distortion, args, {
 });
 ```
 
+---
+
 ## Interpolation Method
 
 ::: tip
 In following example "integer" virtual pixel method is used for clarity. You can use any of supported methods.
-See list of [supported interpolation methods](/supported-imagemagick-features#interpolation-methods).
+See list of [supported interpolation methods](/guide/supported-imagemagick-features.md#interpolation-methods).
 :::
 
 ImageMagick:
@@ -217,6 +237,8 @@ distort(image, distortion, args, {
   imageVirtualPixelMethod: InterpolationMethod.INTEGER,
 });
 ```
+
+---
 
 ## Options
 
@@ -240,6 +262,8 @@ distort(image, distortion, args, {
   viewport: true,
 });
 ```
+
+---
 
 ### Custom output viewport
 
@@ -268,6 +292,8 @@ distort(image, distortion, args, {
 });
 ```
 
+---
+
 ### Repage
 
 #### Set custom viewport
@@ -290,6 +316,8 @@ distort(inputImage, distortion, args, {
 });
 ```
 
+---
+
 #### Set custom offset
 
 ImageMagick:
@@ -310,6 +338,8 @@ distort(inputImage, distortion, args, {
 });
 ```
 
+---
+
 #### Reset offset
 
 ImageMagick:
@@ -329,6 +359,8 @@ distort(inputImage, distortion, args, {
   viewport: true,
 });
 ```
+
+---
 
 ### Image Background Color
 
@@ -358,6 +390,8 @@ distort(inputImage, distortion, args, {
 });
 ```
 
+---
+
 ### Matte Color
 
 ImageMagick:
@@ -385,3 +419,5 @@ distort(inputImage, distortion, args, {
   matteColor: color,
 });
 ```
+
+---

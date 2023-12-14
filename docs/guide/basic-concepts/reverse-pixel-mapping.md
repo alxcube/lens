@@ -41,11 +41,11 @@ So now we can loop through each pixel in the destination image and find appropri
 color in the source image. Thus we can be sure that every pixel will have one and
 only one color, so there will be no holes and covered pixels.
 
-But this method leads to the other problem that is covered in [Pixel Color Lookup](./pixel-color-lookup).
+But this method leads to the other problem that is covered in [Pixel Color Lookup](/guide/basic-concepts/pixel-color-lookup).
 
 ::: tip
 You may wonder how we should know the dimensions of destination image. This is
-explained in [Virtual Viewport](./virtual-viewport) article.
+explained in [Virtual Viewport](/guide/virtual-viewport) article.
 :::
 
 ---

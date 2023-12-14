@@ -34,7 +34,7 @@ Lens currently supports following virtual pixel methods:
 - `VirtualPixelMethod.WHITE`: Use white color.
 - `VirtualPixelMethod.HORIZONTAL_TILE`: The image is only tiled horizontally, while the
   virtual pixels above and below the tiles are set from the current image's background color. Useful for
-  [full circle Arc](/distortions/arc#arc-into-full-circle-rings) distortion.
+  [full circle Arc](/guide/distortions/arc#arc-into-full-circle-rings) distortion.
 - `VirtualPixelMethod.HORIZONTAL_TILE_EDGE`: also tiles the image horizontally across the
   virtual space, but replicates the side edge pixels across the other parts of the
   virtual canvas space.
@@ -57,7 +57,7 @@ determining the source image location became 'undefined' (actually it is defined
 it is not valid from a users forward viewing perspective). As such the `matteColor` is
 output for the 'sky'.
 
-Actually the [perspective](/distortions/perspective) distortion algorithm also
+Actually the [perspective](/guide/distortions/perspective) distortion algorithm also
 manages to include some 'antialiasing' information for pixels close to the horizon, though that is uncommon
 for such situations.
 
