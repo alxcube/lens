@@ -8,14 +8,14 @@ hero:
   tagline: with ImageMagick algorithms
   image:
     src: ./assets/img/lens-logo.png
-    alt: VitePress
+    alt: LENS
   actions:
     - theme: brand
       text: Get Started
       link: /guide/what-is-lens
     - theme: alt
       text: API
-      link: /api-examples
+      link: /api/distort
     - theme: alt
       text: Playground
       link: https://alxcube.github.io/lens-playground

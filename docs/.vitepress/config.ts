@@ -6,10 +6,12 @@ export default defineConfig({
   title: "Lens Docs",
   description: "Lens documentation website",
   themeConfig: {
+    logo: "/images/lens-logo-96x96.png",
     // https://vitepress.dev/reference/default-theme-config
     nav: [
       { text: "Home", link: "/" },
       { text: "Guide", link: "/guide/" },
+      { text: "API", link: "/api/" },
       { text: "Examples", link: "/examples/" },
     ],
 
@@ -67,6 +69,13 @@ export default defineConfig({
         },
       ],
 
+      "/api/": [
+        {
+          text: "API",
+          items: [{ text: "distort()", link: "/api/distort" }],
+        },
+      ],
+
       "/examples/": [
         {
           text: "Affine",
@@ -114,9 +123,7 @@ export default defineConfig({
       ],
     },
 
-    socialLinks: [
-      { icon: "github", link: "https://github.com/vuejs/vitepress" },
-    ],
+    socialLinks: [{ icon: "github", link: "https://github.com/alxcube/lens" }],
   },
   markdown: {
     math: true,
