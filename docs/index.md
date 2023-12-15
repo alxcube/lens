@@ -4,7 +4,7 @@ layout: home
 
 hero:
   name: "L E N S"
-  text: "Pure JavaScript library for image distortions"
+  text: "JavaScript library for image distortions"
   tagline: with ImageMagick algorithms
   image:
     src: ./assets/img/lens-logo.png

@@ -9,6 +9,7 @@ and can change without incrementing Lens major version.
 - [Distortion API](/api/distortion-api)
 - [Viewport](/api/viewport)
 - [Canvas](/api/canvas)
+- [Utilities](/api/utils)
 
 ## Enums
 

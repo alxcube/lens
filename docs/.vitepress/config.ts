@@ -5,6 +5,7 @@ import { defineConfig } from "vitepress";
 export default defineConfig({
   title: "Lens Docs",
   description: "Lens documentation website",
+  lastUpdated: true,
   themeConfig: {
     search: {
       provider: "local",
@@ -80,6 +81,7 @@ export default defineConfig({
             { text: "Distortion", link: "/api/distortion-api" },
             { text: "Viewport", link: "/api/viewport" },
             { text: "Canvas", link: "/api/canvas" },
+            { text: "Utilities", link: "/api/utils" },
           ],
         },
         {
