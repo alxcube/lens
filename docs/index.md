@@ -15,7 +15,7 @@ hero:
       link: /guide/what-is-lens
     - theme: alt
       text: API
-      link: /api/distort
+      link: /api/
     - theme: alt
       text: Playground
       link: https://alxcube.github.io/lens-playground

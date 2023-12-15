@@ -20,7 +20,7 @@ export enum WeightingFunctionName {
    *
    * See paper by Mitchell and Netravali, Reconstruction Filters in Computer Graphics Computer Graphics,
    * Volume 22, Number 4, August 1988
-   * @link http://www.cs.utexas.edu/users/fussell/courses/cs384g/lectures/mitchell/Mitchell.pdf.
+   * @link https://www.cs.utexas.edu/~fussell/courses/cs384g-fall2013/lectures/mitchell/Mitchell.pdf
    *
    * Coefficents are determined from B,C values:
    * ```

@@ -10,7 +10,7 @@ export interface ResampleFilter {
   getWorkingSupport(): number;
 
   /**
-   * Returns color weight at given distance of EWA ellipse center.
+   * Returns color weight at given distance from EWA ellipse center.
    *
    * @param x
    */

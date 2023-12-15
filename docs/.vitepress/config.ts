@@ -72,7 +72,35 @@ export default defineConfig({
       "/api/": [
         {
           text: "API",
-          items: [{ text: "distort()", link: "/api/distort" }],
+          items: [
+            { text: "Types", link: "/api/types" },
+            { text: "Distortion", link: "/api/distortion-api" },
+            { text: "Viewport", link: "/api/viewport" },
+            { text: "Canvas", link: "/api/canvas" },
+          ],
+        },
+        {
+          text: "Enums",
+          items: [
+            { text: "Distortion", link: "/api/distortion" },
+            { text: "VirtualPixelMethod", link: "/api/virtual-pixel-method" },
+            { text: "InterpolationMethod", link: "/api/interpolation-method" },
+            { text: "FilterName", link: "/api/filter-name" },
+            {
+              text: "WeightingFunctionName",
+              link: "/api/weighting-function-name",
+            },
+          ],
+        },
+        {
+          text: "Interfaces",
+          items: [
+            { text: "ImageAdapter", link: "/api/image-adapter" },
+            { text: "ReversePixelMapper", link: "/api/reverse-pixel-mapper" },
+            { text: "ResampleFilter", link: "/api/resample-filter" },
+            { text: "WeightingFunction", link: "/api/weighting-function" },
+            { text: "Pool", link: "/api/pool" },
+          ],
         },
       ],
 
