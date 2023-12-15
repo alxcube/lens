@@ -21,12 +21,12 @@ hero:
       link: https://alxcube.github.io/lens-playground
 
 features:
-  - title: Cross environment
-    details: Lens works in browsers and in Node.js
-  - title: Feature B
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
-  - title: Feature C
-    details: Lorem ipsum dolor sit amet, consectetur adipiscing elit
+  - title: Distortions
+    details: "Affine, Perspective, Arc"
+  - title: ImageMagick features
+    details: EWA resampling, Virtual Pixels, Resample Filters and more.
+  - title: Cross-environment
+    details: Works in browsers and Node.js
 ---
 
 <style>
