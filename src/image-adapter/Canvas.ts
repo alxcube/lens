@@ -107,11 +107,12 @@ export class Canvas
    */
   getImagePixelColor(x: number, y: number): Color {
     const offset = (y * this.width + x) * 4;
-    return Array.prototype.slice.call(
-      this.data,
-      offset,
-      offset + 4
-    ) as unknown as Color;
+    return [
+      this.data[offset],
+      this.data[offset + 1],
+      this.data[offset + 2],
+      this.data[offset + 3],
+    ];
   }
 
   /**
@@ -119,7 +120,10 @@ export class Canvas
    */
   setImagePixelColor(x: number, y: number, color: Color): void {
     const offset = (y * this.width + x) * 4;
-    this.data.set(color, offset);
+    this.data[offset] = color[0];
+    this.data[offset + 1] = color[1];
+    this.data[offset + 2] = color[2];
+    this.data[offset + 3] = color[3];
   }
 
   /**
