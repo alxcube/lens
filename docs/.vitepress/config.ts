@@ -6,6 +6,9 @@ export default defineConfig({
   title: "Lens Docs",
   description: "Lens documentation website",
   themeConfig: {
+    search: {
+      provider: "local",
+    },
     logo: "/images/lens-logo-96x96.png",
     // https://vitepress.dev/reference/default-theme-config
     nav: [
