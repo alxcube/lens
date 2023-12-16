@@ -13,6 +13,7 @@ import {
 } from "../../mock/FakeImageAdapter";
 import { FakeResampleFilter } from "../../mock/FakeResampleFilter";
 import { FakeReversePixelMapper } from "../../mock/FakeReversePixelMapper";
+import { testServiceContainer } from "../../testServiceContainer";
 
 describe("EwaResampler class", () => {
   let image: FakeImage;
@@ -26,7 +27,9 @@ describe("EwaResampler class", () => {
     imageAdapter = createFakeImageAdapter(image);
     mapper = new FakeReversePixelMapper();
     filter = new FakeResampleFilter(2);
-    factory = new EwaResamplerFactory();
+    factory = new EwaResamplerFactory(
+      testServiceContainer.resolve("ColorInterpolatorFactory")
+    );
     resampler = factory.create(imageAdapter, mapper, [0, 0, 0, 0], filter);
   });
 

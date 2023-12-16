@@ -1,14 +1,24 @@
-import type { ImageAdapter } from "../image-adapter";
+import type { ColorInterpolatorFactory } from "../color-interpolator";
+import { type ImageAdapter, InterpolationMethod } from "../image-adapter";
+import type { ReversePixelMapper } from "../pixel-mapper";
+import type { ResampleFilter } from "../resample-filter";
+import type { Color } from "../types";
 import type { ColorResamplerFactory } from "./ColorResamplerFactory";
 import { EwaResampler } from "./EwaResampler";
-import type { Color } from "../types";
-import type { ResampleFilter } from "../resample-filter";
-import type { ReversePixelMapper } from "../pixel-mapper";
 
 /**
  * EwaResampler factory class.
  */
 export class EwaResamplerFactory implements ColorResamplerFactory {
+  /**
+   * EwaResamplerFactory constructor.
+   *
+   * @param colorInterpolatorFactory
+   */
+  constructor(
+    private readonly colorInterpolatorFactory: ColorInterpolatorFactory
+  ) {}
+
   /**
    * @inheritDoc
    */
@@ -31,11 +41,21 @@ export class EwaResamplerFactory implements ColorResamplerFactory {
     const weightLookupTable = buildWeightLookupTable(resampleFilter);
     const workingSupport = resampleFilter.getWorkingSupport();
 
+    const averageInterpolator = this.colorInterpolatorFactory.create(
+      InterpolationMethod.AVERAGE
+    );
+    const defaultInterpolator =
+      image.getInterpolationMethod() === InterpolationMethod.AVERAGE
+        ? averageInterpolator
+        : this.colorInterpolatorFactory.create(image.getInterpolationMethod());
+
     return new EwaResampler(
       image,
       reversePixelMapper,
       weightLookupTable,
       workingSupport,
+      averageInterpolator,
+      defaultInterpolator,
       matteColor
     );
   }

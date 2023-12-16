@@ -1,8 +1,9 @@
+import type { ColorInterpolator } from "../color-interpolator";
 import { MAXIMUM_VALUE } from "../constants";
 import { isEwaReversePixelMapper } from "../pixel-mapper";
 import type { Color } from "../types";
 import type { ImageAdapter, Viewport } from "../image-adapter";
-import { InterpolationMethod, VirtualPixelMethod } from "../image-adapter";
+import { VirtualPixelMethod } from "../image-adapter";
 import { InvalidArgument } from "../exception";
 import type {
   EwaReversePixelMapper,
@@ -404,12 +405,26 @@ export class EwaResampler implements EwaColorResampler {
   private readonly weightLookupTableSize: number;
 
   /**
+   * Average color interpolator
+   * @private
+   */
+  private readonly averageInterpolator: ColorInterpolator;
+
+  /**
+   * Default color interpolator.
+   * @private
+   */
+  private readonly defaultInterpolator: ColorInterpolator;
+
+  /**
    * EwaResampler constructor.
    *
    * @param image
    * @param pixelMapper
    * @param weightLookupTable
    * @param workingSupport
+   * @param averageInterpolator
+   * @param defaultInterpolator
    * @param matteColor
    */
   constructor(
@@ -417,6 +432,8 @@ export class EwaResampler implements EwaColorResampler {
     pixelMapper: ReversePixelMapper,
     weightLookupTable: number[],
     workingSupport: number,
+    averageInterpolator: ColorInterpolator,
+    defaultInterpolator: ColorInterpolator,
     matteColor: Color = [0, 0, 0, 0]
   ) {
     if (!isEwaReversePixelMapper(pixelMapper)) {
@@ -447,6 +464,8 @@ export class EwaResampler implements EwaColorResampler {
     this.limitReached = false;
     this.scaling = 1;
     this.quantumRange = image.getQuantumRange();
+    this.averageInterpolator = averageInterpolator;
+    this.defaultInterpolator = defaultInterpolator;
   }
 
   /**
@@ -636,11 +655,7 @@ export class EwaResampler implements EwaColorResampler {
            * works well in general, but falls down for TileEdge methods.
            * This needs to be done properly!!!!!!
            */
-          return this.image.getInterpolatedPixelColor(
-            u0,
-            v0,
-            InterpolationMethod.AVERAGE
-          );
+          return this.averageInterpolator.interpolate(this.image, u0, v0);
         case VirtualPixelMethod.HORIZONTAL_TILE:
         case VirtualPixelMethod.VERTICAL_TILE:
           /*
@@ -725,7 +740,7 @@ export class EwaResampler implements EwaColorResampler {
       /*
        * not enough pixels, or bad weighting in resampling, resort to direct interpolation
        */
-      return image.getInterpolatedPixelColor(u0, v0);
+      return this.defaultInterpolator.interpolate(this.image, u0, v0);
     }
 
     return [

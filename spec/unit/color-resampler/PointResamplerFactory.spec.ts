@@ -5,6 +5,7 @@ import type { FakeImage } from "../../mock/FakeImage";
 import { createFakeImageAdapter } from "../../mock/FakeImageAdapter";
 import type { FakeImageAdapter } from "../../mock/FakeImageAdapter";
 import { FakeReversePixelMapper } from "../../mock/FakeReversePixelMapper";
+import { testServiceContainer } from "../../testServiceContainer";
 
 describe("PointResamplerFactory class", () => {
   let image: FakeImage;
@@ -15,7 +16,9 @@ describe("PointResamplerFactory class", () => {
     image = createFakeImage(10, 10);
     imageAdapter = createFakeImageAdapter(image);
     mapper = new FakeReversePixelMapper();
-    factory = new PointResamplerFactory();
+    factory = new PointResamplerFactory(
+      testServiceContainer.resolve("ColorInterpolatorFactory")
+    );
   });
 
   it("should have 'supportsEwa' property with value of false", () => {

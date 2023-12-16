@@ -1,3 +1,4 @@
+import type { ColorInterpolatorFactory } from "../color-interpolator";
 import type { ColorResamplerFactory } from "./ColorResamplerFactory";
 import type { ImageAdapter } from "../image-adapter";
 import type { Color } from "../types";
@@ -8,6 +9,14 @@ import type { ReversePixelMapper } from "../pixel-mapper";
  * PointResampler factory class.
  */
 export class PointResamplerFactory implements ColorResamplerFactory {
+  /**
+   * PointResamplerFactory constructor.
+   * @param colorInterpolatorFactory
+   */
+  constructor(
+    private readonly colorInterpolatorFactory: ColorInterpolatorFactory
+  ) {}
+
   /**
    * @inheritDoc
    */
@@ -26,6 +35,11 @@ export class PointResamplerFactory implements ColorResamplerFactory {
     reversePixelMapper: ReversePixelMapper,
     matteColor: Color
   ): PointResampler {
-    return new PointResampler(image, reversePixelMapper, matteColor);
+    return new PointResampler(
+      image,
+      reversePixelMapper,
+      this.colorInterpolatorFactory.create(image.getInterpolationMethod()),
+      matteColor
+    );
   }
 }

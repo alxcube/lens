@@ -7,6 +7,7 @@ import {
   FakeImageAdapter,
 } from "../../mock/FakeImageAdapter";
 import { FakeReversePixelMapper } from "../../mock/FakeReversePixelMapper";
+import { testServiceContainer } from "../../testServiceContainer";
 
 describe("PointResampler class", () => {
   let image: FakeImage;
@@ -18,7 +19,9 @@ describe("PointResampler class", () => {
     image = createFakeImage(10, 10);
     imageAdapter = createFakeImageAdapter(image);
     mapper = new FakeReversePixelMapper();
-    factory = new PointResamplerFactory();
+    factory = new PointResamplerFactory(
+      testServiceContainer.resolve("ColorInterpolatorFactory")
+    );
     resampler = factory.create(imageAdapter, mapper, [0, 0, 0, 0]);
   });
 

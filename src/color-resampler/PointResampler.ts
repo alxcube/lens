@@ -1,3 +1,4 @@
+import type { ColorInterpolator } from "../color-interpolator";
 import type { ImageAdapter } from "../image-adapter";
 import type { Color } from "../types";
 import { blendColors } from "../utils";
@@ -34,19 +35,28 @@ export class PointResampler implements ColorResampler {
   private scaling: number;
 
   /**
+   * Color interpolator.
+   * @private
+   */
+  private readonly interpolator: ColorInterpolator;
+
+  /**
    * PointResampler constructor.
    *
    * @param image
    * @param pixelMapper
+   * @param interpolator
    * @param matteColor
    */
   constructor(
     image: ImageAdapter<unknown>,
     pixelMapper: ReversePixelMapper,
+    interpolator: ColorInterpolator,
     matteColor: Color = [0, 0, 0, 0]
   ) {
     this.image = image;
     this.pixelMapper = pixelMapper;
+    this.interpolator = interpolator;
     this.matteColor = matteColor;
     this.scaling = 1;
   }
@@ -77,7 +87,7 @@ export class PointResampler implements ColorResampler {
 
     if (validity > 0) {
       const [u, v] = this.pixelMapper.reverseMap(x, y);
-      const color = this.image.getInterpolatedPixelColor(u - 0.5, v - 0.5);
+      const color = this.interpolator.interpolate(this.image, u - 0.5, v - 0.5);
 
       if (validity < 1) {
         return blendColors(color, this.matteColor, validity);

@@ -62,7 +62,9 @@ export class BaseServiceContainer<M extends TypesMap = TypesMap>
       if (this.parent) {
         return this.parent.resolve(key);
       }
-      throw new RangeError(`Service "${service}" was not found in container.`);
+      throw new RangeError(
+        `Service "${key as string}" was not found in container.`
+      );
     }
     if (typeof service === "function") {
       return service(this);

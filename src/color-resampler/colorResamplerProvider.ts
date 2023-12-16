@@ -16,14 +16,21 @@ export const colorResamplerProvider: ServiceProvider = {
    * @param container
    */
   register(container: ServiceContainer) {
-    // Add built-in color resampler factories to the pool and register pool in service container.
-    const pool: ColorResamplerFactoriesPool = new BasePool();
-    pool.add("ewa", new EwaResamplerFactory());
-    pool.add("point", new PointResamplerFactory());
-    container.register("ColorResamplerFactoriesPool", pool);
+    // register pool items once. TODO: improve ServiceContainer for better handling such cases
+    let colorResamplerFactoriesPoolRegistered = false;
 
     // Register default color resampler resolver in service container.
     container.register("ColorResamplerResolver", (c) => {
+      if (!colorResamplerFactoriesPoolRegistered) {
+        const colorInterpolatorFactory = c.resolve("ColorInterpolatorFactory");
+        // Add built-in color resampler factories to the pool and register pool in service container.
+        const pool: ColorResamplerFactoriesPool = new BasePool();
+        pool.add("ewa", new EwaResamplerFactory(colorInterpolatorFactory));
+        pool.add("point", new PointResamplerFactory(colorInterpolatorFactory));
+        c.register("ColorResamplerFactoriesPool", pool);
+        colorResamplerFactoriesPoolRegistered = true;
+      }
+
       return new BaseColorResamplerResolver(
         c.resolve("ColorResamplerFactoriesPool"),
         c.resolve("ResampleFilterResolver")
