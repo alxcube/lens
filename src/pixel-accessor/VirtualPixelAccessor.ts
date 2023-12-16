@@ -1,5 +1,5 @@
-import type { VirtualPixelMethod } from "../image-adapter";
 import { isPixelAccessor, type PixelAccessor } from "./PixelAccessor";
+import type { VirtualPixelMethod } from "./VirtualPixelMethod";
 
 /**
  * Image pixel accessor, considering virtual pixel method.

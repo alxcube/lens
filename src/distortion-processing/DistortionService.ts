@@ -1,10 +1,7 @@
 import { isEwaColorResampler } from "../color-resampler";
 import type { ColorStringParser } from "../color-string-parser";
-import {
-  isImageAdapter,
-  VirtualPixelMethod,
-  InterpolationMethod,
-} from "../image-adapter";
+import { isImageAdapter, InterpolationMethod } from "../image-adapter";
+import { VirtualPixelMethod } from "../pixel-accessor";
 import { isReversePixelMapper } from "../pixel-mapper";
 import { isColor } from "../types";
 import type {
