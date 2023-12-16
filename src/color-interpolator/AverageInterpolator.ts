@@ -51,9 +51,11 @@ export class AverageInterpolator implements ColorInterpolator {
 
     for (let v = startY; v < endY; v++) {
       for (let u = startX; u < endX; u++) {
-        image
-          .getPixelColor(u, v)
-          .forEach((channel, i) => (color[i] += channel));
+        const pixelColor = image.getPixelColor(u, v);
+        color[0] += pixelColor[0];
+        color[1] += pixelColor[1];
+        color[2] += pixelColor[2];
+        color[3] += pixelColor[3];
       }
     }
 
