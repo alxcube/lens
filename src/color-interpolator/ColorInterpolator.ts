@@ -1,4 +1,4 @@
-import type { ImageAdapter } from "../image-adapter";
+import type { HasBackgroundColor, PixelAccessor } from "../pixel-accessor";
 import type { Color } from "../types";
 
 /**
@@ -12,5 +12,9 @@ export interface ColorInterpolator {
    * @param x
    * @param y
    */
-  interpolate(image: ImageAdapter<unknown>, x: number, y: number): Color;
+  interpolate(
+    image: PixelAccessor & HasBackgroundColor,
+    x: number,
+    y: number
+  ): Color;
 }

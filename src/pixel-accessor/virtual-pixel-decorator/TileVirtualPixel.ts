@@ -1,7 +1,6 @@
 import type { Color } from "../../types";
 import type { HasAverageColor } from "../HasAverageColor";
 import type { HasBackgroundColor } from "../HasBackgroundColor";
-import { VirtualPixelMethod } from "../VirtualPixelMethod";
 import type { VirtualViewportPixelAccessor } from "../VirtualViewportPixelAccessor";
 import { AbstractVirtualPixelDecorator } from "./AbstractVirtualPixelDecorator";
 

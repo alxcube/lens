@@ -1,4 +1,4 @@
-import type { ImageAdapter } from "../image-adapter";
+import type { PixelAccessor } from "../pixel-accessor";
 import type { Color } from "../types";
 import type { ColorInterpolator } from "./ColorInterpolator";
 
@@ -22,7 +22,7 @@ export class AverageInterpolator implements ColorInterpolator {
   /**
    * @inheritDoc
    */
-  interpolate(image: ImageAdapter<unknown>, x: number, y: number): Color {
+  interpolate(image: PixelAccessor, x: number, y: number): Color {
     let startX, startY;
     const count = this.neighborsCount;
 

@@ -1,4 +1,4 @@
-import type { ImageAdapter } from "../image-adapter";
+import type { HasBackgroundColor } from "../pixel-accessor";
 import type { Color } from "../types";
 import type { ColorInterpolator } from "./ColorInterpolator";
 
@@ -11,7 +11,7 @@ export class BackgroundInterpolator implements ColorInterpolator {
    *
    * @param image
    */
-  interpolate(image: ImageAdapter<unknown>): Color {
+  interpolate(image: HasBackgroundColor): Color {
     return image.getBackgroundColor();
   }
 }
