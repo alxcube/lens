@@ -1,5 +1,6 @@
 import { colorInterpolationProvider } from "./color-interpolator/colorInterpolationProvider";
 import { colorStringParserProvider } from "./color-string-parser/colorStringParserProvider";
+import { pixelAccessorProvider } from "./pixel-accessor/pixelAccessorProvider";
 import { createServiceContainer } from "./service-container/createServiceContainer";
 import { colorResamplerProvider } from "./color-resampler/colorResamplerProvider";
 import { distortionProcessingProvider } from "./distortion-processing/distortionProcessingProvider";
@@ -19,4 +20,5 @@ export const serviceContainer = createServiceContainer([
   resampleFilterProvider,
   weightingFunctionProvider,
   colorInterpolationProvider,
+  pixelAccessorProvider,
 ]);

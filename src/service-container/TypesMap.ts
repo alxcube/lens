@@ -12,6 +12,7 @@ import type {
   OutputViewportResolver,
   OutputViewportStrategiesPool,
 } from "../output-viewport-strategy";
+import type { VirtualPixelDecoratorApplicator } from "../pixel-accessor";
 import type {
   ReversePixelMapperFactoriesPool,
   ReversePixelMapperResolver,
@@ -53,4 +54,5 @@ export interface TypesMap {
   ColorStringParsersPool: ColorStringParsersPool;
   ColorStringParser: ColorStringParser;
   ColorInterpolatorFactory: ColorInterpolatorFactory;
+  VirtualPixelDecoratorApplicator: VirtualPixelDecoratorApplicator;
 }

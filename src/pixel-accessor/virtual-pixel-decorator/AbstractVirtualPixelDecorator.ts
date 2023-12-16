@@ -3,6 +3,7 @@ import type { HasAverageColor } from "../HasAverageColor";
 import type { HasBackgroundColor } from "../HasBackgroundColor";
 import type { Viewport } from "../Viewport";
 import type { VirtualViewportPixelAccessor } from "../VirtualViewportPixelAccessor";
+import type { VirtualPixelDecorator } from "./VirtualPixelDecorator";
 
 /**
  * Abstract virtual pixel decorator.
@@ -11,7 +12,7 @@ export abstract class AbstractVirtualPixelDecorator<
   DecoratedType extends VirtualViewportPixelAccessor &
     HasAverageColor &
     HasBackgroundColor
-> implements VirtualViewportPixelAccessor, HasAverageColor, HasBackgroundColor
+> implements VirtualPixelDecorator<DecoratedType>
 {
   /**
    * @inheritDoc
@@ -47,10 +48,7 @@ export abstract class AbstractVirtualPixelDecorator<
   }
 
   /**
-   * Returns virtual pixel color.
-   *
-   * @param x
-   * @param y
+   * @inheritDoc
    */
   abstract getVirtualPixelColor(x: number, y: number): Color;
 
@@ -109,7 +107,7 @@ export abstract class AbstractVirtualPixelDecorator<
   }
 
   /**
-   * Returns decorated instance.
+   * @inheritDoc
    */
   getDecorated(): DecoratedType {
     return this.decorated;

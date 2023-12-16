@@ -9,3 +9,4 @@ export * from "./RandomVirtualPixel";
 export * from "./TileVirtualPixel";
 export * from "./VerticalTileEdgeVirtualPixel";
 export * from "./VerticalTileVirtualPixel";
+export * from "./VirtualPixelDecorator";
