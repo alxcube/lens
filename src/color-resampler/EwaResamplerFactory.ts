@@ -1,5 +1,8 @@
-import type { ColorInterpolatorFactory } from "../color-interpolator";
-import { type ImageAdapter, InterpolationMethod } from "../image-adapter";
+import {
+  type ColorInterpolatorFactory,
+  InterpolationMethod,
+} from "../color-interpolator";
+import { type ImageAdapter } from "../image-adapter";
 import type { ReversePixelMapper } from "../pixel-mapper";
 import type { ResampleFilter } from "../resample-filter";
 import type { Color } from "../types";

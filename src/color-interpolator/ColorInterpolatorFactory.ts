@@ -1,5 +1,5 @@
-import type { InterpolationMethod } from "../image-adapter";
 import type { ColorInterpolator } from "./ColorInterpolator";
+import type { InterpolationMethod } from "./InterpolationMethod";
 
 /**
  * ColorInterpolator factory interface.

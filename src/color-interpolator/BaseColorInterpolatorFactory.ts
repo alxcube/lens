@@ -1,9 +1,9 @@
-import { InterpolationMethod } from "../image-adapter";
 import { AverageInterpolator } from "./AverageInterpolator";
 import { BackgroundInterpolator } from "./BackgroundInterpolator";
 import type { ColorInterpolator } from "./ColorInterpolator";
 import type { ColorInterpolatorFactory } from "./ColorInterpolatorFactory";
 import { IntegerInterpolator } from "./IntegerInterpolator";
+import { InterpolationMethod } from "./InterpolationMethod";
 
 /**
  * Base implementation of ColorInterpolatorFactory interface.

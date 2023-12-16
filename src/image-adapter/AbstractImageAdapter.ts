@@ -1,7 +1,7 @@
 import type { ImageAdapter } from "./ImageAdapter";
 import { Viewport } from "../pixel-accessor/Viewport";
 import { VirtualPixelMethod } from "../pixel-accessor/VirtualPixelMethod";
-import { InterpolationMethod } from "./InterpolationMethod";
+import { InterpolationMethod } from "../color-interpolator/InterpolationMethod";
 import type { Color, Point } from "../types";
 
 /**
