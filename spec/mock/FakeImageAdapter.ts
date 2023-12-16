@@ -28,7 +28,7 @@ export class FakeImageAdapter
     return this.averageColor;
   }
 
-  getImagePixelColor(): Color {
+  getPixelColor(): Color {
     return [0, 0, 0, 0];
   }
 
@@ -52,7 +52,7 @@ export class FakeImageAdapter
     return this.prepareBlank(width, height);
   }
 
-  setImagePixelColor(): void {
+  setPixelColor(): void {
     return;
   }
 

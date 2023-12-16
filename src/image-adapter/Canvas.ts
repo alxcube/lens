@@ -105,7 +105,7 @@ export class Canvas
   /**
    * @inheritDoc
    */
-  getImagePixelColor(x: number, y: number): Color {
+  getPixelColor(x: number, y: number): Color {
     const offset = (y * this.width + x) * 4;
     return [
       this.data[offset],
@@ -118,7 +118,7 @@ export class Canvas
   /**
    * @inheritDoc
    */
-  setImagePixelColor(x: number, y: number, color: Color): void {
+  setPixelColor(x: number, y: number, color: Color): void {
     const offset = (y * this.width + x) * 4;
     this.data[offset] = color[0];
     this.data[offset + 1] = color[1];

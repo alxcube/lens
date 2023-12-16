@@ -41,16 +41,16 @@ describe("Canvas class", () => {
 
   describe("getImagePixelColor() method", () => {
     it("should return canvas pixel color", () => {
-      expect(canvas.getImagePixelColor(0, 0)).toEqual([0, 0, 0, 255]);
-      expect(canvas.getImagePixelColor(10, 0)).toEqual([255, 255, 255, 255]);
+      expect(canvas.getPixelColor(0, 0)).toEqual([0, 0, 0, 255]);
+      expect(canvas.getPixelColor(10, 0)).toEqual([255, 255, 255, 255]);
     });
   });
 
   describe("setImagePixelColor() method", () => {
     it("should set image pixel color", () => {
       const color = [255, 127, 63, 127] as const;
-      canvas.setImagePixelColor(0, 0, color);
-      expect(canvas.getImagePixelColor(0, 0)).toEqual(color);
+      canvas.setPixelColor(0, 0, color);
+      expect(canvas.getPixelColor(0, 0)).toEqual(color);
     });
   });
 

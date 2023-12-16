@@ -34,9 +34,9 @@ describe("FakeImageAdapter class", () => {
     });
   });
 
-  describe("getImagePixelColor() method", () => {
+  describe("getPixelColor() method", () => {
     it("should return color", () => {
-      expect(isColor(adapter.getImagePixelColor())).toBe(true);
+      expect(isColor(adapter.getPixelColor())).toBe(true);
     });
   });
 

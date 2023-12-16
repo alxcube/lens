@@ -1,8 +1,6 @@
 import type { ImageAdapter } from "./ImageAdapter";
-import { Viewport } from "../pixel-accessor/Viewport";
-import { VirtualPixelMethod } from "../pixel-accessor/VirtualPixelMethod";
-import { InterpolationMethod } from "../color-interpolator/InterpolationMethod";
-import type { Color, Point } from "../types";
+import { Viewport } from "../pixel-accessor";
+import type { Color } from "../types";
 
 /**
  * Abstract image class for ImageAdapter implementation.
@@ -31,19 +29,9 @@ export abstract class AbstractImageAdapter<ResourceType>
   protected backgroundColor: Color;
 
   /**
-   * Image virtual pixel method.
-   */
-  protected virtualPixelMethod: VirtualPixelMethod;
-
-  /**
    * Image quantum range (per channel).
    */
   protected quantumRange: number;
-
-  /**
-   * Image interpolation method.
-   */
-  protected interpolationMethod: InterpolationMethod;
 
   /**
    * AbstractImageAdapter constructor.
@@ -56,28 +44,18 @@ export abstract class AbstractImageAdapter<ResourceType>
     this.height = height;
     this.viewport = new Viewport(0, 0, this.width - 1, this.height - 1);
     this.backgroundColor = [0, 0, 0, 0];
-    this.virtualPixelMethod = VirtualPixelMethod.TRANSPARENT;
     this.quantumRange = 255;
-    this.interpolationMethod = InterpolationMethod.AVERAGE;
   }
 
   /**
-   * Returns pixel color at given **real** image coords. Image coords MUST be: x ∈ [0; width - 1], y ∈ [0; height - 1].
-   *
-   * @param x X image coordinate.
-   * @param y Y image coordinate.
-   * @returns Pixel color at given coordinates.
+   * @inheritDoc
    */
-  abstract getImagePixelColor(x: number, y: number): Color;
+  abstract getPixelColor(x: number, y: number): Color;
 
   /**
-   * Sets pixel color at given **real** image coordinates.
-   *
-   * @param x X image coordinate.
-   * @param y Y image coordinate.
-   * @param color Pixel color.
+   * @inheritDoc
    */
-  abstract setImagePixelColor(x: number, y: number, color: Color): void;
+  abstract setPixelColor(x: number, y: number, color: Color): void;
 
   /**
    * @inheritDoc
@@ -150,66 +128,8 @@ export abstract class AbstractImageAdapter<ResourceType>
   /**
    * @inheritDoc
    */
-  getInterpolationMethod(): InterpolationMethod {
-    return this.interpolationMethod;
-  }
-
-  /**
-   * @inheritDoc
-   */
-  setInterpolationMethod(method: InterpolationMethod): this {
-    this.interpolationMethod = method;
-    return this;
-  }
-
-  /**
-   * @inheritDoc
-   */
-  getVirtualPixelMethod(): VirtualPixelMethod {
-    return this.virtualPixelMethod;
-  }
-
-  /**
-   * @inheritDoc
-   */
-  setVirtualPixelMethod(method: VirtualPixelMethod): this {
-    this.virtualPixelMethod = method;
-    return this;
-  }
-
-  /**
-   * @inheritDoc
-   */
   getQuantumRange(): number {
     return this.quantumRange;
-  }
-
-  /**
-   * @inheritDoc
-   */
-  getPixelColor(x: number, y: number): Color {
-    x = Math.floor(x - this.viewport.x1);
-    y = Math.floor(y - this.viewport.y1);
-
-    if (x >= 0 && x < this.width && y >= 0 && y < this.height) {
-      return this.getImagePixelColor(x, y);
-    }
-
-    return this.getVirtualPixelColor(x, y, this.virtualPixelMethod);
-  }
-
-  /**
-   * @inheritDoc
-   */
-  setPixelColor(x: number, y: number, color: Color): this {
-    x = Math.floor(x - this.viewport.x1);
-    y = Math.floor(y - this.viewport.y1);
-
-    if (x >= 0 && x < this.width && y >= 0 && y < this.height) {
-      this.setImagePixelColor(x, y, color);
-    }
-
-    return this;
   }
 
   /**
@@ -240,101 +160,6 @@ export abstract class AbstractImageAdapter<ResourceType>
   }
 
   /**
-   * Returns virtual pixel color.
-   *
-   * @param x Image X-coordinate OUTSIDE of image bounds.
-   * @param y Image Y-coordinate OUTSIDE of image bounds.
-   * @param method Virtual pixel method.
-   * @returns Virtual pixel color.
-   */
-  protected getVirtualPixelColor(
-    x: number,
-    y: number,
-    method: VirtualPixelMethod
-  ): Color {
-    let qr;
-
-    switch (method) {
-      case VirtualPixelMethod.BACKGROUND:
-        return this.backgroundColor;
-
-      case VirtualPixelMethod.EDGE:
-        return this.getImagePixelColor(
-          ...getEdgeCoords(x, y, this.width, this.height)
-        );
-
-      case VirtualPixelMethod.MIRROR: {
-        let [tx, ty] = getTileCoords(x, y, this.width * 2, this.height * 2);
-
-        if (tx > this.width - 1) {
-          tx = this.width - (tx - this.width) - 1;
-        }
-
-        if (ty > this.height - 1) {
-          ty = this.height - (ty - this.height) - 1;
-        }
-
-        return this.getImagePixelColor(tx, ty);
-      }
-
-      case VirtualPixelMethod.TILE:
-        return this.getImagePixelColor(
-          ...getTileCoords(x, y, this.width, this.height)
-        );
-
-      case VirtualPixelMethod.TRANSPARENT:
-      default:
-        return [0, 0, 0, 0];
-
-      case VirtualPixelMethod.BLACK:
-        return [0, 0, 0, this.quantumRange];
-
-      case VirtualPixelMethod.WHITE:
-        qr = this.quantumRange;
-        return [qr, qr, qr, qr];
-      case VirtualPixelMethod.GRAY: {
-        qr = this.quantumRange;
-        const halfQr = Math.round(qr / 2);
-        return [halfQr, halfQr, halfQr, qr];
-      }
-
-      case VirtualPixelMethod.HORIZONTAL_TILE:
-      case VirtualPixelMethod.HORIZONTAL_TILE_EDGE:
-        if (y < 0 || y >= this.height) {
-          return method === VirtualPixelMethod.HORIZONTAL_TILE
-            ? this.backgroundColor
-            : this.getImagePixelColor(
-                ...getEdgeCoords(x, y, this.width, this.height)
-              );
-        }
-
-        return this.getImagePixelColor(
-          ...getTileCoords(x, y, this.width, this.height)
-        );
-
-      case VirtualPixelMethod.VERTICAL_TILE:
-      case VirtualPixelMethod.VERTICAL_TILE_EDGE:
-        if (x < 0 || x >= this.width) {
-          return method === VirtualPixelMethod.VERTICAL_TILE
-            ? this.backgroundColor
-            : this.getImagePixelColor(
-                ...getEdgeCoords(x, y, this.width, this.height)
-              );
-        }
-
-        return this.getImagePixelColor(
-          ...getTileCoords(x, y, this.width, this.height)
-        );
-
-      case VirtualPixelMethod.RANDOM:
-        return this.getImagePixelColor(
-          Math.floor(Math.random() * this.width),
-          Math.floor(Math.random() * this.height)
-        );
-    }
-  }
-
-  /**
    * Used to copy some props in methods that returns new instance.
    *
    * @param instance Instance which props should be set.
@@ -342,55 +167,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   protected duplicateProps(
     instance: ImageAdapter<ResourceType>
   ): ImageAdapter<ResourceType> {
-    instance.setInterpolationMethod(this.interpolationMethod);
-    instance.setVirtualPixelMethod(this.virtualPixelMethod);
-    instance.setBackgroundColor(
-      this.backgroundColor.slice() as unknown as Color
-    );
+    instance.setBackgroundColor(this.backgroundColor);
     return instance;
   }
-}
-
-/**
- * Returns nearest edge coords.
- *
- * @param x X image coordinate.
- * @param y Y image coordinate.
- * @param width Image width.
- * @param height Image height.
- * @returns Image nearest edge coords.
- * @internal
- */
-function getEdgeCoords(
-  x: number,
-  y: number,
-  width: number,
-  height: number
-): Point {
-  return [
-    Math.max(0, Math.min(width - 1, x)),
-    Math.max(0, Math.min(height - 1, y)),
-  ];
-}
-
-/**
- * Returns image coords like if image is repeated infinitely both vertically and horizontally. X and Y may be out of image
- * bounds.
- *
- * @param x X image coordinate.
- * @param y Y image coordinate.
- * @param width Image width.
- * @param height Image height.
- * @internal
- */
-function getTileCoords(
-  x: number,
-  y: number,
-  width: number,
-  height: number
-): Point {
-  const rx = x % width,
-    ry = y % height;
-
-  return [rx < 0 ? width + rx : rx, ry < 0 ? height + ry : ry];
 }

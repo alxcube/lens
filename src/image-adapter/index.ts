@@ -6,3 +6,4 @@ export * from "./ImageAdapter";
 export * from "./ImageAdapterFactoriesPool";
 export * from "./ImageAdapterFactory";
 export * from "./ImageAdapterResolver";
+export * from "./VirtualViewportProxy";

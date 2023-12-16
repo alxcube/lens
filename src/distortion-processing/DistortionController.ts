@@ -1,4 +1,4 @@
-import type { ImageAdapter } from "../image-adapter";
+import { type ImageAdapter, VirtualViewportProxy } from "../image-adapter";
 import type { OutputViewportResolver } from "../output-viewport-strategy";
 import type { ViewportLiteral } from "../pixel-accessor";
 import type { ReversePixelMapper } from "../pixel-mapper";
@@ -58,6 +58,7 @@ export class DistortionController {
       repage,
       asyncTimeout = 50,
     } = options;
+
     const targetImage = await this.createTargetImage(
       image,
       reversePixelMapper,
@@ -65,13 +66,18 @@ export class DistortionController {
       outputScaling
     );
 
+    // Wrap target image adapter into virtual viewport proxy to support virtual viewport offset.
+    const virtualViewportProxy = new VirtualViewportProxy(targetImage);
+
     const distortionProcessor = this.distortionProcessorFactory.create({
       outputScaling,
       repage,
       asyncTimeout,
     });
 
-    return distortionProcessor.process(targetImage, resampler);
+    await distortionProcessor.process(virtualViewportProxy, resampler);
+
+    return virtualViewportProxy.getAdapter();
   }
 
   /**

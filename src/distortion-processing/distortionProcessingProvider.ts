@@ -31,7 +31,8 @@ export const distortionProcessingProvider: ServiceProvider = {
         c.resolve("ColorResamplerResolver"),
         c.resolve("DistortionController"),
         c.resolve("ImageAdapterResolver"),
-        c.resolve("ColorStringParser")
+        c.resolve("ColorStringParser"),
+        c.resolve("VirtualPixelDecoratorApplicator")
       );
     });
   },

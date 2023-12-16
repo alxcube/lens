@@ -1,11 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import {
-  AbstractImageAdapter,
-  InterpolationMethod,
-  isColor,
-  Viewport,
-  VirtualPixelMethod,
-} from "../../../src";
+import { AbstractImageAdapter, isColor, Viewport } from "../../../src";
 import type { FakeImage } from "../../mock/FakeImage";
 import { createFakeImage } from "../../mock/FakeImage";
 import type { FakeImageAdapter } from "../../mock/FakeImageAdapter";
@@ -68,40 +62,6 @@ describe("AbstractImageAdapter class", () => {
     });
   });
 
-  describe("getInterpolationMethod() method", () => {
-    it("should return InterpolationMethod.AVERAGE by default", () => {
-      expect(adapter.getInterpolationMethod()).toBe(
-        InterpolationMethod.AVERAGE
-      );
-    });
-  });
-
-  describe("setInterpolationMethod() method", () => {
-    it("should set image color interpolation method", () => {
-      adapter.setInterpolationMethod(InterpolationMethod.INTEGER);
-      expect(adapter.getInterpolationMethod()).toBe(
-        InterpolationMethod.INTEGER
-      );
-    });
-  });
-
-  describe("getVirtualPixelMethod() method", () => {
-    it("should return VirtualPixelMethod.TRANSPARENT by default", () => {
-      expect(adapter.getVirtualPixelMethod()).toBe(
-        VirtualPixelMethod.TRANSPARENT
-      );
-    });
-  });
-
-  describe("setVirtualPixelMethod() method", () => {
-    it("should set image virtual pixel method", () => {
-      adapter.setVirtualPixelMethod(VirtualPixelMethod.BACKGROUND);
-      expect(adapter.getVirtualPixelMethod()).toBe(
-        VirtualPixelMethod.BACKGROUND
-      );
-    });
-  });
-
   describe("getQuantumRange() method", () => {
     it("should return 255", () => {
       expect(adapter.getQuantumRange()).toBe(255);
@@ -110,7 +70,7 @@ describe("AbstractImageAdapter class", () => {
 
   describe("getPixelColor() method", () => {
     it("should return color", () => {
-      expect(isColor(adapter.getPixelColor(0, 0))).toBe(true);
+      expect(isColor(adapter.getPixelColor())).toBe(true);
     });
   });
 

@@ -1,27 +1,21 @@
+import {
+  type VirtualViewportPixelAccessor,
+  type Viewport,
+  type HasBackgroundColor,
+  type HasAverageColor,
+  isVirtualViewportPixelAccessor,
+  isHasAverageColor,
+  isHasBackgroundColor,
+} from "../pixel-accessor";
 import type { Color } from "../types";
-import type { InterpolationMethod } from "../color-interpolator/InterpolationMethod";
-import type { Viewport } from "../pixel-accessor/Viewport";
-import type { VirtualPixelMethod } from "../pixel-accessor/VirtualPixelMethod";
 
 /**
  * Image adapter interface.
  */
-export interface ImageAdapter<ResourceType> {
-  /**
-   * Image width.
-   */
-  readonly width: number;
-
-  /**
-   * Image height.
-   */
-  readonly height: number;
-
-  /**
-   * Returns image virtual viewport.
-   */
-  getViewport(): Viewport;
-
+export interface ImageAdapter<ResourceType>
+  extends VirtualViewportPixelAccessor,
+    HasBackgroundColor,
+    HasAverageColor {
   /**
    * Sets image virtual viewport.
    *
@@ -30,67 +24,11 @@ export interface ImageAdapter<ResourceType> {
   setViewport(viewport: Viewport): void;
 
   /**
-   * Returns image background color.
-   */
-  getBackgroundColor(): Color;
-
-  /**
    * Sets image background color.
    *
    * @param color
    */
   setBackgroundColor(color: Color): void;
-
-  /**
-   * Returns image virtual pixel method.
-   */
-  getVirtualPixelMethod(): VirtualPixelMethod;
-
-  /**
-   * Sets image virtual pixel method.
-   *
-   * @param method
-   */
-  setVirtualPixelMethod(method: VirtualPixelMethod): void;
-
-  /**
-   * Returns image default color interpolation method.
-   */
-  getInterpolationMethod(): InterpolationMethod;
-
-  /**
-   * Sets image default color interpolation method.
-   *
-   * @param method
-   */
-  setInterpolationMethod(method: InterpolationMethod): void;
-
-  /**
-   * Returns image quantum range.
-   */
-  getQuantumRange(): number;
-
-  /**
-   * Returns color at given image coordinates, considering virtual viewport and virtual pixel method.
-   *
-   * @param x
-   * @param y
-   */
-  getPixelColor(x: number, y: number): Color;
-
-  /**
-   * Sets pixel color at given image coordinates.
-   *
-   * @param x
-   * @param y
-   * @param color
-   */
-  setPixelColor(x: number, y: number, color: Color): void;
-
-  /**
-   * Returns average color of whole image.
-   */
-  getAverageColor(): Color;
 
   /**
    * Returns new blank image with given virtual viewport.
@@ -123,39 +61,16 @@ export interface ImageAdapter<ResourceType> {
  * @param obj
  */
 export function isImageAdapter(obj: unknown): obj is ImageAdapter<unknown> {
-  if (typeof obj !== "object" || obj === null) {
-    return false;
-  }
-  const numberProps: (keyof Partial<ImageAdapter<unknown>>)[] = [
-    "width",
-    "height",
-  ];
-  const methods: (keyof Partial<ImageAdapter<unknown>>)[] = [
-    "getViewport",
-    "setViewport",
-    "getBackgroundColor",
-    "setBackgroundColor",
-    "getVirtualPixelMethod",
-    "setVirtualPixelMethod",
-    "getInterpolationMethod",
-    "setInterpolationMethod",
-    "getQuantumRange",
-    "getPixelColor",
-    "setPixelColor",
-    "getAverageColor",
-    "getBlank",
-    "scale",
-    "getResource",
-    "commit",
-  ];
+  type C = Partial<ImageAdapter<unknown>>;
   return (
-    numberProps.every(
-      (prop) =>
-        typeof (obj as Partial<ImageAdapter<unknown>>)[prop] === "number"
-    ) &&
-    methods.every(
-      (method) =>
-        typeof (obj as Partial<ImageAdapter<unknown>>)[method] === "function"
-    )
+    isVirtualViewportPixelAccessor(obj) &&
+    isHasAverageColor(obj) &&
+    isHasBackgroundColor(obj) &&
+    typeof (obj as C).setViewport === "function" &&
+    typeof (obj as C).setBackgroundColor === "function" &&
+    typeof (obj as C).getBlank === "function" &&
+    typeof (obj as C).scale === "function" &&
+    typeof (obj as C).getResource === "function" &&
+    typeof (obj as C).commit === "function"
   );
 }

@@ -1,11 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   DistortionService,
-  InterpolationMethod,
   isImageAdapter,
   isReversePixelMapper,
   serviceContainer,
-  VirtualPixelMethod,
 } from "../../../src";
 import type { FakeImage } from "../../mock/FakeImage";
 import { createFakeImage } from "../../mock/FakeImage";
@@ -59,29 +57,15 @@ describe("DistortionService class", () => {
 
     it("should set image adapter options if corresponding options was passed", async () => {
       expect(imageAdapter.getBackgroundColor()).toEqual([0, 0, 0, 0]);
-      expect(imageAdapter.getVirtualPixelMethod()).toBe(
-        VirtualPixelMethod.TRANSPARENT
-      );
-      expect(imageAdapter.getInterpolationMethod()).toBe(
-        InterpolationMethod.AVERAGE
-      );
       expect(imageAdapter.getViewport().x1).toBe(0);
       expect(imageAdapter.getViewport().y1).toBe(0);
 
       await service.distort(imageAdapter, "test-reverse-pixel-mapper", [], {
         imageViewportOffset: [10, 10],
-        imageVirtualPixelMethod: VirtualPixelMethod.BLACK,
-        imageInterpolationMethod: InterpolationMethod.INTEGER,
         imageBackgroundColor: "#fff",
       });
 
       expect(imageAdapter.getBackgroundColor()).toEqual([255, 255, 255, 255]);
-      expect(imageAdapter.getVirtualPixelMethod()).toBe(
-        VirtualPixelMethod.BLACK
-      );
-      expect(imageAdapter.getInterpolationMethod()).toBe(
-        InterpolationMethod.INTEGER
-      );
       expect(imageAdapter.getViewport().x1).toBe(10);
       expect(imageAdapter.getViewport().y1).toBe(10);
     });

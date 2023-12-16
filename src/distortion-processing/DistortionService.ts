@@ -2,7 +2,10 @@ import { InterpolationMethod } from "../color-interpolator";
 import { isEwaColorResampler } from "../color-resampler";
 import type { ColorStringParser } from "../color-string-parser";
 import { isImageAdapter } from "../image-adapter";
-import { VirtualPixelMethod } from "../pixel-accessor";
+import {
+  type VirtualPixelDecoratorApplicator,
+  VirtualPixelMethod,
+} from "../pixel-accessor";
 import { isReversePixelMapper } from "../pixel-mapper";
 import { isColor } from "../types";
 import type {
@@ -19,7 +22,6 @@ import type { ImageAdapter, ImageAdapterResolver } from "../image-adapter";
 import type {
   ColorResamplerResolver,
   ColorResamplerResolverOptions,
-  ColorResamplerFactoriesPoolKeyMap,
   ColorResampler,
 } from "../color-resampler";
 import type { Color, Point } from "../types";
@@ -28,7 +30,7 @@ import type { Color, Point } from "../types";
  * Distortion service options.
  */
 export type DistortionServiceOptions = DistortionControllerOptions &
-  Omit<ColorResamplerResolverOptions, "preferredResampler" | "matteColor"> & {
+  Omit<ColorResamplerResolverOptions, "matteColor"> & {
     /**
      * Matte color. Used for invalid pixel mappings, for which no real color can be calculated from source image.
      * @default [0, 0, 0, 0]
@@ -36,36 +38,11 @@ export type DistortionServiceOptions = DistortionControllerOptions &
     matteColor?: Color | string;
 
     /**
-     * Resampler option.
-     * * When set to 'ewa' or boolean true or omitted, Elliptical Weighted Average resampler will be used.
-     * * When set to 'point' or boolean false, simple Point resampler will be used (no resampling actually).
-     *
-     * @default "ewa"
-     */
-    resampler?: boolean | keyof ColorResamplerFactoriesPoolKeyMap;
-
-    /**
      * Image background color. May be used as virtual pixel color or interpolation color.
      *
      * @default [0, 0, 0, 0] (transparent).
      */
     imageBackgroundColor?: Color | string;
-
-    /**
-     * Virtual pixel method for mappings outside of image bounds.
-     *
-     * @default VirtualPixelMethod.TRANSPARENT
-     *
-     * @see https://www.imagemagick.org/Usage/misc/#virtual-pixel Virtual pixel details at ImageMagick docs.
-     */
-    imageVirtualPixelMethod?: VirtualPixelMethod;
-
-    /**
-     * Default color interpolation method for image.
-     *
-     * @default InterpolationMethod.AVERAGE
-     */
-    imageInterpolationMethod?: InterpolationMethod;
 
     /**
      * Source image viewport offset. May impact on pixel mapping calculation.
@@ -120,13 +97,15 @@ export class DistortionService {
    * @param distortionController
    * @param imageAdapterResolver
    * @param colorStringParser
+   * @param virtualPixelDecoratorApplicator
    */
   constructor(
     private readonly reversePixelMapperResolver: ReversePixelMapperResolver,
     private readonly colorResamplerResolver: ColorResamplerResolver,
     private readonly distortionController: DistortionController,
     private readonly imageAdapterResolver: ImageAdapterResolver,
-    private readonly colorStringParser: ColorStringParser
+    private readonly colorStringParser: ColorStringParser,
+    private readonly virtualPixelDecoratorApplicator: VirtualPixelDecoratorApplicator
   ) {}
 
   /**
@@ -198,12 +177,15 @@ export class DistortionService {
       argsOrOptions,
       mayBeOptions
     );
+
     this.setImageAdapterOptions(imageAdapter, options);
+
     const colorResampler = this.getColorResampler(
       imageAdapter,
       reversePixelMapper,
       options
     );
+
     const startTimestamp = Date.now();
     const distortedImage = await this.distortionController.distort(
       imageAdapter,
@@ -212,9 +194,11 @@ export class DistortionService {
       options
     );
     const endTimestamp = Date.now();
+
     const weightLookupTable = isEwaColorResampler(colorResampler)
       ? colorResampler.getWeightLookupTable()
       : undefined;
+
     return {
       image: distortedImage,
       distortion: reversePixelMapper,
@@ -303,37 +287,34 @@ export class DistortionService {
     reversePixelMapper: ReversePixelMapper,
     options: DistortionServiceOptions
   ): ColorResampler {
-    const preferredResampler = this.getPreferredResamplerOption(options);
-    const { matteColor, filter = "RobidouxSharp" } = options;
+    const {
+      matteColor,
+      filter = "RobidouxSharp",
+      preferredResampler,
+      virtualPixelMethod = VirtualPixelMethod.TRANSPARENT,
+      interpolationMethod = InterpolationMethod.AVERAGE,
+    } = options;
+
     const realMatteColor = this.resolveColor(
       matteColor,
       image.getQuantumRange()
     );
 
-    return this.colorResamplerResolver.resolve(image, reversePixelMapper, {
-      preferredResampler,
-      matteColor: realMatteColor,
-      filter,
-    });
-  }
+    // Apply virtual pixel decorator
+    const virtualPixelDecoratedImage =
+      this.virtualPixelDecoratorApplicator.decorate(image, virtualPixelMethod);
 
-  /**
-   * Returns 'preferredResampler' option based on 'resampler' option.
-   * This is done for backward compatibility with lens 1.x.
-   *
-   * @param options
-   * @private
-   */
-  private getPreferredResamplerOption(
-    options: DistortionServiceOptions
-  ): keyof ColorResamplerFactoriesPoolKeyMap | string {
-    const { resampler = true } = options;
-    if (resampler === true) {
-      return "ewa";
-    } else if (resampler === false) {
-      return "point";
-    }
-    return resampler;
+    return this.colorResamplerResolver.resolve(
+      virtualPixelDecoratedImage,
+      reversePixelMapper,
+      {
+        preferredResampler,
+        matteColor: realMatteColor,
+        filter,
+        interpolationMethod,
+        virtualPixelMethod,
+      }
+    );
   }
 
   /**
@@ -347,18 +328,11 @@ export class DistortionService {
     image: ImageAdapter<T>,
     options: DistortionServiceOptions
   ): void {
-    const {
-      imageBackgroundColor,
-      imageVirtualPixelMethod = VirtualPixelMethod.TRANSPARENT,
-      imageInterpolationMethod = InterpolationMethod.AVERAGE,
-      imageViewportOffset,
-    } = options;
+    const { imageBackgroundColor, imageViewportOffset } = options;
 
     image.setBackgroundColor(
       this.resolveColor(imageBackgroundColor, image.getQuantumRange())
     );
-    image.setVirtualPixelMethod(imageVirtualPixelMethod);
-    image.setInterpolationMethod(imageInterpolationMethod);
     if (imageViewportOffset) {
       image.getViewport().offset(...imageViewportOffset);
     }
