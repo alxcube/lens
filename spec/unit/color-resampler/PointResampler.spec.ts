@@ -22,7 +22,7 @@ describe("PointResampler class", () => {
     factory = new PointResamplerFactory(
       testServiceContainer.resolve("ColorInterpolatorFactory")
     );
-    resampler = factory.create(imageAdapter, mapper, [0, 0, 0, 0]);
+    resampler = factory.create(imageAdapter, mapper);
   });
 
   it("should be ColorResampler", () => {

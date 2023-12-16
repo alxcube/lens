@@ -1,9 +1,14 @@
 import type { ColorInterpolator } from "../color-interpolator";
 import { MAXIMUM_VALUE } from "../constants";
-import { Viewport, VirtualPixelMethod } from "../pixel-accessor";
+import {
+  type HasAverageColor,
+  type HasBackgroundColor,
+  Viewport,
+  VirtualPixelMethod,
+  type VirtualViewportPixelAccessor,
+} from "../pixel-accessor";
 import { isEwaReversePixelMapper } from "../pixel-mapper";
 import type { Color } from "../types";
-import type { ImageAdapter } from "../image-adapter";
 import { InvalidArgument } from "../exception";
 import type {
   EwaReversePixelMapper,
@@ -315,7 +320,9 @@ export class EwaResampler implements EwaColorResampler {
   /**
    * Image being resampled.
    */
-  private readonly image: ImageAdapter<unknown>;
+  private readonly image: VirtualViewportPixelAccessor &
+    HasBackgroundColor &
+    HasAverageColor;
 
   /**
    * Cached for direct access image virtual viewport.
@@ -426,15 +433,17 @@ export class EwaResampler implements EwaColorResampler {
    * @param averageInterpolator
    * @param defaultInterpolator
    * @param matteColor
+   * @param imageVirtualPixelMethod
    */
   constructor(
-    image: ImageAdapter<unknown>,
+    image: VirtualViewportPixelAccessor & HasBackgroundColor & HasAverageColor,
     pixelMapper: ReversePixelMapper,
     weightLookupTable: number[],
     workingSupport: number,
     averageInterpolator: ColorInterpolator,
     defaultInterpolator: ColorInterpolator,
-    matteColor: Color = [0, 0, 0, 0]
+    matteColor: Color = [0, 0, 0, 0],
+    imageVirtualPixelMethod: VirtualPixelMethod
   ) {
     if (!isEwaReversePixelMapper(pixelMapper)) {
       throw new InvalidArgument(
@@ -442,15 +451,15 @@ export class EwaResampler implements EwaColorResampler {
           "order to use Elliptical Weighted Average re-sampling."
       );
     }
-    this.supportSq = Math.pow(workingSupport, 2);
+    this.supportSq = workingSupport * workingSupport;
     this.matteColor = matteColor;
     this.weightLookupTable = weightLookupTable;
     this.weightLookupTableSize = weightLookupTable.length;
     this.image = image;
     this.pixelMapper = pixelMapper;
-    this.imageViewport = this.image.getViewport().clone();
+    this.imageViewport = this.image.getViewport();
     this.imageArea = this.imageViewport.getArea();
-    this.imageVirtualPixelMethod = image.getVirtualPixelMethod();
+    this.imageVirtualPixelMethod = imageVirtualPixelMethod;
     this.imageAverageColor = null;
     this.A = 0;
     this.B = 0;

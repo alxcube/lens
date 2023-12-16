@@ -1,5 +1,9 @@
+import type {
+  HasAverageColor,
+  HasBackgroundColor,
+  VirtualViewportPixelAccessor,
+} from "../pixel-accessor";
 import type { ColorResampler } from "./ColorResampler";
-import type { ImageAdapter } from "../image-adapter";
 import type { ReversePixelMapper } from "../pixel-mapper";
 import type {
   ResampleFilterPresetsPoolKeyMap,
@@ -9,12 +13,14 @@ import type {
 } from "../resample-filter";
 import type { Color } from "../types";
 import type { ColorResamplerFactoriesPoolKeyMap } from "./ColorResamplerFactoriesPool";
+import type { ColorResamplerFactoryOptions } from "./ColorResamplerFactory";
 
 /**
  * ColorResamplerResolver options.
  */
 export interface ColorResamplerResolverOptions
-  extends ResampleFilterResolverOptions {
+  extends ResampleFilterResolverOptions,
+    Omit<ColorResamplerFactoryOptions, "resampleFilter"> {
   /**
    * Resample filter. Can be filter preset name (member of FilterName enum), filter preset or ResampleFilter instance.
    */
@@ -47,7 +53,7 @@ export interface ColorResamplerResolver {
    * @param options
    */
   resolve(
-    image: ImageAdapter<unknown>,
+    image: VirtualViewportPixelAccessor & HasBackgroundColor & HasAverageColor,
     reversePixelMapper: ReversePixelMapper,
     options?: ColorResamplerResolverOptions
   ): ColorResampler;

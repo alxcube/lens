@@ -31,7 +31,7 @@ describe("PointResamplerFactory class", () => {
 
   describe("create() method", () => {
     it("should return PointResampler instance", () => {
-      expect(factory.create(imageAdapter, mapper, [0, 0, 0, 0])).toBeInstanceOf(
+      expect(factory.create(imageAdapter, mapper)).toBeInstanceOf(
         PointResampler
       );
     });

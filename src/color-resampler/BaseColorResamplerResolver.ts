@@ -1,4 +1,8 @@
-import type { ImageAdapter } from "../image-adapter";
+import type {
+  HasAverageColor,
+  HasBackgroundColor,
+  VirtualViewportPixelAccessor,
+} from "../pixel-accessor";
 import type { ReversePixelMapper } from "../pixel-mapper";
 import type {
   ResampleFilterResolver,
@@ -36,22 +40,28 @@ export class BaseColorResamplerResolver implements ColorResamplerResolver {
    * @inheritDoc
    */
   resolve(
-    image: ImageAdapter<unknown>,
+    image: VirtualViewportPixelAccessor & HasAverageColor & HasBackgroundColor,
     reversePixelMapper: ReversePixelMapper,
     options: ColorResamplerResolverOptions = {}
   ): ColorResampler {
-    const { preferredResampler, filter, matteColor = [0, 0, 0, 0] } = options;
+    const {
+      preferredResampler,
+      filter,
+      matteColor,
+      interpolationMethod,
+      virtualPixelMethod,
+    } = options;
     const factory = this.getColorResamplerFactory(preferredResampler, filter);
     let resampleFilter: ResampleFilter | undefined;
     if (filter && factory.supportsEwa) {
       resampleFilter = this.resampleFilterResolver.resolve(filter, options);
     }
-    return factory.create(
-      image,
-      reversePixelMapper,
+    return factory.create(image, reversePixelMapper, {
+      resampleFilter,
       matteColor,
-      resampleFilter
-    );
+      interpolationMethod,
+      virtualPixelMethod,
+    });
   }
 
   /**

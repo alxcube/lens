@@ -1,5 +1,5 @@
 import type { ColorInterpolator } from "../color-interpolator";
-import type { ImageAdapter } from "../image-adapter";
+import type { HasBackgroundColor, PixelAccessor } from "../pixel-accessor";
 import type { Color } from "../types";
 import { blendColors } from "../utils";
 import type { ColorResampler } from "./ColorResampler";
@@ -17,7 +17,7 @@ export class PointResampler implements ColorResampler {
   /**
    * Image being resampled.
    */
-  private readonly image: ImageAdapter<unknown>;
+  private readonly image: PixelAccessor & HasBackgroundColor;
 
   /**
    * Distortion mapper.
@@ -49,7 +49,7 @@ export class PointResampler implements ColorResampler {
    * @param matteColor
    */
   constructor(
-    image: ImageAdapter<unknown>,
+    image: PixelAccessor & HasBackgroundColor,
     pixelMapper: ReversePixelMapper,
     interpolator: ColorInterpolator,
     matteColor: Color = [0, 0, 0, 0]

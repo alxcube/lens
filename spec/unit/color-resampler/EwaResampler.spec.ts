@@ -30,7 +30,9 @@ describe("EwaResampler class", () => {
     factory = new EwaResamplerFactory(
       testServiceContainer.resolve("ColorInterpolatorFactory")
     );
-    resampler = factory.create(imageAdapter, mapper, [0, 0, 0, 0], filter);
+    resampler = factory.create(imageAdapter, mapper, {
+      resampleFilter: filter,
+    });
   });
 
   it("should be ColorResampler", () => {

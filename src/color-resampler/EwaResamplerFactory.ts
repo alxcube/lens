@@ -2,11 +2,18 @@ import {
   type ColorInterpolatorFactory,
   InterpolationMethod,
 } from "../color-interpolator";
-import { type ImageAdapter } from "../image-adapter";
+import {
+  type HasAverageColor,
+  type HasBackgroundColor,
+  VirtualPixelMethod,
+  type VirtualViewportPixelAccessor,
+} from "../pixel-accessor";
 import type { ReversePixelMapper } from "../pixel-mapper";
 import type { ResampleFilter } from "../resample-filter";
-import type { Color } from "../types";
-import type { ColorResamplerFactory } from "./ColorResamplerFactory";
+import type {
+  ColorResamplerFactory,
+  ColorResamplerFactoryOptions,
+} from "./ColorResamplerFactory";
 import { EwaResampler } from "./EwaResampler";
 
 /**
@@ -36,11 +43,21 @@ export class EwaResamplerFactory implements ColorResamplerFactory {
    * @inheritDoc
    */
   create(
-    image: ImageAdapter<unknown>,
+    image: VirtualViewportPixelAccessor & HasAverageColor & HasBackgroundColor,
     reversePixelMapper: ReversePixelMapper,
-    matteColor: Color,
-    resampleFilter: ResampleFilter
+    options: ColorResamplerFactoryOptions = {}
   ): EwaResampler {
+    const {
+      resampleFilter,
+      matteColor = [0, 0, 0, 0],
+      interpolationMethod = InterpolationMethod.AVERAGE,
+      virtualPixelMethod = VirtualPixelMethod.TRANSPARENT,
+    } = options;
+
+    if (!resampleFilter) {
+      throw new TypeError("EWA resampler requires ResampleFilter.");
+    }
+
     const weightLookupTable = buildWeightLookupTable(resampleFilter);
     const workingSupport = resampleFilter.getWorkingSupport();
 
@@ -48,9 +65,9 @@ export class EwaResamplerFactory implements ColorResamplerFactory {
       InterpolationMethod.AVERAGE
     );
     const defaultInterpolator =
-      image.getInterpolationMethod() === InterpolationMethod.AVERAGE
+      interpolationMethod === InterpolationMethod.AVERAGE
         ? averageInterpolator
-        : this.colorInterpolatorFactory.create(image.getInterpolationMethod());
+        : this.colorInterpolatorFactory.create(interpolationMethod);
 
     return new EwaResampler(
       image,
@@ -59,7 +76,8 @@ export class EwaResamplerFactory implements ColorResamplerFactory {
       workingSupport,
       averageInterpolator,
       defaultInterpolator,
-      matteColor
+      matteColor,
+      virtualPixelMethod
     );
   }
 }

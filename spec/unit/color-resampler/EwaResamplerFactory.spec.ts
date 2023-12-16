@@ -36,19 +36,19 @@ describe("EwaResamplerFactory class", () => {
   describe("create() method", () => {
     it("should return EwaResampler instance", () => {
       expect(
-        factory.create(imageAdapter, mapper, [0, 0, 0, 0], filter)
+        factory.create(imageAdapter, mapper, { resampleFilter: filter })
       ).toBeInstanceOf(EwaResampler);
     });
 
     it("should call ResampleFilter's getWeight() method 1024 times", () => {
       const spy = vi.spyOn(filter, "getWeight");
-      factory.create(imageAdapter, mapper, [0, 0, 0, 0], filter);
+      factory.create(imageAdapter, mapper, { resampleFilter: filter });
       expect(spy).toHaveBeenCalledTimes(1024);
     });
 
     it("should call ResampleFilter's getWorkingSupport() method", () => {
       const spy = vi.spyOn(filter, "getWorkingSupport");
-      factory.create(imageAdapter, mapper, [0, 0, 0, 0], filter);
+      factory.create(imageAdapter, mapper, { resampleFilter: filter });
       expect(spy).toHaveBeenCalled();
     });
   });
