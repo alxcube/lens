@@ -27,11 +27,6 @@ interface ImageAdapter<ResourceType> {
   setPixelColor(x: number, y: number, color: Color): void;
   getAverageColor(): Color;
   getBlank(viewport: Viewport): Promise<ImageAdapter<ResourceType>>;
-  getInterpolatedPixelColor(
-    x: number,
-    y: number,
-    interpolationMethod?: InterpolationMethod
-  ): Color;
   scale(scale: number): Promise<ImageAdapter<ResourceType>>;
   getResource(): Promise<ResourceType>;
   commit(): Promise<ImageAdapter<ResourceType>>;
@@ -167,17 +162,6 @@ Returns average [color](/api/types#color) of whole image.
 
 Returns promise which resolves new instance of ImageInterface with empty underlying image resource, which will
 be used as 'canvas' for drawing distorted image pixel by pixel.
-
----
-
-### getInterpolatedPixelColor()
-
-- Params:
-  - `x: number`, `y: number` - pixel coordinates
-  - `method?: InterpolationMehod` - [InterpolationMethod](/api/interpolation-method) enum value.
-- Returns: `Color` - [color](/api/types#color)
-
-Returns interpolated pixel color by given coordinates. If `method` param omitted, uses image interpolation method.
 
 ---
 
