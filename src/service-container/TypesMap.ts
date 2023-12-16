@@ -1,3 +1,4 @@
+import type { ColorInterpolatorFactory } from "../color-interpolator";
 import type {
   ColorStringParser,
   ColorStringParsersPool,
@@ -49,4 +50,5 @@ export interface TypesMap {
   ImageAdapterResolver: ImageAdapterResolver;
   ColorStringParsersPool: ColorStringParsersPool;
   ColorStringParser: ColorStringParser;
+  ColorInterpolatorFactory: ColorInterpolatorFactory;
 }

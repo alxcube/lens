@@ -1,3 +1,4 @@
+export * from "./color-interpolator";
 export * from "./color-resampler";
 export * from "./color-string-parser";
 export * from "./distortion-processing";
