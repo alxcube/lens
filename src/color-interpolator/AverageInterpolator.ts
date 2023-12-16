@@ -40,9 +40,6 @@ export class AverageInterpolator implements ColorInterpolator {
         startX = Math.floor(x) - 1;
         startY = Math.floor(y) - 1;
         break;
-
-      default:
-        throw new RangeError("Param 'count' must be integer between 2 and 4.");
     }
 
     const endX = startX + count;
