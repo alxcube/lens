@@ -100,19 +100,6 @@ export interface ImageAdapter<ResourceType> {
   getBlank(viewport: Viewport): Promise<ImageAdapter<ResourceType>>;
 
   /**
-   * Returns interpolated pixel color at given coordinates, considering virtual viewport and virtual pixel method.
-   *
-   * @param x
-   * @param y
-   * @param interpolationMethod
-   */
-  getInterpolatedPixelColor(
-    x: number,
-    y: number,
-    interpolationMethod?: InterpolationMethod
-  ): Color;
-
-  /**
    * Scales image and its virtual viewport.
    *
    * @param scale
@@ -157,7 +144,6 @@ export function isImageAdapter(obj: unknown): obj is ImageAdapter<unknown> {
     "setPixelColor",
     "getAverageColor",
     "getBlank",
-    "getInterpolatedPixelColor",
     "scale",
     "getResource",
     "commit",
