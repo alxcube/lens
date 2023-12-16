@@ -1,10 +1,14 @@
-import { isPixelAccessor, type PixelAccessor } from "./PixelAccessor";
+import {
+  isPixelAccessorWithDimensions,
+  type PixelAccessorWithDimensions,
+} from "./PixelAccessorWithDimensions";
 import type { Viewport } from "./Viewport";
 
 /**
  * ImagePixelAccessor, having virtual viewport.
  */
-export interface VirtualViewportPixelAccessor extends PixelAccessor {
+export interface VirtualViewportPixelAccessor
+  extends PixelAccessorWithDimensions {
   /**
    * Returns virtual viewport.
    */
@@ -20,7 +24,7 @@ export function isVirtualViewportPixelAccessor(
   obj: unknown
 ): obj is VirtualViewportPixelAccessor {
   return (
-    isPixelAccessor(obj) &&
+    isPixelAccessorWithDimensions(obj) &&
     typeof (obj as Partial<VirtualViewportPixelAccessor>).getViewport ===
       "function"
   );
