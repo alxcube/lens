@@ -2,7 +2,15 @@ import type { ImageAdapter } from "../image-adapter";
 import type { Color } from "../types";
 import type { ColorInterpolator } from "./ColorInterpolator";
 
+/**
+ * Average color interpolation by 4, 9 or 16 nearest neighbors.
+ */
 export class AverageInterpolator implements ColorInterpolator {
+  /**
+   * AverageInterpolator constructor.
+   *
+   * @param neighborsCount Neighbors count per each dimension
+   */
   constructor(private neighborsCount: 2 | 3 | 4) {
     if (![2, 3, 4].includes(this.neighborsCount)) {
       throw new RangeError(
@@ -10,6 +18,10 @@ export class AverageInterpolator implements ColorInterpolator {
       );
     }
   }
+
+  /**
+   * @inheritDoc
+   */
   interpolate(image: ImageAdapter<unknown>, x: number, y: number): Color {
     let startX, startY;
     const count = this.neighborsCount;

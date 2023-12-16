@@ -5,7 +5,13 @@ import type { ColorInterpolator } from "./ColorInterpolator";
 import type { ColorInterpolatorFactory } from "./ColorInterpolatorFactory";
 import { IntegerInterpolator } from "./IntegerInterpolator";
 
+/**
+ * Base implementation of ColorInterpolatorFactory interface.
+ */
 export class BaseColorInterpolatorFactory implements ColorInterpolatorFactory {
+  /**
+   * @inheritDoc
+   */
   create(method: InterpolationMethod): ColorInterpolator {
     switch (method) {
       case InterpolationMethod.AVERAGE:
