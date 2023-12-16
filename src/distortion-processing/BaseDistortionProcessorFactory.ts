@@ -1,4 +1,4 @@
-import { isViewportLiteral } from "../image-adapter";
+import { isViewportLiteral } from "../pixel-accessor";
 import { isPoint } from "../types";
 import type {
   DistortionProcessorFactory,

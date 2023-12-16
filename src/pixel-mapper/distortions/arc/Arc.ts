@@ -1,5 +1,5 @@
 import { EPSILON, M_2PI, M_PI2 } from "../../../constants";
-import { Viewport } from "../../../image-adapter";
+import { Viewport } from "../../../pixel-accessor";
 import type { Point } from "../../../types";
 import type {
   EwaReversePixelMapper,

@@ -1,5 +1,5 @@
+import { Viewport } from "../../../pixel-accessor";
 import { Arc } from "./Arc";
-import type { Viewport } from "../../../image-adapter";
 import { EPSILON, M_2PI, M_PI2 } from "../../../constants";
 import { InvalidArgument } from "../../../exception";
 import { degreesToRadians } from "../../../utils";

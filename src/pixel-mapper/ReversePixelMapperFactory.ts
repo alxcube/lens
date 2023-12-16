@@ -1,4 +1,4 @@
-import type { Viewport } from "../image-adapter";
+import { Viewport } from "../pixel-accessor";
 import type { ReversePixelMapper } from "./ReversePixelMapper";
 
 /**

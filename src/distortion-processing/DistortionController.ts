@@ -1,5 +1,6 @@
-import type { ViewportLiteral, ImageAdapter } from "../image-adapter";
+import type { ImageAdapter } from "../image-adapter";
 import type { OutputViewportResolver } from "../output-viewport-strategy";
+import type { ViewportLiteral } from "../pixel-accessor";
 import type { ReversePixelMapper } from "../pixel-mapper";
 import type { ColorResampler } from "../color-resampler";
 import type {

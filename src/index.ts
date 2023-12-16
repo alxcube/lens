@@ -5,6 +5,7 @@ export * from "./distortion-processing";
 export * from "./exception";
 export * from "./image-adapter";
 export * from "./output-viewport-strategy";
+export * from "./pixel-accessor";
 export * from "./pixel-mapper";
 export * from "./pool";
 export * from "./resample-filter";

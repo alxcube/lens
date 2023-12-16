@@ -1,6 +1,7 @@
+import { Viewport, type ViewportLiteral } from "../pixel-accessor";
 import { isBestFitReversePixelMapper } from "../pixel-mapper";
 import type { OutputViewportStrategy } from "./OutputViewportStrategy";
-import type { ImageAdapter, Viewport, ViewportLiteral } from "../image-adapter";
+import type { ImageAdapter } from "../image-adapter";
 import type { ReversePixelMapper } from "../pixel-mapper";
 
 /**

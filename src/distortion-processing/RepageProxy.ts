@@ -1,11 +1,11 @@
-import { isPoint } from "../types";
-import type { DistortionProcessor } from "./DistortionProcessor";
 import {
-  type ImageAdapter,
   isViewportLiteral,
   Viewport,
   type ViewportLiteral,
-} from "../image-adapter";
+} from "../pixel-accessor";
+import { isPoint } from "../types";
+import type { DistortionProcessor } from "./DistortionProcessor";
+import { type ImageAdapter } from "../image-adapter";
 import type { ColorResampler } from "../color-resampler";
 import type { Point } from "../types";
 

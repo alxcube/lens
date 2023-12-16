@@ -7,5 +7,4 @@ export * from "./ImageAdapterFactoriesPool";
 export * from "./ImageAdapterFactory";
 export * from "./ImageAdapterResolver";
 export * from "./InterpolationMethod";
-export * from "./Viewport";
 export * from "./VirtualPixelMethod";

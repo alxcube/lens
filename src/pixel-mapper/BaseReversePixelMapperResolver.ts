@@ -1,10 +1,10 @@
+import { Viewport } from "../pixel-accessor";
 import type { ReversePixelMapperResolver } from "./ReversePixelMapperResolver";
 import type {
   GetReversePixelMapperFactoryArgs,
   ReversePixelMapperFactoriesPool,
   ReversePixelMapperFactoriesPoolKeyMap,
 } from "./ReversePixelMapperFactoriesPool";
-import type { Viewport } from "../image-adapter";
 import type { ReversePixelMapper } from "./ReversePixelMapper";
 
 /**

@@ -1,5 +1,6 @@
+import { Viewport, type ViewportLiteral } from "../pixel-accessor";
 import type { ReversePixelMapper } from "../pixel-mapper";
-import type { Viewport, ViewportLiteral, ImageAdapter } from "../image-adapter";
+import type { ImageAdapter } from "../image-adapter";
 
 /**
  * Output image viewport resolution strategy.

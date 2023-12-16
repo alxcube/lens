@@ -1,4 +1,4 @@
-import type { ViewportLiteral } from "../image-adapter";
+import type { ViewportLiteral } from "../pixel-accessor";
 import type { Point } from "../types";
 import type { DistortionProcessor } from "./DistortionProcessor";
 

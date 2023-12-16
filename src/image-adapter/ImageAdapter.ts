@@ -1,6 +1,6 @@
 import type { Color } from "../types";
 import type { InterpolationMethod } from "./InterpolationMethod";
-import type { Viewport } from "./Viewport";
+import type { Viewport } from "../pixel-accessor/Viewport";
 import type { VirtualPixelMethod } from "./VirtualPixelMethod";
 
 /**

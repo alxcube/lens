@@ -1,8 +1,9 @@
 import type { ColorInterpolator } from "../color-interpolator";
 import { MAXIMUM_VALUE } from "../constants";
+import { Viewport } from "../pixel-accessor";
 import { isEwaReversePixelMapper } from "../pixel-mapper";
 import type { Color } from "../types";
-import type { ImageAdapter, Viewport } from "../image-adapter";
+import type { ImageAdapter } from "../image-adapter";
 import { VirtualPixelMethod } from "../image-adapter";
 import { InvalidArgument } from "../exception";
 import type {

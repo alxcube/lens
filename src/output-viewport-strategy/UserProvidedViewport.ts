@@ -1,7 +1,11 @@
+import {
+  isViewportLiteral,
+  Viewport,
+  type ViewportLiteral,
+} from "../pixel-accessor";
 import type { OutputViewportStrategy } from "./OutputViewportStrategy";
 import type { ReversePixelMapper } from "../pixel-mapper";
-import { isViewportLiteral, Viewport } from "../image-adapter";
-import type { ImageAdapter, ViewportLiteral } from "../image-adapter";
+import type { ImageAdapter } from "../image-adapter";
 
 /**
  * Uses user-provided viewport as output image viewport.

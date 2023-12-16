@@ -1,4 +1,4 @@
-import { Viewport } from "../../../image-adapter";
+import { Viewport } from "../../../pixel-accessor";
 import type { Point } from "../../../types";
 import type {
   EwaReversePixelMapper,

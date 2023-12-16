@@ -1,5 +1,6 @@
+import { Viewport } from "../pixel-accessor";
 import type { OutputViewportStrategy } from "./OutputViewportStrategy";
-import type { ImageAdapter, Viewport } from "../image-adapter";
+import type { ImageAdapter } from "../image-adapter";
 
 /**
  * Uses clone of source image viewport as output image viewport.
