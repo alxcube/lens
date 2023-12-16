@@ -21,8 +21,10 @@ import type {
   ResampleFilterFactory,
   ResampleFilterPresetsPool,
 } from "../resample-filter";
-import type { ColorResamplerFactoriesPool } from "../color-resampler";
-import type { ColorResamplerResolver } from "../color-resampler/ColorResamplerResolver";
+import type {
+  ColorResamplerFactoriesPool,
+  ColorResamplerResolver,
+} from "../color-resampler";
 import type { WeightingFunctionFactoriesPool } from "../weighting-function";
 import type {
   ImageAdapterFactoriesPool,
