@@ -5,6 +5,16 @@ import type { Color } from "../types";
  */
 export interface PixelAccessor {
   /**
+   * Width
+   */
+  readonly width: number;
+
+  /**
+   * Height
+   */
+  readonly height: number;
+
+  /**
    * Returns pixel color at given coordinates.
    *
    * @param x
@@ -20,6 +30,11 @@ export interface PixelAccessor {
    * @param color
    */
   setPixelColor(x: number, y: number, color: Color): void;
+
+  /**
+   * Returns quantum range (max color channel value).
+   */
+  getQuantumRange(): number;
 }
 
 /**
@@ -30,7 +45,10 @@ export function isPixelAccessor(obj: unknown): obj is PixelAccessor {
   return (
     typeof obj === "object" &&
     obj !== null &&
+    typeof (obj as Partial<PixelAccessor>).width === "number" &&
+    typeof (obj as Partial<PixelAccessor>).height === "number" &&
     typeof (obj as Partial<PixelAccessor>).getPixelColor === "function" &&
-    typeof (obj as Partial<PixelAccessor>).setPixelColor === "function"
+    typeof (obj as Partial<PixelAccessor>).setPixelColor === "function" &&
+    typeof (obj as Partial<PixelAccessor>).getQuantumRange === "function"
   );
 }
