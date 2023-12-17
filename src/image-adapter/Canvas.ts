@@ -141,7 +141,7 @@ export class Canvas
   /**
    * @inheritDoc
    */
-  protected resize(width: number, height: number): Promise<Canvas> {
+  protected resize(width: number, height: number): Canvas {
     const dst = makeCanvas(width, height, !this.isOffscreen());
     getCanvasContext(dst).drawImage(
       this.canvas,
@@ -154,7 +154,7 @@ export class Canvas
       width,
       height
     );
-    return Promise.resolve(new Canvas(dst));
+    return new Canvas(dst);
   }
 
   /**

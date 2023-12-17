@@ -42,7 +42,7 @@ export interface ImageAdapter<ResourceType>
    *
    * @param scale
    */
-  scale(scale: number): Promise<ImageAdapter<ResourceType>>;
+  scale(scale: number): ImageAdapter<ResourceType>;
 
   /**
    * Returns underlying image resource.

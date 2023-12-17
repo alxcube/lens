@@ -122,8 +122,8 @@ export class VirtualViewportProxy<ResourceType>
   /**
    * @inheritDoc
    */
-  async scale(scale: number): Promise<ImageAdapter<ResourceType>> {
-    const scaled = await this.adapter.scale(scale);
+  scale(scale: number): ImageAdapter<ResourceType> {
+    const scaled = this.adapter.scale(scale);
     return new VirtualViewportProxy(scaled);
   }
 

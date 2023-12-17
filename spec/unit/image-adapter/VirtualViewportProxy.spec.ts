@@ -125,8 +125,8 @@ describe("VirtualViewportProxy class", () => {
   });
 
   describe("scale() method", () => {
-    it("should return promise of VirtualViewportProxy, scaled to given factor", async () => {
-      const scaled = await proxy.scale(2);
+    it("should return promise of VirtualViewportProxy, scaled to given factor", () => {
+      const scaled = proxy.scale(2);
       expect(scaled).toBeInstanceOf(VirtualViewportProxy);
       expect(scaled.width).toBe(proxy.width * 2);
       expect(scaled.height).toBe(proxy.height * 2);

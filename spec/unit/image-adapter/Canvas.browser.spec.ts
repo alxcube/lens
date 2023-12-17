@@ -115,17 +115,17 @@ describe("Canvas class", () => {
   });
 
   describe("scale() method", () => {
-    it("should return instance with underlying resource of type OffscreenCanvas if underlying instance of current adapter is OffscreenCanvas", async () => {
+    it("should return instance with underlying resource of type OffscreenCanvas if underlying instance of current adapter is OffscreenCanvas", () => {
       const instance = new Canvas(makeCanvas(1, 1, false));
-      const blank = await instance.scale(2);
-      const resource = blank.getResource();
+      const scaled = instance.scale(2);
+      const resource = scaled.getResource();
       expect(resource).toBeInstanceOf(OffscreenCanvas);
     });
 
-    it("should return instance with underlying resource of type HTMLCanvasElement if underlying instance of current adapter is HTMLCanvasElement", async () => {
+    it("should return instance with underlying resource of type HTMLCanvasElement if underlying instance of current adapter is HTMLCanvasElement", () => {
       const instance = new Canvas(makeCanvas(1, 1, true));
-      const blank = await instance.scale(2);
-      const resource = blank.getResource();
+      const scaled = instance.scale(2);
+      const resource = scaled.getResource();
       expect(resource).toBeInstanceOf(HTMLCanvasElement);
     });
   });

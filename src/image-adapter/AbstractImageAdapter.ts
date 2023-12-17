@@ -72,7 +72,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   protected abstract resize(
     width: number,
     height: number
-  ): Promise<ImageAdapter<ResourceType>>;
+  ): ImageAdapter<ResourceType>;
 
   /**
    * @inheritDoc
@@ -144,14 +144,11 @@ export abstract class AbstractImageAdapter<ResourceType>
   /**
    * @inheritDoc
    */
-  async scale(scale: number): Promise<ImageAdapter<ResourceType>> {
+  scale(scale: number): ImageAdapter<ResourceType> {
     const viewport = this.viewport.clone();
     viewport.scale(scale);
 
-    const resized = await this.resize(
-      viewport.getWidth(),
-      viewport.getHeight()
-    );
+    const resized = this.resize(viewport.getWidth(), viewport.getHeight());
     resized.setViewport(viewport);
     return this.duplicateProps(resized);
   }

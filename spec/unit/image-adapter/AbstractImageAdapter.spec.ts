@@ -85,9 +85,9 @@ describe("AbstractImageAdapter class", () => {
   });
 
   describe("scale() method", () => {
-    it("should return promise of adapter, scaled to given scale", async () => {
+    it("should return adapter, scaled to given scale", () => {
       const scale = 2;
-      const scaled = await adapter.scale(scale);
+      const scaled = adapter.scale(scale);
       expect(scaled).toBeInstanceOf(AbstractImageAdapter);
       expect(scaled.width).toBe(adapter.width * scale);
       expect(scaled.height).toBe(adapter.height * scale);

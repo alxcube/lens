@@ -43,11 +43,8 @@ export class FakeImageAdapter
     return createFakeImageAdapter(createFakeImage(width, height));
   }
 
-  protected resize(
-    width: number,
-    height: number
-  ): Promise<ImageAdapter<FakeImage>> {
-    return Promise.resolve(this.prepareBlank(width, height));
+  protected resize(width: number, height: number): ImageAdapter<FakeImage> {
+    return this.prepareBlank(width, height);
   }
 
   setPixelColor(): void {
