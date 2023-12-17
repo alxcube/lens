@@ -52,7 +52,7 @@ export interface ImageAdapter<ResourceType>
   /**
    * Method called after distortion process to synchronize distorted image data with underlying image resource if needed.
    */
-  commit(): Promise<ImageAdapter<ResourceType>>;
+  commit(): void;
 }
 
 /**

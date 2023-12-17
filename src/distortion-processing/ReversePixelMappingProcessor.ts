@@ -73,7 +73,8 @@ export class ReversePixelMappingProcessor implements DistortionProcessor {
     const scope = this.createProcessScope(targetImage, resampler);
     this.doProcess(scope, this.asyncTimeout);
     await scope.deferred.promise;
-    return targetImage.commit();
+    targetImage.commit();
+    return targetImage;
   }
 
   /**

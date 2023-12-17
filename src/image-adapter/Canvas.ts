@@ -176,9 +176,8 @@ export class Canvas
   /**
    * @inheritDoc
    */
-  commit(): Promise<Canvas> {
+  commit(): void {
     getCanvasContext(this.canvas).putImageData(this.imageData, 0, 0);
-    return Promise.resolve(this);
   }
 
   /**

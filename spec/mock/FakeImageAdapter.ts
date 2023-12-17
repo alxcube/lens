@@ -56,7 +56,7 @@ export class FakeImageAdapter
     return;
   }
 
-  commit(): Promise<ImageAdapter<FakeImage>> {
-    return Promise.resolve(this);
+  commit(): void {
+    return;
   }
 }

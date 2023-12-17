@@ -93,7 +93,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   /**
    * @inheritDoc
    */
-  abstract commit(): Promise<ImageAdapter<ResourceType>>;
+  abstract commit(): void;
 
   /**
    * @inheritDoc

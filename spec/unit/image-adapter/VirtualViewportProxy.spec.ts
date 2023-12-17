@@ -140,9 +140,9 @@ describe("VirtualViewportProxy class", () => {
   });
 
   describe("commit() method", () => {
-    it("should call wrapped adapter commit() method", async () => {
+    it("should call wrapped adapter commit() method", () => {
       const spy = vi.spyOn(adapter, "commit");
-      await proxy.commit();
+      proxy.commit();
       expect(spy).toHaveBeenCalledOnce();
     });
   });

@@ -137,7 +137,7 @@ export class VirtualViewportProxy<ResourceType>
   /**
    * @inheritDoc
    */
-  commit(): Promise<ImageAdapter<ResourceType>> {
+  commit(): void {
     return this.adapter.commit();
   }
 }
