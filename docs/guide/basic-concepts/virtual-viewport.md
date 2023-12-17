@@ -5,7 +5,7 @@
 The virtual viewport represents how the 'real' part of an image, (the part that actually
 contains color pixel data), fits in a larger context of a 'canvas'.
 
-`Viewport` class is used in Lens to represent image virtual viewport and provides some convenient helper methods for
+[`Viewport`](/api/viewport) class is used in Lens to represent image virtual viewport and provides some convenient helper methods for
 common viewport operations.
 
 Virtual viewport is defined by two points:
@@ -53,7 +53,7 @@ console.log(dx1, dy1, dx2, dy2); // 0, 0, 99, 99 -- source and result viewports 
 const canvas = document.createElement("canvas");
 canvas.width = image.width;
 canvas.height = image.height;
-canvas.getContext("2d").drawImage(await image.getResource(), 0, 0);
+canvas.getContext("2d").drawImage(image.getResource(), 0, 0);
 document.body.appendChild(canvas);
 ```
 
@@ -95,7 +95,7 @@ console.log(dx1, dy1, dx2, dy2); // 100, 0, 199, 99 -- source and result viewpor
 const canvas = document.createElement("canvas");
 canvas.width = image.width;
 canvas.height = image.height;
-canvas.getContext("2d").drawImage(await image.getResource(), 0, 0);
+canvas.getContext("2d").drawImage(image.getResource(), 0, 0);
 document.body.appendChild(canvas);
 ```
 <!-- prettier-ignore-end -->
@@ -177,7 +177,7 @@ console.log(dx1, dy1, dx2, dy2); // 0, 0, 199, 99 -- same as was provided // [!c
 const canvas = document.createElement("canvas");
 canvas.width = image.width;
 canvas.height = image.height;
-canvas.getContext("2d").drawImage(await image.getResource(), 0, 0);
+canvas.getContext("2d").drawImage(image.getResource(), 0, 0);
 document.body.appendChild(canvas);
 ```
 <!-- prettier-ignore-end -->

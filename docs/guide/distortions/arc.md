@@ -81,7 +81,7 @@ const result = await distort(image, "Arc", [
 Arc distortion forces generation of best-fit viewport for resulting image regardless of
 `viewport` option. But you can override it by providing custom output viewport:
 
-```ts{2}
+```ts {2}
 const result = await distort(image, "Arc", [90], {
   viewport: { x1: -10, y1: -10, x2: 10, y2: 10 },
 });
@@ -110,13 +110,13 @@ can wrap long images (like text messages) into rings.
 If you want to distort image into full circle, `VirtualPixelMethod.HORIZONTAL_TILE` virtual
 pixel method is recommended to use in order to hide small gap between edges:
 
-```ts{6}
+```ts {6}
 import { distort, VirtualPixelMethod } from "@alxcube/lens";
 
 // ...
 
 const result = await distort(image, "Arc", [360], {
-  imageVirtualPixelMethod: VirtualPixelMethod.HORIZONTAL_TILE,
+  virtualPixelMethod: VirtualPixelMethod.HORIZONTAL_TILE,
 });
 ```
 

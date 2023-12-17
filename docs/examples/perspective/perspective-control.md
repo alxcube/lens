@@ -39,7 +39,7 @@ const { image } = distort(sourceImage, "Perspective", controlPoints);
 const canvas = document.createElement("canvas");
 canvas.width = image.width;
 canvas.height = image.height;
-canvas.getContext("2d").drawImage(await image.getResource(), 0, 0);
+canvas.getContext("2d").drawImage(image.getResource(), 0, 0);
 document.body.appendChild(canvas);
 ```
 
@@ -98,7 +98,7 @@ const { image } = await distort(sourceImage, perspective, { viewport });
 const canvas = document.createElement("canvas");
 canvas.width = image.width;
 canvas.height = image.height;
-canvas.getContext("2d").drawImage(await image.getResource(), 0, 0);
+canvas.getContext("2d").drawImage(image.getResource(), 0, 0);
 document.body.appendChild(canvas);
 ```
 

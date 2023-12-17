@@ -20,7 +20,7 @@ const sourceImage = await Canvas.createFromUrl("test-table.jpg");
 const controlPoints = [0, 0, 50, 50, 100, 0, 100, 60];
 const image = await distortUnwrap(sourceImage, "Affine", controlPoints, {
   imageBackgroundColor: "#ff0",
-  imageVirtualPixelMethod: VirtualPixelMethod.BACKGROUND,
+  virtualPixelMethod: VirtualPixelMethod.BACKGROUND,
 });
 
 // Display result
@@ -49,7 +49,7 @@ const sourceImage = await Canvas.createFromUrl("test-table.jpg");
 const controlPoints = [0, 0, 50, 50, 100, 0, 100, 60];
 const image = await distortUnwrap(sourceImage, "Affine", controlPoints, {
   imageBackgroundColor: "#ff0",
-  imageVirtualPixelMethod: VirtualPixelMethod.BACKGROUND,
+  virtualPixelMethod: VirtualPixelMethod.BACKGROUND,
   viewport: "bestFit", // [!code ++]
 });
 

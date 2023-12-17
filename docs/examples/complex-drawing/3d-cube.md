@@ -73,9 +73,7 @@ for (const [
   // Get image virtual viewport
   const vp = image.getViewport();
   // Put distorted image on result canvas according to virtual viewport offset
-  resultCanvas
-    .getContext("2d")
-    .drawImage(await image.getResource(), vp.x1, vp.y1);
+  resultCanvas.getContext("2d").drawImage(image.getResource(), vp.x1, vp.y1);
 }
 
 // Load image with text
@@ -94,7 +92,7 @@ const { x1: textCenterOffsetX, y1: textCenterOffsetY } =
 resultCanvas
   .getContext("2d")
   .drawImage(
-    await circleText.getResource(),
+    circleText.getResource(),
     center[0] + textCenterOffsetX,
     center[1] + textCenterOffsetX
   );

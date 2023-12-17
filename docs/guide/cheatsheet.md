@@ -136,7 +136,7 @@ Lens:
 
 ```ts {2}
 distort(image, distortion, args, {
-  resampler: "point",
+  preferredResampler: "point",
 });
 ```
 
@@ -207,7 +207,7 @@ Lens:
 import { distort, VirtualPixelMethod } from "@alxcube/lens";
 // ...
 distort(image, distortion, args, {
-  imageVirtualPixelMethod: VirtualPixelMethod.TRANSPARENT,
+  virtualPixelMethod: VirtualPixelMethod.TRANSPARENT,
 });
 ```
 
@@ -234,7 +234,7 @@ Lens:
 import { distort, InterpolationMethod } from "@alxcube/lens";
 // ...
 distort(image, distortion, args, {
-  imageVirtualPixelMethod: InterpolationMethod.INTEGER,
+  interpolationMethod: InterpolationMethod.INTEGER,
 });
 ```
 

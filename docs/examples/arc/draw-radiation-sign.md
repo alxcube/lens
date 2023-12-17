@@ -43,7 +43,7 @@ const { image } = await distort(
   {
     // Set virtual pixel method to 'HORIZONTAL_TILE_EDGE' for seamless circle and for filling empty space with
     // yellow.
-    imageVirtualPixelMethod: VirtualPixelMethod.HORIZONTAL_TILE_EDGE,
+    virtualPixelMethod: VirtualPixelMethod.HORIZONTAL_TILE_EDGE,
   }
 );
 

@@ -90,7 +90,7 @@ const image = await Canvas.createFromUrl("path/to/source-image.png");
 const distortionResult = await distort(image, "Arc", [180]);
 
 // get underlying OffscreenCanvas
-const canvas = await distortionResult.image.getResource();
+const canvas = distortionResult.image.getResource();
 
 // convert OffscreenCanvas to HTMLCanvasElement to be able to insert it in DOM
 const canvasElement = toHTMLCanvasElement(canvas);
@@ -110,7 +110,7 @@ const image = await Adapter.createFromFile("path/to/image.png");
 const distortionResult = await distort(image, "Arc", [180]);
 
 // get underlying Jimp instance
-const jimpImage = await distortionResult.image.getResource();
+const jimpImage = distortionResult.image.getResource();
 
 // save result
 jimpImage.write("path/to/result.png");

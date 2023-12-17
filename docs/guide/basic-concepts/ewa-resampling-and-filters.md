@@ -58,19 +58,18 @@ import { distort, InterpolationMethod } from "@alxcube/lens";
 // ...
 
 const result = await distort(image, distortionName, args, {
-  imageInterpolationMethod: InterpolationMethod.BACKGROUND,
+  interpolationMethod: InterpolationMethod.BACKGROUND,
   imageBackgroundColor: "#00ff00", // Green
 });
 ```
 
 ## Interpolated, or Direct Color Lookup
 
-You can set `resampler` option to `false` (or `"point"`) , to turn off
-filtering, and hence EWA resampling:
+You can set `preferredResampler` option to `"point"`, to turn off filtering, and hence EWA resampling:
 
-```ts{2}
+```ts {2}
 const result = await distort(image, distortionName, args, {
-  resampler: false, // or "point"
+  preferredResampler: "point",
 });
 ```
 

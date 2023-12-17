@@ -3,7 +3,7 @@
 - Provides image per-pixel access to underlying image resource.
 - Stores image virtual viewport.
 - Creates blank images for distorted output images.
-- Stores image settings: virtual pixel method, default interpolation method, background color, [quantum range](/api/types/color).
+- Stores image settings: background color, [quantum range](/api/types/color).
 
 There is built-in `ImageAdapter` for use in browser environment `Canvas`, which underlying image Resource is
 `HTMLCanvasElement` or `OffscreenCanvas`.
@@ -18,18 +18,14 @@ interface ImageAdapter<ResourceType> {
   setViewport(viewport: Viewport): void;
   getBackgroundColor(): Color;
   setBackgroundColor(color: Color): void;
-  getVirtualPixelMethod(): VirtualPixelMethod;
-  setVirtualPixelMethod(method: VirtualPixelMethod): void;
-  getInterpolationMethod(): InterpolationMethod;
-  setInterpolationMethod(method: InterpolationMethod): void;
   getQuantumRange(): number;
   getPixelColor(x: number, y: number): Color;
   setPixelColor(x: number, y: number, color: Color): void;
   getAverageColor(): Color;
-  getBlank(viewport: Viewport): Promise<ImageAdapter<ResourceType>>;
-  scale(scale: number): Promise<ImageAdapter<ResourceType>>;
-  getResource(): Promise<ResourceType>;
-  commit(): Promise<ImageAdapter<ResourceType>>;
+  getBlank(viewport: Viewport): ImageAdapter<ResourceType>;
+  scale(scale: number): ImageAdapter<ResourceType>;
+  getResource(): ResourceType;
+  commit(): void;
 }
 ```
 
@@ -88,38 +84,6 @@ and in color interpolation.
 
 ---
 
-### getVirtualPixelMethod()
-
-- Returns: `VirtualPixelMethod` - [VirtualPixelMethod](/api/virtual-pixel-method) enum value.
-
-Returns image virtual pixel method.
-
----
-
-### setVirtualPixelMethod()
-
-- Param: `method: VirtualPixelMethod` - enum value.
-
-Sets image virtual pixel method.
-
----
-
-### getInterpolationMethod()
-
-- Returns: `InterpolationMethod` - [InterpolationMethod](/api/interpolation-method) enum value.
-
-Returns image color interpolation method.
-
----
-
-### setInterpolationMethod()
-
-- Param: `method: InterpolationMethod` - enum value.
-
-Sets image color interpolation method.
-
----
-
 ### getQuantumRange()
 
 - Returns: `number`
@@ -133,7 +97,7 @@ Returns image [quantum range](/api/types#color).
 - Params: `x: number`, `y: number` - pixel coordinates.
 - Returns: `Color`
 
-Returns image pixel [color](/api/types#color), considering virtual pixel behavior.
+Returns image pixel [color](/api/types#color) at given image coordinates.
 
 ---
 
@@ -158,9 +122,9 @@ Returns average [color](/api/types#color) of whole image.
 ### getBlank()
 
 - Param: `viewport: Viewport` - [Viewport](/api/viewport) class instance.
-- Returns: `Promise<ImageInterface<ResourceType>>`
+- Returns: `ImageInterface<ResourceType>`
 
-Returns promise which resolves new instance of ImageInterface with empty underlying image resource, which will
+Returns new instance of ImageInterface with empty underlying image resource, which will
 be used as 'canvas' for drawing distorted image pixel by pixel.
 
 ---
@@ -168,31 +132,31 @@ be used as 'canvas' for drawing distorted image pixel by pixel.
 ### scale()
 
 - Param: `scale: number` - scale factor.
-- Returns: `Promise<ImageInteface<ResourceType>>`
+- Returns: `ImageInteface<ResourceType>`
 
-Returns Promise of new image adapter instance with underlying image resource and virtual viewport scaled by given scale
+Returns new image adapter instance with underlying image resource and virtual viewport scaled by given scale
 factor.
 
 ---
 
 ### getResource()
 
-- Returns: `Promise<ResourceType>`
+- Returns: `ResourceType`
 
-Returns Promise of underlying image resource, which depends on concrete implementation.
+Returns underlying image resource, which depends on concrete implementation.
 
 ::: tip
-Built-in browser image adapter `Canvas` will return either `Promise<OffscreenCanvas>` if offscreen canvas was passed to
-constructor, or `Promise<HTMLCanvasElement>` if canvas element was passed to constructor.
+Built-in browser image adapter `Canvas` will return either `OffscreenCanvas` if offscreen canvas was passed to
+constructor, or `HTMLCanvasElement` if canvas element was passed to constructor.
 
-[Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter will return `Promise<Jimp>`.
+[Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter will return `Jimp`.
 :::
 
 ---
 
 ### commit()
 
-- Returns: `Promise<ImageAdapter<ResourceType>>`
+- Returns: `void`
 
 This method is called after image distortion is processed, and used to sync changes to image pixel data and underlying
 image resource.
@@ -204,10 +168,10 @@ image resource.
 ```ts
 import { isImageAdapter, type ImageAdapter } from "@alxcube/lens";
 
-function getResource<T>(mayBeAdapter: ImageAdapter<T> | T): Promise<T> {
+function getResource<T>(mayBeAdapter: ImageAdapter<T> | T): T {
   if (isImageAdapter(mayBeAdapter)) {
     return mayBeAdapter.getResource();
   }
-  return Promise.resolve(mayBeAdapter);
+  return mayBeAdapter;
 }
 ```

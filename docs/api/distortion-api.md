@@ -111,12 +111,12 @@ This property is defined only if EWA resampling was used.
 ```ts
 type DistortionServiceOptions = {
   viewport?: "bestFit" | boolean | ViewportLiteral;
-  imageVirtualPixelMethod?: VirtualPixelMethod;
-  imageInterpolationMethod?: InterpolationMethod;
+  virtualPixelMethod?: VirtualPixelMethod;
+  interpolationMethod?: InterpolationMethod;
   imageBackgroundColor?: Color | string;
   imageViewportOffset?: Point;
   outputScaling?: number;
-  resampler?: boolean | "point" | "ewa";
+  preferredResampler?: "point" | "ewa";
   filter?: FilterName | ResampleFilterPreset | ResampleFilter;
   filterBlur?: number;
   filterWindowSupport?: number;
@@ -147,7 +147,7 @@ viewport, even if distortion forces best-fit.
 
 ---
 
-### imageVirtualPixelMethod
+### virtualPixelMethod
 
 - Type: `VirtualPixelMethod`
 - Default value: `VirtualPixelMethod.TRANSPARENT`
@@ -157,7 +157,7 @@ Sets image [virtual pixel method](/guide/basic-concepts/virtual-pixels-and-matte
 
 ---
 
-### imageInterpolationMethod
+### interpolationMethod
 
 - Type: `InterpolationMethod`
 - Default value: `InterpolationMethod.AVERAGE`
@@ -231,12 +231,12 @@ and after distortion is processed, this output image will be resized to `1 / out
 
 ---
 
-### resampler
+### preferredResampler
 
-- Type: `boolean | "point" | "ewa"`
+- Type: `"point" | "ewa"`
 - Default value: `"ewa"`
 
-When set to `false` or `"point"`, turns off EWA resampling, which makes distortion process much faster, but produces
+When set to `"point"`, turns off EWA resampling, which makes distortion process much faster, but produces
 aliasing artifacts.
 Otherwise, uses EWA resampling.
 

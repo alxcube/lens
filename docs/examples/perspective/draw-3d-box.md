@@ -58,9 +58,7 @@ resultCanvas.height = 350;
 // draw distorted images on canvas, considering virtual viewport offset
 for (const { image } of results) {
   const vp = image.getViewport();
-  resultCanvas
-    .getContext("2d")
-    .drawImage(await image.getResource(), vp.x1, vp.y1);
+  resultCanvas.getContext("2d").drawImage(image.getResource(), vp.x1, vp.y1);
 }
 
 // display result
