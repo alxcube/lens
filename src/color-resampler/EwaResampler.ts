@@ -511,10 +511,18 @@ export class EwaResampler implements EwaColorResampler {
     if (validity > 0) {
       const [u, v] = this.pixelMapper.reverseMap(x, y);
 
-      if (this.pixelMapper.isConstantPartialDerivatives) {
-        this.setupEllipseOnce(...this.pixelMapper.getPartialDerivatives(x, y));
-      } else {
-        this.setupEllipse(...this.pixelMapper.getPartialDerivatives(x, y));
+      if (
+        !this.pixelMapper.isConstantPartialDerivatives ||
+        !this.ellipseIsSetUp
+      ) {
+        const derivatives = this.pixelMapper.getPartialDerivatives(x, y);
+        this.setupEllipse(
+          derivatives[0],
+          derivatives[1],
+          derivatives[2],
+          derivatives[3]
+        );
+        this.ellipseIsSetUp = true;
       }
 
       const color = this.getWeightedAverage(u - 0.5, v - 0.5);
@@ -527,28 +535,6 @@ export class EwaResampler implements EwaColorResampler {
     }
 
     return this.matteColor;
-  }
-
-  /**
-   * Calculates ellipse once for distortions with constant partial derivatives.
-   *
-   * @param dux
-   * @param duy
-   * @param dvx
-   * @param dvy
-   */
-  private setupEllipseOnce(
-    dux: number,
-    duy: number,
-    dvx: number,
-    dvy: number
-  ): this {
-    if (!this.ellipseIsSetUp) {
-      this.ellipseIsSetUp = true;
-      return this.setupEllipse(dux, duy, dvx, dvy);
-    }
-
-    return this;
   }
 
   /**

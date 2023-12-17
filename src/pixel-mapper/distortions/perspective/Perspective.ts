@@ -119,6 +119,18 @@ export class Perspective
   readonly isConstantPartialDerivatives = false;
 
   /**
+   * Cached Math.abs(matrix[6])
+   * @private
+   */
+  private absC6: number;
+
+  /**
+   * Cached Math.abs(matrix[7])
+   * @private
+   */
+  private absC7: number;
+
+  /**
    * Perspective constructor.
    *
    * @param reverseMatrix Perspective projection matrix for reverse pixel mapping.
@@ -130,6 +142,8 @@ export class Perspective
     this.matrix = reverseMatrix;
     this.denominator = denominator;
     this.forwardMatrix = invertPerspectiveMatrix(reverseMatrix);
+    this.absC6 = Math.abs(reverseMatrix[6]);
+    this.absC7 = Math.abs(reverseMatrix[7]);
   }
 
   /**
@@ -159,7 +173,11 @@ export class Perspective
    * @inheritDoc
    */
   reverseMap(x: number, y: number): Point {
-    return applyPerspectiveMatrix(x, y, this.matrix);
+    const p = this.matrix[0] * x + this.matrix[1] * y + this.matrix[2],
+      q = this.matrix[3] * x + this.matrix[4] * y + this.matrix[5],
+      r = this.matrix[6] * x + this.matrix[7] * y + 1;
+
+    return [p / r, q / r];
   }
 
   /**
@@ -169,14 +187,12 @@ export class Perspective
     const r = this.matrix[6] * x + this.matrix[7] * y + 1;
     let validity = r * this.denominator < 0 ? 0 : 1;
     const absR = Math.abs(r) * 2;
-    const absC6 = Math.abs(this.matrix[6]);
-    const absC7 = Math.abs(this.matrix[7]);
 
-    if (absC6 > absC7) {
-      if (absR < absC6) {
+    if (this.absC6 > this.absC7) {
+      if (absR < this.absC6) {
         validity = 0.5 - (this.denominator * r) / (this.matrix[6] * scaling);
       }
-    } else if (absR < absC7) {
+    } else if (absR < this.absC7) {
       validity = 0.5 - (this.denominator * r) / (this.matrix[7] * scaling);
     }
 

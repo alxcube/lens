@@ -70,6 +70,12 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   private viewport: Viewport;
 
   /**
+   * Cached double viewport width.
+   * @private
+   */
+  private viewportWidthX2: number;
+
+  /**
    * Arc constructor.
    *
    * @param viewport Source image viewport.
@@ -101,6 +107,7 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
      */
     this.angleToWidth = (M_2PI * this.viewport.getWidth()) / this.c1;
     this.radiusToHeight = this.viewport.getHeight() / this.c3;
+    this.viewportWidthX2 = this.viewport.getWidth() * 2;
   }
 
   /**
@@ -140,7 +147,7 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
     if (v > EPSILON) {
       return [this.angleToWidth / (M_2PI * v), 0, 0, this.radiusToHeight];
     } else {
-      return [this.viewport.getWidth() * 2, 0, 0, this.radiusToHeight];
+      return [this.viewportWidthX2, 0, 0, this.radiusToHeight];
     }
   }
 

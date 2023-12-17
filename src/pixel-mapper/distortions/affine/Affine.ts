@@ -105,7 +105,10 @@ export class Affine
    * @inheritDoc
    */
   reverseMap(x: number, y: number): Point {
-    return applyAffineMatrix(x, y, this.matrix);
+    return [
+      this.matrix[0] * x + this.matrix[1] * y + this.matrix[2],
+      this.matrix[3] * x + this.matrix[4] * y + this.matrix[5],
+    ];
   }
 
   /**
