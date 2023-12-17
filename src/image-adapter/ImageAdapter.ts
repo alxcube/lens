@@ -47,7 +47,7 @@ export interface ImageAdapter<ResourceType>
   /**
    * Returns underlying image resource.
    */
-  getResource(): Promise<ResourceType>;
+  getResource(): ResourceType;
 
   /**
    * Method called after distortion process to synchronize distorted image data with underlying image resource if needed.

@@ -14,10 +14,10 @@ describe("BaseImageAdapterResolver class", () => {
   });
 
   describe("resolve() method", () => {
-    it("should take resource and return image adapter for that resource", async () => {
+    it("should take resource and return image adapter for that resource", () => {
       const adapter = resolver.resolve(image);
       expect(isImageAdapter(adapter)).toBe(true);
-      expect(await adapter.getResource()).toBe(image);
+      expect(adapter.getResource()).toBe(image);
     });
 
     it("should throw TypeError when no matching adapter was found", () => {

@@ -61,8 +61,8 @@ describe("Canvas class", () => {
   });
 
   describe("getResource() method", () => {
-    it("should return promise of OffscreenCanvas of HTMLCanvasElement", async () => {
-      const resource = await canvas.getResource();
+    it("should return promise of OffscreenCanvas of HTMLCanvasElement", () => {
+      const resource = canvas.getResource();
       expect(
         resource instanceof OffscreenCanvas ||
           resource instanceof HTMLCanvasElement
@@ -75,7 +75,7 @@ describe("Canvas class", () => {
       const vp = Viewport.fromLiteral({ width: 2, height: 2 });
       const blank = await canvas.getBlank(vp);
       expect(blank).toBeInstanceOf(Canvas);
-      const resource = await blank.getResource();
+      const resource = blank.getResource();
       const context = resource.getContext("2d") as
         | OffscreenCanvasRenderingContext2D
         | CanvasRenderingContext2D;
@@ -100,7 +100,7 @@ describe("Canvas class", () => {
       const blank = await instance.getBlank(
         Viewport.fromLiteral({ width: 1, height: 1 })
       );
-      const resource = await blank.getResource();
+      const resource = blank.getResource();
       expect(resource).toBeInstanceOf(OffscreenCanvas);
     });
 
@@ -109,7 +109,7 @@ describe("Canvas class", () => {
       const blank = await instance.getBlank(
         Viewport.fromLiteral({ width: 1, height: 1 })
       );
-      const resource = await blank.getResource();
+      const resource = blank.getResource();
       expect(resource).toBeInstanceOf(HTMLCanvasElement);
     });
   });
@@ -118,14 +118,14 @@ describe("Canvas class", () => {
     it("should return instance with underlying resource of type OffscreenCanvas if underlying instance of current adapter is OffscreenCanvas", async () => {
       const instance = new Canvas(makeCanvas(1, 1, false));
       const blank = await instance.scale(2);
-      const resource = await blank.getResource();
+      const resource = blank.getResource();
       expect(resource).toBeInstanceOf(OffscreenCanvas);
     });
 
     it("should return instance with underlying resource of type HTMLCanvasElement if underlying instance of current adapter is HTMLCanvasElement", async () => {
       const instance = new Canvas(makeCanvas(1, 1, true));
       const blank = await instance.scale(2);
-      const resource = await blank.getResource();
+      const resource = blank.getResource();
       expect(resource).toBeInstanceOf(HTMLCanvasElement);
     });
   });

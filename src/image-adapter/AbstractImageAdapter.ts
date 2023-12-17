@@ -77,7 +77,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   /**
    * @inheritDoc
    */
-  abstract getResource(): Promise<ResourceType>;
+  abstract getResource(): ResourceType;
 
   /**
    * Prepares blank image for {@link ImageAdapter.getBlank} method.

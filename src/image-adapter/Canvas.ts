@@ -160,8 +160,8 @@ export class Canvas
   /**
    * @inheritDoc
    */
-  getResource(): Promise<BrowserCanvas> {
-    return Promise.resolve(this.canvas);
+  getResource(): BrowserCanvas {
+    return this.canvas;
   }
 
   /**

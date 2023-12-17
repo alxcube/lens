@@ -41,8 +41,8 @@ describe("FakeImageAdapter class", () => {
   });
 
   describe("getResource() method", () => {
-    it("should return promise of underlying FakeImage", async () => {
-      expect(await adapter.getResource()).toBe(image);
+    it("should return underlying FakeImage", () => {
+      expect(adapter.getResource()).toBe(image);
     });
   });
 });

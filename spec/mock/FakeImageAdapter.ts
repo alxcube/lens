@@ -32,8 +32,8 @@ export class FakeImageAdapter
     return [0, 0, 0, 0];
   }
 
-  getResource(): Promise<FakeImage> {
-    return Promise.resolve(this.image);
+  getResource(): FakeImage {
+    return this.image;
   }
 
   protected prepareBlank(

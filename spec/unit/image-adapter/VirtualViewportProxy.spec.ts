@@ -134,8 +134,8 @@ describe("VirtualViewportProxy class", () => {
   });
 
   describe("getResource() method", () => {
-    it("should return same resource as wrapped adapter", async () => {
-      expect(await proxy.getResource()).toBe(await adapter.getResource());
+    it("should return same resource as wrapped adapter", () => {
+      expect(proxy.getResource()).toBe(adapter.getResource());
     });
   });
 

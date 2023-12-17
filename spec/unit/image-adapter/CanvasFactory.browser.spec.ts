@@ -20,11 +20,11 @@ describe("CanvasFactory class", () => {
   });
 
   describe("create() method", () => {
-    it("should create instance of Canvas with given canvas as resource", async () => {
+    it("should create instance of Canvas with given canvas as resource", () => {
       const canvas = new OffscreenCanvas(1, 1);
       const instance = factory.create(canvas);
       expect(instance).toBeInstanceOf(Canvas);
-      expect(await instance.getResource()).toBe(canvas);
+      expect(instance.getResource()).toBe(canvas);
     });
   });
 });

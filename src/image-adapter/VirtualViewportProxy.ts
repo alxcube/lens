@@ -130,7 +130,7 @@ export class VirtualViewportProxy<ResourceType>
   /**
    * @inheritDoc
    */
-  getResource(): Promise<ResourceType> {
+  getResource(): ResourceType {
     return this.adapter.getResource();
   }
 
