@@ -35,7 +35,7 @@ export interface ImageAdapter<ResourceType>
    *
    * @param viewport
    */
-  getBlank(viewport: Viewport): Promise<ImageAdapter<ResourceType>>;
+  getBlank(viewport: Viewport): ImageAdapter<ResourceType>;
 
   /**
    * Scales image and its virtual viewport.

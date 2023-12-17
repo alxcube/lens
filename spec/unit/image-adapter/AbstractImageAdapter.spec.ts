@@ -75,9 +75,9 @@ describe("AbstractImageAdapter class", () => {
   });
 
   describe("getBlank() method", () => {
-    it("should return promise of new instance of adapter", async () => {
+    it("should return promise of new instance of adapter", () => {
       const vp = Viewport.fromLiteral({ x1: 10, x2: 21, y1: 30, y2: 41 });
-      const blank = await adapter.getBlank(vp);
+      const blank = adapter.getBlank(vp);
       expect(blank).toBeInstanceOf(AbstractImageAdapter);
       expect(blank).not.toBe(adapter);
       expect(blank.getViewport()).toEqual(vp);

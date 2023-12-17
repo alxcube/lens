@@ -80,7 +80,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   abstract getResource(): ResourceType;
 
   /**
-   * Prepares blank image for {@link ImageAdapter.getBlank} method.
+   * Prepares blank image for ImageAdapter.getBlank method.
    *
    * @param width Image width.
    * @param height Image height.
@@ -88,7 +88,7 @@ export abstract class AbstractImageAdapter<ResourceType>
   protected abstract prepareBlank(
     width: number,
     height: number
-  ): Promise<ImageAdapter<ResourceType>>;
+  ): ImageAdapter<ResourceType>;
 
   /**
    * @inheritDoc
@@ -135,11 +135,8 @@ export abstract class AbstractImageAdapter<ResourceType>
   /**
    * @inheritDoc
    */
-  async getBlank(viewport: Viewport): Promise<ImageAdapter<ResourceType>> {
-    const blank = await this.prepareBlank(
-      viewport.getWidth(),
-      viewport.getHeight()
-    );
+  getBlank(viewport: Viewport): ImageAdapter<ResourceType> {
+    const blank = this.prepareBlank(viewport.getWidth(), viewport.getHeight());
     blank.setViewport(viewport);
     return this.duplicateProps(blank);
   }

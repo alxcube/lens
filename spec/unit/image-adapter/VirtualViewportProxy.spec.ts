@@ -117,9 +117,9 @@ describe("VirtualViewportProxy class", () => {
   });
 
   describe("getBlank() method", () => {
-    it("should return promise of VirtualViewportProxy", async () => {
+    it("should return promise of VirtualViewportProxy", () => {
       expect(
-        await proxy.getBlank(Viewport.fromLiteral({ width, height }))
+        proxy.getBlank(Viewport.fromLiteral({ width, height }))
       ).toBeInstanceOf(VirtualViewportProxy);
     });
   });

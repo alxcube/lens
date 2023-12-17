@@ -167,10 +167,8 @@ export class Canvas
   /**
    * @inheritDoc
    */
-  protected prepareBlank(width: number, height: number): Promise<Canvas> {
-    return Promise.resolve(
-      new Canvas(makeCanvas(width, height, !this.isOffscreen()))
-    );
+  protected prepareBlank(width: number, height: number): Canvas {
+    return new Canvas(makeCanvas(width, height, !this.isOffscreen()));
   }
 
   /**

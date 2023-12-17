@@ -114,8 +114,8 @@ export class VirtualViewportProxy<ResourceType>
   /**
    * @inheritDoc
    */
-  async getBlank(viewport: Viewport): Promise<ImageAdapter<ResourceType>> {
-    const blank = await this.adapter.getBlank(viewport);
+  getBlank(viewport: Viewport): ImageAdapter<ResourceType> {
+    const blank = this.adapter.getBlank(viewport);
     return new VirtualViewportProxy(blank);
   }
 

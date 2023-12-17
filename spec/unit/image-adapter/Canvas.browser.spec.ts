@@ -71,9 +71,9 @@ describe("Canvas class", () => {
   });
 
   describe("getBlank() method", () => {
-    it("should return instance of Canvas with blank image", async () => {
+    it("should return instance of Canvas with blank image", () => {
       const vp = Viewport.fromLiteral({ width: 2, height: 2 });
-      const blank = await canvas.getBlank(vp);
+      const blank = canvas.getBlank(vp);
       expect(blank).toBeInstanceOf(Canvas);
       const resource = blank.getResource();
       const context = resource.getContext("2d") as
@@ -95,9 +95,9 @@ describe("Canvas class", () => {
       }
     });
 
-    it("should return instance with underlying resource of type OffscreenCanvas if underlying instance of current adapter is OffscreenCanvas", async () => {
+    it("should return instance with underlying resource of type OffscreenCanvas if underlying instance of current adapter is OffscreenCanvas", () => {
       const instance = new Canvas(makeCanvas(1, 1, false));
-      const blank = await instance.getBlank(
+      const blank = instance.getBlank(
         Viewport.fromLiteral({ width: 1, height: 1 })
       );
       const resource = blank.getResource();

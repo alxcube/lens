@@ -59,7 +59,7 @@ export class DistortionController {
       asyncTimeout = 50,
     } = options;
 
-    const targetImage = await this.createTargetImage(
+    const targetImage = this.createTargetImage(
       image,
       reversePixelMapper,
       viewport,
@@ -94,7 +94,7 @@ export class DistortionController {
     reversePixelMapper: ReversePixelMapper,
     viewport: "bestFit" | boolean | ViewportLiteral,
     outputScaling: number
-  ): Promise<ImageAdapter<ResourceType>> {
+  ): ImageAdapter<ResourceType> {
     const outputViewport = this.outputViewportResolver.resolve(
       image,
       reversePixelMapper,
