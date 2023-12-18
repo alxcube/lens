@@ -16,6 +16,10 @@
 - [Perspective Control](/examples/perspective/perspective-control)
 - [Drawing 3d Box](/examples/perspective/draw-3d-box)
 
+## Polynomial
+
+- [Polynomial Distortion Example](/examples/polynomial/polynomial-example)
+
 ## Complex Drawing
 
 - [Drawing 3d Cube](/examples/complex-drawing/3d-cube)

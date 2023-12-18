@@ -146,6 +146,15 @@ export default defineConfig({
           ],
         },
         {
+          text: "Polynomial",
+          items: [
+            {
+              text: "Polynomial Distortion Example",
+              link: "/examples/polynomial/polynomial-example",
+            },
+          ],
+        },
+        {
           text: "Complex Drawing",
           items: [
             {
