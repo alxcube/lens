@@ -59,6 +59,7 @@ export default defineConfig({
             { text: "Affine", link: "/guide/distortions/affine" },
             { text: "Arc", link: "/guide/distortions/arc" },
             { text: "Perspective", link: "/guide/distortions/perspective" },
+            { text: "Polynomial", link: "/guide/distortions/polynomial" },
           ],
         },
         {

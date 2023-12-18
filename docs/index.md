@@ -22,7 +22,7 @@ hero:
 
 features:
   - title: Distortions
-    details: "Affine, Perspective, Arc"
+    details: "Affine, Perspective, Arc, Polynomial"
   - title: ImageMagick features
     details: EWA resampling, Virtual Pixels, Resample Filters and more.
   - title: Cross-environment

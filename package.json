@@ -31,6 +31,7 @@
     "perspective",
     "affine",
     "arc",
+    "polynomial",
     "canvas",
     "reverse pixel mapping",
     "elliptical weighted average",

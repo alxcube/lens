@@ -63,8 +63,8 @@ That is they are the mathematical values used to map a source image (u, v) to a
 destination image (x, y).
 
 These in turn form the distortion expressions:
-$$X_d = sx \times X_s + ry \times Y_s + tx$$
-$$Y_d = rx \times X_s + sy \times Y_s + ty$$
+$$X_d = s_x \cdot X_s + r_y \cdot Y_s + t_x$$
+$$Y_d = r_x \cdot X_s + s_y \cdot Y_s + t_y$$
 
 Where $X_s$, $Y_s$ are source image coordinates and $X_d$, $Y_d$ are destination image
 coordinates. Internally Lens will reverse the above equations so as to do the

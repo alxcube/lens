@@ -9,6 +9,7 @@ enum Distortion {
   PERSPECTIVE = "Perspective",
   PERSPECTIVE_PROJECTION = "PerspectiveProjection",
   ARC = "Arc",
+  POLYNOMIAL = "Polynomial",
 }
 ```
 
@@ -41,3 +42,9 @@ enum Distortion {
 ### ARC
 
 [Arc distortion](/guide/distortions/arc).
+
+---
+
+### POLYNOMIAL
+
+[Polynomial distortion](/guide/distortions/polynomial)
