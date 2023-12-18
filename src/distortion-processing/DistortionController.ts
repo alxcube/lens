@@ -75,9 +75,16 @@ export class DistortionController {
       asyncTimeout,
     });
 
-    await distortionProcessor.process(virtualViewportProxy, resampler);
+    const result = await distortionProcessor.process(
+      virtualViewportProxy,
+      resampler
+    );
 
-    return virtualViewportProxy.getAdapter();
+    if (result instanceof VirtualViewportProxy) {
+      return result.getAdapter();
+    }
+
+    return result;
   }
 
   /**
