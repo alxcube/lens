@@ -33,6 +33,12 @@ export enum Distortion {
    */
   ARC = "Arc",
 
+  /**
+   * Polynomial distortion. Arguments: [order, u0, v0, x0, y0, ..., uN, vN, xN, yN].
+   * First argument is polynomial order, rest arguments are control points.
+   */
+  POLYNOMIAL = "Polynomial",
+
   // /**
   //  * Not implemented.
   //  */
@@ -47,11 +53,6 @@ export enum Distortion {
   //  * Not implemented.
   //  */
   // BILINEAR_REVERSE = "BilinearReverse", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // POLYNOMIAL = "Polynomial", // TODO: implement
   //
   // /**
   //  * Not implemented.

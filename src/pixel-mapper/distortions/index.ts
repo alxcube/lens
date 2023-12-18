@@ -1,3 +1,4 @@
 export * from "./affine";
 export * from "./arc";
 export * from "./perspective";
+export * from "./polynomial";

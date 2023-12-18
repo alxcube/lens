@@ -1,15 +1,16 @@
-import type { ServiceProvider, ServiceContainer } from "../service-container";
-import type { ReversePixelMapperFactoriesPool } from "./ReversePixelMapperFactoriesPool";
 import { BasePool } from "../pool";
+import type { ServiceContainer, ServiceProvider } from "../service-container";
+import { BaseReversePixelMapperResolver } from "./BaseReversePixelMapperResolver";
 import { Distortion } from "./Distortion";
 import {
-  ArcFactory,
   AffineFactory,
   AffineProjectionFactory,
+  ArcFactory,
   PerspectiveFactory,
   PerspectiveProjectionFactory,
+  PolynomialFactory,
 } from "./distortions";
-import { BaseReversePixelMapperResolver } from "./BaseReversePixelMapperResolver";
+import type { ReversePixelMapperFactoriesPool } from "./ReversePixelMapperFactoriesPool";
 
 /**
  * Pixel mapping service provider.
@@ -31,6 +32,7 @@ export const pixelMappingProvider: ServiceProvider = {
       Distortion.PERSPECTIVE_PROJECTION,
       new PerspectiveProjectionFactory()
     );
+    pool.add(Distortion.POLYNOMIAL, new PolynomialFactory());
     container.register("ReversePixelMapperFactoriesPool", pool);
 
     container.register("ReversePixelMapperResolver", (c) => {

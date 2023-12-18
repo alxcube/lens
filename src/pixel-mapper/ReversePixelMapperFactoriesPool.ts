@@ -1,12 +1,13 @@
 import type { ReversePixelMapperFactory } from "./ReversePixelMapperFactory";
 import type { Pool } from "../pool";
 import { Distortion } from "./Distortion";
-import type {
-  AffineFactory,
-  AffineProjectionFactory,
-  ArcFactory,
-  PerspectiveFactory,
-  PerspectiveProjectionFactory,
+import {
+  type AffineFactory,
+  type AffineProjectionFactory,
+  type ArcFactory,
+  type PerspectiveFactory,
+  type PerspectiveProjectionFactory,
+  PolynomialFactory,
 } from "./distortions";
 
 /**
@@ -37,6 +38,11 @@ export interface ReversePixelMapperFactoriesPoolKeyMap {
    * PerspectiveProjection distortion.
    */
   [Distortion.PERSPECTIVE_PROJECTION]: PerspectiveProjectionFactory;
+
+  /**
+   * Polynomial distortion.
+   */
+  [Distortion.POLYNOMIAL]: PolynomialFactory;
 
   /**
    * Custom ReversePixelMapperFactory.
