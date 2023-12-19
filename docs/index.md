@@ -16,9 +16,9 @@ hero:
     - theme: alt
       text: API
       link: /api/
-    - theme: alt
-      text: Playground
-      link: https://alxcube.github.io/lens-playground
+#    - theme: alt
+#      text: Playground
+#      link: https://alxcube.github.io/lens-playground
 
 features:
   - title: Distortions
