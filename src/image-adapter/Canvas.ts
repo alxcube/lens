@@ -21,7 +21,7 @@ export type BrowserCanvasContext2d =
  * @param canvas
  */
 function getCanvasContext(canvas: BrowserCanvas): BrowserCanvasContext2d {
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) {
     throw new Error("Couldn't get canvas context");
   }
