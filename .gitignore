@@ -1,7 +1,6 @@
 .idea/
 dist/
 node_modules/
-package-lock.json
 gh-pages/
 gh-pages-src-1.x/
 docs/.vitepress/dist
