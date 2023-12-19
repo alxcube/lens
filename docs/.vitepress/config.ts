@@ -109,6 +109,10 @@ export default defineConfig({
             { text: "Pool", link: "/api/pool" },
           ],
         },
+        {
+          text: "Other",
+          items: [{ text: "Changelog", link: "/api/changelog" }],
+        },
       ],
 
       "/examples/": [
