@@ -70,6 +70,7 @@ export default defineConfig({
               link: "/guide/supported-imagemagick-features",
             },
             { text: "Cheatsheet", link: "/guide/cheatsheet" },
+            { text: "Migrate from v1", link: "/guide/migrate-from-v1" },
           ],
         },
       ],
