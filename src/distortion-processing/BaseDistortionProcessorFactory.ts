@@ -19,9 +19,15 @@ export class BaseDistortionProcessorFactory
    * @inheritDoc
    */
   create(options: DistortionProcessorFactoryOptions = {}): DistortionProcessor {
-    const { asyncTimeout = 50, outputScaling = 1, repage = false } = options;
+    const {
+      asyncTimeout = 50,
+      outputScaling = 1,
+      repage = false,
+      abortSignal,
+    } = options;
     let processor: DistortionProcessor = new ReversePixelMappingProcessor(
-      asyncTimeout
+      asyncTimeout,
+      abortSignal
     );
     if (outputScaling !== 1) {
       processor = new SuperSamplingProxy(processor, outputScaling);

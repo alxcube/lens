@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  AbortException,
   type ColorResampler,
   ReversePixelMappingProcessor,
 } from "../../../src";
@@ -15,6 +16,7 @@ describe("ReversePixelMappingProcessor class", () => {
   let mapper: FakeReversePixelMapper;
   let resampler: ColorResampler;
   let processor: ReversePixelMappingProcessor;
+  let abortController: AbortController;
   beforeEach(() => {
     sourceImage = createFakeImageAdapter(createFakeImage(10, 10));
     targetImage = createFakeImageAdapter(createFakeImage(10, 10));
@@ -22,7 +24,8 @@ describe("ReversePixelMappingProcessor class", () => {
     resampler = testServiceContainer
       .resolve("ColorResamplerResolver")
       .resolve(sourceImage, mapper, { preferredResampler: "point" });
-    processor = new ReversePixelMappingProcessor(50);
+    abortController = new AbortController();
+    processor = new ReversePixelMappingProcessor(50, abortController.signal);
   });
 
   describe("process() method", () => {
@@ -30,6 +33,13 @@ describe("ReversePixelMappingProcessor class", () => {
       const spy = vi.spyOn(resampler, "getResampledColor");
       expect(await processor.process(targetImage, resampler)).toBe(targetImage);
       expect(spy).toHaveBeenCalledTimes(targetImage.getViewport().getArea());
+    });
+
+    it("should reject with AbortException if given abortSignal is aborted", () => {
+      abortController.abort("abort");
+      expect(() => processor.process(targetImage, resampler)).rejects.toThrow(
+        AbortException
+      );
     });
   });
 });

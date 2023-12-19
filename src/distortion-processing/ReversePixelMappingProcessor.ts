@@ -1,4 +1,5 @@
 import type { ColorResampler } from "../color-resampler";
+import { AbortException } from "../exception";
 import type { ImageAdapter } from "../image-adapter";
 import { createDeferred, type Deferred } from "../utils";
 import type { DistortionProcessor } from "./DistortionProcessor";
@@ -58,7 +59,10 @@ export class ReversePixelMappingProcessor implements DistortionProcessor {
    *
    * @param asyncTimeout Timeout for delaying further pixel processing.
    */
-  constructor(private asyncTimeout: number) {}
+  constructor(
+    private asyncTimeout: number,
+    private abortSignal?: AbortSignal
+  ) {}
 
   /**
    * Processes reverse pixel mapping.
@@ -117,6 +121,14 @@ export class ReversePixelMappingProcessor implements DistortionProcessor {
     scope: ProcessScope<ResourceType>,
     asyncTimeout: number
   ): void {
+    if (this.abortSignal && this.abortSignal.aborted) {
+      scope.deferred.reject(
+        this.abortSignal.reason instanceof Error
+          ? this.abortSignal.reason
+          : new AbortException(String(this.abortSignal.reason))
+      );
+      return;
+    }
     const startTime = Date.now();
     const { image, resampler, startX, endX, endY } = scope;
     let { currentX: x, currentY: y } = scope;

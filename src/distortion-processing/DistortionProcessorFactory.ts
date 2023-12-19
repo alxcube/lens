@@ -25,6 +25,11 @@ export interface DistortionProcessorFactoryOptions {
    * @default 50
    */
   asyncTimeout?: number;
+
+  /**
+   * AbortSignal for distortion aborting.
+   */
+  abortSignal?: AbortSignal;
 }
 
 /**

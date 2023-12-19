@@ -57,6 +57,7 @@ export class DistortionController {
       outputScaling = 1,
       repage,
       asyncTimeout = 50,
+      abortSignal,
     } = options;
 
     const targetImage = this.createTargetImage(
@@ -73,6 +74,7 @@ export class DistortionController {
       outputScaling,
       repage,
       asyncTimeout,
+      abortSignal,
     });
 
     const result = await distortionProcessor.process(
