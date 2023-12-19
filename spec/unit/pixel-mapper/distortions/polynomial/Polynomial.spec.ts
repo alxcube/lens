@@ -5,8 +5,8 @@ import {
   isPoint,
   Polynomial,
   PolynomialFactory,
-} from "../../../../src";
-import { polynomialControlPoints } from "../../../fixtures/polynomialControlPoints";
+} from "../../../../../src";
+import { polynomialControlPoints } from "../../../../fixtures/polynomialControlPoints";
 
 describe("PolynomialFactory class", () => {
   let factory: PolynomialFactory;
@@ -66,6 +66,16 @@ describe("Polynomial class", () => {
   describe("reverseMap() method", () => {
     it("should return point", () => {
       expect(isPoint(polynomial.reverseMap(0, 0))).toBe(true);
+    });
+
+    it("should return concrete values considering formula", () => {
+      const polynomial = new Polynomial([
+        3, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+      ]);
+
+      expect(polynomial.reverseMap(0, 0)).toEqual([0, 1]);
+
+      expect(polynomial.reverseMap(1, 1)).toEqual([45, 55]);
     });
   });
 

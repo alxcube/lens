@@ -18,8 +18,8 @@ import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory"
  *
  * Rest of the coefficients map to the equations....
  *    v = c0 + c1*x + c2*y + c3*x*y + c4*x^2 + c5*y^2 + c6*x^3 + ...
- * for each 'value' (number_values of them) given.
- * As such total coefficients =  2 + number_terms * number_values
+ * for each control point.
+ * As such total coefficients =  2 + number_terms * 2
  *
  * Polynomial Distortion Notes:
  * + Order 1.5 is fudged to map into a bilinear distortion.
