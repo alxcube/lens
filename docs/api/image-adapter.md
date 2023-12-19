@@ -3,7 +3,7 @@
 - Provides image per-pixel access to underlying image resource.
 - Stores image virtual viewport.
 - Creates blank images for distorted output images.
-- Stores image settings: background color, [quantum range](/api/types/color).
+- Stores image settings: background color, [quantum range](/api/types#color).
 
 There is built-in `ImageAdapter` for use in browser environment `Canvas`, which underlying image Resource is
 `HTMLCanvasElement` or `OffscreenCanvas`.

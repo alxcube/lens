@@ -8,6 +8,7 @@ export default defineConfig({
   description: "Lens documentation website",
   lastUpdated: true,
   head: [
+    ["link", { rel: "icon", href: "/lens/favicon.ico" }],
     [
       "script",
       {

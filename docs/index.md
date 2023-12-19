@@ -7,7 +7,7 @@ hero:
   text: "JavaScript library for image distortions"
   tagline: with ImageMagick algorithms
   image:
-    src: ./assets/img/lens-logo.png
+    src: /images/lens-logo.png
     alt: LENS
   actions:
     - theme: brand

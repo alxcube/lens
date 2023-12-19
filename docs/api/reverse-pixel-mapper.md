@@ -2,7 +2,7 @@
 
 ## ReversePixelMapper interface
 
-General interface for [Reverse Pixel Mapping](/guides/basic-concepts/reverse-pixel-mapping). Maps output image point
+General interface for [Reverse Pixel Mapping](/guide/basic-concepts/reverse-pixel-mapping). Maps output image point
 coordinates into source image point coordinates using mathematical function.
 
 ```ts

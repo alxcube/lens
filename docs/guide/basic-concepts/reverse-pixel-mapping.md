@@ -45,7 +45,7 @@ But this method leads to the other problem that is covered in [Pixel Color Looku
 
 ::: tip
 You may wonder how we should know the dimensions of destination image. This is
-explained in [Virtual Viewport](/guide/virtual-viewport) article.
+explained in [Virtual Viewport](/guide/basic-concepts/virtual-viewport) article.
 :::
 
 ---

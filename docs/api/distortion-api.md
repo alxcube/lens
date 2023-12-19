@@ -195,7 +195,7 @@ Lens supports color options in following formats:
 
 Adds specified offset to source image viewport before distortion.
 In some cases you may want image viewport to have some specific offset before distortion.
-You can create instance of [ImageAdapter](/api/image-adapter/) and set it on it:
+You can create instance of [ImageAdapter](/api/image-adapter) and set it on it:
 
 ```ts {2-3,6}
 import { Canvas, distort } from "@alxcube/lens";
