@@ -122,6 +122,7 @@ type DistortionServiceOptions = {
   filterWindowSupport?: number;
   matteColor?: Color | string;
   repage?: boolean | Point | ViewportLiteral;
+  abortSignal?: AbortSignal;
   asyncTimeout?: number;
 };
 ```
@@ -302,6 +303,35 @@ Changes output image viewport after distortion.
 When set to [ViewportLiteral](/api/types#viewportliteral), sets distorted image viewport to such as given.
 When set to [Point](/api/types#point) value, sets image viewport offset to corresponding point coordinates.
 When set to `true`, resets viewport offset to (0, 0).
+
+---
+
+### abortSignal
+
+- Type: `AbortSignal`
+- Default value: `undefined`
+
+Allows to pass AbortSignal for ability to abort distortion later.
+
+Examples:
+
+Abort after timeout
+
+```ts {2}
+const result = await distort(image, name, args, {
+  abortSignal: AbortSignal.timeout(2000),
+});
+```
+
+Abort manually
+
+```ts {4}
+const abortController = new AbortController();
+document.querySelector("#abort-button").onclick = () => abortController.abort();
+const result = await distort(image, name, args, {
+  abortSignal: abortController.signal,
+});
+```
 
 ---
 
