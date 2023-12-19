@@ -73,9 +73,7 @@ export class Canvas
    * @param image
    */
   static createFromImage(
-    image:
-      | Exclude<CanvasImageSource, SVGImageElement | VideoFrame>
-      | OffscreenCanvas
+    image: CanvasImageSource & { width: number; height: number }
   ): Canvas {
     const canvas = makeCanvas(image.width, image.height);
     getCanvasContext(canvas).drawImage(image, 0, 0);
