@@ -3,6 +3,7 @@ import { defineConfig } from "vitepress";
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
+  base: "/lens/",
   title: "Lens Docs",
   description: "Lens documentation website",
   lastUpdated: true,
