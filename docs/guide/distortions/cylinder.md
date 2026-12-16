@@ -77,11 +77,10 @@ distortions reverse each other:
 taller. If this height is less than one pixel (an offset far above the origin), the best fit throws `InvalidArgument`
 (ImageMagick fails without a message and returns the image unchanged).
 
-::: info Deviation
+::: info Source offset
 
-**Source offset without a best fit:** as for every distortion, Lens looks up the source image at the offset position,
-while ImageMagick's `-distort` (no `+`) doesn't subtract the page offset from the lookup. See the note on the
-[Barrel page](/guide/distortions/barrel#output-viewport). With `viewport: "bestFit"` both match.
+Without a best fit, the source offset moves the centre of distortion but not the image: as in ImageMagick, the offset
+is subtracted from the source lookup only in a best-fit distortion. See [source offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
 
 :::
 

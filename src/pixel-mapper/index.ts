@@ -4,6 +4,7 @@ export * from "./BestFitReversePixelMapper";
 export * from "./Distortion";
 export * from "./EwaReversePixelMapper";
 export * from "./ForwardPixelMapper";
+export * from "./OutputViewportAwareReversePixelMapper";
 export * from "./ReversePixelMapper";
 export * from "./ReversePixelMapperFactoriesPool";
 export * from "./ReversePixelMapperFactory";

@@ -7,6 +7,7 @@ import type {
   PartialDerivatives,
 } from "../../EwaReversePixelMapper";
 import type { BestFitReversePixelMapper } from "../../BestFitReversePixelMapper";
+import type { OutputViewportAwareReversePixelMapper } from "../../OutputViewportAwareReversePixelMapper";
 import type { PolarCoefficients } from "./polarCoefficients";
 
 /**
@@ -21,6 +22,10 @@ import type { PolarCoefficients } from "./polarCoefficients";
  * {@link getBestFitViewport} rescales the mapping to that size. Without a
  * best fit the destination has the size of the source image.
  *
+ * Like IM, the mapping ignores the output viewport offset: output pixels are
+ * mapped relative to the output image origin (see {@link setOutputViewport}),
+ * so a user-provided viewport offset only moves the output image.
+ *
  * Like IM, the partial derivatives are the identity: EWA resampling does no
  * area filtering for this distortion (IM suggests supersampling instead).
  *
@@ -28,7 +33,10 @@ import type { PolarCoefficients } from "./polarCoefficients";
  * @see https://github.com/ImageMagick/ImageMagick/blob/7.1.2-38/MagickCore/distort.c DistortImage(), DePolarDistortion at ImageMagick source
  */
 export class DePolar
-  implements EwaReversePixelMapper, BestFitReversePixelMapper
+  implements
+    EwaReversePixelMapper,
+    BestFitReversePixelMapper,
+    OutputViewportAwareReversePixelMapper
 {
   /**
    * @inheritDoc
@@ -78,6 +86,17 @@ export class DePolar
   c7: number;
 
   /**
+   * Output viewport origin, subtracted from output coordinates (IM ignores
+   * all destination virtual offsets for DePolar).
+   */
+  private outputX = 0;
+
+  /**
+   * Output viewport origin Y.
+   */
+  private outputY = 0;
+
+  /**
    * DePolar constructor.
    *
    * @param viewport Source image viewport.
@@ -95,8 +114,8 @@ export class DePolar
    */
   reverseMap(x: number, y: number): Point {
     // Polar to Cartesian
-    const a = x * this.c6 + this.c4;
-    const r = y * this.c7 + this.c1;
+    const a = (x - this.outputX) * this.c6 + this.c4;
+    const r = (y - this.outputY) * this.c7 + this.c1;
     return [r * Math.sin(a) + this.c2, r * Math.cos(a) + this.c3];
   }
 
@@ -127,6 +146,17 @@ export class DePolar
    * one pixel (an end angle below the start angle). IM fails without a
    * message there and returns the source image unchanged.
    */
+  /**
+   * Remembers the output viewport origin: like IM, DePolar maps output pixels
+   * relative to the output image origin and ignores its offset.
+   *
+   * @param viewport
+   */
+  setOutputViewport(viewport: Viewport): void {
+    this.outputX = viewport.x1;
+    this.outputY = viewport.y1;
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   getBestFitViewport(viewport: Viewport): Viewport {
     const height = Math.ceil(this.c0 - this.c1);

@@ -4,7 +4,7 @@ import {
   InterpolationMethod,
   VirtualPixelMethod,
 } from "../../src";
-import { KNOWN_DEVIATIONS, imDistort, imViewport, resampling } from "./helpers";
+import { imDistort, imViewport, resampling } from "./helpers";
 import type { CompareCase } from "./types";
 
 /**
@@ -93,11 +93,9 @@ export const barrelCases: CompareCase[] = [
   })(),
   (() => {
     // [A, B, C, D]: the default centre includes the source offset (IM page).
-    // Without a viewport IM renders WxH+0+0, Lens keeps the source offset, so
-    // both use the offset source area as the viewport. IM has no best fit for
-    // Barrel, so it doesn't subtract the page offset from the lookup (see
-    // KNOWN_DEVIATIONS.pageOffsetNoBestFit): its output equals Lens with no
-    // offset and args [0.05, -0.1, 0.1, 1.05, 45, 28] (checked: max diff 0).
+    // IM has no best fit for Barrel, so it doesn't subtract the page offset
+    // from the lookup: the offset only moves the centre. A user viewport over
+    // the offset source area (IM -distort with distort:viewport).
     const args = [0.05, -0.1, 0.1, 1.05];
     const r = resampling({
       virtualPixel: VirtualPixelMethod.TRANSPARENT,
@@ -117,10 +115,7 @@ export const barrelCases: CompareCase[] = [
           viewport: { x: 10, y: 5, width: 70, height: 46 },
         },
       },
-      knownDeviations: [
-        ...r.knownDeviations,
-        KNOWN_DEVIATIONS.pageOffsetNoBestFit,
-      ],
+      knownDeviations: r.knownDeviations,
       magick: [
         "-repage",
         "+10+5",

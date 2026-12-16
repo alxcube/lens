@@ -193,3 +193,35 @@ it's left half, and translated image in it's right half.
   ImageMagick distortions page.
 - [Virtual Canvas](https://www.imagemagick.org/Usage/basics/#virtual_canvas) at
   ImageMagick docs.
+
+## Source image offset
+
+The source image can also have an offset on the virtual canvas: ImageMagick's page offset (`-page` / `-repage`). In Lens
+it is the [`imageViewportOffset`](/api/distortion-api#imageviewportoffset) option, or an offset set on the source
+adapter's viewport. Lens handles it exactly as ImageMagick's `DistortImage()` does:
+
+- Distortion arguments are in virtual canvas coordinates, and the defaults that depend on the image position (e.g. the
+  default centre of `ScaleRotateTranslate`, `Barrel`, `Polar` or `Cylinder2Plane`) include the offset.
+- **With a best fit** (`viewport: "bestFit"` or `true`, ImageMagick's `+distort`, for a distortion that supports it),
+  the mapped source coordinates are virtual canvas coordinates: the offset is subtracted before the source pixels are
+  read, so the image moves with its offset.
+- **Without a best fit** (the source viewport, a user-provided viewport, or a distortion that has no best fit), the
+  offset is not subtracted: it only moves the offset-dependent defaults, not the image. Without a `viewport` option the
+  result has the source size at `(0, 0)`, like ImageMagick's `-distort` output.
+- **Arc** always computes a best fit, but ImageMagick never subtracts the offset for it, so with an offset source the
+  lookup is shifted by the offset. Lens does the same.
+- **DePolar** ignores the output viewport offset in its mapping: a user-provided viewport offset only moves the result.
+
+```ts
+// IM: magick image.png -repage +10+5 -distort SRT 30 result.png
+const result = await distort(image, "SRT", [30], {
+  imageViewportOffset: [10, 5], // rotates around the offset centre
+});
+result.image.getViewport(); // starts at (0, 0), source size
+
+// IM: magick image.png -repage +10+5 +distort SRT 30 result.png
+const bestFit = await distort(image, "SRT", [30], {
+  imageViewportOffset: [10, 5],
+  viewport: "bestFit", // the image moves with its offset
+});
+```

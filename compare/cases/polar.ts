@@ -4,13 +4,7 @@ import {
   InterpolationMethod,
   VirtualPixelMethod,
 } from "../../src";
-import {
-  KNOWN_DEVIATIONS,
-  imDistort,
-  imViewport,
-  resampling,
-  type Resampling,
-} from "./helpers";
+import { imDistort, imViewport, resampling, type Resampling } from "./helpers";
 import type { CompareCase } from "./types";
 
 /**
@@ -158,9 +152,8 @@ export const polarCases: CompareCase[] = [
     [10, 5]
   ),
   (() => {
-    // IM ignores the destination offset for DePolar (see
-    // KNOWN_DEVIATIONS.dePolarViewportOffset): its pixels equal Lens with
-    // viewport { x: 0, y: 0, width: 100, height: 60 } (checked: max diff 0).
+    // IM (and Lens) DePolar ignores the destination offset: the viewport
+    // offset only moves the output page.
     const args = [0];
     const r = resampling({
       virtualPixel: VirtualPixelMethod.TRANSPARENT,
@@ -169,7 +162,7 @@ export const polarCases: CompareCase[] = [
     return {
       id: "depolar-checker-viewport-offset-ewa",
       description:
-        "DePolar 0 on checkerboard, EWA Robidoux, user viewport 100x60+10+5 (IM ignores the offset in the mapping)",
+        "DePolar 0 on checkerboard, EWA Robidoux, user viewport 100x60+10+5 (the offset is ignored in the mapping)",
       source: "checker",
       lens: {
         distortion: Distortion.DE_POLAR,
@@ -179,10 +172,7 @@ export const polarCases: CompareCase[] = [
           viewport: { x: 10, y: 5, width: 100, height: 60 },
         },
       },
-      knownDeviations: [
-        ...r.knownDeviations,
-        KNOWN_DEVIATIONS.dePolarViewportOffset,
-      ],
+      knownDeviations: r.knownDeviations,
       magick: [
         ...r.magick,
         ...imViewport(100, 60, 10, 5),

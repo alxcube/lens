@@ -140,7 +140,8 @@ const { image: outputImage } = await distort(
 <!-- prettier-ignore-end -->
 
 The short name `"SRT"` works in Lens too. ImageMagick's page offset (`-page` / `-repage`) is `imageViewportOffset` in Lens; both are used for the default
-centre.
+centre. As in ImageMagick, the offset moves the image only with `+distort` (`viewport: "bestFit"`); see
+[Source image offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
 
 ---
 

@@ -4,6 +4,7 @@ import {
   InvalidArgument,
   isBestFitReversePixelMapper,
   isEwaReversePixelMapper,
+  isOutputViewportAwareReversePixelMapper,
   Viewport,
 } from "../../../../../src";
 
@@ -49,6 +50,18 @@ describe("DePolar class", () => {
       const [u, v] = dePolar.reverseMap(0, 0);
       expect(u).toBeCloseTo(30 + 10 * Math.SQRT1_2, 10);
       expect(v).toBeCloseTo(20 + 10 * Math.SQRT1_2, 10);
+    });
+  });
+
+  describe("setOutputViewport() method", () => {
+    it("should map relative to the output origin, ignoring its offset (as IM)", () => {
+      const dePolar = new DePolar(viewport, coeffs);
+      expect(isOutputViewportAwareReversePixelMapper(dePolar)).toBe(true);
+      const expected = dePolar.reverseMap(3.5, 7.5);
+      dePolar.setOutputViewport(new Viewport(10, 5, 79, 50));
+      const actual = dePolar.reverseMap(13.5, 12.5);
+      expect(actual[0]).toBeCloseTo(expected[0], 12);
+      expect(actual[1]).toBeCloseTo(expected[1], 12);
     });
   });
 
