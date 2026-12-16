@@ -3,9 +3,14 @@ import {
   AverageInterpolator,
   BackgroundInterpolator,
   BilinearInterpolator,
+  BlendInterpolator,
+  CatromInterpolator,
   BaseColorInterpolatorFactory,
   IntegerInterpolator,
   InterpolationMethod,
+  MeshInterpolator,
+  NearestInterpolator,
+  SplineInterpolator,
 } from "../../../src";
 
 describe("BaseColorInterpolatorFactory class", () => {
@@ -48,6 +53,36 @@ describe("BaseColorInterpolatorFactory class", () => {
     it("should create instance of IntegerInterpolator when passed InterpolationMethod.INTEGER", () => {
       expect(factory.create(InterpolationMethod.INTEGER)).toBeInstanceOf(
         IntegerInterpolator
+      );
+    });
+
+    it("should create instance of BlendInterpolator when passed InterpolationMethod.BLEND", () => {
+      expect(factory.create(InterpolationMethod.BLEND)).toBeInstanceOf(
+        BlendInterpolator
+      );
+    });
+
+    it("should create instance of CatromInterpolator when passed InterpolationMethod.CATROM", () => {
+      expect(factory.create(InterpolationMethod.CATROM)).toBeInstanceOf(
+        CatromInterpolator
+      );
+    });
+
+    it("should create instance of MeshInterpolator when passed InterpolationMethod.MESH", () => {
+      expect(factory.create(InterpolationMethod.MESH)).toBeInstanceOf(
+        MeshInterpolator
+      );
+    });
+
+    it("should create instance of NearestInterpolator when passed InterpolationMethod.NEAREST", () => {
+      expect(factory.create(InterpolationMethod.NEAREST)).toBeInstanceOf(
+        NearestInterpolator
+      );
+    });
+
+    it("should create instance of SplineInterpolator when passed InterpolationMethod.SPLINE", () => {
+      expect(factory.create(InterpolationMethod.SPLINE)).toBeInstanceOf(
+        SplineInterpolator
       );
     });
 

@@ -216,9 +216,23 @@ distort(image, distortion, args, {
 ## Interpolation Method
 
 ::: tip
-In following example "integer" virtual pixel method is used for clarity. You can use any of supported methods.
+In following example "integer" interpolation method is used for clarity. You can use any of supported methods.
 See list of [supported interpolation methods](/guide/supported-imagemagick-features.md#interpolation-methods).
 :::
+
+| ImageMagick `-interpolate` | Lens `InterpolationMethod` |
+| -------------------------- | -------------------------- |
+| `Average`                  | `AVERAGE`                  |
+| `Average9`                 | `AVERAGE_9`                |
+| `Average16`                | `AVERAGE_16`               |
+| `Background`               | `BACKGROUND`               |
+| `Bilinear`                 | `BILINEAR`                 |
+| `Blend`                    | `BLEND`                    |
+| `Catrom`                   | `CATROM`                   |
+| `Integer`                  | `INTEGER`                  |
+| `Mesh`                     | `MESH`                     |
+| `Nearest`                  | `NEAREST`                  |
+| `Spline`                   | `SPLINE`                   |
 
 ImageMagick:
 

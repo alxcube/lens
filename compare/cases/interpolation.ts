@@ -24,7 +24,14 @@ const zoomArgs = [
 /**
  * Interpolation methods covered by the interpolated lookup cases below.
  */
-const methods = [InterpolationMethod.BILINEAR] as const;
+const methods = [
+  InterpolationMethod.BILINEAR,
+  InterpolationMethod.BLEND,
+  InterpolationMethod.CATROM,
+  InterpolationMethod.MESH,
+  InterpolationMethod.NEAREST,
+  InterpolationMethod.SPLINE,
+] as const;
 
 /**
  * Interpolated lookup cases (IM: -filter Point -interpolate <method>) for

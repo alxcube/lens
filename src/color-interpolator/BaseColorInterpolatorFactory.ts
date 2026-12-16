@@ -1,10 +1,15 @@
 import { AverageInterpolator } from "./AverageInterpolator";
 import { BackgroundInterpolator } from "./BackgroundInterpolator";
 import { BilinearInterpolator } from "./BilinearInterpolator";
+import { BlendInterpolator } from "./BlendInterpolator";
+import { CatromInterpolator } from "./CatromInterpolator";
 import type { ColorInterpolator } from "./ColorInterpolator";
 import type { ColorInterpolatorFactory } from "./ColorInterpolatorFactory";
 import { IntegerInterpolator } from "./IntegerInterpolator";
 import { InterpolationMethod } from "./InterpolationMethod";
+import { MeshInterpolator } from "./MeshInterpolator";
+import { NearestInterpolator } from "./NearestInterpolator";
+import { SplineInterpolator } from "./SplineInterpolator";
 
 /**
  * Base implementation of ColorInterpolatorFactory interface.
@@ -25,8 +30,18 @@ export class BaseColorInterpolatorFactory implements ColorInterpolatorFactory {
         return new BackgroundInterpolator();
       case InterpolationMethod.BILINEAR:
         return new BilinearInterpolator();
+      case InterpolationMethod.BLEND:
+        return new BlendInterpolator();
+      case InterpolationMethod.CATROM:
+        return new CatromInterpolator();
       case InterpolationMethod.INTEGER:
         return new IntegerInterpolator();
+      case InterpolationMethod.MESH:
+        return new MeshInterpolator();
+      case InterpolationMethod.NEAREST:
+        return new NearestInterpolator();
+      case InterpolationMethod.SPLINE:
+        return new SplineInterpolator();
     }
 
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment

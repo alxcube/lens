@@ -46,4 +46,10 @@ See [cheatsheet](/guide/cheatsheet) of using corresponding ImageMagick features 
 - Average9
 - Average16
 - Background
+- Bilinear
+- Blend
+- Catrom
 - Integer
+- Mesh
+- Nearest
+- Spline

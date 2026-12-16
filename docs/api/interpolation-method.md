@@ -1,6 +1,11 @@
 # InterpolationMethod enum
 
-Color interpolation methods enum.
+Color interpolation methods enum. Interpolation picks the color at a fractional source position: with the
+`"point"` resampler for every output pixel, and with EWA resampling where the filter finds no usable weights.
+
+All methods match ImageMagick's `-interpolate` setting (`InterpolatePixelInfo()` in `MagickCore/pixel.c`). As in
+ImageMagick, methods that mix several pixels (except the `AVERAGE` ones) weight color channels by alpha, so the color
+of transparent pixels doesn't bleed into the result. Pixel centers are at integer coordinates.
 
 ```ts
 enum InterpolationMethod {
@@ -9,7 +14,12 @@ enum InterpolationMethod {
   AVERAGE_16 = 3,
   BACKGROUND = 4,
   BILINEAR = 5,
+  BLEND = 6,
+  CATROM = 7,
   INTEGER = 8,
+  MESH = 9,
+  NEAREST = 10,
+  SPLINE = 11,
 }
 ```
 
@@ -17,25 +27,25 @@ enum InterpolationMethod {
 
 ### AVERAGE
 
-Returns average color of 4 closest neighbor pixels.
+Returns average color of 4 closest neighbor pixels. ImageMagick: `-interpolate Average`.
 
 ---
 
 ### AVERAGE_9
 
-Returns average color of 9 closest neighbor pixels.
+Returns average color of 9 closest neighbor pixels. ImageMagick: `-interpolate Average9`.
 
 ---
 
 ### AVERAGE_16
 
-Returns average color of 16 closest neighbor pixels.
+Returns average color of 16 closest neighbor pixels. ImageMagick: `-interpolate Average16`.
 
 ---
 
 ### BACKGROUND
 
-Returns image background color. Uses for debugging.
+Returns image background color. Uses for debugging. ImageMagick: `-interpolate Background`.
 
 ---
 
@@ -46,6 +56,43 @@ transparent pixels don't bleed their color into the result. ImageMagick: `-inter
 
 ---
 
+### BLEND
+
+Blend of the nearest 1, 2 or 4 pixels of the 2x2 neighbourhood. Along each axis, a fraction up to 0.25 takes the
+first pixel, 0.75 and above takes the second one, and anything in between averages both. Gives a slightly smoothed
+pixelated look. ImageMagick: `-interpolate Blend`.
+
+---
+
+### CATROM
+
+Catmull-Rom (Keys cubic) interpolation of the 4x4 neighbourhood. Sharper than bilinear and passes through the pixel
+values, but can overshoot near hard edges (results are clamped). ImageMagick: `-interpolate Catrom`.
+
+---
+
 ### INTEGER
 
-Returns single pixel color (no interpolation).
+Returns single pixel color (no interpolation): the pixel at `floor(x), floor(y)`. ImageMagick: `-interpolate Integer`.
+
+---
+
+### MESH
+
+Triangular mesh interpolation of the 2x2 neighbourhood. The square is split into two triangles along the diagonal
+whose corners have the closer luma, and the color is interpolated linearly inside the triangle holding the point.
+ImageMagick: `-interpolate Mesh`.
+
+---
+
+### NEAREST
+
+Nearest neighbour: returns the color of the pixel whose center is closest, `floor(x + 0.5), floor(y + 0.5)`. Unlike
+`INTEGER`, it rounds the coordinates instead of flooring them. ImageMagick: `-interpolate Nearest`.
+
+---
+
+### SPLINE
+
+Cubic B-spline interpolation of the 4x4 neighbourhood. Smooth, but blurs the image even at pixel centers (it doesn't
+pass through the pixel values). ImageMagick: `-interpolate Spline`.

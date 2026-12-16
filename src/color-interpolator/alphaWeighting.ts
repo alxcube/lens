@@ -1,4 +1,5 @@
 import type { PixelAccessor } from "../pixel-accessor";
+import type { Color } from "../types";
 
 /**
  * ImageMagick MagickEpsilon.
@@ -41,6 +42,11 @@ export function toQuantum(value: number, quantumRange: number): number {
  */
 export interface AlphaWeightedPixels {
   /**
+   * Pixel colors as read.
+   */
+  pixels: Color[];
+
+  /**
    * Color channels multiplied by alpha (0..1): r, g, b per pixel.
    */
   colors: number[];
@@ -76,17 +82,20 @@ export function readAlphaWeighted(
   rows: number
 ): AlphaWeightedPixels {
   const quantumScale = 1 / image.getQuantumRange();
+  const pixels: Color[] = [];
   const colors: number[] = [];
   const alphas: number[] = [];
   const weights: number[] = [];
   for (let v = y; v < y + rows; v++) {
     for (let u = x; u < x + columns; u++) {
-      const [r, g, b, a] = image.getPixelColor(u, v);
+      const pixel = image.getPixelColor(u, v);
+      const [r, g, b, a] = pixel;
+      pixels.push(pixel);
       const alpha = quantumScale * a;
       colors.push(alpha * r, alpha * g, alpha * b);
       alphas.push(a);
       weights.push(alpha);
     }
   }
-  return { colors, alphas, weights };
+  return { pixels, colors, alphas, weights };
 }

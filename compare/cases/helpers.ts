@@ -93,7 +93,12 @@ export const INTERPOLATION_NAMES = {
   [InterpolationMethod.AVERAGE_16]: "Average16",
   [InterpolationMethod.BACKGROUND]: "Background",
   [InterpolationMethod.BILINEAR]: "Bilinear",
+  [InterpolationMethod.BLEND]: "Blend",
+  [InterpolationMethod.CATROM]: "Catrom",
   [InterpolationMethod.INTEGER]: "Integer",
+  [InterpolationMethod.MESH]: "Mesh",
+  [InterpolationMethod.NEAREST]: "Nearest",
+  [InterpolationMethod.SPLINE]: "Spline",
 } as const;
 
 /**
