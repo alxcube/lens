@@ -126,8 +126,8 @@ export class Plane2Cylinder
    * Returns IM's partial derivatives `[cx^2, 0, v*cx/r, cx]`, with
    * `cx = 1/cos(x/r)` and `v` relative to the source centre. Ported as is:
    * the exact `dv/dx` is `v*tan(x/r)/r` (IM's term is larger by
-   * `1/sin(x/r)`), which only changes the shear of the EWA ellipse away
-   * from the centre row.
+   * `1/sin(x/r)`), which changes the EWA ellipse away from the centre row
+   * only.
    *
    * @inheritDoc
    */
