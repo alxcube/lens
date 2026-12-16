@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  Affine,
+  Distortion,
   DistortionService,
   isImageAdapter,
   isReversePixelMapper,
@@ -68,6 +70,20 @@ describe("DistortionService class", () => {
       expect(imageAdapter.getBackgroundColor()).toEqual([255, 255, 255, 255]);
       expect(imageAdapter.getViewport().x1).toBe(10);
       expect(imageAdapter.getViewport().y1).toBe(10);
+    });
+
+    it("should pass viewport with imageViewportOffset applied to the reverse pixel mapper factory", async () => {
+      // SRT default centre is the source viewport centre: (60, 60) with offset.
+      const result = await service.distort(
+        imageAdapter,
+        Distortion.SCALE_ROTATE_TRANSLATE,
+        [45],
+        { imageViewportOffset: [10, 10] }
+      );
+      expect(result.distortion).toBeInstanceOf(Affine);
+      const matrix = (result.distortion as Affine).matrix;
+      expect(matrix[2]).toBeCloseTo(60 - 120 * Math.SQRT1_2, 10);
+      expect(matrix[5]).toBeCloseTo(60, 10);
     });
   });
 });

@@ -174,8 +174,6 @@ export class DistortionService {
       mayBeOptions
     );
 
-    this.setImageAdapterOptions(imageAdapter, options);
-
     const colorResampler = this.getColorResampler(
       imageAdapter,
       reversePixelMapper,
@@ -221,7 +219,8 @@ export class DistortionService {
   }
 
   /**
-   * Clarifies ambiguous arguments.
+   * Clarifies ambiguous arguments and applies image adapter options (before
+   * the reverse pixel mapper is created, so its factory sees the offset viewport).
    *
    * @param image
    * @param distortionOrMapper
@@ -242,30 +241,34 @@ export class DistortionService {
   ] {
     const imageAdapter = this.resolveImageAdapter(image);
 
-    let reversePixelMapper: ReversePixelMapper;
-    let options: DistortionServiceOptions | undefined;
-
     if (isReversePixelMapper(distortionOrMapper)) {
       if (Array.isArray(argsOrOptions)) {
         throw new TypeError(
           "Argument 3 should be options object or undefined when passing ReversePixelMapper as second argument"
         );
       }
-      reversePixelMapper = distortionOrMapper;
-      options = argsOrOptions;
-    } else {
-      if (!Array.isArray(argsOrOptions)) {
-        throw new TypeError("Missing distortion arguments");
-      }
-      reversePixelMapper = this.reversePixelMapperResolver.resolve(
-        distortionOrMapper,
-        argsOrOptions,
-        imageAdapter.getViewport()
-      );
-      options = mayBeOptions;
+      const options = argsOrOptions || {};
+      this.setImageAdapterOptions(imageAdapter, options);
+      return [imageAdapter, distortionOrMapper, options];
     }
 
-    return [imageAdapter, reversePixelMapper, options || {}];
+    if (!Array.isArray(argsOrOptions)) {
+      throw new TypeError("Missing distortion arguments");
+    }
+    const options = mayBeOptions || {};
+
+    // Apply the viewport offset before the mapper is created: factories get
+    // the source viewport as ImageMagick sees it (image page offset included),
+    // e.g. the default ScaleRotateTranslate centre depends on it.
+    this.setImageAdapterOptions(imageAdapter, options);
+
+    const reversePixelMapper = this.reversePixelMapperResolver.resolve(
+      distortionOrMapper,
+      argsOrOptions,
+      imageAdapter.getViewport()
+    );
+
+    return [imageAdapter, reversePixelMapper, options];
   }
 
   /**
