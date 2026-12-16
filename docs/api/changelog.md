@@ -34,6 +34,9 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
   filtering, instead of `0.5`. With `0.5` the ellipse often held no pixel centers, so output pixels were lost or blocky.
   Filter `blur` is now clamped to at least `1e-12`, as in ImageMagick (`0`, negative or `NaN` blur used to give
   `NaN` weights).
+- Fixed custom [resample filters](/api/resample-filter) with a window function other than `Box`: the window is now also
+  applied at the ellipse center, and `filterWindowSupport` rescales the window, as in ImageMagick's
+  `GetResizeFilterWeight()` / `filter:win-support`. Built-in 2.0 filters use a `Box` window and are not affected.
 
 ## v2.0.0
 

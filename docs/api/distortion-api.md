@@ -270,7 +270,8 @@ Overrides `blur` setting of used filter preset, which is 1 by default.
 - Type: `number`
 - Default value: `undefined`
 
-Overrides `windowSupport` setting, which normally equals `support`.
+Overrides `windowSupport` setting, which normally equals `support`. As ImageMagick's `-define filter:win-support`,
+it also rescales the window function (the preset `scale` is divided by the new window support instead of the preset's).
 
 ---
 
