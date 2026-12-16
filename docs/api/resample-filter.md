@@ -91,8 +91,9 @@ Array of arguments, which will be passed to corresponding [WeightingFunctionFact
 - Type: `number`
 
 Filter support value. Lens filters are only used cylindrically (EWA), so this is the cylindrical support, as
-ImageMagick's `AcquireResizeFilter()` sets it: `2` for `Robidoux` and `RobidouxSharp`, `sqrt(2)/2` (`Math.SQRT1_2`)
-for `Box`. The working support is `support * blur`.
+ImageMagick's `AcquireResizeFilter()` sets it: e.g. `2` for `Robidoux`, `sqrt(2)/2` (`Math.SQRT1_2`) for `Box`, the
+third Jinc zero `3.2383154841662362` for 3-lobe Jinc filters such as `Lanczos`. See [FilterName](/api/filter-name)
+for every preset. The working support is `support * blur`.
 
 ---
 
@@ -100,7 +101,9 @@ for `Box`. The working support is `support * blur`.
 
 - Type: `number`
 
-Filter scale value.
+Window scale: the window function is evaluated at `x * scale`. As ImageMagick's `ResizeFilter.scale`, it is the
+window function's first zero crossing divided by the window support (e.g. `1.2196698912665045 / 3.2383154841662362`
+for a Jinc window on a 3-lobe Jinc filter, `1 / support` for Hann). It has no effect with a `Box` window.
 
 ---
 
@@ -108,7 +111,8 @@ Filter scale value.
 
 - Type: `number`
 
-Optional filter blur value. Defaults to `1`. Values below `1e-12` (including `0`, negative values and `NaN`) are
+Optional filter blur value. Defaults to `1`. The `filterBlur` distortion option multiplies it, like ImageMagick's
+`-define filter:blur`. Values below `1e-12` (including `0`, negative values and `NaN`) are
 raised to `1e-12`, as in ImageMagick.
 
 ---
@@ -117,7 +121,9 @@ raised to `1e-12`, as in ImageMagick.
 
 - Type: `number`
 
-Optional filter window support value. By default, equals filter support.
+Optional filter window support value. By default, equals filter support. The window is skipped (treated as 1) when
+the window support is below `1e-12`, as in ImageMagick. The `filterWindowSupport` distortion option replaces it and
+rescales `scale` to match.
 
 ### Type guard
 
@@ -132,6 +138,7 @@ interface ResampleFilterPresetsPoolKeyMap {
   [FilterName.ROBIDOUX]: ResampleFilterPreset;
   [FilterName.ROBIDOUX_SHARP]: ResampleFilterPreset;
   [FilterName.BOX]: ResampleFilterPreset;
+  // ... one entry per FilterName
   [key: FilterName | string]: ResampleFilterPreset;
 }
 

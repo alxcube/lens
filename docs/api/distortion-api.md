@@ -261,7 +261,8 @@ Can be one of built-in [filter preset names](/api/filter-name) or custom
 - Type: `number`
 - Default value: `undefined`
 
-Overrides `blur` setting of used filter preset, which is 1 by default.
+Multiplies the `blur` setting of the used filter preset (`1` for most presets), as ImageMagick's
+`-define filter:blur` does. Values `> 1` blur, values `< 1` sharpen.
 
 ---
 
@@ -270,7 +271,8 @@ Overrides `blur` setting of used filter preset, which is 1 by default.
 - Type: `number`
 - Default value: `undefined`
 
-Overrides `windowSupport` setting, which normally equals `support`.
+Overrides `windowSupport` setting, which normally equals `support`. As ImageMagick's `-define filter:win-support`,
+it also rescales the window function (the preset `scale` is divided by the new window support instead of the preset's).
 
 ---
 

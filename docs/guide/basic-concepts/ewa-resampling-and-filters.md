@@ -23,12 +23,32 @@ const result = await distort(image, distortionName, args, {
 });
 ```
 
-At the moment Lens supports following filter presets:
+Lens has the same filter presets as ImageMagick's `-filter` option (see [FilterName](/api/filter-name)). They are
+set up as ImageMagick sets them up for `-distort`, i.e. for cylindrical (EWA) use, and give the same output:
 
-- `FilterName.ROBIDOUX`: [Robidoux Cylindrical Filter](https://www.imagemagick.org/Usage/filter/#robidoux)
-- `FilterName.ROBIDOUX_SHARP`: [Robidoux Sharp Cylindrical Filter](https://www.imagemagick.org/Usage/filter/#robidoux_sharp)
-- `FilterName.BOX`: [Box Filter](https://www.imagemagick.org/Usage/filter/#box), an equal-weight average. Like
-  ImageMagick, Lens uses support `sqrt(2)/2` for it in EWA, so the ellipse covers the corners of the pixel square.
+- Windowed Sinc filters (`HANN`, `HAMMING`, `BLACKMAN`, `KAISER`, `PARZEN`, `BOHMAN`, `BARTLETT`) become windowed
+  **Jinc** filters with 3 lobes. The `LANCZOS` family is Jinc-windowed Jinc. `WELCH` and `COSINE` are mapped to
+  Lanczos by ImageMagick, so in EWA they are the same as `LANCZOS`.
+- `SINC`, `SINC_FAST` and `JINC` are raw, unwindowed functions. They are there for completeness and experiments.
+- `BOX` uses support `sqrt(2)/2`, so the ellipse covers the corners of the pixel square.
+
+Which one to use:
+
+- `ROBIDOUX` (default): a good general-purpose filter tuned for EWA, sharp without visible ringing.
+- `ROBIDOUX_SHARP`, `LANCZOS_2_SHARP`, `MITCHELL`: similar, slightly sharper or softer cubic-like results.
+- `LANCZOS`, `LANCZOS_SHARP`, `LANCZOS_RADIUS`: sharper, with some ringing (halos) at hard edges. Good for
+  photographs and strong minification.
+- `GAUSSIAN`, `CUBIC`, `SPLINE`, `QUADRATIC`: smooth and blurry, no ringing. Good for noisy images or to avoid
+  aliasing artefacts.
+- `TRIANGLE`, `HERMITE`, `BOX`: small supports, fast, blocky or soft results.
+- `CATROM`: sharp interpolating cubic.
+
+Run time grows with the filter's support (the ellipse area), not with the function: 3-lobe Jinc filters (`LANCZOS`,
+`HANN`, `KAISER`, ...) take about 2× the time of `ROBIDOUX` (support 2), `SINC` / `SINC_FAST` (support 4) about 3×,
+`TRIANGLE`, `HERMITE` and `BOX` about half.
+
+Use the `filterBlur` option to blur (`> 1`) or sharpen (`< 1`) any filter. It multiplies the preset's own blur, like
+ImageMagick's `-define filter:blur`.
 
 ::: tip
 If you are interested in deeper understanding of filters, you can find much more

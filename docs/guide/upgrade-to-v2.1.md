@@ -44,6 +44,7 @@ output back.
 | `Polynomial` computes its partial derivatives correctly. In 2.0 only the last polynomial term was used, so the EWA ellipse was wrong. | Every `Polynomial` distortion with EWA. This change can be clearly visible. |
 | The `Box` filter uses support `sqrt(2)/2` for EWA, as ImageMagick does, instead of `0.5`. | `filter: "Box"`: 2.0 output was blocky or had missing pixels. |
 | `HORIZONTAL_TILE_EDGE` / `VERTICAL_TILE_EDGE` keep tiling along the tiled axis outside the image, instead of acting like `EDGE` there. | These two [virtual pixel methods](/api/virtual-pixel-method). |
+| Custom filters with a non-`Box` window apply the window at the ellipse center too, and `filterWindowSupport` rescales the window function. | Only [custom filter presets](/api/resample-filter#resamplefilterpreset-interface) with a window other than `Box`. |
 | The `GRAY` virtual pixel color is 127.5 (half of the quantum range), as in ImageMagick, instead of 127. | `virtualPixelMethod: GRAY`: one level lighter. |
 
 ## Custom resample filters: `blur` is clamped
@@ -51,6 +52,13 @@ output back.
 A [resample filter](/api/resample-filter) `blur` below `1e-12`, including `0`, negative values and `NaN`, is now raised
 to `1e-12`, as in ImageMagick. In 2.0 such values produced `NaN` weights and broken output, so working code isn't
 affected.
+
+## `filterBlur` multiplies the preset blur
+
+`filterBlur` now multiplies the [filter preset](/api/resample-filter#resamplefilterpreset-interface) `blur`, as
+ImageMagick's `-define filter:blur` does. In 2.0 it replaced it. All built-in 2.0 presets have `blur` 1, so their
+output doesn't change. If you combine a custom preset that sets its own `blur` with `filterBlur`, pass
+`filterBlur: wanted / preset.blur` (or set `blur` in the preset and drop `filterBlur`) to get the old result.
 
 ## Image adapters
 

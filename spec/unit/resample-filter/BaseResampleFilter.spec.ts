@@ -39,6 +39,42 @@ describe("BaseResampleFilter class", () => {
     });
   });
 
+  describe("window function", () => {
+    // B = 1, C = 0 cubic: 2/3 at 0, 1/6 at 1.
+    const cubic = (x: number) =>
+      testServiceContainer
+        .resolve("WeightingFunctionFactoriesPool")
+        .get("CubicBC")
+        .create(1, 0)(x, 2, 2);
+
+    // IM GetResizeFilterWeight() applies the window at x = 0 too.
+    it("should apply the window at the centre", () => {
+      const windowed = factory.create("Box", [], "CubicBC", [1, 0], 2, 0.5, 1);
+      expect(windowed.getWeight(0)).toBe(cubic(0));
+      expect(windowed.getWeight(2)).toBe(cubic(1));
+    });
+
+    it("should use |x|", () => {
+      const windowed = factory.create("Box", [], "CubicBC", [1, 0], 2, 0.5, 1);
+      expect(windowed.getWeight(-2)).toBe(windowed.getWeight(2));
+    });
+
+    it("should skip the window when the window support is below 1e-12", () => {
+      const windowed = factory.create(
+        "Box",
+        [],
+        "CubicBC",
+        [1, 0],
+        2,
+        0.5,
+        1,
+        0
+      );
+      expect(windowed.getWeight(0)).toBe(1);
+      expect(windowed.getWeight(1)).toBe(1);
+    });
+  });
+
   describe("blur", () => {
     it("should scale working support and weight argument", () => {
       const blurred = factory.create("CubicBC", [1, 0], "Box", [], 2, 1, 2);
