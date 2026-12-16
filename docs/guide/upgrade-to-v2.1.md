@@ -46,6 +46,8 @@ output back.
 | `HORIZONTAL_TILE_EDGE` / `VERTICAL_TILE_EDGE` keep tiling along the tiled axis outside the image, instead of acting like `EDGE` there. | These two [virtual pixel methods](/api/virtual-pixel-method). |
 | Custom filters with a non-`Box` window apply the window at the ellipse center too, and `filterWindowSupport` rescales the window function. | Only [custom filter presets](/api/resample-filter#resamplefilterpreset-interface) with a window other than `Box`. |
 | The `GRAY` virtual pixel color is 127.5 (half of the quantum range), as in ImageMagick, instead of 127. | `virtualPixelMethod: GRAY`: one level lighter. |
+| `Arc` with 3 arguments (`[angle, rotation, outerRadius]`) uses the outer radius. In 2.0 it was ignored unless the inner radius was also given. Equal inner and outer radius throw `InvalidArgument`. | `Arc` with exactly 3 arguments: output size and radial scale change. |
+| `Polynomial` rejects non-integer orders other than `1.5` with `InvalidArgument`. | Orders like `1.2`, which 2.0 accepted. |
 
 ## Custom resample filters: `blur` is clamped
 

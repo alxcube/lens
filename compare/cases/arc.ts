@@ -52,6 +52,26 @@ export const arcCases: CompareCase[] = [
     };
   })(),
   (() => {
+    const args = [120, 30, 100];
+    const r = resampling({
+      virtualPixel: VirtualPixelMethod.TRANSPARENT,
+      filter: FilterName.ROBIDOUX,
+    });
+    return {
+      id: "arc-rose-120-outer-radius",
+      description:
+        "Arc 120, rotation 30, outer radius 100 only (radial size scaled) on rose, EWA Robidoux",
+      source: "rose",
+      lens: {
+        distortion: Distortion.ARC,
+        args,
+        options: { ...r.lens, viewport: "bestFit" },
+      },
+      knownDeviations: r.knownDeviations,
+      magick: [...r.magick, ...imDistort("Arc", args, true)],
+    };
+  })(),
+  (() => {
     const args = [360];
     const r = resampling({
       virtualPixel: VirtualPixelMethod.TILE,

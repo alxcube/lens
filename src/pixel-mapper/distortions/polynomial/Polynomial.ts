@@ -1,4 +1,4 @@
-import { EPSILON } from "../../../constants";
+import { MAGICK_EPSILON } from "../../../constants";
 import { InvalidArgument, InvalidArgumentsLength } from "../../../exception";
 import type { Point } from "../../../types";
 import { LeastSquares } from "../../../utils";
@@ -137,7 +137,8 @@ function numTerms(order: number): number {
   if (
     order < 1 ||
     order > 5 ||
-    (order != Math.floor(order) && order - 1.5 > EPSILON)
+    // IM poly_number_terms(): fabs(order - 1.5) > MagickEpsilon
+    (order != Math.floor(order) && Math.abs(order - 1.5) > MAGICK_EPSILON)
   ) {
     /* invalid polynomial order */
     throw new InvalidArgument(`Invalid polynomial order: ${order}`);

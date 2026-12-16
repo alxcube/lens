@@ -1,6 +1,6 @@
 import { Viewport } from "../../../pixel-accessor";
 import { Arc } from "./Arc";
-import { EPSILON, M_2PI, M_PI2 } from "../../../constants";
+import { M_2PI, M_PI2, MAGICK_EPSILON } from "../../../constants";
 import { InvalidArgument } from "../../../exception";
 import { degreesToRadians } from "../../../utils";
 import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory";
@@ -47,11 +47,12 @@ export class ArcFactory implements ReversePixelMapperFactory<ArcDistortionArgs> 
    * @param viewport Source image viewport.
    */
   create(args: ArcDistortionArgs, viewport: Viewport): Arc {
-    if (args.length >= 1 && args[0] < EPSILON) {
+    // IM distort.c GenerateCoefficients(), ArcDistortion: MagickEpsilon checks.
+    if (args.length >= 1 && args[0] < MAGICK_EPSILON) {
       throw new InvalidArgument("Angle too small");
     }
 
-    if (args.length >= 3 && args[2] !== undefined && args[2] < EPSILON) {
+    if (args.length >= 3 && args[2] !== undefined && args[2] < MAGICK_EPSILON) {
       throw new InvalidArgument("Outer radius too small");
     }
 
@@ -76,14 +77,20 @@ export class ArcFactory implements ReversePixelMapperFactory<ArcDistortionArgs> 
     c3 = viewport.getHeight() - 1;
     c2 = viewport.getWidth() / c1 + c3 / 2;
 
-    if (args.length >= 3 && args[2] !== undefined && args[3] !== undefined) {
-      if (args.length >= 4) {
+    // Outer radius alone (3 args) scales the radial size; with the inner
+    // radius (4 args) it sets it, as in IM.
+    if (args.length >= 3 && args[2] !== undefined) {
+      if (args.length >= 4 && args[3] !== undefined) {
         c3 = args[2] - args[3];
       } else {
         c3 *= args[2] / c2;
       }
 
       c2 = args[2];
+    }
+
+    if (args.length >= 4 && Math.abs(c3) < MAGICK_EPSILON) {
+      throw new InvalidArgument("Inner and outer radius are equal");
     }
 
     const c4 = (viewport.getWidth() - 1) / 2;

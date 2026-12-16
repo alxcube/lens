@@ -38,6 +38,15 @@ describe("PolynomialFactory class", () => {
       ).toBeInstanceOf(Polynomial);
     });
 
+    it("should throw InvalidArgument for non-integer orders below 1.5, as IM poly_number_terms()", () => {
+      expect(() =>
+        factory.create([1.2].concat(polynomialControlPoints))
+      ).toThrow(InvalidArgument);
+      expect(() =>
+        factory.create([1.4999].concat(polynomialControlPoints))
+      ).toThrow(InvalidArgument);
+    });
+
     it("should throw InvalidArgumentsLength when number of control points is not enough for given polynomial order", () => {
       expect(() =>
         factory.create([3].concat(polynomialControlPoints.slice(0, 36)))

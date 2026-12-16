@@ -53,6 +53,11 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
 - Fixed: `perceptibleReciprocal()` now limits `1/x` at `MAGICK_EPSILON` (1e-12, ImageMagick's `MagickEpsilon`) instead of
   `Number.EPSILON`, as ImageMagick's `MagickSafeReciprocal()` does. Only near-singular `Affine` / `Perspective` matrices
   are affected. Added the `MAGICK_EPSILON` constant.
+- Fixed: `Arc` with 3 arguments (`[angle, rotation, outerRadius]`) now uses the outer radius and scales the radial size,
+  as ImageMagick does; before, the outer radius was ignored unless the inner radius was also given. Equal inner and outer
+  radius now throws `InvalidArgument`, as in ImageMagick.
+- Fixed: `Polynomial` rejects non-integer orders other than `1.5` (e.g. `1.2` was accepted), as ImageMagick does. Arc and
+  Polynomial argument checks use `MAGICK_EPSILON`, like ImageMagick's `MagickEpsilon`.
 
 ## v2.0.0
 
