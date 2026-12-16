@@ -71,6 +71,7 @@ Modules (`src/<module>/`), each with an `index.ts` barrel and usually a `<module
 - Prettier: 2 spaces, double quotes, semicolons, trailing commas `es5`, width 80.
 - Every exported symbol has a JSDoc comment (the docs and the `.d.ts` rely on it). Use `@internal` for non-public things.
 - Algorithms follow ImageMagick (`distort.c`, `resample.c`). Keep variable names and comments that reference the IM originals. `NOTICE` holds the ImageMagick attribution.
+- Shared IM helpers already exist; don't redefine them locally. `MAGICK_EPSILON` (IM `MagickEpsilon`, 1e-12) and `MAXIMUM_VALUE` are in `src/constants.ts`; `perceptibleReciprocal()` (IM `MagickSafeReciprocal()`), `degreesToRadians()`, `LeastSquares`, `gaussJordanElimination()` are in `src/utils`. Use `MAGICK_EPSILON` wherever the IM code uses `MagickEpsilon` (not `EPSILON`, which is `Number.EPSILON`). If a new IM helper is needed by more than one module, add it to `src/utils` once.
 - Tests use vitest (`describe`/`it`/`expect`, imported explicitly from `"vitest"`). Tests that need real canvas/DOM go into `*.browser.spec.ts` files.
 
 ### Performance in pixel loops
