@@ -81,10 +81,13 @@ Modules (`src/<module>/`), each with an `index.ts` barrel and usually a `<module
 - Every feature PR ships with:
   - unit specs under `spec/unit/**` (browser specs if it needs a real canvas);
   - docs for that feature: a page or section in `docs/guide/distortions` and/or `docs/api`, entries in `docs/guide/supported-imagemagick-features.md` and `docs/guide/cheatsheet.md`, and the sidebar in `docs/.vitepress/config.ts` if a page is added;
+  - for a new distortion: an example in `docs/examples/<distortion>/`, following the existing ones (`affine/`, `arc/`, `perspective/`, `polynomial/`), linked from `docs/examples/index.md`;
   - a `docs/api/changelog.md` entry;
   - removal of the corresponding commented-out `// TODO: implement` stub in the enums (`InterpolationMethod`, `FilterName`, etc.).
   - for every new distortion, interpolation method or resample filter: compare cases in `compare/cases/` and their regenerated references (`npm run compare:generate -- <id>`, pinned IM version). Lens vs IM differences go into `KNOWN_DEVIATIONS` with a reason; don't hide them behind loose tolerances. See `compare/README.md`.
-- Before opening a PR, `npm run build`, `npm run lint`, `npx tsc`, `npm test` and `npm run compare` must pass. A fix that removes a known deviation also removes it from the affected cases in `compare/cases/`.
+- Before opening a PR, `npm run build`, `npm run lint`, `npx tsc`, `npm test`, `npm run compare` and `npm run docs:build` must pass. A fix that removes a known deviation also removes it from the affected cases in `compare/cases/`.
+- Docs follow behaviour, not just features. A bug fix or default change that alters documented behaviour (a value, a default, how an option works) updates the affected docs pages in the same PR, not only the changelog. Search `docs/` for the changed option or value.
+- Behaviour changes for users upgrading from 2.0.x (changed defaults, different output for the same call, e.g. Bilinear becoming the default interpolation) get a note with the way to restore the old behaviour in the 2.0 → 2.1 upgrade guide `docs/guide/upgrade-to-v2.1.md` (create it, plus a sidebar link, with the first such change), and are marked as behaviour changes in the changelog.
 - The public API is everything exported from `src/index.ts`. Treat changes to it as semver-relevant and call them out in the PR.
 - A fix for behaviour that already exists in the released 2.0.x line (a bug, not a new feature) also gets a row in `BACKPORTS.md` in the same PR, so it can be backported to the next 2.0.x patch release from `master`. Fixes for 2.1-only code don't go there.
 - Roadmap order: dependency update → missing distortions / interpolation methods / filters (parallel branches) → docs rewrite → GPU implementation (design first, likely a separate package).
