@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   Affine,
+  BilinearForward,
   Distortion,
   DistortionService,
   InvalidArgumentsLength,
   isImageAdapter,
   isReversePixelMapper,
+  Polynomial,
   serviceContainer,
 } from "../../../src";
 import type { FakeImage } from "../../mock/FakeImage";
@@ -109,6 +111,27 @@ describe("DistortionService class", () => {
       expect((srt.distortion as Affine).matrix).toEqual(
         (full.distortion as Affine).matrix
       );
+    });
+
+    it("should resolve Bilinear distortions and keep source viewport with bestFit", async () => {
+      const cps = [
+        0, 0, 5, 0, 100, 0, 90, 10, 100, 100, 100, 90, 0, 100, 0, 95,
+      ];
+      const forward = await service.distort(
+        image,
+        Distortion.BILINEAR_FORWARD,
+        cps,
+        { viewport: "bestFit" }
+      );
+      expect(forward.distortion).toBeInstanceOf(BilinearForward);
+      expect(forward.image.getViewport().getWidth()).toBe(100);
+      expect(forward.image.getViewport().getHeight()).toBe(100);
+      const reverse = await service.distort(
+        image,
+        Distortion.BILINEAR_REVERSE,
+        cps
+      );
+      expect(reverse.distortion).toBeInstanceOf(Polynomial);
     });
   });
 });

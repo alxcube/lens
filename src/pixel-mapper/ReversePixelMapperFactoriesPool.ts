@@ -5,6 +5,8 @@ import {
   type AffineFactory,
   type AffineProjectionFactory,
   type ArcFactory,
+  type BilinearForwardFactory,
+  type BilinearReverseFactory,
   type PerspectiveFactory,
   type PerspectiveProjectionFactory,
   PolynomialFactory,
@@ -60,6 +62,16 @@ export interface ReversePixelMapperFactoriesPoolKeyMap {
    * RigidAffine distortion.
    */
   [Distortion.RIGID_AFFINE]: RigidAffineFactory;
+
+  /**
+   * BilinearForward distortion.
+   */
+  [Distortion.BILINEAR_FORWARD]: BilinearForwardFactory;
+
+  /**
+   * BilinearReverse distortion.
+   */
+  [Distortion.BILINEAR_REVERSE]: BilinearReverseFactory;
 
   /**
    * Custom ReversePixelMapperFactory.
