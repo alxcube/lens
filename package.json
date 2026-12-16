@@ -14,7 +14,8 @@
   },
   "scripts": {
     "prebuild": "node -p \"'/**\\n * Library version\\n * @public\\n */\\nexport const VERSION = ' + JSON.stringify(require('./package.json').version) + ';'\" > src/version.ts",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && npm run check:syntax",
+    "check:syntax": "es-check es2020 dist/lens.js --module --checkFeatures && es-check es2020 dist/lens.umd.cjs --checkFeatures",
     "test": "vitest --run && vitest --run --config vitest.config.browser.ts",
     "test:node": "vitest",
     "test:browser": "vitest --config vitest.config.browser.ts",
@@ -59,6 +60,7 @@
     "@types/pngjs": "^6.0.5",
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-playwright": "^5.1.2",
+    "es-check": "^9.9.2",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-import-x": "^4.20.2",

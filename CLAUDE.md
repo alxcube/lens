@@ -6,7 +6,7 @@ Lens (`@alxcube/lens`) is a TypeScript library for image distortions (affine, pe
 
 ```bash
 npm ci                    # install (node_modules is not committed); needs Node >= 22.12
-npm run build             # prebuild regenerates src/version.ts, then tsc (typecheck only, noEmit) + vite lib build -> dist/
+npm run build             # prebuild regenerates src/version.ts, then tsc (typecheck only, noEmit) + vite lib build -> dist/, then check:syntax (es-check: bundles must be ES2020 syntax and APIs)
 npm test                  # node unit tests, then browser tests (headless Chrome via Playwright)
 npm run test:node         # vitest watch, excludes **/*.browser.*
 npm run test:browser      # vitest in browser mode, only **/*.browser.spec.*
@@ -94,7 +94,7 @@ Modules (`src/<module>/`), each with an `index.ts` barrel and usually a `<module
 
 ## Notes
 
-- `build.target` in `vite.config.ts` pins the minimum supported browsers (documented in `docs/guide/getting-started.md`, "Browser support"). Changing it is a compatibility change: update the docs and changelog with it.
+- `build.target` in `vite.config.ts` pins the minimum supported browsers, the same as Lens 2.0 (documented in `docs/guide/getting-started.md`, "Browser support"). Changing it is a compatibility change: update the docs and changelog with it. `npm run check:syntax` (part of `build`) fails if the bundles use syntax or built-in APIs newer than ES2020; don't silence it by raising the ES level without that decision.
 - `dist/` is git-ignored and built by `vite build` (ES + UMD bundles, `dist/types` from `unplugin-dts`, terser via `build.minify`, license banner).
 - Changelog for releases: `docs/api/changelog.md`. Migration notes v1→v2: `docs/guide/migrate-from-v1.md`.
 - Default branch: `master` (release branch; the GitHub Pages docs deploy runs on push to it). Development branch for 2.1: `v2.1`.

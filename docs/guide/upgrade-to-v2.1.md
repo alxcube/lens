@@ -9,14 +9,6 @@ is possible. The full list of changes is in the [changelog](/api/changelog).
 
 [[toc]]
 
-## Minimum browser versions raised
-
-Lens 2.0 supported Chrome 87, Edge 88, Firefox 78 and Safari 14. Lens 2.1 requires Chrome / Edge 111, Firefox 114 and
-Safari 16.4 (macOS and iOS); see [Browser support](/guide/getting-started#browser-support). Node.js isn't affected.
-
-If you need older browsers, transpile Lens together with your code (e.g. with `@vitejs/plugin-legacy` or Babel), or
-stay on 2.0.x.
-
 ## Default interpolation method is now Bilinear
 
 The default `interpolationMethod` changed from `AVERAGE` to `BILINEAR`, which is also ImageMagick's default.

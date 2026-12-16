@@ -27,9 +27,10 @@ Lens supports these browsers:
 
 | Browser | Minimum version |
 | --- | --- |
-| Chrome / Edge | 111 |
-| Firefox | 114 |
-| Safari (macOS and iOS) | 16.4 |
+| Chrome | 87 |
+| Edge | 88 |
+| Firefox | 78 |
+| Safari (macOS and iOS) | 14 |
 
 Both the ES module and the UMD build need these versions. For older browsers, transpile Lens together with your own
 code, e.g. with `@vitejs/plugin-legacy` or Babel.
