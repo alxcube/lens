@@ -18,7 +18,7 @@
     "test": "vitest --run && vitest --run --config vitest.config.browser.ts",
     "test:node": "vitest",
     "test:browser": "vitest --config vitest.config.browser.ts",
-    "lint": "eslint ./src ./spec --ext .ts && npm run prettier",
+    "lint": "eslint ./src ./spec && npm run prettier",
     "prettier": "prettier --write 'src/**/*.ts' 'spec/**/*.ts'",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
