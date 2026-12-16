@@ -187,6 +187,29 @@ ImageMagick has no best fit for these, so `+distort` and `viewport: "bestFit"` g
 
 ---
 
+### Barrel, BarrelInverse
+
+ImageMagick:
+
+```shell
+magick "<input-image>" -distort Barrel "A B C [D [X Y]]" "<output-image>"
+magick "<input-image>" -distort BarrelInverse "Ax Bx Cx Dx Ay By Cy Dy [X Y]" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "Barrel", // or "BarrelInverse"
+  [A, B, C] // or [A, B, C, D], [A, B, C, X, Y], [A, B, C, D, X, Y], 8 or 10 arguments
+);
+```
+
+ImageMagick has no best fit for these, so `+distort` and `viewport: "bestFit"` give an image of the source size.
+
+---
+
 ## Resampling
 
 ### EWA

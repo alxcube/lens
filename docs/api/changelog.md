@@ -16,6 +16,12 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
   own reverse pixel mapper, `BilinearForward` (result pixels with no solution get the matte color); BilinearReverse
   creates a `Polynomial` (order 1.5) mapper. With 1 to 3 control points both fall back to `Affine`, as in ImageMagick.
   Both match ImageMagick's output on the comparison suite.
+- Added the [Barrel and BarrelInverse](/guide/distortions/barrel) distortions (`Distortion.BARREL`,
+  `Distortion.BARREL_INVERSE`), ported from ImageMagick's `-distort Barrel` and `-distort BarrelInverse`, with
+  `BarrelFactory`, `BarrelInverseFactory`, the `BarrelDistortionArgs` type and the `Barrel` reverse pixel mapper (EWA
+  supported, no best fit, as in ImageMagick). All ImageMagick argument forms (3, 4, 5, 6, 8 and 10 arguments) are
+  supported. Both match ImageMagick's output on the comparison suite, except with a source page offset (see
+  [Output viewport](/guide/distortions/barrel#output-viewport)).
 - Fixed: with supersampling, the anti-aliased horizon of `Perspective` and `PerspectiveProjection` is one output pixel
   wide, as in ImageMagick. It was `outputScaling` times wider, which could show matte color on the ground side of the
   horizon.

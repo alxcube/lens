@@ -32,6 +32,10 @@
 
 - [Bilinear vs Perspective](/examples/bilinear/bilinear-vs-perspective)
 
+## Barrel
+
+- [Barrel Distortion](/examples/barrel/barrel-example)
+
 ## Complex Drawing
 
 - [Drawing 3d Cube](/examples/complex-drawing/3d-cube)

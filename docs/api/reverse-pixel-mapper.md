@@ -75,6 +75,8 @@ interface ReversePixelMapperFactoriesPoolKeyMap {
   [Distortion.RIGID_AFFINE]: RigidAffineFactory;
   [Distortion.BILINEAR_FORWARD]: BilinearForwardFactory;
   [Distortion.BILINEAR_REVERSE]: BilinearReverseFactory;
+  [Distortion.BARREL]: BarrelFactory;
+  [Distortion.BARREL_INVERSE]: BarrelInverseFactory;
   [key: Distortion | string]: ReversePixelMapperFactory;
 }
 

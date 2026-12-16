@@ -110,7 +110,7 @@ An ellipse is the perfect shape for either Affine Distortions or Perspective
 Distortions. It is especially good for extreme scale reductions. And while not perfect
 for other distortions, it is generally a reasonable fit for many other distortions,
 such as Arc and Polar Distortions (but not their reverse), as well a radial distortions
-like the Barrel Distortion.
+like the [Barrel Distortion](/guide/distortions/barrel).
 
 But it is a poor fit for non-linear distortion mappings such as De-Polar and Shepard's
 Distortion, as such it is not used for these distortions.
