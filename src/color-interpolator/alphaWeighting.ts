@@ -62,17 +62,38 @@ export interface AlphaWeightedPixels {
   weights: number[];
 }
 
+/*
+ * Buffers reused by every readAlphaWeighted() call (at most a 4x4
+ * neighbourhood). Allocating new arrays per interpolated pixel made the
+ * interpolators up to a third slower. Interpolation is synchronous and not
+ * re-entrant, so one set of buffers is enough.
+ */
+const PIXELS: Color[] = new Array(16);
+const COLORS: number[] = new Array(48).fill(0);
+const ALPHAS: number[] = new Array(16).fill(0);
+const WEIGHTS: number[] = new Array(16).fill(0);
+const RESULT: AlphaWeightedPixels = {
+  pixels: PIXELS,
+  colors: COLORS,
+  alphas: ALPHAS,
+  weights: WEIGHTS,
+};
+
 /**
  * Reads a `columns` x `rows` neighbourhood starting at (x, y), weighting color
  * channels by alpha, as ImageMagick's AlphaBlendPixelInfo() (pixel.c) does
  * for images with an alpha channel.
  *
+ * The result and its arrays are shared buffers, overwritten by the next call:
+ * use them before reading another neighbourhood and don't keep references.
+ * Only the first `columns * rows` entries (`* 3` for `colors`) are valid.
+ *
  * @internal
  * @param image
  * @param x Integer x-coordinate of the top-left pixel.
  * @param y Integer y-coordinate of the top-left pixel.
- * @param columns
- * @param rows
+ * @param columns At most 4.
+ * @param rows At most 4.
  */
 export function readAlphaWeighted(
   image: PixelAccessor,
@@ -82,20 +103,19 @@ export function readAlphaWeighted(
   rows: number
 ): AlphaWeightedPixels {
   const quantumScale = 1 / image.getQuantumRange();
-  const pixels: Color[] = [];
-  const colors: number[] = [];
-  const alphas: number[] = [];
-  const weights: number[] = [];
+  let i = 0;
   for (let v = y; v < y + rows; v++) {
     for (let u = x; u < x + columns; u++) {
       const pixel = image.getPixelColor(u, v);
-      const [r, g, b, a] = pixel;
-      pixels.push(pixel);
-      const alpha = quantumScale * a;
-      colors.push(alpha * r, alpha * g, alpha * b);
-      alphas.push(a);
-      weights.push(alpha);
+      const alpha = quantumScale * pixel[3];
+      PIXELS[i] = pixel;
+      COLORS[i * 3] = alpha * pixel[0];
+      COLORS[i * 3 + 1] = alpha * pixel[1];
+      COLORS[i * 3 + 2] = alpha * pixel[2];
+      ALPHAS[i] = pixel[3];
+      WEIGHTS[i] = alpha;
+      i++;
     }
   }
-  return { pixels, colors, alphas, weights };
+  return RESULT;
 }
