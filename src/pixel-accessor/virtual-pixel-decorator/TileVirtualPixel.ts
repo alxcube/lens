@@ -3,6 +3,7 @@ import type { HasAverageColor } from "../HasAverageColor";
 import type { HasBackgroundColor } from "../HasBackgroundColor";
 import type { VirtualViewportPixelAccessor } from "../VirtualViewportPixelAccessor";
 import { AbstractVirtualPixelDecorator } from "./AbstractVirtualPixelDecorator";
+import { virtualPixelModulo } from "./virtualPixelModulo";
 
 /**
  * Tile virtual pixel decorator.
@@ -16,12 +17,9 @@ export class TileVirtualPixel<
    * @inheritDoc
    */
   getVirtualPixelColor(x: number, y: number): Color {
-    const rx = x % this.width;
-    const ry = y % this.height;
-
     return this.decorated.getPixelColor(
-      rx < 0 ? this.width + rx : rx,
-      ry < 0 ? this.height + ry : ry
+      virtualPixelModulo(x, this.width).remainder,
+      virtualPixelModulo(y, this.height).remainder
     );
   }
 }

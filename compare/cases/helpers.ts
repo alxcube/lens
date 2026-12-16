@@ -47,13 +47,6 @@ export const KNOWN_DEVIATIONS = {
       "the EWA ellipse often contains no pixel centers and output pixels are lost or blocky.",
     tolerance: { maxMismatchRatio: 0.06, maxChannelDiff: 255, minPsnr: 23 },
   },
-  tileEdgeVirtualPixels: {
-    id: "tile-edge-virtual-pixels",
-    reason:
-      "HorizontalTileEdge / VerticalTileEdge: outside the image along the non-tiled axis Lens clamps both " +
-      "coordinates (plain Edge), IM keeps tiling the other axis: x modulo width, y clamped (cache.c:3216).",
-    tolerance: { maxMismatchRatio: 0.22, maxChannelDiff: 255, minPsnr: 18 },
-  },
 } satisfies Record<string, KnownDeviation>;
 
 /**

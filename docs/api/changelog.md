@@ -17,6 +17,9 @@
 - Fixed: Polynomial distortion partial derivatives (ellipse size for EWA). All terms are summed and the derivative
   factors match ImageMagick 7. Before, only the last term was used, so strongly curved areas were under- or
   over-blurred.
+- Fixed `HORIZONTAL_TILE_EDGE` / `VERTICAL_TILE_EDGE` [virtual pixel methods](/api/virtual-pixel-method) outside
+  both image axes: the tiled axis now keeps tiling there (like ImageMagick) instead of falling back to plain `EDGE`.
+- Fixed `GRAY` virtual pixel color: it is now exactly half of the quantum range (127.5), as in ImageMagick, instead of 127.
 
 ## v2.0.0
 
