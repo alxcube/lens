@@ -89,6 +89,7 @@ export default defineConfig({
               link: "/guide/supported-imagemagick-features",
             },
             { text: "Cheatsheet", link: "/guide/cheatsheet" },
+            { text: "Upgrade to v2.1", link: "/guide/upgrade-to-v2.1" },
             { text: "Migrate from v1", link: "/guide/migrate-from-v1" },
           ],
         },

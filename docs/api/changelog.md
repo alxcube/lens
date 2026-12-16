@@ -2,6 +2,8 @@
 
 ## v2.1.0 (unreleased)
 
+Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviour changes.
+
 - Added [ImageDataAdapter](/api/image-data-adapter): built-in `ImageAdapter` for raw RGBA image data
   (`{ width, height, data }`: `ImageData`, sharp raw output, pngjs, Jimp bitmap). Lens now works in Node.js with no
   extra packages; `@alxcube/lens-jimp` is optional. The adapter is registered by default, so such objects can be
