@@ -20,6 +20,14 @@
 
 - [Polynomial Distortion Example](/examples/polynomial/polynomial-example)
 
+## ScaleRotateTranslate
+
+- [ScaleRotateTranslate Example](/examples/scale-rotate-translate/srt-example)
+
+## RigidAffine
+
+- [Straightening a Scan](/examples/rigid-affine/straighten-scan)
+
 ## Complex Drawing
 
 - [Drawing 3d Cube](/examples/complex-drawing/3d-cube)

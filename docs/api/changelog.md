@@ -4,6 +4,15 @@
 
 Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviour changes.
 
+- Added the [ScaleRotateTranslate](/guide/distortions/scale-rotate-translate) (`Distortion.SCALE_ROTATE_TRANSLATE`)
+  and [RigidAffine](/guide/distortions/rigid-affine) (`Distortion.RIGID_AFFINE`) distortions, ported from ImageMagick's
+  `-distort SRT` and `-distort RigidAffine` (`"SRT"` / `Distortion.SRT` is registered as an alias, as in ImageMagick), with `ScaleRotateTranslateFactory` (and the
+  `ScaleRotateTranslateDistortionArgs` type) and `RigidAffineFactory`. Both create an `Affine` reverse pixel mapper and
+  match ImageMagick's output on the comparison suite. ImageMagick's `Resize` distortion is not added (see
+  [Supported ImageMagick features](/guide/supported-imagemagick-features#distortions)).
+- Fixed: `imageViewportOffset` is applied before the reverse pixel mapper is created, so
+  `ReversePixelMapperFactory.create()` gets the source viewport with the offset, as ImageMagick's distortions see the
+  image page offset. Built-in 2.0 distortions don't depend on it; custom factories that read the viewport offset do.
 - Added [ImageDataAdapter](/api/image-data-adapter): built-in `ImageAdapter` for raw RGBA image data
   (`{ width, height, data }`: `ImageData`, sharp raw output, pngjs, Jimp bitmap). Lens now works in Node.js with no
   extra packages; `@alxcube/lens-jimp` is optional. The adapter is registered by default, so such objects can be

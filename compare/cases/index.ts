@@ -6,6 +6,8 @@ import { interpolationCases } from "./interpolation";
 import { perspectiveCases } from "./perspective";
 import { perspectiveProjectionCases } from "./perspectiveProjection";
 import { polynomialCases } from "./polynomial";
+import { rigidAffineCases } from "./rigidAffine";
+import { scaleRotateTranslateCases } from "./scaleRotateTranslate";
 import type { CompareCase } from "./types";
 
 export type { CompareCase, CompareTolerance, KnownDeviation } from "./types";
@@ -21,6 +23,8 @@ export const cases: CompareCase[] = [
   ...perspectiveCases,
   ...perspectiveProjectionCases,
   ...polynomialCases,
+  ...scaleRotateTranslateCases,
+  ...rigidAffineCases,
   ...interpolationCases,
   ...resampleFilterCases,
 ];

@@ -79,6 +79,11 @@ export default defineConfig({
             { text: "Arc", link: "/guide/distortions/arc" },
             { text: "Perspective", link: "/guide/distortions/perspective" },
             { text: "Polynomial", link: "/guide/distortions/polynomial" },
+            {
+              text: "ScaleRotateTranslate",
+              link: "/guide/distortions/scale-rotate-translate",
+            },
+            { text: "RigidAffine", link: "/guide/distortions/rigid-affine" },
           ],
         },
         {
@@ -177,6 +182,24 @@ export default defineConfig({
             {
               text: "Polynomial Distortion Example",
               link: "/examples/polynomial/polynomial-example",
+            },
+          ],
+        },
+        {
+          text: "ScaleRotateTranslate",
+          items: [
+            {
+              text: "ScaleRotateTranslate Example",
+              link: "/examples/scale-rotate-translate/srt-example",
+            },
+          ],
+        },
+        {
+          text: "RigidAffine",
+          items: [
+            {
+              text: "Straightening a Scan",
+              link: "/examples/rigid-affine/straighten-scan",
             },
           ],
         },
