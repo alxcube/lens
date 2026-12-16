@@ -4,7 +4,7 @@ import {
   InterpolationMethod,
   VirtualPixelMethod,
 } from "../../src";
-import { imDistort, imViewport, resampling } from "./helpers";
+import { KNOWN_DEVIATIONS, imDistort, imViewport, resampling } from "./helpers";
 import type { CompareCase } from "./types";
 
 // Mild keystone.
@@ -174,6 +174,40 @@ export const perspectiveCases: CompareCase[] = [
       },
       knownDeviations: r.knownDeviations,
       magick: [...r.magick, ...imDistort("Perspective", args, true)],
+    };
+  })(),
+  (() => {
+    // Forward matrix whose reverse has c6 = -0.02, c7 = 0.03: the image
+    // origin is on the ground side and the horizon crosses the view, so the
+    // anti-aliased horizon band (IM: |r|*2 < |c7|*output_scaling) differs
+    // from a band that ignores output scaling.
+    const args = [1, 0, 0, 0, 1, 0, 0.02, -0.03];
+    const r = resampling({
+      virtualPixel: VirtualPixelMethod.TILE,
+      filter: FilterName.ROBIDOUX,
+    });
+    return {
+      id: "perspective-checker-horizon-band-supersample-4",
+      description:
+        "PerspectiveProjection with the horizon in view (red matte sky), supersampling x4: the anti-aliased horizon band scales with output scaling",
+      source: "checker",
+      lens: {
+        distortion: Distortion.PERSPECTIVE_PROJECTION,
+        args,
+        options: { ...r.lens, matteColor: "#ff0000", outputScaling: 4 },
+      },
+      knownDeviations: [...r.knownDeviations, KNOWN_DEVIATIONS.supersampleHdri],
+      magick: [
+        ...r.magick,
+        "-mattecolor",
+        "#ff0000",
+        "-set",
+        "option:distort:scale",
+        "4",
+        ...imDistort("PerspectiveProjection", args),
+        "-scale",
+        "25%",
+      ],
     };
   })(),
 ];

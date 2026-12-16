@@ -2398,6 +2398,41 @@
       ],
       "page": "128x128+0+0"
     },
+    "perspective-checker-horizon-band-supersample-4": {
+      "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
+      "command": [
+        "magick",
+        "compare/sources/checker.png",
+        "-alpha",
+        "set",
+        "-background",
+        "none",
+        "-mattecolor",
+        "none",
+        "-virtual-pixel",
+        "Tile",
+        "-filter",
+        "Robidoux",
+        "-mattecolor",
+        "#ff0000",
+        "-set",
+        "option:distort:scale",
+        "4",
+        "-distort",
+        "PerspectiveProjection",
+        "1 0 0 0 1 0 0.02 -0.03",
+        "-scale",
+        "25%",
+        "-print",
+        "%g\\n",
+        "+repage",
+        "-depth",
+        "8",
+        "-strip",
+        "PNG32:compare/references/perspective-checker-horizon-band-supersample-4.png"
+      ],
+      "page": "128x128+0+0"
+    },
     "perspective-checker-horizon-supersample-4": {
       "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
       "command": [
