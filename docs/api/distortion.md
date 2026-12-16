@@ -11,6 +11,7 @@ enum Distortion {
   ARC = "Arc",
   POLYNOMIAL = "Polynomial",
   SCALE_ROTATE_TRANSLATE = "ScaleRotateTranslate",
+  SRT = "SRT",
   RIGID_AFFINE = "RigidAffine",
 }
 ```
@@ -57,6 +58,12 @@ enum Distortion {
 
 [ScaleRotateTranslate distortion](/guide/distortions/scale-rotate-translate): affine distortion given as centre, scale,
 rotation angle and translation (1 to 7 arguments).
+
+---
+
+### SRT
+
+Alias of `SCALE_ROTATE_TRANSLATE`, ImageMagick's short name (`-distort SRT`).
 
 ---
 

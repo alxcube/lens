@@ -48,6 +48,11 @@ export enum Distortion {
   SCALE_ROTATE_TRANSLATE = "ScaleRotateTranslate",
 
   /**
+   * Alias of {@link Distortion.SCALE_ROTATE_TRANSLATE}, as ImageMagick accepts `-distort SRT`. Same arguments.
+   */
+  SRT = "SRT",
+
+  /**
    * Rigid affine distortion (scale, rotation and translation, no shear) fitted to control points.
    * Arguments are sets of control points mappings: [u0, v0, x0, y0, ..., uN, vN, xN, yN] (at least 2 points),
    * where u*, v* are source image coords, x*, y* are destination image coords.

@@ -35,10 +35,9 @@ export const pixelMappingProvider: ServiceProvider = {
       new PerspectiveProjectionFactory()
     );
     pool.add(Distortion.POLYNOMIAL, new PolynomialFactory());
-    pool.add(
-      Distortion.SCALE_ROTATE_TRANSLATE,
-      new ScaleRotateTranslateFactory()
-    );
+    const scaleRotateTranslateFactory = new ScaleRotateTranslateFactory();
+    pool.add(Distortion.SCALE_ROTATE_TRANSLATE, scaleRotateTranslateFactory);
+    pool.add(Distortion.SRT, scaleRotateTranslateFactory);
     pool.add(Distortion.RIGID_AFFINE, new RigidAffineFactory());
     container.register("ReversePixelMapperFactoriesPool", pool);
 

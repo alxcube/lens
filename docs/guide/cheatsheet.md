@@ -139,7 +139,7 @@ const { image: outputImage } = await distort(
 ```
 <!-- prettier-ignore-end -->
 
-ImageMagick's page offset (`-page` / `-repage`) is `imageViewportOffset` in Lens; both are used for the default
+The short name `"SRT"` works in Lens too. ImageMagick's page offset (`-page` / `-repage`) is `imageViewportOffset` in Lens; both are used for the default
 centre.
 
 ---

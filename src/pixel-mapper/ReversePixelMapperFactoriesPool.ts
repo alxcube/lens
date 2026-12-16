@@ -52,6 +52,11 @@ export interface ReversePixelMapperFactoriesPoolKeyMap {
   [Distortion.SCALE_ROTATE_TRANSLATE]: ScaleRotateTranslateFactory;
 
   /**
+   * ScaleRotateTranslate distortion, ImageMagick's short name.
+   */
+  [Distortion.SRT]: ScaleRotateTranslateFactory;
+
+  /**
    * RigidAffine distortion.
    */
   [Distortion.RIGID_AFFINE]: RigidAffineFactory;

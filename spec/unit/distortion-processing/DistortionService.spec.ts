@@ -101,5 +101,14 @@ describe("DistortionService class", () => {
       expect(imageAdapter.getViewport().y1).toBe(0);
       expect(imageAdapter.getBackgroundColor()).toEqual([0, 0, 0, 0]);
     });
+
+    it('should resolve "SRT" alias to the same mapping as "ScaleRotateTranslate"', async () => {
+      const srt = await service.distort(image, "SRT", [45]);
+      const full = await service.distort(image, "ScaleRotateTranslate", [45]);
+      expect(srt.distortion).toBeInstanceOf(Affine);
+      expect((srt.distortion as Affine).matrix).toEqual(
+        (full.distortion as Affine).matrix
+      );
+    });
   });
 });

@@ -71,6 +71,7 @@ interface ReversePixelMapperFactoriesPoolKeyMap {
   [Distortion.PERSPECTIVE_PROJECTION]: PerspectiveProjectionFactory;
   [Distortion.POLYNOMIAL]: PolynomialFactory;
   [Distortion.SCALE_ROTATE_TRANSLATE]: ScaleRotateTranslateFactory;
+  [Distortion.SRT]: ScaleRotateTranslateFactory;
   [Distortion.RIGID_AFFINE]: RigidAffineFactory;
   [key: Distortion | string]: ReversePixelMapperFactory;
 }

@@ -8,6 +8,9 @@ It supports best fit viewport calculation.
 const result = await distort(image, "ScaleRotateTranslate", args);
 ```
 
+`"SRT"` (`Distortion.SRT`) is an alias of `"ScaleRotateTranslate"` (`Distortion.SCALE_ROTATE_TRANSLATE`), as in
+ImageMagick (`-distort SRT`). Both names take the same arguments and give the same result.
+
 ## Arguments
 
 The meaning of the arguments depends on how many are given (1 to 7):

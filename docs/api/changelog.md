@@ -6,7 +6,7 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
 
 - Added the [ScaleRotateTranslate](/guide/distortions/scale-rotate-translate) (`Distortion.SCALE_ROTATE_TRANSLATE`)
   and [RigidAffine](/guide/distortions/rigid-affine) (`Distortion.RIGID_AFFINE`) distortions, ported from ImageMagick's
-  `-distort SRT` and `-distort RigidAffine`, with `ScaleRotateTranslateFactory` (and the
+  `-distort SRT` and `-distort RigidAffine` (`"SRT"` / `Distortion.SRT` is registered as an alias, as in ImageMagick), with `ScaleRotateTranslateFactory` (and the
   `ScaleRotateTranslateDistortionArgs` type) and `RigidAffineFactory`. Both create an `Affine` reverse pixel mapper and
   match ImageMagick's output on the comparison suite. ImageMagick's `Resize` distortion is not added (see
   [Supported ImageMagick features](/guide/supported-imagemagick-features#distortions)).
