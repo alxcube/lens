@@ -1,5 +1,6 @@
 import type {
   DistortionServiceOptions,
+  ReversePixelMapper,
   ReversePixelMapperFactoriesPoolKeyMap,
 } from "../../src";
 import type { SourceName } from "../lib/paths";
@@ -67,13 +68,25 @@ export interface CompareCase {
   source: SourceName;
 
   /**
-   * Lens side: `distort(image, distortion, args, options)`.
+   * Lens side: `distort(image, distortion, args, options)`, or
+   * `distort(image, mapper(), options)`.
    */
-  lens: {
-    distortion: keyof ReversePixelMapperFactoriesPoolKeyMap;
-    args: number[];
-    options: DistortionServiceOptions;
-  };
+  lens:
+    | {
+        distortion: keyof ReversePixelMapperFactoriesPoolKeyMap;
+        args: number[];
+        options: DistortionServiceOptions;
+      }
+    | {
+        /**
+         * Creates the reverse pixel mapper for `distort(image, mapper,
+         * options)`, for settings a distortion name and arguments can't
+         * express (e.g. the Shepards power). Called once per run, as mappers
+         * may keep state (best fit).
+         */
+        mapper: () => ReversePixelMapper;
+        options: DistortionServiceOptions;
+      };
 
   /**
    * ImageMagick side: the arguments between the input file and the output

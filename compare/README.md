@@ -31,7 +31,9 @@ numbers as a Markdown table.
 ## How a case runs
 
 - **Lens side:** the source PNG is decoded with `pngjs` into raw straight 8-bit RGBA
-  (`{ width, height, data }`) and passed to `distort()`, which wraps it in Lens's
+  (`{ width, height, data }`) and passed to `distort()` (with the case's distortion
+  name and arguments, or with the reverse pixel mapper its `lens.mapper()` creates,
+  for settings that arguments can't express), which wraps it in Lens's
   built-in `ImageDataAdapter`. No canvas, so there is no premultiplied alpha round
   trip. The adapter's `scale()` (used to scale supersampled output down) is an
   alpha-weighted box average, the same as IM `-scale`.
@@ -52,7 +54,7 @@ numbers as a Markdown table.
 1. Add an object to the array in `cases/<distortion>.ts` (or a new file, collected in
    `cases/index.ts`). Use `resampling({...})` for the settings: it returns the Lens
    options and the matching IM arguments (`-alpha set -background … -mattecolor none
-   -virtual-pixel … -filter …` or `-filter Point -interpolate …`). Add the distortion
+-virtual-pixel … -filter …` or `-filter Point -interpolate …`). Add the distortion
    with `imDistort(name, args, bestFit)` (`+distort` for best fit, matching Lens
    `viewport: "bestFit"`) and `imViewport(...)` for a user viewport.
 2. Keep the IM side deterministic and explicit: no `Random` virtual pixels, no IM
