@@ -3,3 +3,4 @@ export * from "./arc";
 export * from "./perspective";
 export * from "./polynomial";
 export * from "./bilinear";
+export * from "./barrel";

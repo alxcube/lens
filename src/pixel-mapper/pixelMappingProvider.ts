@@ -6,6 +6,8 @@ import {
   AffineFactory,
   AffineProjectionFactory,
   ArcFactory,
+  BarrelFactory,
+  BarrelInverseFactory,
   BilinearForwardFactory,
   BilinearReverseFactory,
   PerspectiveFactory,
@@ -43,6 +45,8 @@ export const pixelMappingProvider: ServiceProvider = {
     pool.add(Distortion.RIGID_AFFINE, new RigidAffineFactory());
     pool.add(Distortion.BILINEAR_FORWARD, new BilinearForwardFactory());
     pool.add(Distortion.BILINEAR_REVERSE, new BilinearReverseFactory());
+    pool.add(Distortion.BARREL, new BarrelFactory());
+    pool.add(Distortion.BARREL_INVERSE, new BarrelInverseFactory());
     container.register("ReversePixelMapperFactoriesPool", pool);
 
     container.register("ReversePixelMapperResolver", (c) => {
