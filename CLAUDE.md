@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Lens (`@alxcube/lens`) is a TypeScript library for image distortions (affine, perspective, arc, polynomial), ported from ImageMagick algorithms. It uses reverse pixel mapping, EWA (elliptical weighted average) resampling, and supersampling. It works in the browser and in Node.js out of the box: canvases in the browser, raw RGBA image data (`ImageDataAdapter`) anywhere. External adapters such as `@alxcube/lens-jimp` are optional. Docs: https://alxcube.github.io/lens (sources in `docs/`, VitePress).
+Lens (`@alxcube/lens`) is a TypeScript library for image distortions (every ImageMagick `-distort` method except Resize: affine, perspective, arc, polynomial, bilinear, barrel, polar, cylinder, Shepards…), ported from ImageMagick algorithms. It uses reverse pixel mapping, EWA (elliptical weighted average) resampling, and supersampling. It works in the browser and in Node.js out of the box: canvases in the browser, raw RGBA image data (`ImageDataAdapter`) anywhere. External adapters such as `@alxcube/lens-jimp` are optional. Docs: https://alxcube.github.io/lens (sources in `docs/`, VitePress).
 
 ## Commands
 
@@ -43,7 +43,7 @@ The pipeline is `DistortionService` → `DistortionController` → `DistortionPr
 
 Modules (`src/<module>/`), each with an `index.ts` barrel and usually a `<module>Provider.ts`:
 
-- `pixel-mapper`: `ReversePixelMapper` interfaces (+ `BestFit…`, `Ewa…` capability interfaces with `is…` type guards). Concrete distortions live in `distortions/{affine,arc,perspective,polynomial}`, each as a class plus a `…Factory`. Names are in the `Distortion` enum.
+- `pixel-mapper`: `ReversePixelMapper` interfaces (+ `BestFit…`, `Ewa…` capability interfaces with `is…` type guards). Concrete distortions live in `distortions/{affine,arc,barrel,bilinear,cylinder,perspective,polar,polynomial,shepards}`, each as a class plus a `…Factory` (a factory may return another mapper class, e.g. SRT and RigidAffine return `Affine`). Mapper options that IM passes as `-define` (e.g. `shepards:power`) are constructor arguments of the mapper class, not extra distortion args. Names are in the `Distortion` enum.
 - `color-resampler`: point resampler and EWA resampler.
 - `resample-filter`, `weighting-function`: EWA filters, presets, weighting functions (Box, CubicBC).
 - `color-interpolator`: interpolation methods (average, integer, background…).
@@ -101,14 +101,13 @@ Code that runs per output pixel or per source pixel (reverse mappers' `reverseMa
 - Behaviour changes for users upgrading from 2.0.x (changed defaults, different output for the same call, e.g. Bilinear becoming the default interpolation) get a note with the way to restore the old behaviour in the 2.0 → 2.1 upgrade guide `docs/guide/upgrade-to-v2.1.md` (create it, plus a sidebar link, with the first such change), and are marked as behaviour changes in the changelog.
 - The public API is everything exported from `src/index.ts`. Treat changes to it as semver-relevant and call them out in the PR.
 - A fix for behaviour that already exists in the released 2.0.x line (a bug, not a new feature) also gets a row in `BACKPORTS.md` in the same PR, so it can be backported to the next 2.0.x patch release from `master`. Fixes for 2.1-only code don't go there.
-- Roadmap (done: dependency update, compare tool, `ImageDataAdapter`, IM fidelity fixes, interpolation methods, resample filters):
-  1. Missing IM distortions, one group per branch, done sequentially (not in parallel sessions).
-  2. CI on GitHub Actions for pushes and PRs to `v2.1` / `master`: `npm ci`, `npx tsc`, lint (check only, no `--write`), `npm test` (node + browser), `npm run build` (includes `check:syntax`), `npm run compare` and `npm run docs:build`.
-  3. 2.0.2 patch release from `master` with the fixes listed in `BACKPORTS.md`.
-  4. `@alxcube/lens-jimp` update for 2.1 (local branch `v2.1` in `../lens-jimp`) and a decision on its future now that `ImageDataAdapter` exists.
-  5. Docs rewrite.
-  6. Release 2.1.
-  7. GPU implementation (design first, likely a separate package).
+- Roadmap (done: dependency update, compare tool, `ImageDataAdapter`, IM fidelity fixes, interpolation methods, resample filters, all IM distortions except Resize, which needs a pipeline change and is documented as unsupported):
+  1. CI on GitHub Actions for pushes and PRs to `v2.1` / `master`: `npm ci`, `npx tsc`, lint (check only, no `--write`), `npm test` (node + browser), `npm run build` (includes `check:syntax`), `npm run compare` and `npm run docs:build`.
+  2. 2.0.2 patch release from `master` with the fixes listed in `BACKPORTS.md`.
+  3. `@alxcube/lens-jimp` update for 2.1 (local branch `v2.1` in `../lens-jimp`) and a decision on its future now that `ImageDataAdapter` exists.
+  4. Docs rewrite.
+  5. Release 2.1.
+  6. GPU implementation (design first, likely a separate package).
 
 ## Notes
 
