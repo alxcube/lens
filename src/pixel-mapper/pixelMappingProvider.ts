@@ -9,6 +9,8 @@ import {
   PerspectiveFactory,
   PerspectiveProjectionFactory,
   PolynomialFactory,
+  RigidAffineFactory,
+  ScaleRotateTranslateFactory,
 } from "./distortions";
 import type { ReversePixelMapperFactoriesPool } from "./ReversePixelMapperFactoriesPool";
 
@@ -33,6 +35,11 @@ export const pixelMappingProvider: ServiceProvider = {
       new PerspectiveProjectionFactory()
     );
     pool.add(Distortion.POLYNOMIAL, new PolynomialFactory());
+    pool.add(
+      Distortion.SCALE_ROTATE_TRANSLATE,
+      new ScaleRotateTranslateFactory()
+    );
+    pool.add(Distortion.RIGID_AFFINE, new RigidAffineFactory());
     container.register("ReversePixelMapperFactoriesPool", pool);
 
     container.register("ReversePixelMapperResolver", (c) => {

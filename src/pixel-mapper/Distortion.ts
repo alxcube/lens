@@ -39,11 +39,21 @@ export enum Distortion {
    */
   POLYNOMIAL = "Polynomial",
 
-  // /**
-  //  * Not implemented.
-  //  */
-  // SCALE_ROTATE_TRANSLATE = "ScaleRotateTranslate", // TODO: implement
-  //
+  /**
+   * ScaleRotateTranslate (SRT) distortion, an affine distortion given as centre, scale, angle and translation.
+   * Arguments (1 to 7): [angle], [scale, angle], [x, y, angle], [x, y, scale, angle],
+   * [x, y, scaleX, scaleY, angle], [x, y, scale, angle, newX, newY] or
+   * [x, y, scaleX, scaleY, angle, newX, newY]. The centre (x, y) defaults to the source image centre.
+   */
+  SCALE_ROTATE_TRANSLATE = "ScaleRotateTranslate",
+
+  /**
+   * Rigid affine distortion (scale, rotation and translation, no shear) fitted to control points.
+   * Arguments are sets of control points mappings: [u0, v0, x0, y0, ..., uN, vN, xN, yN] (at least 2 points),
+   * where u*, v* are source image coords, x*, y* are destination image coords.
+   */
+  RIGID_AFFINE = "RigidAffine",
+
   // /**
   //  * Not implemented.
   //  */

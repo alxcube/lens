@@ -8,6 +8,8 @@ import {
   type PerspectiveFactory,
   type PerspectiveProjectionFactory,
   PolynomialFactory,
+  type RigidAffineFactory,
+  type ScaleRotateTranslateFactory,
 } from "./distortions";
 
 /**
@@ -43,6 +45,16 @@ export interface ReversePixelMapperFactoriesPoolKeyMap {
    * Polynomial distortion.
    */
   [Distortion.POLYNOMIAL]: PolynomialFactory;
+
+  /**
+   * ScaleRotateTranslate distortion.
+   */
+  [Distortion.SCALE_ROTATE_TRANSLATE]: ScaleRotateTranslateFactory;
+
+  /**
+   * RigidAffine distortion.
+   */
+  [Distortion.RIGID_AFFINE]: RigidAffineFactory;
 
   /**
    * Custom ReversePixelMapperFactory.
