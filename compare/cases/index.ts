@@ -4,6 +4,7 @@ import { resampleFilterCases } from "./filters";
 import { arcCases } from "./arc";
 import { barrelCases } from "./barrel";
 import { bilinearCases } from "./bilinear";
+import { cylinderCases } from "./cylinder";
 import { interpolationCases } from "./interpolation";
 import { perspectiveCases } from "./perspective";
 import { perspectiveProjectionCases } from "./perspectiveProjection";
@@ -31,6 +32,7 @@ export const cases: CompareCase[] = [
   ...bilinearCases,
   ...barrelCases,
   ...polarCases,
+  ...cylinderCases,
   ...interpolationCases,
   ...resampleFilterCases,
 ];
