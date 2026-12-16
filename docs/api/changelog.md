@@ -4,6 +4,9 @@
 
 Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviour changes.
 
+- Changed: minimum browser versions are now Chrome / Edge 111, Firefox 114 and Safari 16.4 (was Chrome 87, Edge 88,
+  Firefox 78, Safari 14), following Vite's current default build target. See
+  [Browser support](/guide/getting-started#browser-support).
 - Added [ImageDataAdapter](/api/image-data-adapter): built-in `ImageAdapter` for raw RGBA image data
   (`{ width, height, data }`: `ImageData`, sharp raw output, pngjs, Jimp bitmap). Lens now works in Node.js with no
   extra packages; `@alxcube/lens-jimp` is optional. The adapter is registered by default, so such objects can be

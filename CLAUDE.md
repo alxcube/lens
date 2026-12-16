@@ -94,6 +94,7 @@ Modules (`src/<module>/`), each with an `index.ts` barrel and usually a `<module
 
 ## Notes
 
+- `build.target` in `vite.config.ts` pins the minimum supported browsers (documented in `docs/guide/getting-started.md`, "Browser support"). Changing it is a compatibility change: update the docs and changelog with it.
 - `dist/` is git-ignored and built by `vite build` (ES + UMD bundles, `dist/types` from `unplugin-dts`, terser via `build.minify`, license banner).
 - Changelog for releases: `docs/api/changelog.md`. Migration notes v1→v2: `docs/guide/migrate-from-v1.md`.
 - Default branch: `master` (release branch; the GitHub Pages docs deploy runs on push to it). Development branch for 2.1: `v2.1`.

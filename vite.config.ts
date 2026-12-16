@@ -21,6 +21,11 @@ export default defineConfig({
     ),
   ],
   build: {
+    // Minimum supported browsers, pinned so a Vite upgrade can't change them
+    // silently. This is Vite's "baseline-widely-available" default since Vite 7;
+    // changing it is a compatibility change for users and must be documented
+    // (getting-started "Browser support", changelog).
+    target: ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"],
     sourcemap: true,
     minify: "terser",
     terserOptions: {
