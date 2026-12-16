@@ -204,4 +204,42 @@ export const bilinearCases: CompareCase[] = [
       };
     }
   ),
+  (() => {
+    // i = u, j = v * (1 - u / 256): c9 = 0, so IM solves the degenerate
+    // (linear) case y = -c / b. b = 0 at i = 256 (inside the viewport).
+    // prettier-ignore
+    const args = [
+      0, 0,       0, 0,
+      128, 0,     128, 0,
+      128, 128,   128, 64,
+      0, 128,     0, 128,
+    ];
+    const r = resampling({
+      virtualPixel: VirtualPixelMethod.TILE,
+      interpolate: InterpolationMethod.BILINEAR,
+    });
+    return {
+      id: "bilinearforward-checker-trapezoid-linear-viewport",
+      description:
+        "BilinearForward trapezoid with c9 = 0 (degenerate linear solution), interpolated lookup, tile virtual pixels, wide user viewport",
+      source: "checker",
+      lens: {
+        distortion: Distortion.BILINEAR_FORWARD,
+        args,
+        options: {
+          ...r.lens,
+          matteColor: MATTE,
+          viewport: { x: 0, y: 0, width: 288, height: 144 },
+        },
+      },
+      knownDeviations: r.knownDeviations,
+      magick: [
+        ...r.magick,
+        "-mattecolor",
+        MATTE,
+        ...imViewport(288, 144, 0, 0),
+        ...imDistort("BilinearForward", args),
+      ],
+    };
+  })(),
 ];

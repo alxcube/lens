@@ -858,6 +858,40 @@
       ],
       "page": "192x192-32-32"
     },
+    "bilinearforward-checker-trapezoid-linear-viewport": {
+      "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
+      "command": [
+        "magick",
+        "compare/sources/checker.png",
+        "-alpha",
+        "set",
+        "-background",
+        "none",
+        "-mattecolor",
+        "none",
+        "-virtual-pixel",
+        "Tile",
+        "-filter",
+        "Point",
+        "-interpolate",
+        "Bilinear",
+        "-mattecolor",
+        "#ff0000",
+        "-define",
+        "distort:viewport=288x144+0+0",
+        "-distort",
+        "BilinearForward",
+        "0 0 0 0 128 0 128 0 128 128 128 64 0 128 0 128",
+        "-print",
+        "%g\\n",
+        "+repage",
+        "-depth",
+        "8",
+        "-strip",
+        "PNG32:compare/references/bilinearforward-checker-trapezoid-linear-viewport.png"
+      ],
+      "page": "288x144+0+0"
+    },
     "bilinearforward-gradient-ewa-viewport": {
       "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
       "command": [

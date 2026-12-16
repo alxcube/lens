@@ -192,6 +192,9 @@ export class BilinearForward
 
     /* Handle Special degenerate (non-quadratic) case
      * Currently without horizon anti-aliasing */
+    // The |b| and |denom| < MagickEpsilon guards below are IM's own
+    // (distort.c 7.1.2-38, lines 2670 and 2685), not Lens additions. The
+    // -verbose FX equivalent IM prints omits them.
     if (!this.isQuadratic) {
       if (Math.abs(b) < MAGICK_EPSILON) {
         validity = 0;
