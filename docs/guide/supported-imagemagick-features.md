@@ -11,6 +11,15 @@ See [cheatsheet](/guide/cheatsheet) of using corresponding ImageMagick features 
 - Arc
 - Perspective
 - PerspectiveProjection
+- Polynomial
+- RigidAffine
+- ScaleRotateTranslate (SRT)
+
+Not supported: `Resize`. ImageMagick's `-distort Resize` is an affine scale to a fixed size that also leaves virtual
+pixels out of the edge pixels (colors and alpha are taken only from the image). Lens's pipeline has no such mode. An
+`Affine` distortion with control points `[0, 0, 0, 0, W, 0, w, 0, 0, H, 0, h]` (source size `W×H`, result size
+`w×h`) and `viewport: { x: 0, y: 0, width: w, height: h }` gives the same pixels except at the image border, where
+virtual pixels blend in.
 
 ## Color Lookup Methods
 

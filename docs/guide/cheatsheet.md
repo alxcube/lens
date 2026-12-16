@@ -109,8 +109,56 @@ Lens:
 ```ts
 const { image: outputImage } = await distort(
   inputImage,
-  "PerpsectiveProjection",
+  "PerspectiveProjection",
   [sx, ry, tx, rx, sy, ty, px, py]
+);
+```
+
+---
+
+### ScaleRotateTranslate
+
+ImageMagick:
+
+```shell
+magick "<input-image>" \
+-distort SRT "<x>,<y> <scale-x>,<scale-y> <angle> <new-x>,<new-y>" \
+"<output-image>"
+```
+
+Lens (any of the 1 to 7 argument forms, see
+[ScaleRotateTranslate](/guide/distortions/scale-rotate-translate#arguments)):
+
+<!-- prettier-ignore-start -->
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "ScaleRotateTranslate",
+  [x, y, scaleX, scaleY, angle, newX, newY]
+);
+```
+<!-- prettier-ignore-end -->
+
+ImageMagick's page offset (`-page` / `-repage`) is `imageViewportOffset` in Lens; both are used for the default
+centre.
+
+---
+
+### RigidAffine
+
+ImageMagick:
+
+```shell
+magick "<input-image>" -distort RigidAffine "<control-points>" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "RigidAffine",
+  controlPoints
 );
 ```
 

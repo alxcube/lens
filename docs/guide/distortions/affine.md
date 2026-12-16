@@ -74,6 +74,13 @@ $X_s$, $Y_s$ in the source image.
 If you already have these coefficients pre-calculated, then you can directly supply
 them to Lens to distort the image.
 
+## Related distortions
+
+- [ScaleRotateTranslate](/guide/distortions/scale-rotate-translate): affine distortion given as centre, scale, angle
+  and translation.
+- [RigidAffine](/guide/distortions/rigid-affine): control points fit with scale, rotation and translation only (no
+  shear).
+
 ---
 
 ## Links
