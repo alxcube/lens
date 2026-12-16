@@ -35,12 +35,17 @@ export const resampleFilterProvider: ServiceProvider = {
       support: 2,
       scale: 1.105822933719019,
     });
+    // Lens filters are only used cylindrically (EWA). IM's AcquireResizeFilter()
+    // widens the cylindrical Box support from 0.5 to sqrt(2)/2 (MagickSQ1_2,
+    // resize.c "Support for Cylindrical Box should be sqrt(2)/2"), so the
+    // unit ellipse reaches the corners of the pixel square. Robidoux /
+    // RobidouxSharp keep their default support of 2.
     pool.add("Box", {
       filterFunctionFactory: "Box",
       filterFunctionFactoryArgs: [],
       windowFunctionFactory: "Box",
       windowFunctionFactoryArgs: [],
-      support: 0.5,
+      support: Math.SQRT1_2,
       scale: 0.5,
     });
 

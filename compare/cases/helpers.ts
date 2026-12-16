@@ -29,8 +29,9 @@ export const KNOWN_DEVIATIONS = {
       "filter lobe covers opaque pixels), both fall back to interpolation (resample.c:667), but with a " +
       "different default: IM uses the image's -interpolate setting, Bilinear by default (pixel.c:5576), Lens " +
       "uses its interpolationMethod option, Average by default (Bilinear isn't implemented). Affects a few " +
-      "edge pixels. Verified: with a Bilinear fallback these cases match IM exactly.",
-    tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 128, minPsnr: 44 },
+      "edge pixels; the small cylindrical Box ellipse hits it most, along image edges with transparent virtual " +
+      "pixels. Verified: with a Bilinear fallback these cases match IM exactly.",
+    tolerance: { maxMismatchRatio: 0.0025, maxChannelDiff: 128, minPsnr: 42 },
   },
   supersampleHdri: {
     id: "supersample-hdri",
@@ -39,13 +40,6 @@ export const KNOWN_DEVIATIONS = {
       "image keeps filter overshoot (e.g. alpha 1.06) and -scale averages unclamped values. Lens stores the " +
       "intermediate image in 8 bits, clamped. Edge pixels of supersampled output differ by a few levels.",
     tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 9, minPsnr: 50 },
-  },
-  ewaBoxSupport: {
-    id: "ewa-box-support",
-    reason:
-      "Box filter support: IM uses sqrt(2)/2 for cylindrical (EWA) Box (resize.c:1084), Lens uses 0.5, so " +
-      "the EWA ellipse often contains no pixel centers and output pixels are lost or blocky.",
-    tolerance: { maxMismatchRatio: 0.06, maxChannelDiff: 255, minPsnr: 23 },
   },
 } satisfies Record<string, KnownDeviation>;
 
@@ -179,7 +173,7 @@ export function resampling(resampling: Resampling): {
   const knownDeviations: KnownDeviation[] = [];
   if ("filter" in resampling) {
     if (resampling.filter === FilterName.BOX) {
-      knownDeviations.push(KNOWN_DEVIATIONS.ewaBoxSupport);
+      knownDeviations.push(KNOWN_DEVIATIONS.ewaFallbackInterpolation);
     }
     lens.preferredResampler = "ewa";
     lens.filter = resampling.filter;

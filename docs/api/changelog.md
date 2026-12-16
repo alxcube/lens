@@ -20,6 +20,10 @@
 - Fixed `HORIZONTAL_TILE_EDGE` / `VERTICAL_TILE_EDGE` [virtual pixel methods](/api/virtual-pixel-method) outside
   both image axes: the tiled axis now keeps tiling there (like ImageMagick) instead of falling back to plain `EDGE`.
 - Fixed `GRAY` virtual pixel color: it is now exactly half of the quantum range (127.5), as in ImageMagick, instead of 127.
+- Fixed the `Box` EWA filter: its support is now `sqrt(2)/2` (≈0.7071), as ImageMagick uses for cylindrical Box
+  filtering, instead of `0.5`. With `0.5` the ellipse often held no pixel centers, so output pixels were lost or blocky.
+  Filter `blur` is now clamped to at least `1e-12`, as in ImageMagick (`0`, negative or `NaN` blur used to give
+  `NaN` weights).
 
 ## v2.0.0
 

@@ -27,6 +27,8 @@ At the moment Lens supports following filter presets:
 
 - `FilterName.ROBIDOUX`: [Robidoux Cylindrical Filter](https://www.imagemagick.org/Usage/filter/#robidoux)
 - `FilterName.ROBIDOUX_SHARP`: [Robidoux Sharp Cylindrical Filter](https://www.imagemagick.org/Usage/filter/#robidoux_sharp)
+- `FilterName.BOX`: [Box Filter](https://www.imagemagick.org/Usage/filter/#box), an equal-weight average. Like
+  ImageMagick, Lens uses support `sqrt(2)/2` for it in EWA, so the ellipse covers the corners of the pixel square.
 
 ::: tip
 If you are interested in deeper understanding of filters, you can find much more
