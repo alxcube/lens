@@ -12,10 +12,14 @@ npm run test:node         # vitest watch, excludes **/*.browser.*
 npm run test:browser      # vitest in browser mode, only **/*.browser.spec.*
 npx vitest --run spec/unit/pixel-mapper/distortions/arc/Arc.spec.ts   # single file
 npm run lint              # eslint (flat config: eslint.config.js) + prettier --write (it rewrites files)
+npm run compare           # Lens vs ImageMagick pixel comparison (compare/), report in compare/report/index.html
+npm run compare:generate -- <id-filter>  # regenerate ImageMagick references (needs IM 7.1.2-38 `magick`; see compare/README.md)
 npm run docs:dev          # local docs site
 ```
 
-`npx tsc` is the typecheck. tsconfig covers both `src` and `spec`.
+`npx tsc` is the typecheck. tsconfig covers `src`, `spec` and `compare`.
+
+`npm run compare` is separate from `npm test`. It runs `compare/*.compare.ts` with `vitest.config.compare.ts` against committed ImageMagick references, so it doesn't need ImageMagick installed. Only `compare:generate` does.
 
 Browser tests launch the installed Google Chrome (`channel: "chrome"` in `vitest.config.browser.ts`). Without Chrome, run `npx playwright install chromium` once and set `PLAYWRIGHT_CHANNEL=` (empty) to use Playwright's bundled Chromium.
 
@@ -26,6 +30,7 @@ Browser tests launch the installed Google Chrome (`channel: "chrome"` in `vitest
 - `src/serviceContainer.ts` builds the global DI container from per-module service providers.
 - `src/version.ts` is **generated** by the `prebuild` script from `package.json`. Don't edit it by hand. Bump the version in `package.json` instead.
 - `spec/` holds tests. `spec/unit/**` mirrors `src/**`, `spec/mock/` holds fakes (each fake has its own spec), `spec/fixtures/` holds test data, and `spec/testServiceContainer.ts` is a child container with fakes registered.
+- `compare/` is the Lens vs ImageMagick fidelity tool: case definitions, sources, committed IM references, and the vitest runner (see `compare/README.md`).
 - `docs/` is the VitePress site (`guide/`, `api/`, `examples/`, `api/changelog.md`). It's deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `master`.
 
 ## Architecture
@@ -78,7 +83,8 @@ Modules (`src/<module>/`), each with an `index.ts` barrel and usually a `<module
   - docs for that feature: a page or section in `docs/guide/distortions` and/or `docs/api`, entries in `docs/guide/supported-imagemagick-features.md` and `docs/guide/cheatsheet.md`, and the sidebar in `docs/.vitepress/config.ts` if a page is added;
   - a `docs/api/changelog.md` entry;
   - removal of the corresponding commented-out `// TODO: implement` stub in the enums (`InterpolationMethod`, `FilterName`, etc.).
-- Before opening a PR, `npm run build`, `npm run lint`, `npx tsc` and `npm test` must pass.
+  - for every new distortion, interpolation method or resample filter: compare cases in `compare/cases/` and their regenerated references (`npm run compare:generate -- <id>`, pinned IM version). Lens vs IM differences go into `KNOWN_DEVIATIONS` with a reason; don't hide them behind loose tolerances. See `compare/README.md`.
+- Before opening a PR, `npm run build`, `npm run lint`, `npx tsc`, `npm test` and `npm run compare` must pass. A fix that removes a known deviation also removes it from the affected cases in `compare/cases/`.
 - The public API is everything exported from `src/index.ts`. Treat changes to it as semver-relevant and call them out in the PR.
 - Roadmap order: dependency update → missing distortions / interpolation methods / filters (parallel branches) → docs rewrite → GPU implementation (design first, likely a separate package).
 

@@ -6,7 +6,7 @@ import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended"
 export default tseslint.config(
   { ignores: ["dist/", "docs/", "node_modules/"] },
   {
-    files: ["src/**/*.ts", "spec/**/*.ts"],
+    files: ["src/**/*.ts", "spec/**/*.ts", "compare/**/*.ts"],
     extends: [
       js.configs.recommended,
       importX.flatConfigs.recommended,

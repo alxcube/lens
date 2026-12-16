@@ -20,6 +20,8 @@
   ],
   "include": [
     "src/**/*",
-    "spec/**/*"
+    "spec/**/*",
+    "compare/**/*",
+    "vitest.config.compare.ts"
   ]
 }
