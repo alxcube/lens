@@ -1,0 +1,89 @@
+# CLAUDE.md
+
+Lens (`@alxcube/lens`) is a TypeScript library for image distortions (affine, perspective, arc, polynomial), ported from ImageMagick algorithms. It uses reverse pixel mapping, EWA (elliptical weighted average) resampling, and supersampling. It works in the browser out of the box. In Node.js it works through external adapters such as `@alxcube/lens-jimp`. Docs: https://alxcube.github.io/lens (sources in `docs/`, VitePress).
+
+## Commands
+
+```bash
+npm ci                    # install (node_modules is not committed); needs Node >= 22.12
+npm run build             # prebuild regenerates src/version.ts, then tsc (typecheck only, noEmit) + vite lib build -> dist/
+npm test                  # node unit tests, then browser tests (headless Chrome via Playwright)
+npm run test:node         # vitest watch, excludes **/*.browser.*
+npm run test:browser      # vitest in browser mode, only **/*.browser.spec.*
+npx vitest --run spec/unit/pixel-mapper/distortions/arc/Arc.spec.ts   # single file
+npm run lint              # eslint (flat config: eslint.config.js) + prettier --write (it rewrites files)
+npm run docs:dev          # local docs site
+```
+
+`npx tsc` is the typecheck. tsconfig covers both `src` and `spec`.
+
+Browser tests launch the installed Google Chrome (`channel: "chrome"` in `vitest.config.browser.ts`). Without Chrome, run `npx playwright install chromium` once and set `PLAYWRIGHT_CHANNEL=` (empty) to use Playwright's bundled Chromium.
+
+## Layout
+
+- `src/index.ts` re-exports every module. The public API is everything exported from there.
+- `src/distort.ts` / `src/distortUnwrap.ts` are the top-level functions. They resolve `DistortionService` from the global `serviceContainer`.
+- `src/serviceContainer.ts` builds the global DI container from per-module service providers.
+- `src/version.ts` is **generated** by the `prebuild` script from `package.json`. Don't edit it by hand. Bump the version in `package.json` instead.
+- `spec/` holds tests. `spec/unit/**` mirrors `src/**`, `spec/mock/` holds fakes (each fake has its own spec), `spec/fixtures/` holds test data, and `spec/testServiceContainer.ts` is a child container with fakes registered.
+- `docs/` is the VitePress site (`guide/`, `api/`, `examples/`, `api/changelog.md`). It's deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `master`.
+
+## Architecture
+
+The pipeline is `DistortionService` → `DistortionController` → `DistortionProcessor`:
+
+1. `DistortionService` normalises arguments. It wraps the image in an `ImageAdapter` (via `ImageAdapterResolver`), builds a `ReversePixelMapper` (by distortion name + args via `ReversePixelMapperResolver`, or uses a given instance), parses colors (`ColorStringParser`), applies the virtual pixel decorator, and picks a `ColorResampler` (point/interpolated vs EWA).
+2. `DistortionController` resolves the output viewport (`output-viewport-strategy`: source / bestFit / user-provided), creates the target image, and wraps it in `VirtualViewportProxy`.
+3. The `DistortionProcessor` (`ReversePixelMappingProcessor`, decorated by `SuperSamplingProxy` / `RepageProxy`) iterates the output pixels. It's async, yields every `asyncTimeout` ms, and supports `AbortSignal`.
+
+Modules (`src/<module>/`), each with an `index.ts` barrel and usually a `<module>Provider.ts`:
+
+- `pixel-mapper`: `ReversePixelMapper` interfaces (+ `BestFit…`, `Ewa…` capability interfaces with `is…` type guards). Concrete distortions live in `distortions/{affine,arc,perspective,polynomial}`, each as a class plus a `…Factory`. Names are in the `Distortion` enum.
+- `color-resampler`: point resampler and EWA resampler.
+- `resample-filter`, `weighting-function`: EWA filters, presets, weighting functions (Box, CubicBC).
+- `color-interpolator`: interpolation methods (average, integer, background…).
+- `pixel-accessor`: pixel access, `Viewport`, virtual pixel methods (decorators in `virtual-pixel-decorator/`).
+- `image-adapter`: `ImageAdapter` abstraction. `Canvas` is the built-in browser adapter (HTMLCanvasElement/OffscreenCanvas).
+- `output-viewport-strategy`, `color-string-parser`, `exception` (all errors extend `LensException`), `pool`, `service-container`, `types` (`Color`, `Point`), `utils`.
+
+### DI conventions
+
+- `service-container`: `ServiceContainer<TypesMap>` with `register` (instance or factory `(c) => …`), `resolve`, `backup`/`restore`, `createChild`. Every service key must be declared in `src/service-container/TypesMap.ts`.
+- Each module exposes a `ServiceProvider` (`register(container)`, marked `@internal`) that gets added to the list in `src/serviceContainer.ts`.
+- Extensible registries are `Pool`s (`BasePool`): keyed collections such as `ReversePixelMapperFactoriesPool`, `ImageAdapterFactoriesPool`, `ColorResamplerFactoriesPool`, `ResampleFilterPresetsPool`, `WeightingFunctionFactoriesPool`, `ColorStringParsersPool`, `OutputViewportStrategiesPool`. Typed keys come from a `…KeyMap` interface that users extend through declaration merging (see `spec/testServiceContainer.ts`). `GetReversePixelMapperFactoryArgs<K>` infers the distortion args type from the key.
+- Classes take dependencies through the constructor (`private readonly …`). Interfaces and implementations are separate files (`Foo.ts` interface, `BaseFoo.ts` default implementation, `FooFactory.ts`, `FooResolver.ts`). Runtime type guards are `isFoo()` functions next to the interface.
+
+### Adding a new distortion
+
+1. Add `src/pixel-mapper/distortions/<name>/` with a class implementing `ReversePixelMapper` (optionally BestFit/Ewa) and a `<Name>Factory`. Add an `index.ts` and re-export it from `distortions/index.ts`.
+2. Add the name to the `Distortion` enum, the key to `ReversePixelMapperFactoriesPoolKeyMap`, and the registration in `pixelMappingProvider.ts`.
+3. Add specs under `spec/unit/pixel-mapper/distortions/<name>/`, and docs in `docs/guide/distortions` + `docs/api`.
+
+## Code style
+
+- TypeScript strict, ES2020, ESM (`"type": "module"`). `verbatimModuleSyntax` is on, so type-only imports **must** use `import type` / inline `type` specifiers.
+- Imports inside `src` go through module barrels (`"../pixel-accessor"`), not deep files, except in providers. Specs import from `"../../src"` (the root index).
+- Prettier: 2 spaces, double quotes, semicolons, trailing commas `es5`, width 80.
+- Every exported symbol has a JSDoc comment (the docs and the `.d.ts` rely on it). Use `@internal` for non-public things.
+- Algorithms follow ImageMagick (`distort.c`, `resample.c`). Keep variable names and comments that reference the IM originals. `NOTICE` holds the ImageMagick attribution.
+- Tests use vitest (`describe`/`it`/`expect`, imported explicitly from `"vitest"`). Tests that need real canvas/DOM go into `*.browser.spec.ts` files.
+
+## Workflow
+
+- **All work for the upcoming 2.1 release goes into the `v2.1` branch**, not `master`. Cut feature branches from `v2.1` and target PRs at `v2.1`. `master` only receives `v2.1` at release time.
+- One feature (or one coherent group of features) per branch and PR. Don't mix dependency/tooling changes or mass reformatting with feature work.
+- Porting from ImageMagick: work from the actual IM source (`MagickCore/distort.c`, `resample.c`, `resize.c`, `pixel.c` for interpolation), not from memory. Match IM semantics, argument order and defaults. Note deliberate deviations in JSDoc and in the docs.
+- Every feature PR ships with:
+  - unit specs under `spec/unit/**` (browser specs if it needs a real canvas);
+  - docs for that feature: a page or section in `docs/guide/distortions` and/or `docs/api`, entries in `docs/guide/supported-imagemagick-features.md` and `docs/guide/cheatsheet.md`, and the sidebar in `docs/.vitepress/config.ts` if a page is added;
+  - a `docs/api/changelog.md` entry;
+  - removal of the corresponding commented-out `// TODO: implement` stub in the enums (`InterpolationMethod`, `FilterName`, etc.).
+- Before opening a PR, `npm run build`, `npm run lint`, `npx tsc` and `npm test` must pass.
+- The public API is everything exported from `src/index.ts`. Treat changes to it as semver-relevant and call them out in the PR.
+- Roadmap order: dependency update → missing distortions / interpolation methods / filters (parallel branches) → docs rewrite → GPU implementation (design first, likely a separate package).
+
+## Notes
+
+- `dist/` is git-ignored and built by `vite build` (ES + UMD bundles, `dist/types` from `unplugin-dts`, terser via `build.minify`, license banner).
+- Changelog for releases: `docs/api/changelog.md`. Migration notes v1→v2: `docs/guide/migrate-from-v1.md`.
+- Default branch: `master` (release branch; the GitHub Pages docs deploy runs on push to it). Development branch for 2.1: `v2.1`.
