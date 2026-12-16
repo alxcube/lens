@@ -89,16 +89,20 @@ export enum Distortion {
    */
   BARREL_INVERSE = "BarrelInverse",
 
-  // /**
-  //  * Not implemented.
-  //  */
-  // POLAR = "Polar", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // DE_POLAR = "DePolar", // TODO: implement
-  //
+  /**
+   * Polar distortion (Cartesian to polar view): source rows become rings around a centre, source columns become
+   * angles. Arguments (0 to 6, not 3): [Rmax, Rmin, centerX, centerY, startAngle, endAngle]. Rmax 0 (default) is the
+   * distance to the closest image edge, -1 the distance to the furthest corner; Rmin defaults to 0; the centre
+   * defaults to the source image centre; angles are in degrees from downward, default -180 to 180.
+   */
+  POLAR = "Polar",
+
+  /**
+   * DePolar distortion (polar to Cartesian view), the reverse of {@link Distortion.POLAR}: rings around a centre
+   * become destination rows, angles become destination columns. Same arguments as {@link Distortion.POLAR}.
+   */
+  DE_POLAR = "DePolar",
+
   // /**
   //  * Not implemented.
   //  */

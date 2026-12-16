@@ -210,6 +210,30 @@ ImageMagick has no best fit for these, so `+distort` and `viewport: "bestFit"` g
 
 ---
 
+### Polar, DePolar
+
+ImageMagick:
+
+```shell
+magick "<input-image>" +distort Polar "Rmax [Rmin [X Y [StartAngle [EndAngle]]]]" "<output-image>"
+magick "<input-image>" +distort DePolar "Rmax [Rmin [X Y [StartAngle [EndAngle]]]]" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "Polar", // or "DePolar"
+  [Rmax, Rmin, X, Y, StartAngle, EndAngle], // all optional, X and Y together
+  { viewport: "bestFit" } // +distort; omit for -distort
+);
+```
+
+`Rmax` `0` is the distance to the closest image edge, `-1` the distance to the furthest corner.
+
+---
+
 ## Resampling
 
 ### EWA

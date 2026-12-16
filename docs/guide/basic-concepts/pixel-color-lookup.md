@@ -109,14 +109,15 @@ resize algorithms are derived).
 An ellipse is the perfect shape for either Affine Distortions or Perspective
 Distortions. It is especially good for extreme scale reductions. And while not perfect
 for other distortions, it is generally a reasonable fit for many other distortions,
-such as Arc and Polar Distortions (but not their reverse), as well a radial distortions
+such as Arc and [Polar](/guide/distortions/polar) Distortions (but not their reverse), as well a radial distortions
 like the [Barrel Distortion](/guide/distortions/barrel).
 
 But it is a poor fit for non-linear distortion mappings such as De-Polar and Shepard's
-Distortion, as such it is not used for these distortions.
+Distortion, as such it is not used for these distortions: as in ImageMagick, De-Polar
+uses a unit ellipse, which does no area resampling.
 
 ::: warning
-Polar, De-Polar and Shepard's distortions are not implemented in Lens at the moment.
+Shepard's distortion is not implemented in Lens at the moment.
 :::
 
 Supersampling does not have this shape problem as each 'sample' is reverse mapped onto

@@ -86,6 +86,7 @@ export default defineConfig({
             { text: "RigidAffine", link: "/guide/distortions/rigid-affine" },
             { text: "Bilinear", link: "/guide/distortions/bilinear" },
             { text: "Barrel", link: "/guide/distortions/barrel" },
+            { text: "Polar", link: "/guide/distortions/polar" },
           ],
         },
         {
@@ -220,6 +221,15 @@ export default defineConfig({
             {
               text: "Barrel Distortion",
               link: "/examples/barrel/barrel-example",
+            },
+          ],
+        },
+        {
+          text: "Polar",
+          items: [
+            {
+              text: "Polar Distortion",
+              link: "/examples/polar/polar-example",
             },
           ],
         },

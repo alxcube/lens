@@ -3,11 +3,13 @@ import {
   Affine,
   Barrel,
   BilinearForward,
+  DePolar,
   Distortion,
   DistortionService,
   InvalidArgumentsLength,
   isImageAdapter,
   isReversePixelMapper,
+  Polar,
   Polynomial,
   serviceContainer,
 } from "../../../src";
@@ -156,6 +158,30 @@ describe("DistortionService class", () => {
         [0.1, 0, 0]
       );
       expect((inverse.distortion as Barrel).inverse).toBe(true);
+    });
+
+    it("should resolve Polar and DePolar distortions with their best-fit viewports", async () => {
+      // 100x100 image: Rmax 0 is the closest edge, 50.
+      const polar = await service.distort(image, Distortion.POLAR, [0], {
+        viewport: "bestFit",
+      });
+      expect(polar.distortion).toBeInstanceOf(Polar);
+      const polarViewport = polar.image.getViewport();
+      // fewer than 2 arguments: centred at the origin, as in IM
+      expect([polarViewport.x1, polarViewport.getWidth()]).toEqual([-51, 102]);
+      const dePolar = await service.distort(image, Distortion.DE_POLAR, [0], {
+        viewport: "bestFit",
+        imageViewportOffset: [10, 5],
+      });
+      expect(dePolar.distortion).toBeInstanceOf(DePolar);
+      const dePolarViewport = dePolar.image.getViewport();
+      // ceil(50 * 2PI / 2) x 50 at (0, 0)
+      expect([
+        dePolarViewport.x1,
+        dePolarViewport.y1,
+        dePolarViewport.getWidth(),
+        dePolarViewport.getHeight(),
+      ]).toEqual([0, 0, 158, 50]);
     });
   });
 });

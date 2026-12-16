@@ -41,6 +41,16 @@ export const KNOWN_DEVIATIONS = {
       "moved by it reproduces the IM output exactly; with the offset the images differ by that shift.",
     tolerance: { maxMismatchRatio: 0.8, maxChannelDiff: 255, minPsnr: 9 },
   },
+  dePolarViewportOffset: {
+    id: "depolar-viewport-offset",
+    reason:
+      "IM's DePolar ignores the destination virtual offset (distort.c DistortImage(), DePolarDistortion: " +
+      "`d.x = ((double)i+0.5)*output_scaling*coeff[6]+coeff[4]`, i is the output column, not geometry.x+i), " +
+      "so a distort:viewport offset only moves the output page. Lens reverse mappers get virtual-canvas " +
+      "coordinates and don't know the output viewport, so DePolar maps the offset viewport. Lens with the " +
+      "same viewport at +0+0 reproduces the IM pixels exactly; with the offset the images differ by that shift.",
+    tolerance: { maxMismatchRatio: 0.8, maxChannelDiff: 255, minPsnr: 8 },
+  },
 } satisfies Record<string, KnownDeviation>;
 
 /**
