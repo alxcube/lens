@@ -10,7 +10,7 @@ import { AbstractVirtualPixelDecorator } from "./AbstractVirtualPixelDecorator";
 export class EdgeVirtualPixel<
   DecoratedType extends VirtualViewportPixelAccessor &
     HasAverageColor &
-    HasBackgroundColor
+    HasBackgroundColor,
 > extends AbstractVirtualPixelDecorator<DecoratedType> {
   getVirtualPixelColor(x: number, y: number): Color {
     return this.decorated.getPixelColor(

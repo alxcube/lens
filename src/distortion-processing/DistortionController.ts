@@ -11,8 +11,7 @@ import type {
 /**
  * DistortionController options.
  */
-export interface DistortionControllerOptions
-  extends DistortionProcessorFactoryOptions {
+export interface DistortionControllerOptions extends DistortionProcessorFactoryOptions {
   /**
    * Destination image viewport option.
    * * When set to ViewportLiteral (or Viewport, which also implements ViewportLiteral) object, output image will

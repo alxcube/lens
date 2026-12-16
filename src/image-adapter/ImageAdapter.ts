@@ -13,9 +13,7 @@ import type { Color } from "../types";
  * Image adapter interface.
  */
 export interface ImageAdapter<ResourceType>
-  extends VirtualViewportPixelAccessor,
-    HasBackgroundColor,
-    HasAverageColor {
+  extends VirtualViewportPixelAccessor, HasBackgroundColor, HasAverageColor {
   /**
    * Sets image virtual viewport.
    *

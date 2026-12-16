@@ -17,7 +17,7 @@ export interface WeightingFunctionFactoriesPoolKeyMap {
  * Utility type for inference of weighting function factory arguments type by its name.
  */
 export type GetWeightingFunctionFactoryArgs<
-  K extends keyof WeightingFunctionFactoriesPoolKeyMap | string
+  K extends keyof WeightingFunctionFactoriesPoolKeyMap | string,
 > = K extends keyof WeightingFunctionFactoriesPoolKeyMap
   ? WeightingFunctionFactoriesPoolKeyMap[K] extends WeightingFunctionFactory<
       infer A

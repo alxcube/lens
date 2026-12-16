@@ -10,7 +10,7 @@ import { AbstractVirtualPixelDecorator } from "./AbstractVirtualPixelDecorator";
 export class VerticalTileEdgeVirtualPixel<
   DecoratedType extends VirtualViewportPixelAccessor &
     HasAverageColor &
-    HasBackgroundColor
+    HasBackgroundColor,
 > extends AbstractVirtualPixelDecorator<DecoratedType> {
   /**
    * @inheritDoc

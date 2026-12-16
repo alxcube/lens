@@ -6,9 +6,7 @@ import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory"
  *
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00609 Generating inverted affine distortion matrix from forward affine matrix at ImageMagick source
  */
-export class AffineProjectionFactory
-  implements ReversePixelMapperFactory<AffineMatrix>
-{
+export class AffineProjectionFactory implements ReversePixelMapperFactory<AffineMatrix> {
   /**
    * Returns Affine instance.
    *

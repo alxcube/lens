@@ -12,8 +12,7 @@ export type BrowserCanvas = HTMLCanvasElement | OffscreenCanvas;
  * Browser canvas rendering context 2d.
  */
 export type BrowserCanvasContext2d =
-  | CanvasRenderingContext2D
-  | OffscreenCanvasRenderingContext2D;
+  CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 /**
  * Returns canvas rendering context.

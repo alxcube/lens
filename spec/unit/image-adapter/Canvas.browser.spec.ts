@@ -85,8 +85,7 @@ describe("Canvas class", () => {
       expect(blank).toBeInstanceOf(Canvas);
       const resource = blank.getResource();
       const context = resource.getContext("2d") as
-        | OffscreenCanvasRenderingContext2D
-        | CanvasRenderingContext2D;
+        OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
       const imageData = context.getImageData(
         0,
         0,

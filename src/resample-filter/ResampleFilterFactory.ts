@@ -22,7 +22,7 @@ export interface ResampleFilterFactory {
    */
   create<
     F extends keyof WeightingFunctionFactoriesPoolKeyMap | string,
-    W extends keyof WeightingFunctionFactoriesPoolKeyMap | string
+    W extends keyof WeightingFunctionFactoriesPoolKeyMap | string,
   >(
     filterFunctionName: F,
     filterFunctionFactoryArgs: GetWeightingFunctionFactoryArgs<F>,
