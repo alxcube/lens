@@ -1,4 +1,5 @@
-import { besselI0, magickSafeReciprocal } from "./helpers";
+import { perceptibleReciprocal } from "../utils";
+import { besselI0 } from "./helpers";
 import type { WeightingFunction } from "./WeightingFunction";
 import type { WeightingFunctionFactory } from "./WeightingFunctionFactory";
 
@@ -19,7 +20,7 @@ export class KaiserFactory implements WeightingFunctionFactory<[number]> {
    */
   create(beta: number): WeightingFunction {
     // IM AcquireResizeFilter(): coefficient[1] = 1 / I0(beta).
-    const normalization = magickSafeReciprocal(besselI0(beta));
+    const normalization = perceptibleReciprocal(besselI0(beta));
     return function kaiser(x: number): number {
       return normalization * besselI0(beta * Math.sqrt(1.0 - x * x));
     };

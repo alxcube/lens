@@ -1,11 +1,6 @@
-import { MAXIMUM_VALUE } from "../constants";
+import { MAGICK_EPSILON, MAXIMUM_VALUE } from "../constants";
 import type { ResampleFilter } from "./ResampleFilter";
 import type { WeightingFunction } from "../weighting-function";
-
-/**
- * ImageMagick's MagickEpsilon, the smallest blur AcquireResizeFilter() allows.
- */
-const MAGICK_EPSILON = 1e-12;
 
 /**
  * Base ResampleFilter interface implementation.

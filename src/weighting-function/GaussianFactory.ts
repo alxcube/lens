@@ -1,4 +1,4 @@
-import { magickSafeReciprocal } from "./helpers";
+import { perceptibleReciprocal } from "../utils";
 import type { WeightingFunction } from "./WeightingFunction";
 import type { WeightingFunctionFactory } from "./WeightingFunctionFactory";
 
@@ -19,7 +19,7 @@ export class GaussianFactory implements WeightingFunctionFactory<[number]> {
    */
   create(sigma: number): WeightingFunction {
     // IM AcquireResizeFilter(): coefficient[1] = 1 / (2 * sigma^2).
-    const coefficient1 = magickSafeReciprocal(2.0 * sigma * sigma);
+    const coefficient1 = perceptibleReciprocal(2.0 * sigma * sigma);
     return function gaussian(x: number): number {
       return Math.exp(-coefficient1 * x * x);
     };

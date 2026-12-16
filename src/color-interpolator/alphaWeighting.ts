@@ -2,28 +2,6 @@ import type { PixelAccessor } from "../pixel-accessor";
 import type { Color } from "../types";
 
 /**
- * ImageMagick MagickEpsilon.
- *
- * @internal
- */
-const MAGICK_EPSILON = 1.0e-12;
-
-/**
- * Return 1/x, or +-1/MagickEpsilon when x is too small (ImageMagick
- * MagickSafeReciprocal()).
- *
- * @internal
- * @param x
- */
-export function safeReciprocal(x: number): number {
-  const sign = x < 0 ? -1 : 1;
-  if (sign * x >= MAGICK_EPSILON) {
-    return 1 / x;
-  }
-  return sign / MAGICK_EPSILON;
-}
-
-/**
  * Rounds a channel value and clamps it to 0..quantumRange.
  *
  * @internal

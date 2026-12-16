@@ -1,3 +1,4 @@
+import { perceptibleReciprocal } from "../utils";
 import { isResampleFilter } from "./ResampleFilter";
 import { isResampleFilterPreset } from "./ResampleFilterPreset";
 import type {
@@ -61,7 +62,10 @@ export class BaseResampleFilterResolver implements ResampleFilterResolver {
       filterWindowSupport !== undefined &&
       filterWindowSupport !== presetWindowSupport
     ) {
-      scale = scale * presetWindowSupport * safeReciprocal(filterWindowSupport);
+      scale =
+        scale *
+        presetWindowSupport *
+        perceptibleReciprocal(filterWindowSupport);
     }
     return this.filterFactory.create(
       preset.filterFunctionFactory,
@@ -74,14 +78,4 @@ export class BaseResampleFilterResolver implements ResampleFilterResolver {
       filterWindowSupport
     );
   }
-}
-
-/**
- * IM MagickSafeReciprocal(): 1/x, limited to 1/MagickEpsilon for tiny x.
- *
- * @param x
- */
-function safeReciprocal(x: number): number {
-  const sign = x < 0 ? -1 : 1;
-  return sign * x >= 1e-12 ? 1 / x : sign / 1e-12;
 }

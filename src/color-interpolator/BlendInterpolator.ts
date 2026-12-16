@@ -1,6 +1,7 @@
 import type { PixelAccessor } from "../pixel-accessor";
 import type { Color } from "../types";
-import { readAlphaWeighted, safeReciprocal, toQuantum } from "./alphaWeighting";
+import { perceptibleReciprocal } from "../utils";
+import { readAlphaWeighted, toQuantum } from "./alphaWeighting";
 import type { ColorInterpolator } from "./ColorInterpolator";
 
 /**
@@ -64,7 +65,7 @@ export class BlendInterpolator implements ColorInterpolator {
     }
 
     gamma = 1 / gamma;
-    const alphaGamma = safeReciprocal(weights[0]);
+    const alphaGamma = perceptibleReciprocal(weights[0]);
 
     return [
       toQuantum(alphaGamma * colors[0], quantumRange), // divide by sum of alpha

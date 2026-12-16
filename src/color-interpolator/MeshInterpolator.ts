@@ -1,6 +1,7 @@
 import type { PixelAccessor } from "../pixel-accessor";
 import type { Color } from "../types";
-import { readAlphaWeighted, safeReciprocal, toQuantum } from "./alphaWeighting";
+import { perceptibleReciprocal } from "../utils";
+import { readAlphaWeighted, toQuantum } from "./alphaWeighting";
 import type { ColorInterpolator } from "./ColorInterpolator";
 
 /**
@@ -100,7 +101,7 @@ export class MeshInterpolator implements ColorInterpolator {
         values[px * stride + offset],
         values[py * stride + offset]
       );
-    const gamma = safeReciprocal(mesh(weights));
+    const gamma = perceptibleReciprocal(mesh(weights));
     const alphaGamma = meshInterpolate(deltaX, deltaY, 1, 1, 1);
 
     return [

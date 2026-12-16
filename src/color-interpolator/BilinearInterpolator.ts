@@ -1,6 +1,7 @@
 import type { PixelAccessor } from "../pixel-accessor";
 import type { Color } from "../types";
-import { readAlphaWeighted, safeReciprocal, toQuantum } from "./alphaWeighting";
+import { perceptibleReciprocal } from "../utils";
+import { readAlphaWeighted, toQuantum } from "./alphaWeighting";
 import type { ColorInterpolator } from "./ColorInterpolator";
 
 /**
@@ -34,7 +35,7 @@ export class BilinearInterpolator implements ColorInterpolator {
     let gamma =
       epsilonY * (epsilonX * weights[0] + deltaX * weights[1]) +
       deltaY * (epsilonX * weights[2] + deltaX * weights[3]);
-    gamma = safeReciprocal(gamma);
+    gamma = perceptibleReciprocal(gamma);
 
     const color = [0, 0, 0, 0];
     for (let c = 0; c < 3; c++) {
@@ -46,7 +47,7 @@ export class BilinearInterpolator implements ColorInterpolator {
       );
     }
 
-    gamma = safeReciprocal(
+    gamma = perceptibleReciprocal(
       epsilonY * (epsilonX + deltaX) + deltaY * (epsilonX + deltaX)
     );
     color[3] = toQuantum(

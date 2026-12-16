@@ -1,6 +1,7 @@
 import type { PixelAccessor } from "../pixel-accessor";
 import type { Color } from "../types";
-import { readAlphaWeighted, safeReciprocal, toQuantum } from "./alphaWeighting";
+import { perceptibleReciprocal } from "../utils";
+import { readAlphaWeighted, toQuantum } from "./alphaWeighting";
 
 /**
  * Computes four 1D cubic weights for a sampling location between the second
@@ -98,7 +99,7 @@ export function bicubicInterpolate(
   const quantumRange = image.getQuantumRange();
   const cx = weights(x - xOffset);
   const cy = weights(y - yOffset);
-  const gamma = safeReciprocal(bicubicSum(cx, cy, pixels.weights, 1, 0));
+  const gamma = perceptibleReciprocal(bicubicSum(cx, cy, pixels.weights, 1, 0));
   return [
     toQuantum(gamma * bicubicSum(cx, cy, pixels.colors, 3, 0), quantumRange),
     toQuantum(gamma * bicubicSum(cx, cy, pixels.colors, 3, 1), quantumRange),

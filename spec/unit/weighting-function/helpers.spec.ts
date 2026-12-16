@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   besselI0,
   besselOrderOne,
-  magickSafeReciprocal,
 } from "../../../src/weighting-function/helpers";
 
 describe("weighting function helpers", () => {
@@ -37,14 +36,6 @@ describe("weighting function helpers", () => {
       [6.5, 106.2928582439956],
     ])("should return I0(%s)", (x, expected) => {
       expect(besselI0(x)).toBeCloseTo(expected, 10);
-    });
-  });
-
-  describe("magickSafeReciprocal()", () => {
-    it("should return 1/x, limited to 1/MagickEpsilon", () => {
-      expect(magickSafeReciprocal(4)).toBe(0.25);
-      expect(magickSafeReciprocal(0)).toBe(1e12);
-      expect(magickSafeReciprocal(-1e-20)).toBe(-1e12);
     });
   });
 });

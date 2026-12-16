@@ -50,6 +50,9 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
   the same output; only custom presets with their own `blur` are affected.
 - Changed: the `scale` of the `ROBIDOUX`, `ROBIDOUX_SHARP` and `BOX` presets now holds ImageMagick's value (window
   first crossing / support, `0.25` for Robidoux). Their `Box` window ignores it, so output doesn't change.
+- Fixed: `perceptibleReciprocal()` now limits `1/x` at `MAGICK_EPSILON` (1e-12, ImageMagick's `MagickEpsilon`) instead of
+  `Number.EPSILON`, as ImageMagick's `MagickSafeReciprocal()` does. Only near-singular `Affine` / `Perspective` matrices
+  are affected. Added the `MAGICK_EPSILON` constant.
 
 ## v2.0.0
 

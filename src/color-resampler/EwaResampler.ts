@@ -1,5 +1,5 @@
 import type { ColorInterpolator } from "../color-interpolator";
-import { MAXIMUM_VALUE } from "../constants";
+import { MAGICK_EPSILON, MAXIMUM_VALUE } from "../constants";
 import {
   type HasAverageColor,
   type HasBackgroundColor,
@@ -16,14 +16,6 @@ import type {
 } from "../pixel-mapper";
 import type { EwaColorResampler } from "./EwaColorResampler";
 import { compositeBlend } from "./compositeBlend";
-
-/**
- * ImageMagick's MagickEpsilon (magick-type.h), used by the EWA result sanity
- * check.
- *
- * @internal
- */
-const MAGICK_EPSILON = 1.0e-12;
 
 /**
  * Clamps color channel value to given quantum range.
