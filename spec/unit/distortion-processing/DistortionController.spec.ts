@@ -46,5 +46,18 @@ describe("DistortionController class", () => {
       );
       expect(resultImage.getViewport()).toEqual(expectedViewport);
     });
+
+    it("should pass the unscaled output viewport to an output-viewport-aware mapper", async () => {
+      const received: Viewport[] = [];
+      const awareMapper = Object.assign(new FakeReversePixelMapper(), {
+        setOutputViewport: (viewport: Viewport) => received.push(viewport),
+      });
+      const literal = { width: 20, height: 10, x: 15, y: 17 };
+      await controller.distort(sourceImage, awareMapper, resampler, {
+        viewport: literal,
+        outputScaling: 2,
+      });
+      expect(received).toEqual([Viewport.fromLiteral(literal)]);
+    });
   });
 });

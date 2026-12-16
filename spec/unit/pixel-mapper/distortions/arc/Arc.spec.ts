@@ -37,6 +37,10 @@ describe("Arc class", () => {
     expect(arc.forceBestFit).toBe(true);
   });
 
+  it("should skip the source offset correction, as IM does for Arc", () => {
+    expect(arc.skipSourceOffsetCorrection).toBe(true);
+  });
+
   it("should have 'c0', 'c1', 'c2', 'c3', 'c4' props of type number", () => {
     Array.from({ length: 5 }, (_, i) => `c${i}` as keyof Partial<Arc>).forEach(
       (prop) => {

@@ -77,8 +77,63 @@ describe("DistortionService class", () => {
       });
 
       expect(imageAdapter.getBackgroundColor()).toEqual([255, 255, 255, 255]);
+      // Not a best-fit distortion: as in IM, the offset isn't applied to the
+      // source lookups, only to the mapper's coefficients.
+      expect(imageAdapter.getViewport().x1).toBe(0);
+      expect(imageAdapter.getViewport().y1).toBe(0);
+    });
+
+    it("should apply imageViewportOffset to the source image only in a best-fit distortion", async () => {
+      await service.distort(
+        imageAdapter,
+        Distortion.SCALE_ROTATE_TRANSLATE,
+        [45],
+        {
+          imageViewportOffset: [10, 10],
+          viewport: { x: 0, y: 0, width: 10, height: 10 },
+        }
+      );
+      expect(imageAdapter.getViewport().x1).toBe(0);
+
+      await service.distort(
+        imageAdapter,
+        Distortion.SCALE_ROTATE_TRANSLATE,
+        [45],
+        {
+          imageViewportOffset: [10, 10],
+          viewport: "bestFit",
+        }
+      );
       expect(imageAdapter.getViewport().x1).toBe(10);
       expect(imageAdapter.getViewport().y1).toBe(10);
+    });
+
+    it("should treat an offset set on the adapter like imageViewportOffset and restore it afterwards", async () => {
+      imageAdapter.getViewport().offset(10, 10);
+      const result = await service.distort(
+        imageAdapter,
+        Distortion.SCALE_ROTATE_TRANSLATE,
+        [45]
+      );
+      // the mapper saw the offset (default centre (60, 60))...
+      const matrix = (result.distortion as Affine).matrix;
+      expect(matrix[2]).toBeCloseTo(60 - 120 * Math.SQRT1_2, 10);
+      // ...the output starts at the origin, as IM -distort...
+      expect(result.image.getViewport().x1).toBe(0);
+      // ...and the adapter keeps its offset.
+      expect(imageAdapter.getViewport().x1).toBe(10);
+      expect(imageAdapter.getViewport().y1).toBe(10);
+    });
+
+    it("should start the source output viewport at the origin when imageViewportOffset is given without best fit", async () => {
+      const result = await service.distort(
+        imageAdapter,
+        Distortion.SCALE_ROTATE_TRANSLATE,
+        [45],
+        { imageViewportOffset: [10, 10] }
+      );
+      expect(result.image.getViewport().x1).toBe(0);
+      expect(result.image.getViewport().y1).toBe(0);
     });
 
     it("should pass viewport with imageViewportOffset applied to the reverse pixel mapper factory", async () => {
@@ -153,7 +208,9 @@ describe("DistortionService class", () => {
       expect(barrel.distortion).toBeInstanceOf(Barrel);
       expect((barrel.distortion as Barrel).inverse).toBe(false);
       expect((barrel.distortion as Barrel).coeffs.slice(8)).toEqual([60, 55]);
-      expect(barrel.image.getViewport().x1).toBe(10);
+      // IM has no best fit for Barrel: source size at the origin, and the
+      // offset only moves the default centre.
+      expect(barrel.image.getViewport().x1).toBe(0);
       expect(barrel.image.getViewport().getWidth()).toBe(100);
       const inverse = await service.distort(
         image,
