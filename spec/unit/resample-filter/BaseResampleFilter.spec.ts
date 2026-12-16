@@ -38,4 +38,24 @@ describe("BaseResampleFilter class", () => {
       expect(filter.getWeight(10)).toBeTypeOf("number");
     });
   });
+
+  describe("blur", () => {
+    it("should scale working support and weight argument", () => {
+      const blurred = factory.create("CubicBC", [1, 0], "Box", [], 2, 1, 2);
+      const plain = factory.create("CubicBC", [1, 0], "Box", [], 2, 1, 1);
+      expect(blurred.getWorkingSupport()).toBe(4);
+      expect(blurred.getWeight(1.5)).toBe(plain.getWeight(0.75));
+    });
+
+    // IM AcquireResizeFilter() clamps blur to at least MagickEpsilon (1e-12).
+    it.each([0, -1, NaN, 1e-20])(
+      "should clamp blur %s to 1e-12, as ImageMagick does",
+      (blur) => {
+        const clamped = factory.create("Box", [], "Box", [], 2, 1, blur);
+        expect(clamped.getWorkingSupport()).toBe(2e-12);
+        expect(clamped.getWeight(0)).toBe(1);
+        expect(clamped.getWeight(1e-12)).toBe(1);
+      }
+    );
+  });
 });

@@ -35,12 +35,29 @@ export const KNOWN_DEVIATIONS = {
       "EWA cases match IM exactly.",
     tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 24, minPsnr: 42 },
   },
-  ewaBoxSupport: {
-    id: "ewa-box-support",
+  /**
+   * Box cases only. Remove together with `ewaScanlines`.
+   */
+  ewaBoxScanlines: {
+    id: "ewa-box-scanlines",
     reason:
-      "Box filter support: IM uses sqrt(2)/2 for cylindrical (EWA) Box (resize.c:1084), Lens uses 0.5, so " +
-      "the EWA ellipse often contains no pixel centers and output pixels are lost or blocky.",
-    tolerance: { maxMismatchRatio: 0.06, maxChannelDiff: 255, minPsnr: 23 },
+      "Box-filter side of ewa-scanlines. The cylindrical Box support is sqrt(2)/2, so its EWA ellipse spans " +
+      "only two or three scanlines and skipping the last one drops a large share of the pixels (whole pixels " +
+      "differ, not just ringing). Verified: with the ewa-scanlines fix applied, the Box cases are left with " +
+      "ewa-fallback-interpolation only (at most 0.21% mismatch, max diff 101, 42.7 dB).",
+    tolerance: { maxMismatchRatio: 0.055, maxChannelDiff: 200, minPsnr: 24 },
+  },
+  /**
+   * Box cases only (other filters always find pixels in the ellipse).
+   */
+  ewaFallbackInterpolation: {
+    id: "ewa-fallback-interpolation",
+    reason:
+      "When the EWA ellipse holds no opaque pixel, IM and Lens both fall back to interpolation " +
+      "(resample.c:667), but IM's default (Undefined) interpolation is Bilinear (pixel.c:5576) and Lens has no Bilinear " +
+      "yet, so it uses Average. Only the small Box ellipse hits this, along the image edges with transparent " +
+      "virtual pixels. Verified: with an alpha-weighted bilinear fallback, the Box cases match IM exactly.",
+    tolerance: { maxMismatchRatio: 0.003, maxChannelDiff: 110, minPsnr: 41 },
   },
   tileEdgeVirtualPixels: {
     id: "tile-edge-virtual-pixels",
@@ -196,7 +213,10 @@ export function resampling(resampling: Resampling): {
   if ("filter" in resampling) {
     knownDeviations.push(KNOWN_DEVIATIONS.ewaScanlines);
     if (resampling.filter === FilterName.BOX) {
-      knownDeviations.push(KNOWN_DEVIATIONS.ewaBoxSupport);
+      knownDeviations.push(
+        KNOWN_DEVIATIONS.ewaBoxScanlines,
+        KNOWN_DEVIATIONS.ewaFallbackInterpolation
+      );
     }
     lens.preferredResampler = "ewa";
     lens.filter = resampling.filter;
