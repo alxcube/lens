@@ -1,5 +1,5 @@
 import pixelmatch from "pixelmatch";
-import { RgbaImage } from "./RgbaImage";
+import { createImage, type RawImage } from "./png";
 
 /**
  * Comparison metrics of two equally sized images.
@@ -51,14 +51,14 @@ export const PIXELMATCH_THRESHOLD = 0.1;
  *  largest per-pixel channel difference (amplified x8).
  */
 export function compareImages(
-  expected: RgbaImage,
-  actual: RgbaImage
-): { metrics: CompareMetrics; diff: RgbaImage; absDiff: RgbaImage } {
+  expected: RawImage,
+  actual: RawImage
+): { metrics: CompareMetrics; diff: RawImage; absDiff: RawImage } {
   const { width, height } = expected;
   if (actual.width !== width || actual.height !== height) {
     throw new RangeError("Images must have the same size");
   }
-  const diff = new RgbaImage(width, height);
+  const diff = createImage(width, height);
   const mismatchedPixels = pixelmatch(
     expected.data,
     actual.data,
@@ -68,7 +68,7 @@ export function compareImages(
     { threshold: PIXELMATCH_THRESHOLD, includeAA: true }
   );
 
-  const absDiff = new RgbaImage(width, height);
+  const absDiff = createImage(width, height);
   const maxChannelDiff: [number, number, number, number] = [0, 0, 0, 0];
   let squares = 0;
   const e = expected.data;

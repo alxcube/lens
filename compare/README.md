@@ -25,16 +25,16 @@ numbers as a Markdown table.
   comes from `spec/fixtures/rose.png`.
 - `references/`: ImageMagick outputs (`<id>.png`) and `manifest.json` (IM version,
   exact command and output page geometry per case). Committed.
-- `lib/`: the RGBA image adapter, metrics, report, and ImageMagick runner.
+- `lib/`: PNG I/O, metrics, report, and ImageMagick runner.
 - `*.compare.ts`: vitest files, run by `vitest.config.compare.ts`.
 
 ## How a case runs
 
-- **Lens side:** the source PNG is decoded with `pngjs` into an `RgbaImage` (straight
-  8-bit RGBA). `RgbaImageAdapter` serves it to Lens through a child of
-  `serviceContainer`. It doesn't use canvas, so there is no premultiplied alpha
-  round trip. The adapter's `resize` (used only to scale supersampled output down)
-  is an alpha-weighted box average, the same as IM `-scale`.
+- **Lens side:** the source PNG is decoded with `pngjs` into raw straight 8-bit RGBA
+  (`{ width, height, data }`) and passed to `distort()`, which wraps it in Lens's
+  built-in `ImageDataAdapter`. No canvas, so there is no premultiplied alpha round
+  trip. The adapter's `scale()` (used to scale supersampled output down) is an
+  alpha-weighted box average, the same as IM `-scale`.
 - **ImageMagick side:** `magick <source> <case.magick...> -print "%g\n" +repage -depth 8 -strip PNG32:<out>`.
   `-print` records the output size and virtual offset; Lens must reproduce both.
 - **Metrics:** pixelmatch mismatch ratio (threshold 0.1, anti-aliased pixels

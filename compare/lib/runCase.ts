@@ -1,12 +1,13 @@
 import { join } from "node:path";
+import { distort } from "../../src";
 import { type CompareCase, caseTolerance } from "../cases";
-import { compareServiceContainer } from "./compareServiceContainer";
+import type { ImageDataLike } from "../../src";
 import { buildMagickArgs } from "./imagemagick";
 import { parsePage, type ManifestEntry } from "./manifest";
 import { compareImages } from "./metrics";
 import { referencePath, sourceFiles } from "./paths";
 import { type CaseResult, reportImagesDir } from "./report";
-import { RgbaImage } from "./RgbaImage";
+import { readPng, writePng } from "./png";
 
 function offset(x: number, y: number): string {
   const sign = (n: number) => (n < 0 ? `${n}` : `+${n}`);
@@ -28,7 +29,7 @@ export async function runCase(
   strict = false
 ): Promise<CaseResult> {
   const tolerance = caseTolerance(compareCase, strict);
-  const reference = RgbaImage.readPng(referencePath(compareCase.id));
+  const reference = readPng(referencePath(compareCase.id));
   const page = entry
     ? parsePage(entry.page)
     : { width: reference.width, height: reference.height, x: 0, y: 0 };
@@ -58,14 +59,13 @@ export async function runCase(
     ],
   };
 
-  let lensImage: RgbaImage;
+  let lensImage: ImageDataLike;
   try {
-    const source = RgbaImage.readPng(sourceFiles[compareCase.source]);
+    const source = readPng(sourceFiles[compareCase.source]);
     const { distortion, args, options } = compareCase.lens;
-    const distorted = await compareServiceContainer
-      .resolve("DistortionService")
-      .distort(source, distortion, args, options);
-    lensImage = distorted.image.getResource() as RgbaImage;
+    // Raw RGBA data goes to Lens's built-in ImageDataAdapter.
+    const distorted = await distort(source, distortion, args, options);
+    lensImage = distorted.image.getResource();
     const viewport = distorted.image.getViewport();
     result.lens = {
       size: `${lensImage.width}x${lensImage.height}`,
@@ -79,7 +79,7 @@ export async function runCase(
   }
 
   const lensPath = join(reportImagesDir, `${compareCase.id}-lens.png`);
-  lensImage.writePng(lensPath);
+  writePng(lensPath, lensImage);
   result.images.lens = lensPath;
 
   if (result.lens.offset !== result.imageMagick.offset) {
@@ -95,12 +95,16 @@ export async function runCase(
     return result;
   }
 
-  const { metrics, diff, absDiff } = compareImages(reference, lensImage);
+  const { metrics, diff, absDiff } = compareImages(reference, {
+    width: lensImage.width,
+    height: lensImage.height,
+    data: new Uint8ClampedArray(lensImage.data),
+  });
   result.metrics = metrics;
   const diffPath = join(reportImagesDir, `${compareCase.id}-diff.png`);
   const absDiffPath = join(reportImagesDir, `${compareCase.id}-absdiff.png`);
-  diff.writePng(diffPath);
-  absDiff.writePng(absDiffPath);
+  writePng(diffPath, diff);
+  writePng(absDiffPath, absDiff);
   result.images.diff = diffPath;
   result.images.absDiff = absDiffPath;
 
