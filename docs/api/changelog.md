@@ -37,6 +37,19 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
 - Fixed custom [resample filters](/api/resample-filter) with a window function other than `Box`: the window is now also
   applied at the ellipse center, and `filterWindowSupport` rescales the window, as in ImageMagick's
   `GetResizeFilterWeight()` / `filter:win-support`. Built-in 2.0 filters use a `Box` window and are not affected.
+- Added the remaining ImageMagick [resample filters](/api/filter-name): `TRIANGLE`, `HERMITE`, `HANN`, `HAMMING`,
+  `BLACKMAN`, `GAUSSIAN`, `QUADRATIC`, `CUBIC`, `CATROM`, `MITCHELL`, `JINC`, `SINC`, `SINC_FAST`, `KAISER`, `WELCH`,
+  `PARZEN`, `BOHMAN`, `BARTLETT`, `LAGRANGE`, `LANCZOS`, `LANCZOS_SHARP`, `LANCZOS_2`, `LANCZOS_2_SHARP`, `COSINE`,
+  `SPLINE`, `LANCZOS_RADIUS` and `CUBIC_SPLINE`. They are set up as ImageMagick does for `-distort` (windowed Jinc
+  instead of windowed Sinc, Jinc lobe supports, sharpening blurs) and match ImageMagick's output on the comparison
+  suite. New [weighting functions](/api/weighting-function-name) `TRIANGLE`, `HANN`, `HAMMING`, `BLACKMAN`,
+  `GAUSSIAN`, `QUADRATIC`, `JINC`, `SINC`, `SINC_FAST`, `KAISER`, `WELCH`, `BOHMAN`, `LAGRANGE`, `COSINE` and
+  `CUBIC_SPLINE` with their factories. `WeightingFunctionName` is now exported.
+- Changed (behaviour): `filterBlur` now multiplies the filter preset's `blur` instead of replacing it, as ImageMagick's
+  `-define filter:blur` does (so `LANCZOS_SHARP` keeps its sharpening). Built-in 2.0 presets have `blur` 1 and give
+  the same output; only custom presets with their own `blur` are affected.
+- Changed: the `scale` of the `ROBIDOUX`, `ROBIDOUX_SHARP` and `BOX` presets now holds ImageMagick's value (window
+  first crossing / support, `0.25` for Robidoux). Their `Box` window ignores it, so output doesn't change.
 
 ## v2.0.0
 

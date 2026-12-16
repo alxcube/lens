@@ -184,6 +184,27 @@ distort(image, distortion, args, {
 });
 ```
 
+### Filter blur and window support
+
+ImageMagick:
+
+```shell {2-3}
+magick "<input-image>" \
+-filter Lanczos -define filter:blur=1.2 \
+-define filter:win-support=4 \
+-distort ...
+```
+
+Lens:
+
+```ts {3-4}
+distort(image, distortion, args, {
+  filter: FilterName.LANCZOS,
+  filterBlur: 1.2,
+  filterWindowSupport: 4,
+});
+```
+
 ---
 
 ## Virtual Pixel Method

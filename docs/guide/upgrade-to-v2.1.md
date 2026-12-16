@@ -53,6 +53,13 @@ A [resample filter](/api/resample-filter) `blur` below `1e-12`, including `0`, n
 to `1e-12`, as in ImageMagick. In 2.0 such values produced `NaN` weights and broken output, so working code isn't
 affected.
 
+## `filterBlur` multiplies the preset blur
+
+`filterBlur` now multiplies the [filter preset](/api/resample-filter#resamplefilterpreset-interface) `blur`, as
+ImageMagick's `-define filter:blur` does. In 2.0 it replaced it. All built-in 2.0 presets have `blur` 1, so their
+output doesn't change. If you combine a custom preset that sets its own `blur` with `filterBlur`, pass
+`filterBlur: wanted / preset.blur` (or set `blur` in the preset and drop `filterBlur`) to get the old result.
+
 ## Image adapters
 
 Lens 2.1 adds [ImageDataAdapter](/api/image-data-adapter), registered by default. It accepts raw RGBA data
