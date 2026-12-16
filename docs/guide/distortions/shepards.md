@@ -43,8 +43,8 @@ See the [Shepards example](/examples/shepards/shepards-example) for more.
 
 Control points `[u0, v0, x0, y0, ..., uN, vN, xN, yN]`, the same as for [Affine](/guide/distortions/affine) and
 [Perspective](/guide/distortions/perspective): `(u, v)` is a source image point, `(x, y)` the result image point it
-moves to. At least one control point is required; a number of arguments that isn't a multiple of 4 (see the power below)
-throws `InvalidArgumentsLength`, as ImageMagick does.
+moves to. At least one control point is required; a number of arguments that isn't a multiple of 4 throws
+`InvalidArgumentsLength`, as ImageMagick does.
 
 A single control point gives a plain translation by its displacement. To keep parts of the image in place, add control
 points that map onto themselves (pin them), such as the image corners: without them, the whole image moves with the
@@ -53,17 +53,18 @@ nearest control points.
 ### Power
 
 The power `p` (ImageMagick's `-define shepards:power`, default `2`, inverse squared distance) sets how local the effect
-of each control point is. Lens takes it as an optional last argument, after the control points:
+of each control point is. The distortion name uses the default power. To set another power, create the
+[`Shepards`](/api/reverse-pixel-mapper) reverse pixel mapper with it and pass the mapper to `distort()` instead of the
+distortion name and arguments:
 
 ```ts
+import { distort, Shepards } from "@alxcube/lens";
+
 // IM: magick in.png -define shepards:power=4 -distort Shepards "..." out.png
-await distort(image, "Shepards", [...controlPoints, 4]);
+await distort(image, new Shepards(controlPoints, 4));
 ```
 
-The power is recognised by the number of arguments: `4N + 1` (ImageMagick has no such argument and rejects that
-count). It must be greater than `0`, otherwise `InvalidArgument` is thrown, as ImageMagick does. A
-[`Shepards`](/api/reverse-pixel-mapper) mapper can also be created directly: `new Shepards(controlPoints, power)`,
-and passed to `distort()` instead of a distortion name.
+The power must be greater than `0`, otherwise the constructor throws `InvalidArgument`, as ImageMagick does.
 
 | Power `1`                                              | Power `2` (default)                                    | Power `4`                                              |
 | ------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------ |

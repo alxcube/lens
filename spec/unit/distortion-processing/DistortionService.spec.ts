@@ -229,11 +229,11 @@ describe("DistortionService class", () => {
       const result = await service.distort(
         image,
         Distortion.SHEPARDS,
-        [10, 10, 20, 20, 50, 50, 50, 50, 3],
+        [10, 10, 20, 20, 50, 50, 50, 50],
         { viewport: "bestFit" }
       );
       expect(result.distortion).toBeInstanceOf(Shepards);
-      expect((result.distortion as Shepards).power).toBe(3);
+      expect((result.distortion as Shepards).power).toBe(2);
       const viewport = result.image.getViewport();
       // No best fit (as IM): the source viewport.
       expect([
@@ -242,6 +242,12 @@ describe("DistortionService class", () => {
         viewport.getWidth(),
         viewport.getHeight(),
       ]).toEqual([0, 0, 100, 100]);
+    });
+
+    it("should use a Shepards instance with a custom power", async () => {
+      const shepards = new Shepards([10, 10, 20, 20, 50, 50, 50, 50], 3);
+      const result = await service.distort(image, shepards);
+      expect(result.distortion).toBe(shepards);
     });
   });
 });

@@ -271,7 +271,13 @@ Lens:
 const { image: outputImage } = await distort(
   inputImage,
   "Shepards",
-  [u0, v0, x0, y0, /* ... */ un, vn, xn, yn] // optionally followed by the power (default 2)
+  [u0, v0, x0, y0, /* ... */ un, vn, xn, yn] // power 2
+);
+
+// With -define shepards:power=3: pass the mapper instead of the name
+const { image: outputImage } = await distort(
+  inputImage,
+  new Shepards([u0, v0, x0, y0, /* ... */ un, vn, xn, yn], 3)
 );
 ```
 

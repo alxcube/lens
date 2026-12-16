@@ -11,6 +11,7 @@ distortion.
 import {
   Canvas,
   distortUnwrap,
+  Shepards,
   toHTMLCanvasElement,
   VirtualPixelMethod,
 } from "@alxcube/lens";
@@ -62,15 +63,14 @@ points moved apart, the image is stretched; around them it is compressed.
 
 ## Power
 
-The last argument, when the number of arguments is `4N + 1`, is the power (ImageMagick's
-`-define shepards:power`, default `2`):
+To set the power (ImageMagick's `-define shepards:power`, default `2`), create the `Shepards` mapper with it and pass
+it instead of the distortion name and arguments:
 
 ```ts
 for (const power of [1, 2, 4]) {
   const result = await distortUnwrap(
     image,
-    "Shepards",
-    [...corners, ...drag, power],
+    new Shepards([...corners, ...drag], power),
     options
   );
   document.body.appendChild(toHTMLCanvasElement(result));

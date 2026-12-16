@@ -120,8 +120,9 @@ export enum Distortion {
   /**
    * Shepards distortion (inverse distance weighted displacement): each control point moves the image around it,
    * blended by inverse distance. Arguments are sets of control points mappings: [u0, v0, x0, y0, ..., uN, vN, xN, yN]
-   * (at least 1 point), where u*, v* are source image coords, x*, y* are destination image coords, optionally followed
-   * by the weighting power (ImageMagick `-define shepards:power`, default 2).
+   * (at least 1 point), where u*, v* are source image coords, x*, y* are destination image coords. The weighting power
+   * is 2; for another power (ImageMagick `-define shepards:power`), pass `new Shepards(controlPoints, power)` to
+   * `distort()` instead of the distortion name.
    */
   SHEPARDS = "Shepards",
 }

@@ -1,5 +1,6 @@
 import {
   Distortion,
+  Shepards,
   FilterName,
   InterpolationMethod,
   VirtualPixelMethod,
@@ -39,7 +40,7 @@ const SIXTEEN_POINTS = [16, 48, 80, 112].flatMap((y, j) =>
 /**
  * Shepards distortion cases: few and many control points, a single control
  * point (translation), the default and non-default powers (IM -define
- * shepards:power, Lens trailing argument), EWA (identity derivatives) and
+ * shepards:power, Lens `new Shepards(points, power)`), EWA (identity derivatives) and
  * interpolated lookup, source, best-fit (none: source viewport) and user
  * viewports.
  */
@@ -74,8 +75,7 @@ export const shepardsCases: CompareCase[] = [
         "Shepards with 16 control points (4x4 grid, swirled) on checkerboard, power 3, interpolated lookup (Catrom), mirror virtual pixels",
       source: "checker",
       lens: {
-        distortion: Distortion.SHEPARDS,
-        args: [...SIXTEEN_POINTS, 3],
+        mapper: () => new Shepards(SIXTEEN_POINTS, 3),
         options: r.lens,
       },
       knownDeviations: r.knownDeviations,
@@ -136,8 +136,7 @@ export const shepardsCases: CompareCase[] = [
         "Shepards with 5 control points on gradient with alpha, power 1, EWA Robidoux, +distort (no best fit: source viewport)",
       source: "gradient",
       lens: {
-        distortion: Distortion.SHEPARDS,
-        args: [...args, 1],
+        mapper: () => new Shepards(args, 1),
         options: { ...r.lens, viewport: "bestFit" },
       },
       knownDeviations: r.knownDeviations,
@@ -159,8 +158,7 @@ export const shepardsCases: CompareCase[] = [
         "Shepards with 4 control points on checkerboard, power 8, interpolated lookup (Nearest), black virtual pixels, user viewport with offset",
       source: "checker",
       lens: {
-        distortion: Distortion.SHEPARDS,
-        args: [...FOUR_POINTS, 8],
+        mapper: () => new Shepards(FOUR_POINTS, 8),
         options: {
           ...r.lens,
           viewport: { x: -20, y: 10, width: 170, height: 140 },

@@ -36,8 +36,8 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
   anti-aliased band). Both match ImageMagick's output on the comparison suite.
 - Added the [Shepards](/guide/distortions/shepards) distortion (`Distortion.SHEPARDS`), ported from ImageMagick's
   `-distort Shepards`, with `ShepardsFactory`, the `Shepards` reverse pixel mapper and the `SHEPARDS_DEFAULT_POWER`
-  constant. ImageMagick's `-define shepards:power` is an optional last argument after the control points (`4N + 1`
-  arguments), or the second argument of the `Shepards` constructor. EWA is supported with identity derivatives and
+  constant. ImageMagick's `-define shepards:power` is the second argument of the `Shepards` constructor:
+  `distort(image, new Shepards(controlPoints, power))`; by name, the default power 2 is used. EWA is supported with identity derivatives and
   there is no best fit, as in ImageMagick. It matches ImageMagick's output on the comparison suite. This completes the
   ImageMagick distortions (except `Resize`, see
   [Supported ImageMagick features](/guide/supported-imagemagick-features#distortions)).
