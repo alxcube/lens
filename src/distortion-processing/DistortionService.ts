@@ -219,8 +219,9 @@ export class DistortionService {
   }
 
   /**
-   * Clarifies ambiguous arguments and applies image adapter options (before
-   * the reverse pixel mapper is created, so its factory sees the offset viewport).
+   * Clarifies ambiguous arguments, creates the reverse pixel mapper (its
+   * factory sees the source viewport with imageViewportOffset applied) and then
+   * applies image adapter options.
    *
    * @param image
    * @param distortionOrMapper
@@ -257,16 +258,26 @@ export class DistortionService {
     }
     const options = mayBeOptions || {};
 
-    // Apply the viewport offset before the mapper is created: factories get
-    // the source viewport as ImageMagick sees it (image page offset included),
-    // e.g. the default ScaleRotateTranslate centre depends on it.
-    this.setImageAdapterOptions(imageAdapter, options);
+    // Factories get the source viewport as ImageMagick sees it, image page
+    // offset included (e.g. the default ScaleRotateTranslate centre depends
+    // on it). Resolve against an offset copy, so a factory that throws leaves
+    // a user-supplied adapter unchanged; apply the options to the adapter only
+    // after the mapper is created.
+    const { imageViewportOffset } = options;
+    const viewport = imageViewportOffset
+      ? imageAdapter
+          .getViewport()
+          .clone()
+          .offset(...imageViewportOffset)
+      : imageAdapter.getViewport();
 
     const reversePixelMapper = this.reversePixelMapperResolver.resolve(
       distortionOrMapper,
       argsOrOptions,
-      imageAdapter.getViewport()
+      viewport
     );
+
+    this.setImageAdapterOptions(imageAdapter, options);
 
     return [imageAdapter, reversePixelMapper, options];
   }
@@ -315,7 +326,10 @@ export class DistortionService {
   }
 
   /**
-   * Sets image adapter options from provided distortion options.
+   * Sets image adapter options (background color, viewport offset) from
+   * provided distortion options. Mutates the adapter: call it only after the
+   * reverse pixel mapper was created. The background color is resolved before
+   * anything is changed, so an invalid color leaves the adapter untouched.
    *
    * @param image
    * @param options

@@ -3,6 +3,7 @@ import {
   Affine,
   Distortion,
   DistortionService,
+  InvalidArgumentsLength,
   isImageAdapter,
   isReversePixelMapper,
   serviceContainer,
@@ -84,6 +85,21 @@ describe("DistortionService class", () => {
       const matrix = (result.distortion as Affine).matrix;
       expect(matrix[2]).toBeCloseTo(60 - 120 * Math.SQRT1_2, 10);
       expect(matrix[5]).toBeCloseTo(60, 10);
+    });
+
+    it("should leave user-supplied image adapter unchanged when the reverse pixel mapper can't be created", async () => {
+      await expect(
+        service.distort(
+          imageAdapter,
+          Distortion.SCALE_ROTATE_TRANSLATE,
+          [] as unknown as [number],
+          { imageViewportOffset: [10, 10], imageBackgroundColor: "#fff" }
+        )
+      ).rejects.toThrowError(InvalidArgumentsLength);
+
+      expect(imageAdapter.getViewport().x1).toBe(0);
+      expect(imageAdapter.getViewport().y1).toBe(0);
+      expect(imageAdapter.getBackgroundColor()).toEqual([0, 0, 0, 0]);
     });
   });
 });
