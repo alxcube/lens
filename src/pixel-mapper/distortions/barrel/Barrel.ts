@@ -1,24 +1,11 @@
 import { MAGICK_EPSILON } from "../../../constants";
 import { InvalidArgument } from "../../../exception";
 import type { Point } from "../../../types";
+import { perceptibleReciprocal } from "../../../utils";
 import type {
   EwaReversePixelMapper,
   PartialDerivatives,
 } from "../../EwaReversePixelMapper";
-
-/**
- * ImageMagick's MagickSafeReciprocal() (statistic-private.h): 1/x with the
- * magnitude bounded by 1/MagickEpsilon. The sign of x is preserved.
- *
- * @param x
- */
-function safeReciprocal(x: number): number {
-  const sign = x < 0 ? -1 : 1;
-  if (sign * x < MAGICK_EPSILON) {
-    return sign / MAGICK_EPSILON;
-  }
-  return 1 / x;
-}
 
 /**
  * Barrel and BarrelInverse distortions (Lens Barrel Distortion Correction):
@@ -107,8 +94,8 @@ export class Barrel implements EwaReversePixelMapper {
     this.c1x2 = 2 * this.c1;
     this.c4x3 = 3 * this.c4;
     this.c5x2 = 2 * this.c5;
-    this.centreFx = inverse ? safeReciprocal(this.c3) : this.c3;
-    this.centreFy = inverse ? safeReciprocal(this.c7) : this.c7;
+    this.centreFx = inverse ? perceptibleReciprocal(this.c3) : this.c3;
+    this.centreFy = inverse ? perceptibleReciprocal(this.c7) : this.c7;
     this.coeffs = [
       this.c0,
       this.c1,
@@ -135,8 +122,8 @@ export class Barrel implements EwaReversePixelMapper {
       let fx = ((this.c0 * r + this.c1) * r + this.c2) * r + this.c3;
       let fy = ((this.c4 * r + this.c5) * r + this.c6) * r + this.c7;
       if (this.inverse) {
-        fx = safeReciprocal(fx);
-        fy = safeReciprocal(fy);
+        fx = perceptibleReciprocal(fx);
+        fy = perceptibleReciprocal(fy);
       }
       return [dx * fx + this.c8, dy * fy + this.c9];
     }
@@ -167,8 +154,8 @@ export class Barrel implements EwaReversePixelMapper {
       let gy = ((this.c4x3 * r + this.c5x2) * r + this.c6) / r;
       // adjust functions and scaling for 'inverse' form
       if (this.inverse) {
-        fx = safeReciprocal(fx);
-        fy = safeReciprocal(fy);
+        fx = perceptibleReciprocal(fx);
+        fy = perceptibleReciprocal(fy);
         gx *= -fx * fx;
         gy *= -fy * fy;
       }
