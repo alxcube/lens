@@ -35,11 +35,11 @@ describe("ReversePixelMappingProcessor class", () => {
       expect(spy).toHaveBeenCalledTimes(targetImage.getViewport().getArea());
     });
 
-    it("should reject with AbortException if given abortSignal is aborted", () => {
+    it("should reject with AbortException if given abortSignal is aborted", async () => {
       abortController.abort("abort");
-      expect(() => processor.process(targetImage, resampler)).rejects.toThrow(
-        AbortException
-      );
+      await expect(() =>
+        processor.process(targetImage, resampler)
+      ).rejects.toThrow(AbortException);
     });
   });
 });

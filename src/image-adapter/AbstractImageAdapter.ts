@@ -5,9 +5,9 @@ import type { Color } from "../types";
 /**
  * Abstract image class for ImageAdapter implementation.
  */
-export abstract class AbstractImageAdapter<ResourceType>
-  implements ImageAdapter<ResourceType>
-{
+export abstract class AbstractImageAdapter<
+  ResourceType,
+> implements ImageAdapter<ResourceType> {
   /**
    * Image width.
    */

@@ -20,16 +20,14 @@ import type { VirtualViewportPixelAccessor } from "./VirtualViewportPixelAccesso
 /**
  * Base implementation of VirtualPixelDecoratorApplicator
  */
-export class BaseVirtualPixelDecoratorApplicator
-  implements VirtualPixelDecoratorApplicator
-{
+export class BaseVirtualPixelDecoratorApplicator implements VirtualPixelDecoratorApplicator {
   /**
    * @inheritDoc
    */
   decorate<
     DecoratedType extends VirtualViewportPixelAccessor &
       HasAverageColor &
-      HasBackgroundColor
+      HasBackgroundColor,
   >(
     decorated: DecoratedType,
     method: VirtualPixelMethod

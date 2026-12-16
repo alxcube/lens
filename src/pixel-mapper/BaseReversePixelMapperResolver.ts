@@ -10,9 +10,7 @@ import type { ReversePixelMapper } from "./ReversePixelMapper";
 /**
  * Base implementation of ReversePixelMapperResolver interface.
  */
-export class BaseReversePixelMapperResolver
-  implements ReversePixelMapperResolver
-{
+export class BaseReversePixelMapperResolver implements ReversePixelMapperResolver {
   /**
    * BaseReversePixelMapperResolver constructor.
    *

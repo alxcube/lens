@@ -36,9 +36,9 @@ import type { WeightingFunctionFactory } from "./WeightingFunctionFactory";
  *
  * @see https://imagemagick.org/api/MagickCore/resize_8c_source.html#l00207 CubicBC filter function at ImageMagick source
  */
-export class CubicBCFactory
-  implements WeightingFunctionFactory<[number, number]>
-{
+export class CubicBCFactory implements WeightingFunctionFactory<
+  [number, number]
+> {
   /**
    * Creates cubicBC() function.
    *

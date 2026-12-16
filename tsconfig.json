@@ -4,7 +4,6 @@
     "target": "ES2020",
     "moduleResolution": "bundler",
     "sourceMap": true,
-    "types": ["offscreencanvas"],
     "declaration": false,
     "allowSyntheticDefaultImports": true,
     "noImplicitAny": true,

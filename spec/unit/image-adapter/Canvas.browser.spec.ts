@@ -56,7 +56,15 @@ describe("Canvas class", () => {
 
   describe("getAverageColor() method", () => {
     it("should return grey color for checker board image", () => {
-      expect(canvas.getAverageColor()).toEqual([128, 128, 128, 255]);
+      // Black/white average is 127.5. Whether it rounds to 127 or 128 depends
+      // on the browser's canvas backend (headless Chrome rasterizes in
+      // software and gives 127, GPU-backed canvas gives 128).
+      const [r, g, b, a] = canvas.getAverageColor();
+      for (const channel of [r, g, b]) {
+        expect(channel).toBeGreaterThanOrEqual(127);
+        expect(channel).toBeLessThanOrEqual(128);
+      }
+      expect(a).toBe(255);
     });
   });
 
@@ -77,8 +85,7 @@ describe("Canvas class", () => {
       expect(blank).toBeInstanceOf(Canvas);
       const resource = blank.getResource();
       const context = resource.getContext("2d") as
-        | OffscreenCanvasRenderingContext2D
-        | CanvasRenderingContext2D;
+        OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
       const imageData = context.getImageData(
         0,
         0,

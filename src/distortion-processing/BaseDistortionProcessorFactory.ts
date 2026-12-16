@@ -12,9 +12,7 @@ import { RepageProxy } from "./RepageProxy";
 /**
  * Base implementation of DistortionProcessor factory.
  */
-export class BaseDistortionProcessorFactory
-  implements DistortionProcessorFactory
-{
+export class BaseDistortionProcessorFactory implements DistortionProcessorFactory {
   /**
    * @inheritDoc
    */

@@ -62,7 +62,7 @@ export type ReversePixelMapperFactoriesPool = Pool<
  * Utility type to infer ReversePixelMapperFactory args type by its name.
  */
 export type GetReversePixelMapperFactoryArgs<
-  T extends keyof ReversePixelMapperFactoriesPoolKeyMap | string
+  T extends keyof ReversePixelMapperFactoriesPoolKeyMap | string,
 > = T extends keyof ReversePixelMapperFactoriesPoolKeyMap
   ? ReversePixelMapperFactoriesPoolKeyMap[T] extends ReversePixelMapperFactory<
       infer A

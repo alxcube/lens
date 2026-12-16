@@ -1,15 +1,14 @@
 import { defineConfig } from "vite";
 import { resolve } from "path";
-import dts from "vite-plugin-dts";
+import dts from "unplugin-dts/vite";
 import banner from "vite-plugin-banner";
-import { terser } from "rollup-plugin-terser";
-import packageInfo from "./package.json";
+import packageInfo from "./package.json" with { type: "json" };
 
 export default defineConfig({
   plugins: [
     dts({
       insertTypesEntry: true,
-      outDir: "./dist/types",
+      outDirs: "./dist/types",
       strictOutput: false,
       include: "./src",
     }),
@@ -20,12 +19,15 @@ export default defineConfig({
         packageInfo.license
       }`
     ),
-    terser({ format: { comments: false } }),
   ],
   build: {
     sourcemap: true,
+    minify: "terser",
+    terserOptions: {
+      format: { comments: false, preserve_annotations: true },
+    },
     lib: {
-      entry: resolve(__dirname, "src/index.ts"),
+      entry: resolve(import.meta.dirname, "src/index.ts"),
       name: "lens",
       fileName: "lens",
     },

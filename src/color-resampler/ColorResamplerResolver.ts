@@ -19,7 +19,8 @@ import type { ColorResamplerFactoryOptions } from "./ColorResamplerFactory";
  * ColorResamplerResolver options.
  */
 export interface ColorResamplerResolverOptions
-  extends ResampleFilterResolverOptions,
+  extends
+    ResampleFilterResolverOptions,
     Omit<ColorResamplerFactoryOptions, "resampleFilter"> {
   /**
    * Resample filter. Can be filter preset name (member of FilterName enum), filter preset or ResampleFilter instance.

@@ -7,8 +7,7 @@ import type { Viewport } from "./Viewport";
 /**
  * ImagePixelAccessor, having virtual viewport.
  */
-export interface VirtualViewportPixelAccessor
-  extends PixelAccessorWithDimensions {
+export interface VirtualViewportPixelAccessor extends PixelAccessorWithDimensions {
   /**
    * Returns virtual viewport.
    */

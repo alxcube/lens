@@ -20,7 +20,7 @@ export const resampleFilterProvider: ServiceProvider = {
     // Register filter presets
     pool.add("Robidoux", {
       filterFunctionFactory: "CubicBC",
-      // eslint-disable-next-line @typescript-eslint/no-loss-of-precision
+      // eslint-disable-next-line no-loss-of-precision
       filterFunctionFactoryArgs: [0.37821575509399867, 0.31089212245300067], // [b, c]
       windowFunctionFactory: "Box",
       windowFunctionFactoryArgs: [],

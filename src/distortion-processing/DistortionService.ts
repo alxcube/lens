@@ -147,9 +147,7 @@ export class DistortionService {
   distort<ResourceType>(
     image: ResourceType | ImageAdapter<ResourceType>,
     distortionOrMapper:
-      | keyof ReversePixelMapperFactoriesPoolKeyMap
-      | string
-      | ReversePixelMapper,
+      keyof ReversePixelMapperFactoriesPoolKeyMap | string | ReversePixelMapper,
     argsOrOptions: number[] | DistortionServiceOptions | undefined,
     mayBeOptions?: DistortionServiceOptions
   ): Promise<DistortionResult<ResourceType>>;
@@ -165,9 +163,7 @@ export class DistortionService {
   async distort<ResourceType>(
     image: ResourceType | ImageAdapter<ResourceType>,
     distortionOrMapper:
-      | keyof ReversePixelMapperFactoriesPoolKeyMap
-      | string
-      | ReversePixelMapper,
+      keyof ReversePixelMapperFactoriesPoolKeyMap | string | ReversePixelMapper,
     argsOrOptions: number[] | DistortionServiceOptions | undefined,
     mayBeOptions?: DistortionServiceOptions
   ): Promise<DistortionResult<ResourceType>> {
@@ -236,15 +232,13 @@ export class DistortionService {
   private clarifyArguments<ResourceType>(
     image: ResourceType | ImageAdapter<ResourceType>,
     distortionOrMapper:
-      | keyof ReversePixelMapperFactoriesPoolKeyMap
-      | string
-      | ReversePixelMapper,
+      keyof ReversePixelMapperFactoriesPoolKeyMap | string | ReversePixelMapper,
     argsOrOptions: number[] | DistortionServiceOptions | undefined,
     mayBeOptions?: DistortionServiceOptions
   ): [
     ImageAdapter<ResourceType>,
     ReversePixelMapper,
-    DistortionServiceOptions
+    DistortionServiceOptions,
   ] {
     const imageAdapter = this.resolveImageAdapter(image);
 

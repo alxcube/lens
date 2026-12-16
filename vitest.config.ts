@@ -9,7 +9,6 @@ export default mergeConfig(
     test: {
       exclude: [...configDefaults.exclude, "**/*.browser.*"],
       root: fileURLToPath(new URL("./", import.meta.url)),
-      browser: { enabled: false, name: "chrome" },
     },
   })
 );

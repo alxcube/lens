@@ -11,9 +11,8 @@ import type { VirtualPixelDecorator } from "./VirtualPixelDecorator";
 export abstract class AbstractVirtualPixelDecorator<
   DecoratedType extends VirtualViewportPixelAccessor &
     HasAverageColor &
-    HasBackgroundColor
-> implements VirtualPixelDecorator<DecoratedType>
-{
+    HasBackgroundColor,
+> implements VirtualPixelDecorator<DecoratedType> {
   /**
    * @inheritDoc
    */

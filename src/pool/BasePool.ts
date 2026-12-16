@@ -3,9 +3,10 @@ import type { Pool, PoolKeyMap } from "./Pool";
 /**
  * Base Pool interface implementation.
  */
-export class BasePool<T = unknown, M extends PoolKeyMap<T> = PoolKeyMap<T>>
-  implements Pool<T, M>
-{
+export class BasePool<
+  T = unknown,
+  M extends PoolKeyMap<T> = PoolKeyMap<T>,
+> implements Pool<T, M> {
   /**
    * Pool items storage.
    * @private
