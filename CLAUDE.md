@@ -86,6 +86,7 @@ Modules (`src/<module>/`), each with an `index.ts` barrel and usually a `<module
   - for every new distortion, interpolation method or resample filter: compare cases in `compare/cases/` and their regenerated references (`npm run compare:generate -- <id>`, pinned IM version). Lens vs IM differences go into `KNOWN_DEVIATIONS` with a reason; don't hide them behind loose tolerances. See `compare/README.md`.
 - Before opening a PR, `npm run build`, `npm run lint`, `npx tsc`, `npm test` and `npm run compare` must pass. A fix that removes a known deviation also removes it from the affected cases in `compare/cases/`.
 - The public API is everything exported from `src/index.ts`. Treat changes to it as semver-relevant and call them out in the PR.
+- A fix for behaviour that already exists in the released 2.0.x line (a bug, not a new feature) also gets a row in `BACKPORTS.md` in the same PR, so it can be backported to the next 2.0.x patch release from `master`. Fixes for 2.1-only code don't go there.
 - Roadmap order: dependency update → missing distortions / interpolation methods / filters (parallel branches) → docs rewrite → GPU implementation (design first, likely a separate package).
 
 ## Notes

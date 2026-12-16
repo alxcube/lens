@@ -1,0 +1,34 @@
+# Backport registry
+
+Bugs found during 2.1 development that also affect the released 2.0.x line. Each one is fixed on `v2.1` and is to be
+backported to a patch release from `master` (tag `v2.0.1`).
+
+How to use:
+
+- When a fix on `v2.1` corrects behaviour that already exists in 2.0.x, add a row here in the same PR.
+- New features, tooling changes and fixes for code that only exists on `v2.1` (e.g. `ImageDataAdapter`, the compare
+  tool) don't go here.
+- Fix commits on `v2.1` sit on top of the Prettier 3 reformat (`8a0ef28`), so cherry-picks onto `master` will conflict
+  on formatting. Port the change by hand, keep 2.0.x formatting, and add the spec from the fix commit.
+- Some fix commits bundle several bugs. Backport per bug and keep the IDs below in the commit messages.
+- When a bug is backported, set **Status** to the release and commit, e.g. `2.0.2 (abc1234)`.
+
+## Planned for 2.0.2
+
+| ID | Bug (2.0.x behaviour) | User-visible effect | Fix on `v2.1` | Status |
+| --- | --- | --- | --- | --- |
+| BP-1 | `Polynomial` partial derivatives assign (`=`) instead of summing (`+=`) the terms, and `polyBasisDx` / `polyBasisDy` lack the derivative factors (`2x`, `3x²`, …) of IM 7 `poly_basis_dx/dy`. | Wrong EWA ellipse for every Polynomial order (only the last term counted, e.g. for order 1 `dux` was always 0): areas are over- or under-blurred, edge pixels differ. | `1d2ed5d` (`src/pixel-mapper/distortions/polynomial/Polynomial.ts`) | open |
+| BP-2 | EWA scan skips the last scanline of the ellipse bounding parallelogram (`v < v2` instead of `v <= v2`) and uses a fractional scanline width (`2*uWidth+1` instead of `(ssize_t)(2*Uwidth)+1`). The LUT lookup lacks the `Q > -1` guard and uses `floor` instead of truncation. | Every EWA distortion: edges lose the filter's ringing on one side, so output differs from ImageMagick. | `1d2ed5d` (`src/color-resampler/EwaResampler.ts`) | open |
+| BP-3 | EWA falls back to interpolation only when a divisor is exactly `0`, not when it is `<= MagickEpsilon`. | At image edges where only the negative filter lobe covers opaque pixels: wrong or extreme colors instead of the interpolated fallback. | `1d2ed5d` (`src/color-resampler/EwaResampler.ts`) | open |
+| BP-4 | Partially valid pixels are blended with `matteColor` per channel (`blendColors`) instead of alpha-weighted like IM `CompositePixelInfoBlend`. Affects both the EWA and the point resampler. | A transparent matte color darkens the anti-aliased horizon band of Perspective / PerspectiveProjection. | `1d2ed5d` (new `src/color-resampler/compositeBlend.ts`, `EwaResampler.ts`, `PointResampler.ts`) | open |
+| BP-5 | Cylindrical `Box` filter support is `0.5`; IM uses `sqrt(2)/2`. | `filter: "Box"`: the EWA ellipse often contains no pixel centres, so output pixels are lost or blocky. | `d80a544` (`src/resample-filter/resampleFilterProvider.ts`) | open |
+| BP-6 | Filter `blur` isn't clamped; `0`, negative or `NaN` give `NaN` weights. IM clamps to `MagickEpsilon`. | Custom filter with `blur <= 0`: broken output (NaN colors). | `d80a544` (`src/resample-filter/BaseResampleFilter.ts`) | open |
+| BP-7 | `HorizontalTileEdge` / `VerticalTileEdge` clamp both coordinates outside the image along the non-tiled axis (plain Edge) instead of continuing to tile the other axis. | Wrong virtual pixels above/below (or left/right of) the image with these methods. | `f2e0ee1` (`src/pixel-accessor/virtual-pixel-decorator/*TileEdgeVirtualPixel.ts`) | open |
+| BP-8 | `Gray` virtual pixel color is `floor(QuantumRange/2)` = 127; IM uses `QuantumRange/2` = 127.5. | Gray virtual pixels are one level darker than in ImageMagick. | `f2e0ee1` (`src/pixel-accessor/BaseVirtualPixelDecoratorApplicator.ts`) | open |
+| BP-9 | `Canvas.isOffscreen()` compares `typeof OffscreenCanvas` with the value `undefined`, so the check is always true. | `ReferenceError` in environments without `OffscreenCanvas` (older browsers, some test environments). | `2f34632` (`src/image-adapter/Canvas.ts`) | open |
+| BP-10 | `isPixelAccessorWithDimensions()` tests `typeof isPixelAccessor(obj)`, which is always truthy. | The type guard accepts objects that aren't pixel accessors. | `2f34632` (`src/pixel-accessor/PixelAccessorWithDimensions.ts`) | open |
+
+Not backported on purpose:
+
+- The tile/mirror modulo refactor in `f2e0ee1` (`virtualPixelModulo`) only removes `-0` indices and gives the same
+  pixels. It's not a bug fix for users.
