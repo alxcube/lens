@@ -46,24 +46,26 @@ export class CubicBCFactory implements WeightingFunctionFactory<
    * @param c C value.
    */
   create(b: number, c: number): WeightingFunction {
-    const p0 = (6 - 2 * b) / 6;
+    // Same expressions as IM AcquireResizeFilter(), so the coefficients are
+    // bit-identical to IM's: (6 - 2B)/6, (-18 + 12B + 6C)/6, ...
+    const twoB = b + b;
+    const p0 = 1.0 - (1.0 / 3.0) * b;
     // const p1 = 0;
-    const p2 = (-18 + 12 * b + 6 * c) / 6;
-    const p3 = (12 - 9 * b - 6 * c) / 6;
-    const q0 = (8 * b + 24 * c) / 6;
-    const q1 = (-12 * b - 48 * c) / 6;
-    const q2 = (6 * b + 30 * c) / 6;
-    const q3 = (-1 * b - 6 * c) / 6;
+    const p2 = -3.0 + twoB + c;
+    const p3 = 2.0 - 1.5 * b - c;
+    const q0 = (4.0 / 3.0) * b + 4.0 * c;
+    const q1 = -8.0 * c - twoB;
+    const q2 = b + 5.0 * c;
+    const q3 = (-1.0 / 6.0) * b - c;
 
-    return function cubicBC(x?: number): number {
-      if (typeof x === "number") {
-        if (x < 1) {
-          return p0 + x * (x * (p2 + x * p3));
-        } else if (x < 2) {
-          return q0 + x * (q1 + x * (q2 + x * q3));
-        }
+    return function cubicBC(x: number): number {
+      if (x < 1.0) {
+        return p0 + x * (x * (p2 + x * p3));
       }
-      return 0;
+      if (x < 2.0) {
+        return q0 + x * (q1 + x * (q2 + x * q3));
+      }
+      return 0.0;
     };
   }
 }
