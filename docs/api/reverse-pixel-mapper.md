@@ -81,6 +81,7 @@ interface ReversePixelMapperFactoriesPoolKeyMap {
   [Distortion.DE_POLAR]: DePolarFactory;
   [Distortion.CYLINDER_TO_PLANE]: Cylinder2PlaneFactory;
   [Distortion.PLANE_TO_CYLINDER]: Plane2CylinderFactory;
+  [Distortion.SHEPARDS]: ShepardsFactory;
   [key: Distortion | string]: ReversePixelMapperFactory;
 }
 

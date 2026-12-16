@@ -21,6 +21,7 @@ enum Distortion {
   DE_POLAR = "DePolar",
   CYLINDER_TO_PLANE = "Cylinder2Plane",
   PLANE_TO_CYLINDER = "Plane2Cylinder",
+  SHEPARDS = "Shepards",
 }
 ```
 
@@ -141,3 +142,13 @@ image width in degrees, greater than `0` and at most `160`. Extra arguments are 
 [Plane2Cylinder distortion](/guide/distortions/cylinder), the reverse of `CYLINDER_TO_PLANE`: projects a flat image
 onto a cylinder touching it at the image centre, then unrolls it. Result pixels behind the horizon get the matte color.
 Same arguments as `CYLINDER_TO_PLANE`.
+
+---
+
+### SHEPARDS
+
+[Shepards distortion](/guide/distortions/shepards) (inverse distance weighted displacement): each control point moves
+the image around it, blended by inverse distance. Arguments are sets of control points mappings:
+`[u0, v0, x0, y0, ..., uN, vN, xN, yN]` (at least 1 point), where `u*, v*` are source image coords, `x*, y*` are
+destination image coords, optionally followed by the weighting power (ImageMagick `-define shepards:power`, default
+`2`).
