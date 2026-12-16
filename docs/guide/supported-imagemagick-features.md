@@ -9,6 +9,8 @@ See [cheatsheet](/guide/cheatsheet) of using corresponding ImageMagick features 
 - Affine
 - AffineProjection
 - Arc
+- Barrel
+- BarrelInverse
 - BilinearForward (Bilinear)
 - BilinearReverse
 - Perspective

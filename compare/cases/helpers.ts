@@ -30,6 +30,17 @@ export const KNOWN_DEVIATIONS = {
       "intermediate image in 8 bits, clamped. Edge pixels of supersampled output differ by a few levels.",
     tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 9, minPsnr: 50 },
   },
+  pageOffsetNoBestFit: {
+    id: "page-offset-no-bestfit",
+    reason:
+      "IM maps the virtual canvas back to image coordinates (s -= page) only when bestfit is in effect " +
+      "(distort.c DistortImage(), `if ( bestfit && method != ArcDistortion )`). With -distort, or with a " +
+      "distortion that has no best fit (Barrel, Polynomial, Bilinear), IM looks the source up at virtual " +
+      "canvas coordinates, so a source page offset only moves the default centre, not the image. Lens " +
+      "always applies imageViewportOffset to the lookup. Lens without the offset and with the centre " +
+      "moved by it reproduces the IM output exactly; with the offset the images differ by that shift.",
+    tolerance: { maxMismatchRatio: 0.8, maxChannelDiff: 255, minPsnr: 9 },
+  },
 } satisfies Record<string, KnownDeviation>;
 
 /**

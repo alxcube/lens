@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   Affine,
+  Barrel,
   BilinearForward,
   Distortion,
   DistortionService,
@@ -132,6 +133,29 @@ describe("DistortionService class", () => {
         cps
       );
       expect(reverse.distortion).toBeInstanceOf(Polynomial);
+    });
+
+    it("should resolve Barrel distortions, keep source viewport with bestFit and centre on the offset image", async () => {
+      const barrel = await service.distort(
+        image,
+        Distortion.BARREL,
+        [0.1, 0, 0],
+        {
+          viewport: "bestFit",
+          imageViewportOffset: [10, 5],
+        }
+      );
+      expect(barrel.distortion).toBeInstanceOf(Barrel);
+      expect((barrel.distortion as Barrel).inverse).toBe(false);
+      expect((barrel.distortion as Barrel).coeffs.slice(8)).toEqual([60, 55]);
+      expect(barrel.image.getViewport().x1).toBe(10);
+      expect(barrel.image.getViewport().getWidth()).toBe(100);
+      const inverse = await service.distort(
+        image,
+        Distortion.BARREL_INVERSE,
+        [0.1, 0, 0]
+      );
+      expect((inverse.distortion as Barrel).inverse).toBe(true);
     });
   });
 });

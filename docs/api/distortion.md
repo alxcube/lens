@@ -15,6 +15,8 @@ enum Distortion {
   RIGID_AFFINE = "RigidAffine",
   BILINEAR_FORWARD = "BilinearForward",
   BILINEAR_REVERSE = "BilinearReverse",
+  BARREL = "Barrel",
+  BARREL_INVERSE = "BarrelInverse",
 }
 ```
 
@@ -87,3 +89,19 @@ least 2 control points.
 
 [BilinearReverse distortion](/guide/distortions/bilinear): bilinear equations from result to source (a polynomial of
 order 1.5) fitted to at least 4 control points (1 to 3 points fall back to Affine).
+
+---
+
+### BARREL
+
+[Barrel distortion](/guide/distortions/barrel): radial polynomial about a centre,
+`Rs = (A*Rd^3 + B*Rd^2 + C*Rd + D) * Rd`, with radii normalised to half the smaller source image side. Arguments:
+`[A, B, C]`, `[A, B, C, D]`, `[A, B, C, X, Y]`, `[A, B, C, D, X, Y]`, `[Ax, Bx, Cx, Dx, Ay, By, Cy, Dy]` or
+`[Ax, Bx, Cx, Dx, Ay, By, Cy, Dy, X, Y]`.
+
+---
+
+### BARREL_INVERSE
+
+[BarrelInverse distortion](/guide/distortions/barrel): `Rs = Rd / (A*Rd^3 + B*Rd^2 + C*Rd + D)`. Same arguments as
+`BARREL`.

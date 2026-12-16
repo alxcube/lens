@@ -75,6 +75,20 @@ export enum Distortion {
    */
   BILINEAR_REVERSE = "BilinearReverse",
 
+  /**
+   * Barrel distortion (lens barrel / pincushion correction), a radial polynomial about a centre:
+   * Rs = (A*Rd^3 + B*Rd^2 + C*Rd + D) * Rd, with radii normalised to half the smaller source image side.
+   * Arguments: [A, B, C], [A, B, C, D], [A, B, C, X, Y], [A, B, C, D, X, Y],
+   * [Ax, Bx, Cx, Dx, Ay, By, Cy, Dy] or [Ax, Bx, Cx, Dx, Ay, By, Cy, Dy, X, Y].
+   * D defaults to 1 - (A + B + C); the centre (X, Y) defaults to the source image centre.
+   */
+  BARREL = "Barrel",
+
+  /**
+   * Inverse Barrel distortion: Rs = Rd / (A*Rd^3 + B*Rd^2 + C*Rd + D). Same arguments as {@link Distortion.BARREL}.
+   */
+  BARREL_INVERSE = "BarrelInverse",
+
   // /**
   //  * Not implemented.
   //  */
@@ -94,16 +108,6 @@ export enum Distortion {
   //  * Not implemented.
   //  */
   // PLANE_TO_CYLINDER = "Plane2Cylinder", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // BARREL = "Barrel", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // BARREL_INVERSE = "BarrelInverse", // TODO: implement
   //
   // /**
   //  * Not implemented.

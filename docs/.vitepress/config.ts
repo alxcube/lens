@@ -85,6 +85,7 @@ export default defineConfig({
             },
             { text: "RigidAffine", link: "/guide/distortions/rigid-affine" },
             { text: "Bilinear", link: "/guide/distortions/bilinear" },
+            { text: "Barrel", link: "/guide/distortions/barrel" },
           ],
         },
         {
@@ -210,6 +211,15 @@ export default defineConfig({
             {
               text: "Bilinear vs Perspective",
               link: "/examples/bilinear/bilinear-vs-perspective",
+            },
+          ],
+        },
+        {
+          text: "Barrel",
+          items: [
+            {
+              text: "Barrel Distortion",
+              link: "/examples/barrel/barrel-example",
             },
           ],
         },
