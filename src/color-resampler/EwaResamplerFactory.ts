@@ -50,7 +50,7 @@ export class EwaResamplerFactory implements ColorResamplerFactory {
     const {
       resampleFilter,
       matteColor = [0, 0, 0, 0],
-      interpolationMethod = InterpolationMethod.AVERAGE,
+      interpolationMethod = InterpolationMethod.BILINEAR,
       virtualPixelMethod = VirtualPixelMethod.TRANSPARENT,
     } = options;
 

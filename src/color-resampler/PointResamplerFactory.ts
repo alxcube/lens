@@ -42,7 +42,7 @@ export class PointResamplerFactory implements ColorResamplerFactory {
   ): PointResampler {
     const {
       matteColor = [0, 0, 0, 0],
-      interpolationMethod = InterpolationMethod.AVERAGE,
+      interpolationMethod = InterpolationMethod.BILINEAR,
     } = options;
 
     return new PointResampler(
