@@ -2,6 +2,7 @@ import { affineCases } from "./affine";
 import { affineProjectionCases } from "./affineProjection";
 import { resampleFilterCases } from "./filters";
 import { arcCases } from "./arc";
+import { bilinearCases } from "./bilinear";
 import { interpolationCases } from "./interpolation";
 import { perspectiveCases } from "./perspective";
 import { perspectiveProjectionCases } from "./perspectiveProjection";
@@ -25,6 +26,7 @@ export const cases: CompareCase[] = [
   ...polynomialCases,
   ...scaleRotateTranslateCases,
   ...rigidAffineCases,
+  ...bilinearCases,
   ...interpolationCases,
   ...resampleFilterCases,
 ];
