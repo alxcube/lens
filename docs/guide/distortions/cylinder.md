@@ -93,6 +93,17 @@ resampling. The EWA ellipse follows ImageMagick's partial derivatives of each ma
 the centre); Lens keeps ImageMagick's term to match its output. It changes the shape of the ellipse away from the
 centre row only.
 
+::: warning Slow EWA near the Plane2Cylinder horizon
+
+Close to the horizon, Plane2Cylinder looks at the plane almost edge-on: one result pixel covers a huge part of the
+source plane, and the EWA ellipse grows with `1 / cos²(x/r)`. Resampling these pixels is very slow, in ImageMagick as
+well (a 1024 px image with `[150]` and the source viewport takes about a minute in Lens and several minutes in single-threaded ImageMagick). The best-fit viewport stays
+`(90 - fov/2)` degrees inside the horizon and is not affected. With a wider viewport, use
+[interpolated color lookup](/guide/cheatsheet#interpolated-color-lookup) instead, possibly with
+[supersampling](/guide/cheatsheet#supersampling).
+
+:::
+
 ---
 
 ## Links
