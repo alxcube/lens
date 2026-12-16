@@ -73,6 +73,16 @@ Modules (`src/<module>/`), each with an `index.ts` barrel and usually a `<module
 - Algorithms follow ImageMagick (`distort.c`, `resample.c`). Keep variable names and comments that reference the IM originals. `NOTICE` holds the ImageMagick attribution.
 - Tests use vitest (`describe`/`it`/`expect`, imported explicitly from `"vitest"`). Tests that need real canvas/DOM go into `*.browser.spec.ts` files.
 
+### Performance in pixel loops
+
+Code that runs per output pixel or per source pixel (reverse mappers' `reverseMap` / `getPartialDerivatives` / `getValidity`, resamplers, interpolators, virtual pixel decorators, image adapters' `getPixelColor` / `setPixelColor`, the EWA scan) is the hot path. In the past, replacing `slice` / `set` with index access made distortions up to 10x faster on large images. Rules:
+
+- Access pixel data and colors by index (`data[offset + 1]`, `color[2]`). No `slice`, `subarray`, `set`, `Array.from`, `map` / `reduce` / `forEach`, spread or `concat` in these paths.
+- Don't allocate per pixel: no new arrays or objects for intermediate values (neighbourhoods, weights, coefficients). Precompute in the constructor or factory, or reuse module-level buffers (see `readAlphaWeighted` in `color-interpolator/alphaWeighting.ts`), and document that the buffer is reused.
+- Returning a new `Color` / `[u, v]` tuple from `getPixelColor` / `reverseMap` is the existing contract and is fine; don't add more allocations on top of it.
+- Lookup tables and anything depending only on the distortion arguments or filter belong in setup code, not in the loop.
+- When changing hot-path code, measure before and after on a ~1024 px image (`ImageDataAdapter` in Node, best of 3 runs, as in commit `7b2da13`) and put the numbers in the commit message.
+
 ## Workflow
 
 - **All work for the upcoming 2.1 release goes into the `v2.1` branch**, not `master`. Cut feature branches from `v2.1` and target PRs at `v2.1`. `master` only receives `v2.1` at release time.
@@ -90,7 +100,14 @@ Modules (`src/<module>/`), each with an `index.ts` barrel and usually a `<module
 - Behaviour changes for users upgrading from 2.0.x (changed defaults, different output for the same call, e.g. Bilinear becoming the default interpolation) get a note with the way to restore the old behaviour in the 2.0 → 2.1 upgrade guide `docs/guide/upgrade-to-v2.1.md` (create it, plus a sidebar link, with the first such change), and are marked as behaviour changes in the changelog.
 - The public API is everything exported from `src/index.ts`. Treat changes to it as semver-relevant and call them out in the PR.
 - A fix for behaviour that already exists in the released 2.0.x line (a bug, not a new feature) also gets a row in `BACKPORTS.md` in the same PR, so it can be backported to the next 2.0.x patch release from `master`. Fixes for 2.1-only code don't go there.
-- Roadmap order: dependency update → missing distortions / interpolation methods / filters (parallel branches) → docs rewrite → GPU implementation (design first, likely a separate package).
+- Roadmap (done: dependency update, compare tool, `ImageDataAdapter`, IM fidelity fixes, interpolation methods, resample filters):
+  1. Missing IM distortions, one group per branch, done sequentially (not in parallel sessions).
+  2. CI on GitHub Actions for pushes and PRs to `v2.1` / `master`: `npm ci`, `npx tsc`, lint (check only, no `--write`), `npm test` (node + browser), `npm run build` (includes `check:syntax`), `npm run compare` and `npm run docs:build`.
+  3. 2.0.2 patch release from `master` with the fixes listed in `BACKPORTS.md`.
+  4. `@alxcube/lens-jimp` update for 2.1 (local branch `v2.1` in `../lens-jimp`) and a decision on its future now that `ImageDataAdapter` exists.
+  5. Docs rewrite.
+  6. Release 2.1.
+  7. GPU implementation (design first, likely a separate package).
 
 ## Notes
 
