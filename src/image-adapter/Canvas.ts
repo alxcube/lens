@@ -181,7 +181,7 @@ export class Canvas
    */
   isOffscreen(): boolean {
     return (
-      typeof OffscreenCanvas !== undefined &&
+      typeof OffscreenCanvas !== "undefined" &&
       this.canvas instanceof OffscreenCanvas
     );
   }
