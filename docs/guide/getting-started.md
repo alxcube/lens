@@ -10,8 +10,12 @@ Install from npm:
 npm i @alxcube/lens
 ```
 
-To use in node you will need [Jimp](https://www.npmjs.com/package/jimp) library and
-[Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter:
+Lens has no dependencies and needs no extra packages in Node.js: it distorts raw RGBA image data with the built-in
+[ImageDataAdapter](/api/image-data-adapter). To read and write image files, use any library that gives you raw
+RGBA pixels, for example [sharp](https://www.npmjs.com/package/sharp) or [pngjs](https://www.npmjs.com/package/pngjs).
+
+If you work with [Jimp](https://www.npmjs.com/package/jimp) objects, the optional
+[Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter lets you pass them directly:
 
 ```shell
 npm i jimp @alxcube/lens-jimp
@@ -99,7 +103,49 @@ const canvasElement = toHTMLCanvasElement(canvas);
 document.body.appendChild(canvasElement);
 ```
 
-```js [Node]
+```js [Node (sharp)]
+import sharp from "sharp";
+import { distortUnwrap } from "@alxcube/lens";
+
+// decode source image to raw RGBA pixels
+const { data, info } = await sharp("path/to/image.png")
+  .ensureAlpha()
+  .raw()
+  .toBuffer({ resolveWithObject: true });
+
+// distort image; result is { width, height, data } with RGBA pixels
+const result = await distortUnwrap(
+  { width: info.width, height: info.height, data },
+  "Arc",
+  [180]
+);
+
+// save result
+await sharp(result.data, {
+  raw: { width: result.width, height: result.height, channels: 4 },
+})
+  .png()
+  .toFile("path/to/result.png");
+```
+
+```js [Node (pngjs)]
+import { readFileSync, writeFileSync } from "node:fs";
+import { PNG } from "pngjs";
+import { distortUnwrap } from "@alxcube/lens";
+
+// pngjs PNG objects already have { width, height, data } shape
+const png = PNG.sync.read(readFileSync("path/to/image.png"));
+
+// distort image
+const result = await distortUnwrap(png, "Arc", [180]);
+
+// save result
+const output = new PNG({ width: result.width, height: result.height });
+output.data.set(result.data);
+writeFileSync("path/to/result.png", PNG.sync.write(output));
+```
+
+```js [Node (Jimp)]
 import { Adapter } from "@alxcube/lens-jimp";
 import { distort } from "@alxcube/lens";
 
@@ -149,7 +195,11 @@ const result = await distort(canvas, "Arc", [180]);
 
 ---
 
-To make such approach work in Node, you should import `@alxcube/lens-jimp` for side effect. It will register
+Raw RGBA image data (`{ width, height, data }` with `Uint8ClampedArray` or `Uint8Array` data, including browser
+`ImageData`) can be passed directly in any environment: it is wrapped in [ImageDataAdapter](/api/image-data-adapter).
+The result resource is `ImageData` for `ImageData` input, and a plain `{ width, height, data }` object otherwise.
+
+To pass Jimp objects directly in Node, import the optional `@alxcube/lens-jimp` for side effect. It will register
 Jimp adapter factory in Lens `ImageAdapter` factories pool, and then you will be able to pass Jimp instances to
 `distort()` function. This only need to be done once, so you can put this import somewhere in your app initialization
 module.

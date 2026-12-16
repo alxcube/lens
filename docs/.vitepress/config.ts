@@ -102,6 +102,7 @@ export default defineConfig({
             { text: "Distortion", link: "/api/distortion-api" },
             { text: "Viewport", link: "/api/viewport" },
             { text: "Canvas", link: "/api/canvas" },
+            { text: "ImageDataAdapter", link: "/api/image-data-adapter" },
             { text: "Utilities", link: "/api/utils" },
           ],
         },

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Lens (`@alxcube/lens`) is a TypeScript library for image distortions (affine, perspective, arc, polynomial), ported from ImageMagick algorithms. It uses reverse pixel mapping, EWA (elliptical weighted average) resampling, and supersampling. It works in the browser out of the box. In Node.js it works through external adapters such as `@alxcube/lens-jimp`. Docs: https://alxcube.github.io/lens (sources in `docs/`, VitePress).
+Lens (`@alxcube/lens`) is a TypeScript library for image distortions (affine, perspective, arc, polynomial), ported from ImageMagick algorithms. It uses reverse pixel mapping, EWA (elliptical weighted average) resampling, and supersampling. It works in the browser and in Node.js out of the box: canvases in the browser, raw RGBA image data (`ImageDataAdapter`) anywhere. External adapters such as `@alxcube/lens-jimp` are optional. Docs: https://alxcube.github.io/lens (sources in `docs/`, VitePress).
 
 ## Commands
 
@@ -43,7 +43,7 @@ Modules (`src/<module>/`), each with an `index.ts` barrel and usually a `<module
 - `resample-filter`, `weighting-function`: EWA filters, presets, weighting functions (Box, CubicBC).
 - `color-interpolator`: interpolation methods (average, integer, background…).
 - `pixel-accessor`: pixel access, `Viewport`, virtual pixel methods (decorators in `virtual-pixel-decorator/`).
-- `image-adapter`: `ImageAdapter` abstraction. `Canvas` is the built-in browser adapter (HTMLCanvasElement/OffscreenCanvas).
+- `image-adapter`: `ImageAdapter` abstraction. Built-in adapters: `Canvas` (browser, HTMLCanvasElement/OffscreenCanvas) and `ImageDataAdapter` (isomorphic, raw straight RGBA `{ width, height, data }`: ImageData, sharp raw, pngjs, Jimp bitmap; matched by `isImageDataLike()`). Both factories are registered by default, Canvas first.
 - `output-viewport-strategy`, `color-string-parser`, `exception` (all errors extend `LensException`), `pool`, `service-container`, `types` (`Color`, `Point`), `utils`.
 
 ### DI conventions

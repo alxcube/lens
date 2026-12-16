@@ -2,6 +2,7 @@ import type { ServiceProvider, ServiceContainer } from "../service-container";
 import type { ImageAdapterFactoriesPool } from "./ImageAdapterFactoriesPool";
 import { BasePool } from "../pool";
 import { CanvasFactory } from "./CanvasFactory";
+import { ImageDataAdapterFactory } from "./ImageDataAdapterFactory";
 import { BaseImageAdapterResolver } from "./BaseImageAdapterResolver";
 
 /**
@@ -17,6 +18,7 @@ export const imageAdapterProvider: ServiceProvider = {
   register(container: ServiceContainer) {
     const pool: ImageAdapterFactoriesPool = new BasePool();
     pool.add("BrowserCanvas", new CanvasFactory());
+    pool.add("ImageData", new ImageDataAdapterFactory());
     container.register("ImageAdapterFactoriesPool", pool);
 
     container.register("ImageAdapterResolver", (c) => {

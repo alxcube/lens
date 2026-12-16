@@ -5,10 +5,15 @@
 - Creates blank images for distorted output images.
 - Stores image settings: background color, [quantum range](/api/types#color).
 
-There is built-in `ImageAdapter` for use in browser environment `Canvas`, which underlying image Resource is
-`HTMLCanvasElement` or `OffscreenCanvas`.
+Built-in `ImageAdapter` implementations:
 
-For use in Node.js with [Jimp](https://www.npmjs.com/package/jimp) there is [Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) `ImageAdapter` implementation.
+- [Canvas](/api/canvas) for browsers. Its underlying image resource is `HTMLCanvasElement` or `OffscreenCanvas`.
+- [ImageDataAdapter](/api/image-data-adapter) for raw RGBA image data (`ImageData`, sharp raw output, pngjs,
+  Jimp bitmap and anything else shaped `{ width, height, data }`). Works in Node.js, browsers and Web Workers with no
+  extra packages.
+
+For use with [Jimp](https://www.npmjs.com/package/jimp) image objects there is also
+[Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) `ImageAdapter` implementation (optional).
 
 ```ts
 interface ImageAdapter<ResourceType> {
