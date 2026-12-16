@@ -85,4 +85,27 @@ export const scaleRotateTranslateCases: CompareCase[] = [
       ],
     };
   })(),
+  (() => {
+    // Plain -distort with a source offset: IM has no best fit here, so the
+    // offset only moves the default centre; the source is looked up without
+    // subtracting it, and the output is WxH+0+0.
+    const args = [-30];
+    const r = resampling({
+      virtualPixel: VirtualPixelMethod.TRANSPARENT,
+      filter: FilterName.ROBIDOUX_SHARP,
+    });
+    return {
+      id: "srt-rose-angle-offset-source",
+      description:
+        "SRT [angle] on rose with source offset +10+5 (IM -page), EWA RobidouxSharp, source viewport (-distort)",
+      source: "rose",
+      lens: {
+        distortion: Distortion.SCALE_ROTATE_TRANSLATE,
+        args,
+        options: { ...r.lens, imageViewportOffset: [10, 5] },
+      },
+      knownDeviations: r.knownDeviations,
+      magick: ["-repage", "+10+5", ...r.magick, ...imDistort("SRT", args)],
+    };
+  })(),
 ];

@@ -30,27 +30,6 @@ export const KNOWN_DEVIATIONS = {
       "intermediate image in 8 bits, clamped. Edge pixels of supersampled output differ by a few levels.",
     tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 9, minPsnr: 50 },
   },
-  pageOffsetNoBestFit: {
-    id: "page-offset-no-bestfit",
-    reason:
-      "IM maps the virtual canvas back to image coordinates (s -= page) only when bestfit is in effect " +
-      "(distort.c DistortImage(), `if ( bestfit && method != ArcDistortion )`). With -distort, or with a " +
-      "distortion that has no best fit (Barrel, Polynomial, Bilinear), IM looks the source up at virtual " +
-      "canvas coordinates, so a source page offset only moves the default centre, not the image. Lens " +
-      "always applies imageViewportOffset to the lookup. Lens without the offset and with the centre " +
-      "moved by it reproduces the IM output exactly; with the offset the images differ by that shift.",
-    tolerance: { maxMismatchRatio: 0.8, maxChannelDiff: 255, minPsnr: 9 },
-  },
-  dePolarViewportOffset: {
-    id: "depolar-viewport-offset",
-    reason:
-      "IM's DePolar ignores the destination virtual offset (distort.c DistortImage(), DePolarDistortion: " +
-      "`d.x = ((double)i+0.5)*output_scaling*coeff[6]+coeff[4]`, i is the output column, not geometry.x+i), " +
-      "so a distort:viewport offset only moves the output page. Lens reverse mappers get virtual-canvas " +
-      "coordinates and don't know the output viewport, so DePolar maps the offset viewport. Lens with the " +
-      "same viewport at +0+0 reproduces the IM pixels exactly; with the offset the images differ by that shift.",
-    tolerance: { maxMismatchRatio: 0.8, maxChannelDiff: 255, minPsnr: 8 },
-  },
 } satisfies Record<string, KnownDeviation>;
 
 /**

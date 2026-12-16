@@ -91,4 +91,26 @@ export const arcCases: CompareCase[] = [
       magick: [...r.magick, ...imDistort("Arc", args, true)],
     };
   })(),
+  (() => {
+    // Arc always uses best fit, but IM never subtracts the page offset for
+    // it: a source offset changes nothing but the output page.
+    const args = [60];
+    const r = resampling({
+      virtualPixel: VirtualPixelMethod.TRANSPARENT,
+      filter: FilterName.ROBIDOUX,
+    });
+    return {
+      id: "arc-rose-60-offset",
+      description:
+        "Arc 60 on rose with source offset +10+5 (IM -page), EWA Robidoux",
+      source: "rose",
+      lens: {
+        distortion: Distortion.ARC,
+        args,
+        options: { ...r.lens, imageViewportOffset: [10, 5] },
+      },
+      knownDeviations: r.knownDeviations,
+      magick: ["-repage", "+10+5", ...r.magick, ...imDistort("Arc", args)],
+    };
+  })(),
 ];

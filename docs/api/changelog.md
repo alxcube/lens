@@ -4,6 +4,15 @@
 
 Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviour changes.
 
+- **Behaviour change:** the source offset (`imageViewportOffset`, or an offset set on the source adapter's viewport)
+  follows ImageMagick's page offset semantics. It is subtracted from the source lookup only in a best-fit distortion
+  (`viewport: "bestFit"` / `true` with a distortion that supports best fit), and never for Arc. Otherwise it only
+  moves offset-dependent coefficients such as the default centre, and without a `viewport` the result starts at
+  `(0, 0)`, as ImageMagick's `-distort` output. DePolar ignores the output viewport offset in its mapping, as in
+  ImageMagick. New `isBestFitInEffect()` and `isSourceOffsetCorrected()` helpers, the optional
+  `BestFitReversePixelMapper.skipSourceOffsetCorrection` flag and the `OutputViewportAwareReversePixelMapper`
+  interface (with `isOutputViewportAwareReversePixelMapper()`). See the
+  [upgrade guide](/guide/upgrade-to-v2.1#source-offset-follows-imagemagick).
 - Added the [ScaleRotateTranslate](/guide/distortions/scale-rotate-translate) (`Distortion.SCALE_ROTATE_TRANSLATE`)
   and [RigidAffine](/guide/distortions/rigid-affine) (`Distortion.RIGID_AFFINE`) distortions, ported from ImageMagick's
   `-distort SRT` and `-distort RigidAffine` (`"SRT"` / `Distortion.SRT` is registered as an alias, as in ImageMagick), with `ScaleRotateTranslateFactory` (and the
@@ -20,14 +29,12 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
   `Distortion.BARREL_INVERSE`), ported from ImageMagick's `-distort Barrel` and `-distort BarrelInverse`, with
   `BarrelFactory`, `BarrelInverseFactory`, the `BarrelDistortionArgs` type and the `Barrel` reverse pixel mapper (EWA
   supported, no best fit, as in ImageMagick). All ImageMagick argument forms (3, 4, 5, 6, 8 and 10 arguments) are
-  supported. Both match ImageMagick's output on the comparison suite, except with a source page offset (see
-  [Output viewport](/guide/distortions/barrel#output-viewport)).
+  supported. Both match ImageMagick's output on the comparison suite.
 - Added the [Polar and DePolar](/guide/distortions/polar) distortions (`Distortion.POLAR`, `Distortion.DE_POLAR`),
   ported from ImageMagick's `-distort Polar` and `-distort DePolar`, with `PolarFactory`, `DePolarFactory`, the
   `PolarDistortionArgs` type and the `Polar` and `DePolar` reverse pixel mappers (EWA and best fit supported, as in
   ImageMagick, including its best-fit geometry and the special radii `0` and `-1`). Both match ImageMagick's output on
-  the comparison suite, except for DePolar with a custom viewport offset, which ImageMagick ignores in the mapping (see
-  [Output viewport](/guide/distortions/polar#output-viewport)).
+  the comparison suite.
 - Added the [Cylinder2Plane and Plane2Cylinder](/guide/distortions/cylinder) distortions
   (`Distortion.CYLINDER_TO_PLANE`, `Distortion.PLANE_TO_CYLINDER`), ported from ImageMagick's `-distort Cylinder2Plane`
   and `-distort Plane2Cylinder`, with `Cylinder2PlaneFactory`, `Plane2CylinderFactory`, the `CylinderDistortionArgs`

@@ -195,9 +195,14 @@ Lens supports color options in following formats:
 - Type: `Point`
 - Default value: `undefined`
 
-Adds specified offset to source image viewport before distortion.
-In some cases you may want image viewport to have some specific offset before distortion.
-You can create instance of [ImageAdapter](/api/image-adapter) and set it on it:
+Adds specified offset to source image viewport before distortion: ImageMagick's page offset (`-page` / `-repage`).
+It is handled as in ImageMagick: offset-dependent defaults such as the default centre include it, but the offset is
+subtracted from the source lookup only in a best-fit distortion (`viewport: "bestFit"` or `true`), and never for Arc.
+Without a best fit the image doesn't move, and without a `viewport` option the result starts at `(0, 0)`. See
+[Source image offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
+
+You can also create instance of [ImageAdapter](/api/image-adapter) and set the offset on it; it works the same way
+(Lens removes it for the distortion when it isn't subtracted, and restores it afterwards):
 
 ```ts {2-3,6}
 import { Canvas, distort } from "@alxcube/lens";

@@ -67,12 +67,10 @@ ImageMagick can't compute a best-fit viewport for these distortions, so `viewpor
 `+distort`) gives an image of the source size, as without it. Use a
 [custom viewport](/guide/cheatsheet#custom-output-viewport) to see more of the result.
 
-::: info Deviation with a source offset
-With `imageViewportOffset`, Lens looks up the source image at the offset position, so the image and the default centre
-move together. ImageMagick only subtracts the page offset from the lookup when it computes a best-fit viewport, which it
-never does for these distortions: there, the page offset moves the default centre but not the image. To get
-ImageMagick's output, leave `imageViewportOffset` out and pass the moved centre (`X, Y`) explicitly. The same applies
-to every distortion called with `-distort` (no `+`) in ImageMagick.
+::: info Source offset
+With `imageViewportOffset` (ImageMagick's page offset), the default centre moves with the offset, but the image
+doesn't: as in ImageMagick, the offset is subtracted from the source lookup only in a best-fit distortion, and these
+distortions have no best fit. See [source offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
 :::
 
 ---

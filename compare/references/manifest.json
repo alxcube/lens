@@ -766,6 +766,36 @@
       ],
       "page": "92x53-46-90"
     },
+    "arc-rose-60-offset": {
+      "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
+      "command": [
+        "magick",
+        "spec/fixtures/rose.png",
+        "-repage",
+        "+10+5",
+        "-alpha",
+        "set",
+        "-background",
+        "none",
+        "-mattecolor",
+        "none",
+        "-virtual-pixel",
+        "Transparent",
+        "-filter",
+        "Robidoux",
+        "-distort",
+        "Arc",
+        "60",
+        "-print",
+        "%g\\n",
+        "+repage",
+        "-depth",
+        "8",
+        "-strip",
+        "PNG32:compare/references/arc-rose-60-offset.png"
+      ],
+      "page": "92x53-46-90"
+    },
     "barrel-checker-3args-ewa": {
       "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
       "command": [
@@ -3942,6 +3972,36 @@
         "PNG32:compare/references/srt-rose-angle-offset-bestfit.png"
       ],
       "page": "84x84+3-14"
+    },
+    "srt-rose-angle-offset-source": {
+      "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
+      "command": [
+        "magick",
+        "spec/fixtures/rose.png",
+        "-repage",
+        "+10+5",
+        "-alpha",
+        "set",
+        "-background",
+        "none",
+        "-mattecolor",
+        "none",
+        "-virtual-pixel",
+        "Transparent",
+        "-filter",
+        "RobidouxSharp",
+        "-distort",
+        "SRT",
+        "-30",
+        "-print",
+        "%g\\n",
+        "+repage",
+        "-depth",
+        "8",
+        "-strip",
+        "PNG32:compare/references/srt-rose-angle-offset-source.png"
+      ],
+      "page": "70x46+0+0"
     }
   }
 }

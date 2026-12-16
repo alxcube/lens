@@ -64,15 +64,12 @@ Without `viewport`, the result has the size and position of the source image, as
   `EndAngle < StartAngle` has no width and throws `InvalidArgument` (ImageMagick fails without a message and returns
   the image unchanged).
 
-::: info Deviations
+::: info Offsets
 
-- **Source offset without a best fit:** as for every distortion, Lens looks up the source image at the offset
-  position, while ImageMagick's `-distort` (no `+`) doesn't subtract the page offset from the lookup. See the note on the
-  [Barrel page](/guide/distortions/barrel#output-viewport). With `viewport: "bestFit"` both match.
-- **DePolar with a custom viewport offset:** ImageMagick's DePolar ignores the offset of the output viewport in the
-  mapping (it maps output columns from 0), so `distort:viewport=WxH+X+Y` only moves the result on the virtual canvas.
-  Lens maps the virtual-canvas position, so the result is shifted by the offset. Use a viewport at `x: 0, y: 0` to get
-  ImageMagick's pixels.
+- **Source offset without a best fit:** the offset moves the default centre but not the image: as in ImageMagick, the
+  offset is subtracted from the source lookup only in a best-fit distortion. See [source offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
+- **DePolar with a custom viewport offset:** as in ImageMagick, DePolar ignores the offset of the output viewport in
+  the mapping (it maps output columns from 0), so the offset only moves the result on the virtual canvas.
 
 :::
 

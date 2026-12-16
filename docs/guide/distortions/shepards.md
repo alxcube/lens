@@ -97,11 +97,10 @@ ImageMagick can't compute a best-fit viewport for this distortion, so `viewport:
 gives an image of the source size, as without it. Use a [custom viewport](/guide/cheatsheet#custom-output-viewport) to
 see more of the result.
 
-::: info Deviation with a source offset
-With `imageViewportOffset`, Lens looks up the source image at the offset position, so the image moves with the offset.
-ImageMagick only subtracts the page offset from the lookup when it computes a best-fit viewport, which it never does for
-this distortion, so there the page offset doesn't move the image. To get ImageMagick's output, leave
-`imageViewportOffset` out (the control points are in virtual canvas coordinates in both).
+::: info Source offset
+With `imageViewportOffset` (ImageMagick's page offset), the control points stay in the same coordinates and the image
+doesn't move: as in ImageMagick, the offset is subtracted from the source lookup only in a best-fit distortion, and
+Shepards has no best fit. See [source offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
 :::
 
 ---

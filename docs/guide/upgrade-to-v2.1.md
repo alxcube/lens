@@ -1,7 +1,8 @@
 # Upgrading from v2.0 to v2.1
 
 Lens 2.1 changes one return type in the public API (see
-[`PerspectiveFactory.create()` can return `Affine`](#perspectivefactory-create-can-return-affine)); other code written
+[`PerspectiveFactory.create()` can return `Affine`](#perspectivefactory-create-can-return-affine)) and how a source
+offset is handled (see [Source offset follows ImageMagick](#source-offset-follows-imagemagick)); other code written
 for 2.0 compiles and runs unchanged. What mostly changes is **output**.
 Lens now matches ImageMagick much more closely, so the same `distort()` call can give slightly different pixels than in
 2.0. If you compare Lens output against stored images (snapshot or golden tests), expect to regenerate them.
@@ -52,6 +53,30 @@ output back.
 | `Polynomial` rejects non-integer orders other than `1.5` with `InvalidArgument`. | Orders like `1.2`, which 2.0 accepted. |
 | With supersampling, the anti-aliased horizon of `Perspective` / `PerspectiveProjection` is one output pixel wide, as in ImageMagick. In 2.0 it was `outputScaling` times wider and could show matte color on the ground side of the horizon. | `outputScaling` > 1 with a visible horizon. |
 | `Perspective` with 1 to 3 control points falls back to `Affine`, as in ImageMagick, instead of throwing `InvalidArgumentsLength`. | Code that relied on the error. See also the next section. |
+
+## Source offset follows ImageMagick
+
+The source offset (`imageViewportOffset`, or an offset set on the source adapter's viewport) now works like
+ImageMagick's page offset. In 2.0 it was always subtracted from the source lookup, so the image always moved with its
+offset, and the result had the offset source viewport. Now:
+
+| Call | 2.0 | 2.1 (as ImageMagick) |
+| --- | --- | --- |
+| No `viewport`, or a distortion without best fit (e.g. `Polynomial`) | Image moves with the offset; result at the offset | The offset only moves the default centre; the image stays; result at `(0, 0)` (`-distort`) |
+| `viewport: "bestFit"` / `true` with best fit | Image moves with the offset | Unchanged (`+distort`) |
+| User-provided `viewport` | Image moves with the offset | The offset only moves the default centre (`-distort -define distort:viewport=…`) |
+| `Arc` | Image moves with the offset | The image moves against the offset: ImageMagick adds the offset to Arc's lookup and never subtracts it |
+
+Calls without an offset are not affected. There is no option for the 2.0 behaviour. To keep the image moving with its
+offset, leave the offset out, give coordinates (control points, centres) relative to the image instead of the virtual
+canvas, and move the result by the offset yourself:
+
+```ts
+const result = await distort(image, "SRT", [30], {
+  imageViewportOffset: [10, 5], // [!code --]
+});
+result.image.getViewport().offset(10, 5); // [!code ++]
+```
 
 ## `PerspectiveFactory.create()` can return `Affine`
 
