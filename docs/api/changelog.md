@@ -11,10 +11,15 @@
   side. EWA output on the comparison suite now matches ImageMagick exactly in most cases.
 - Fixed: EWA falls back to `interpolationMethod` when the filter weight sum isn't positive, as ImageMagick does
   (e.g. at image edges where only the negative filter lobe covers opaque pixels). ImageMagick's default fallback is
-  Bilinear: set `interpolationMethod: InterpolationMethod.BILINEAR` to get the same edge pixels.
+  Bilinear, now also the Lens default (see below).
 - Added [interpolation methods](/api/interpolation-method) `BILINEAR`, `BLEND`, `CATROM`, `MESH`, `NEAREST` and
   `SPLINE`, ported from ImageMagick's `-interpolate` methods of the same names. They weight colors by alpha, as
   ImageMagick does, and match ImageMagick's output on the comparison suite.
+- Changed: the default `interpolationMethod` is now `InterpolationMethod.BILINEAR` (was `AVERAGE`), as in ImageMagick.
+  This changes output when the option isn't set: with `preferredResampler: "point"` every pixel is interpolated
+  bilinearly instead of averaging the 4 neighbours (smoother, and transparent pixels no longer bleed their color into
+  edges), and with EWA the few edge pixels that fall back to interpolation now match ImageMagick. Pass
+  `interpolationMethod: InterpolationMethod.AVERAGE` to keep the previous output.
 - Fixed: partially valid pixels (perspective horizon anti-aliasing) are blended with `matteColor` weighting each color
   by its alpha, as ImageMagick does. A transparent matte no longer darkens the horizon band.
 - Fixed: Polynomial distortion partial derivatives (ellipse size for EWA). All terms are summed and the derivative

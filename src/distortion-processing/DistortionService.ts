@@ -286,7 +286,7 @@ export class DistortionService {
       filter = "RobidouxSharp",
       preferredResampler,
       virtualPixelMethod = VirtualPixelMethod.TRANSPARENT,
-      interpolationMethod = InterpolationMethod.AVERAGE,
+      interpolationMethod = InterpolationMethod.BILINEAR,
     } = options;
 
     const realMatteColor = this.resolveColor(
