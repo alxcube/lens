@@ -6,6 +6,17 @@
   (`{ width, height, data }`: `ImageData`, sharp raw output, pngjs, Jimp bitmap). Lens now works in Node.js with no
   extra packages; `@alxcube/lens-jimp` is optional. The adapter is registered by default, so such objects can be
   passed directly to `distort()` and `distortUnwrap()`.
+- Fixed: EWA resampling now scans the same pixels as ImageMagick. It includes the last scanline of the ellipse
+  bounding parallelogram and uses ImageMagick's integer scanline width. Before, edges lost the filter's ringing on one
+  side. EWA output on the comparison suite now matches ImageMagick exactly in most cases.
+- Fixed: EWA falls back to `interpolationMethod` when the filter weight sum isn't positive, as ImageMagick does
+  (e.g. at image edges where only the negative filter lobe covers opaque pixels). ImageMagick's default fallback is
+  Bilinear, which Lens doesn't implement yet, so with the default `Average` such edge pixels can still differ.
+- Fixed: partially valid pixels (perspective horizon anti-aliasing) are blended with `matteColor` weighting each color
+  by its alpha, as ImageMagick does. A transparent matte no longer darkens the horizon band.
+- Fixed: Polynomial distortion partial derivatives (ellipse size for EWA). All terms are summed and the derivative
+  factors match ImageMagick 7. Before, only the last term was used, so strongly curved areas were under- or
+  over-blurred.
 
 ## v2.0.0
 

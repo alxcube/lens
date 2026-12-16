@@ -46,7 +46,10 @@ export const perspectiveCases: CompareCase[] = [
           args: tiltArgs,
           options: r.lens,
         },
-        knownDeviations: r.knownDeviations,
+        knownDeviations: [
+          ...r.knownDeviations,
+          KNOWN_DEVIATIONS.ewaFallbackInterpolation,
+        ],
         magick: [...r.magick, ...imDistort("Perspective", tiltArgs)],
       };
     }
@@ -96,10 +99,7 @@ export const perspectiveCases: CompareCase[] = [
           viewport: { x: 0, y: 0, width: 160, height: 128 },
         },
       },
-      knownDeviations: [
-        ...r.knownDeviations,
-        KNOWN_DEVIATIONS.perspectiveHorizon,
-      ],
+      knownDeviations: r.knownDeviations,
       magick: [
         ...r.magick,
         ...imViewport(160, 128, 0, 0),
@@ -122,7 +122,10 @@ export const perspectiveCases: CompareCase[] = [
         args: tiltArgs,
         options: { ...r.lens, viewport: "bestFit" },
       },
-      knownDeviations: r.knownDeviations,
+      knownDeviations: [
+        ...r.knownDeviations,
+        KNOWN_DEVIATIONS.ewaFallbackInterpolation,
+      ],
       magick: [...r.magick, ...imDistort("Perspective", tiltArgs, true)],
     };
   })(),

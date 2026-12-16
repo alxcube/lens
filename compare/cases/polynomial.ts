@@ -19,10 +19,7 @@ export const polynomialCases: CompareCase[] = [
       description: `Polynomial order ${order} on checkerboard (grid16 control points), EWA Robidoux`,
       source: "checker",
       lens: { distortion: Distortion.POLYNOMIAL, args, options: r.lens },
-      knownDeviations:
-        order === 3
-          ? [...r.knownDeviations, KNOWN_DEVIATIONS.polynomialOrder3Edges]
-          : r.knownDeviations,
+      knownDeviations: r.knownDeviations,
       magick: [...r.magick, ...imDistort("Polynomial", args)],
     };
   }),
@@ -42,7 +39,10 @@ export const polynomialCases: CompareCase[] = [
         args,
         options: { ...r.lens, viewport: "bestFit" },
       },
-      knownDeviations: r.knownDeviations,
+      knownDeviations: [
+        ...r.knownDeviations,
+        KNOWN_DEVIATIONS.ewaFallbackInterpolation,
+      ],
       magick: [...r.magick, ...imDistort("Polynomial", args, true)],
     };
   })(),

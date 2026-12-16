@@ -22,18 +22,23 @@ export const DEFAULT_TOLERANCE: CompareTolerance = {
  * References are to ImageMagick 7.1.2-38 sources.
  */
 export const KNOWN_DEVIATIONS = {
-  /**
-   * Affects every EWA case.
-   */
-  ewaScanlines: {
-    id: "ewa-scanlines",
+  ewaFallbackInterpolation: {
+    id: "ewa-fallback-interpolation",
     reason:
-      "EWA scan skips the last scanline of the ellipse bounding parallelogram: Lens loops `v < v2`, IM `v <= v2` " +
-      "(resample.c:583), and Lens uses a fractional scanline width `2 * uWidth + 1` where IM uses " +
-      "`(ssize_t)(2 * Uwidth) + 1` (resample.c:571). The negative lobe below each pixel is lost, so edges miss " +
-      "IM's ringing on one side (mostly horizontal edges). Verified: with both changed as in IM, 17 of the " +
-      "EWA cases match IM exactly.",
-    tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 24, minPsnr: 42 },
+      "Where EWA has no usable weights (divisor <= MagickEpsilon, e.g. image edges where only the negative " +
+      "filter lobe covers opaque pixels), both fall back to interpolation (resample.c:667), but with a " +
+      "different default: IM uses the image's -interpolate setting, Bilinear by default (pixel.c:5576), Lens " +
+      "uses its interpolationMethod option, Average by default (Bilinear isn't implemented). Affects a few " +
+      "edge pixels. Verified: with a Bilinear fallback these cases match IM exactly.",
+    tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 128, minPsnr: 44 },
+  },
+  supersampleHdri: {
+    id: "supersample-hdri",
+    reason:
+      "IM Q16-HDRI doesn't clamp the EWA result (ClampToQuantum is a no-op in HDRI), so the 2x intermediate " +
+      "image keeps filter overshoot (e.g. alpha 1.06) and -scale averages unclamped values. Lens stores the " +
+      "intermediate image in 8 bits, clamped. Edge pixels of supersampled output differ by a few levels.",
+    tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 9, minPsnr: 50 },
   },
   ewaBoxSupport: {
     id: "ewa-box-support",
@@ -48,20 +53,6 @@ export const KNOWN_DEVIATIONS = {
       "HorizontalTileEdge / VerticalTileEdge: outside the image along the non-tiled axis Lens clamps both " +
       "coordinates (plain Edge), IM keeps tiling the other axis: x modulo width, y clamped (cache.c:3216).",
     tolerance: { maxMismatchRatio: 0.22, maxChannelDiff: 255, minPsnr: 18 },
-  },
-  perspectiveHorizon: {
-    id: "perspective-horizon",
-    reason:
-      "The anti-aliased horizon band (EWA validity blending with the matte color) differs in a dashed " +
-      "pattern along the horizon. Cause not analysed yet; may be partly ewa-scanlines.",
-    tolerance: { maxMismatchRatio: 0.005, maxChannelDiff: 40, minPsnr: 42 },
-  },
-  polynomialOrder3Edges: {
-    id: "polynomial-order3-edges",
-    reason:
-      "Polynomial order 3: isolated pixels on the outer edge of the distorted image differ (alpha up to " +
-      "~60), where the EWA ellipse is large. Cause not analysed yet; re-check after ewa-scanlines is fixed.",
-    tolerance: { maxMismatchRatio: 0.003, maxChannelDiff: 72, minPsnr: 33 },
   },
 } satisfies Record<string, KnownDeviation>;
 
@@ -194,7 +185,6 @@ export function resampling(resampling: Resampling): {
   ];
   const knownDeviations: KnownDeviation[] = [];
   if ("filter" in resampling) {
-    knownDeviations.push(KNOWN_DEVIATIONS.ewaScanlines);
     if (resampling.filter === FilterName.BOX) {
       knownDeviations.push(KNOWN_DEVIATIONS.ewaBoxSupport);
     }
