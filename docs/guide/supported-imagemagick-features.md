@@ -13,8 +13,10 @@ See [cheatsheet](/guide/cheatsheet) of using corresponding ImageMagick features 
 - BarrelInverse
 - BilinearForward (Bilinear)
 - BilinearReverse
+- DePolar
 - Perspective
 - PerspectiveProjection
+- Polar
 - Polynomial
 - RigidAffine
 - ScaleRotateTranslate (SRT)

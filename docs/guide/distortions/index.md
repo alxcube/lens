@@ -8,3 +8,4 @@
 - [RigidAffine](/guide/distortions/rigid-affine)
 - [Bilinear (BilinearForward, BilinearReverse)](/guide/distortions/bilinear)
 - [Barrel (Barrel, BarrelInverse)](/guide/distortions/barrel)
+- [Polar (Polar, DePolar)](/guide/distortions/polar)

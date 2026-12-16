@@ -17,6 +17,8 @@ enum Distortion {
   BILINEAR_REVERSE = "BilinearReverse",
   BARREL = "Barrel",
   BARREL_INVERSE = "BarrelInverse",
+  POLAR = "Polar",
+  DE_POLAR = "DePolar",
 }
 ```
 
@@ -105,3 +107,19 @@ order 1.5) fitted to at least 4 control points (1 to 3 points fall back to Affin
 
 [BarrelInverse distortion](/guide/distortions/barrel): `Rs = Rd / (A*Rd^3 + B*Rd^2 + C*Rd + D)`. Same arguments as
 `BARREL`.
+
+---
+
+### POLAR
+
+[Polar distortion](/guide/distortions/polar) (Cartesian to polar view): source rows become rings around a centre,
+source columns become angles. Arguments (0 to 6, not 3): `[Rmax, Rmin, CenterX, CenterY, StartAngle, EndAngle]`.
+`Rmax` `0` (default) is the distance to the closest image edge, `-1` the distance to the furthest corner; the centre
+defaults to the source image centre; angles are in degrees from downward, default `-180` to `180`.
+
+---
+
+### DE_POLAR
+
+[DePolar distortion](/guide/distortions/polar) (polar to Cartesian view), the reverse of `POLAR`. Same arguments as
+`POLAR`.

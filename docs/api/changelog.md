@@ -22,6 +22,12 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
   supported, no best fit, as in ImageMagick). All ImageMagick argument forms (3, 4, 5, 6, 8 and 10 arguments) are
   supported. Both match ImageMagick's output on the comparison suite, except with a source page offset (see
   [Output viewport](/guide/distortions/barrel#output-viewport)).
+- Added the [Polar and DePolar](/guide/distortions/polar) distortions (`Distortion.POLAR`, `Distortion.DE_POLAR`),
+  ported from ImageMagick's `-distort Polar` and `-distort DePolar`, with `PolarFactory`, `DePolarFactory`, the
+  `PolarDistortionArgs` type and the `Polar` and `DePolar` reverse pixel mappers (EWA and best fit supported, as in
+  ImageMagick, including its best-fit geometry and the special radii `0` and `-1`). Both match ImageMagick's output on
+  the comparison suite, except for DePolar with a custom viewport offset, which ImageMagick ignores in the mapping (see
+  [Output viewport](/guide/distortions/polar#output-viewport)).
 - Fixed: with supersampling, the anti-aliased horizon of `Perspective` and `PerspectiveProjection` is one output pixel
   wide, as in ImageMagick. It was `outputScaling` times wider, which could show matte color on the ground side of the
   horizon.
