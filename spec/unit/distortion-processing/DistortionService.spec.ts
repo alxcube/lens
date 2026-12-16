@@ -14,6 +14,7 @@ import {
   Polar,
   Polynomial,
   serviceContainer,
+  Shepards,
 } from "../../../src";
 import type { FakeImage } from "../../mock/FakeImage";
 import { createFakeImage } from "../../mock/FakeImage";
@@ -222,6 +223,25 @@ describe("DistortionService class", () => {
         p2cViewport.getWidth(),
         p2cViewport.getHeight(),
       ]).toEqual([0, 0, 79, 100]);
+    });
+
+    it("should resolve Shepards distortion without a best-fit viewport", async () => {
+      const result = await service.distort(
+        image,
+        Distortion.SHEPARDS,
+        [10, 10, 20, 20, 50, 50, 50, 50, 3],
+        { viewport: "bestFit" }
+      );
+      expect(result.distortion).toBeInstanceOf(Shepards);
+      expect((result.distortion as Shepards).power).toBe(3);
+      const viewport = result.image.getViewport();
+      // No best fit (as IM): the source viewport.
+      expect([
+        viewport.x1,
+        viewport.y1,
+        viewport.getWidth(),
+        viewport.getHeight(),
+      ]).toEqual([0, 0, 100, 100]);
     });
   });
 });

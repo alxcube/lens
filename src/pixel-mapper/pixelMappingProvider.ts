@@ -19,6 +19,7 @@ import {
   PolynomialFactory,
   RigidAffineFactory,
   ScaleRotateTranslateFactory,
+  ShepardsFactory,
 } from "./distortions";
 import type { ReversePixelMapperFactoriesPool } from "./ReversePixelMapperFactoriesPool";
 
@@ -55,6 +56,7 @@ export const pixelMappingProvider: ServiceProvider = {
     pool.add(Distortion.DE_POLAR, new DePolarFactory());
     pool.add(Distortion.CYLINDER_TO_PLANE, new Cylinder2PlaneFactory());
     pool.add(Distortion.PLANE_TO_CYLINDER, new Plane2CylinderFactory());
+    pool.add(Distortion.SHEPARDS, new ShepardsFactory());
     container.register("ReversePixelMapperFactoriesPool", pool);
 
     container.register("ReversePixelMapperResolver", (c) => {

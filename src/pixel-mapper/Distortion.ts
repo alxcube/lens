@@ -117,8 +117,11 @@ export enum Distortion {
    */
   PLANE_TO_CYLINDER = "Plane2Cylinder",
 
-  // /**
-  //  * Not implemented.
-  //  */
-  // SHEPARDS = "Shepards", // TODO: implement
+  /**
+   * Shepards distortion (inverse distance weighted displacement): each control point moves the image around it,
+   * blended by inverse distance. Arguments are sets of control points mappings: [u0, v0, x0, y0, ..., uN, vN, xN, yN]
+   * (at least 1 point), where u*, v* are source image coords, x*, y* are destination image coords, optionally followed
+   * by the weighting power (ImageMagick `-define shepards:power`, default 2).
+   */
+  SHEPARDS = "Shepards",
 }
