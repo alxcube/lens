@@ -22,17 +22,6 @@ export const DEFAULT_TOLERANCE: CompareTolerance = {
  * References are to ImageMagick 7.1.2-38 sources.
  */
 export const KNOWN_DEVIATIONS = {
-  ewaFallbackInterpolation: {
-    id: "ewa-fallback-interpolation",
-    reason:
-      "Where EWA has no usable weights (divisor <= MagickEpsilon, e.g. image edges where only the negative " +
-      "filter lobe covers opaque pixels), both fall back to interpolation (resample.c:667), but with a " +
-      "different default: IM uses the image's -interpolate setting, Bilinear by default (pixel.c:5576), Lens " +
-      "uses its interpolationMethod option, Average by default (Bilinear isn't implemented). Affects a few " +
-      "edge pixels; the small cylindrical Box ellipse hits it most, along image edges with transparent virtual " +
-      "pixels. Verified: with a Bilinear fallback these cases match IM exactly.",
-    tolerance: { maxMismatchRatio: 0.0025, maxChannelDiff: 128, minPsnr: 42 },
-  },
   supersampleHdri: {
     id: "supersample-hdri",
     reason:
@@ -103,6 +92,7 @@ export const INTERPOLATION_NAMES = {
   [InterpolationMethod.AVERAGE_9]: "Average9",
   [InterpolationMethod.AVERAGE_16]: "Average16",
   [InterpolationMethod.BACKGROUND]: "Background",
+  [InterpolationMethod.BILINEAR]: "Bilinear",
   [InterpolationMethod.INTEGER]: "Integer",
 } as const;
 
@@ -172,11 +162,12 @@ export function resampling(resampling: Resampling): {
   ];
   const knownDeviations: KnownDeviation[] = [];
   if ("filter" in resampling) {
-    if (resampling.filter === FilterName.BOX) {
-      knownDeviations.push(KNOWN_DEVIATIONS.ewaFallbackInterpolation);
-    }
     lens.preferredResampler = "ewa";
     lens.filter = resampling.filter;
+    // Where EWA finds no usable weights, both fall back to interpolation
+    // (resample.c:667): IM to its -interpolate setting, Bilinear by default
+    // (pixel.c:5576). Set the same on the Lens side explicitly.
+    lens.interpolationMethod = InterpolationMethod.BILINEAR;
     magick.push("-filter", resampling.filter);
   } else {
     lens.preferredResampler = "point";

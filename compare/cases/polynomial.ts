@@ -1,6 +1,6 @@
 import { Distortion, FilterName, VirtualPixelMethod } from "../../src";
 import { polynomialControlPoints } from "../../spec/fixtures/polynomialControlPoints";
-import { KNOWN_DEVIATIONS, imDistort, resampling } from "./helpers";
+import { imDistort, resampling } from "./helpers";
 import type { CompareCase } from "./types";
 
 /**
@@ -39,10 +39,7 @@ export const polynomialCases: CompareCase[] = [
         args,
         options: { ...r.lens, viewport: "bestFit" },
       },
-      knownDeviations: [
-        ...r.knownDeviations,
-        KNOWN_DEVIATIONS.ewaFallbackInterpolation,
-      ],
+      knownDeviations: r.knownDeviations,
       magick: [...r.magick, ...imDistort("Polynomial", args, true)],
     };
   })(),

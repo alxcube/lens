@@ -4,7 +4,7 @@ import {
   InterpolationMethod,
   VirtualPixelMethod,
 } from "../../src";
-import { KNOWN_DEVIATIONS, imDistort, imViewport, resampling } from "./helpers";
+import { imDistort, imViewport, resampling } from "./helpers";
 import type { CompareCase } from "./types";
 
 // Mild keystone.
@@ -46,10 +46,7 @@ export const perspectiveCases: CompareCase[] = [
           args: tiltArgs,
           options: r.lens,
         },
-        knownDeviations: [
-          ...r.knownDeviations,
-          KNOWN_DEVIATIONS.ewaFallbackInterpolation,
-        ],
+        knownDeviations: r.knownDeviations,
         magick: [...r.magick, ...imDistort("Perspective", tiltArgs)],
       };
     }
@@ -122,10 +119,7 @@ export const perspectiveCases: CompareCase[] = [
         args: tiltArgs,
         options: { ...r.lens, viewport: "bestFit" },
       },
-      knownDeviations: [
-        ...r.knownDeviations,
-        KNOWN_DEVIATIONS.ewaFallbackInterpolation,
-      ],
+      knownDeviations: r.knownDeviations,
       magick: [...r.magick, ...imDistort("Perspective", tiltArgs, true)],
     };
   })(),

@@ -1,5 +1,6 @@
 import { AverageInterpolator } from "./AverageInterpolator";
 import { BackgroundInterpolator } from "./BackgroundInterpolator";
+import { BilinearInterpolator } from "./BilinearInterpolator";
 import type { ColorInterpolator } from "./ColorInterpolator";
 import type { ColorInterpolatorFactory } from "./ColorInterpolatorFactory";
 import { IntegerInterpolator } from "./IntegerInterpolator";
@@ -22,6 +23,8 @@ export class BaseColorInterpolatorFactory implements ColorInterpolatorFactory {
         return new AverageInterpolator(4);
       case InterpolationMethod.BACKGROUND:
         return new BackgroundInterpolator();
+      case InterpolationMethod.BILINEAR:
+        return new BilinearInterpolator();
       case InterpolationMethod.INTEGER:
         return new IntegerInterpolator();
     }

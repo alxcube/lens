@@ -22,11 +22,12 @@ export enum InterpolationMethod {
    */
   BACKGROUND = 4,
 
-  // /**
-  //  * Triangular filter interpolation. (Not implemented, will throw NotImplemented exception)
-  //  */
-  // BILINEAR = 5, // TODO: implement
-  //
+  /**
+   * Bilinear (triangular filter) interpolation of the 2x2 neighbourhood,
+   * alpha-weighted. ImageMagick: `-interpolate Bilinear` (its default).
+   */
+  BILINEAR = 5,
+
   // /**
   //  * Blend of nearest 1, 2 or 4 pixels. (Not implemented, will throw NotImplemented exception)
   //  */

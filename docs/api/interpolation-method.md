@@ -8,6 +8,7 @@ enum InterpolationMethod {
   AVERAGE_9 = 2,
   AVERAGE_16 = 3,
   BACKGROUND = 4,
+  BILINEAR = 5,
   INTEGER = 8,
 }
 ```
@@ -35,6 +36,13 @@ Returns average color of 16 closest neighbor pixels.
 ### BACKGROUND
 
 Returns image background color. Uses for debugging.
+
+---
+
+### BILINEAR
+
+Bilinear (triangular filter) interpolation of the 2x2 neighbourhood. Color channels are weighted by alpha, so
+transparent pixels don't bleed their color into the result. ImageMagick: `-interpolate Bilinear`, its default.
 
 ---
 

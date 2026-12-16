@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   AverageInterpolator,
   BackgroundInterpolator,
+  BilinearInterpolator,
   BaseColorInterpolatorFactory,
   IntegerInterpolator,
   InterpolationMethod,
@@ -35,6 +36,12 @@ describe("BaseColorInterpolatorFactory class", () => {
     it("should create instance of BackgroundInterpolator when passed InterpolationMethod.BACKGROUND", () => {
       expect(factory.create(InterpolationMethod.BACKGROUND)).toBeInstanceOf(
         BackgroundInterpolator
+      );
+    });
+
+    it("should create instance of BilinearInterpolator when passed InterpolationMethod.BILINEAR", () => {
+      expect(factory.create(InterpolationMethod.BILINEAR)).toBeInstanceOf(
+        BilinearInterpolator
       );
     });
 

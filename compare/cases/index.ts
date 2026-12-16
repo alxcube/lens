@@ -1,6 +1,7 @@
 import { affineCases } from "./affine";
 import { affineProjectionCases } from "./affineProjection";
 import { arcCases } from "./arc";
+import { interpolationCases } from "./interpolation";
 import { perspectiveCases } from "./perspective";
 import { perspectiveProjectionCases } from "./perspectiveProjection";
 import { polynomialCases } from "./polynomial";
@@ -19,6 +20,7 @@ export const cases: CompareCase[] = [
   ...perspectiveCases,
   ...perspectiveProjectionCases,
   ...polynomialCases,
+  ...interpolationCases,
 ];
 
 const ids = new Set<string>();
