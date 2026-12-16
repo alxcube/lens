@@ -9,7 +9,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       include: ["**/*.browser.spec.*"],
-      exclude: [...configDefaults.exclude],
+      exclude: [...configDefaults.exclude, ".claude/**"],
       root: fileURLToPath(new URL("./", import.meta.url)),
       browser: {
         enabled: true,
