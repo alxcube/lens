@@ -6,3 +6,4 @@ export * from "./bilinear";
 export * from "./barrel";
 export * from "./polar";
 export * from "./cylinder";
+export * from "./shepards";

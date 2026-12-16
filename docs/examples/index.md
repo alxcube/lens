@@ -44,6 +44,10 @@
 
 - [Cylinder Distortion](/examples/cylinder/cylinder-example)
 
+## Shepards
+
+- [Shepards Distortion](/examples/shepards/shepards-example)
+
 ## Complex Drawing
 
 - [Drawing 3d Cube](/examples/complex-drawing/3d-cube)

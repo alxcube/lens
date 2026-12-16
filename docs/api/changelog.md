@@ -34,6 +34,13 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
   type and the `Cylinder2Plane` and `Plane2Cylinder` reverse pixel mappers (EWA and best fit supported, as in
   ImageMagick, including its best-fit geometry; Plane2Cylinder gives the matte color behind its horizon, with an
   anti-aliased band). Both match ImageMagick's output on the comparison suite.
+- Added the [Shepards](/guide/distortions/shepards) distortion (`Distortion.SHEPARDS`), ported from ImageMagick's
+  `-distort Shepards`, with `ShepardsFactory`, the `Shepards` reverse pixel mapper and the `SHEPARDS_DEFAULT_POWER`
+  constant. ImageMagick's `-define shepards:power` is the second argument of the `Shepards` constructor:
+  `distort(image, new Shepards(controlPoints, power))`; by name, the default power 2 is used. EWA is supported with identity derivatives and
+  there is no best fit, as in ImageMagick. It matches ImageMagick's output on the comparison suite. This completes the
+  ImageMagick distortions (except `Resize`, see
+  [Supported ImageMagick features](/guide/supported-imagemagick-features#distortions)).
 - Fixed: with supersampling, the anti-aliased horizon of `Perspective` and `PerspectiveProjection` is one output pixel
   wide, as in ImageMagick. It was `outputScaling` times wider, which could show matte color on the ground side of the
   horizon.

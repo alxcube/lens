@@ -88,6 +88,7 @@ export default defineConfig({
             { text: "Barrel", link: "/guide/distortions/barrel" },
             { text: "Polar", link: "/guide/distortions/polar" },
             { text: "Cylinder", link: "/guide/distortions/cylinder" },
+            { text: "Shepards", link: "/guide/distortions/shepards" },
           ],
         },
         {
@@ -240,6 +241,15 @@ export default defineConfig({
             {
               text: "Cylinder Distortion",
               link: "/examples/cylinder/cylinder-example",
+            },
+          ],
+        },
+        {
+          text: "Shepards",
+          items: [
+            {
+              text: "Shepards Distortion",
+              link: "/examples/shepards/shepards-example",
             },
           ],
         },

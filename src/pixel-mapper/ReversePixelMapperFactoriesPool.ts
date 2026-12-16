@@ -18,6 +18,7 @@ import {
   PolynomialFactory,
   type RigidAffineFactory,
   type ScaleRotateTranslateFactory,
+  type ShepardsFactory,
 } from "./distortions";
 
 /**
@@ -108,6 +109,11 @@ export interface ReversePixelMapperFactoriesPoolKeyMap {
    * Plane2Cylinder distortion.
    */
   [Distortion.PLANE_TO_CYLINDER]: Plane2CylinderFactory;
+
+  /**
+   * Shepards distortion.
+   */
+  [Distortion.SHEPARDS]: ShepardsFactory;
 
   /**
    * Custom ReversePixelMapperFactory.

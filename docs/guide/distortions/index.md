@@ -10,3 +10,4 @@
 - [Barrel (Barrel, BarrelInverse)](/guide/distortions/barrel)
 - [Polar (Polar, DePolar)](/guide/distortions/polar)
 - [Cylinder (Cylinder2Plane, Plane2Cylinder)](/guide/distortions/cylinder)
+- [Shepards](/guide/distortions/shepards)

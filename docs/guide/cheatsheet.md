@@ -256,6 +256,33 @@ const { image: outputImage } = await distort(
 
 ---
 
+### Shepards
+
+ImageMagick:
+
+```shell
+magick "<input-image>" -distort Shepards "u0,v0 x0,y0 ... un,vn xn,yn" "<output-image>"
+magick "<input-image>" -define shepards:power=3 -distort Shepards "u0,v0 x0,y0 ... un,vn xn,yn" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "Shepards",
+  [u0, v0, x0, y0, /* ... */ un, vn, xn, yn] // power 2
+);
+
+// With -define shepards:power=3: pass the mapper instead of the name
+const { image: outputImage } = await distort(
+  inputImage,
+  new Shepards([u0, v0, x0, y0, /* ... */ un, vn, xn, yn], 3)
+);
+```
+
+---
+
 ## Resampling
 
 ### EWA

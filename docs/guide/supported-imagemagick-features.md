@@ -16,12 +16,13 @@ See [cheatsheet](/guide/cheatsheet) of using corresponding ImageMagick features 
 - Cylinder2Plane
 - DePolar
 - Perspective
-- Plane2Cylinder
 - PerspectiveProjection
+- Plane2Cylinder
 - Polar
 - Polynomial
 - RigidAffine
 - ScaleRotateTranslate (SRT)
+- Shepards (with `-define shepards:power`)
 
 Not supported: `Resize`. ImageMagick's `-distort Resize` is an affine scale to a fixed size that also leaves virtual
 pixels out of the edge pixels (colors and alpha are taken only from the image). Lens's pipeline has no such mode. An

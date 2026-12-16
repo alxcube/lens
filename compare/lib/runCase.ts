@@ -62,9 +62,12 @@ export async function runCase(
   let lensImage: ImageDataLike;
   try {
     const source = readPng(sourceFiles[compareCase.source]);
-    const { distortion, args, options } = compareCase.lens;
+    const lens = compareCase.lens;
     // Raw RGBA data goes to Lens's built-in ImageDataAdapter.
-    const distorted = await distort(source, distortion, args, options);
+    const distorted =
+      "mapper" in lens
+        ? await distort(source, lens.mapper(), lens.options)
+        : await distort(source, lens.distortion, lens.args, lens.options);
     lensImage = distorted.image.getResource();
     const viewport = distorted.image.getViewport();
     result.lens = {

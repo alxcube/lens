@@ -12,6 +12,7 @@ import { polarCases } from "./polar";
 import { polynomialCases } from "./polynomial";
 import { rigidAffineCases } from "./rigidAffine";
 import { scaleRotateTranslateCases } from "./scaleRotateTranslate";
+import { shepardsCases } from "./shepards";
 import type { CompareCase } from "./types";
 
 export type { CompareCase, CompareTolerance, KnownDeviation } from "./types";
@@ -33,6 +34,7 @@ export const cases: CompareCase[] = [
   ...barrelCases,
   ...polarCases,
   ...cylinderCases,
+  ...shepardsCases,
   ...interpolationCases,
   ...resampleFilterCases,
 ];
