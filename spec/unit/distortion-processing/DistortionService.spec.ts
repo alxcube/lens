@@ -3,12 +3,14 @@ import {
   Affine,
   Barrel,
   BilinearForward,
+  Cylinder2Plane,
   DePolar,
   Distortion,
   DistortionService,
   InvalidArgumentsLength,
   isImageAdapter,
   isReversePixelMapper,
+  Plane2Cylinder,
   Polar,
   Polynomial,
   serviceContainer,
@@ -182,6 +184,44 @@ describe("DistortionService class", () => {
         dePolarViewport.getWidth(),
         dePolarViewport.getHeight(),
       ]).toEqual([0, 0, 158, 50]);
+    });
+
+    it("should resolve Cylinder2Plane and Plane2Cylinder distortions with their best-fit viewports", async () => {
+      // 100x100 image, 90 degrees
+      const c2p = await service.distort(
+        image,
+        Distortion.CYLINDER_TO_PLANE,
+        [90],
+        {
+          viewport: "bestFit",
+        }
+      );
+      expect(c2p.distortion).toBeInstanceOf(Cylinder2Plane);
+      const c2pViewport = c2p.image.getViewport();
+      // ceil(2 * (100 / (PI/2)) * tan(45)) x ceil(100 / cos(45)) at (0, 0)
+      expect([
+        c2pViewport.x1,
+        c2pViewport.y1,
+        c2pViewport.getWidth(),
+        c2pViewport.getHeight(),
+      ]).toEqual([0, 0, 128, 142]);
+      const p2c = await service.distort(
+        image,
+        Distortion.PLANE_TO_CYLINDER,
+        [90],
+        {
+          viewport: "bestFit",
+        }
+      );
+      expect(p2c.distortion).toBeInstanceOf(Plane2Cylinder);
+      const p2cViewport = p2c.image.getViewport();
+      // ceil(PI/2 * 50) x 100 at (0, 0)
+      expect([
+        p2cViewport.x1,
+        p2cViewport.y1,
+        p2cViewport.getWidth(),
+        p2cViewport.getHeight(),
+      ]).toEqual([0, 0, 79, 100]);
     });
   });
 });

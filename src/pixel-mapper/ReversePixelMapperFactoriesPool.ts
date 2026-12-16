@@ -9,9 +9,11 @@ import {
   type BarrelInverseFactory,
   type BilinearForwardFactory,
   type BilinearReverseFactory,
+  type Cylinder2PlaneFactory,
   type DePolarFactory,
   type PerspectiveFactory,
   type PerspectiveProjectionFactory,
+  type Plane2CylinderFactory,
   type PolarFactory,
   PolynomialFactory,
   type RigidAffineFactory,
@@ -96,6 +98,16 @@ export interface ReversePixelMapperFactoriesPoolKeyMap {
    * DePolar distortion.
    */
   [Distortion.DE_POLAR]: DePolarFactory;
+
+  /**
+   * Cylinder2Plane distortion.
+   */
+  [Distortion.CYLINDER_TO_PLANE]: Cylinder2PlaneFactory;
+
+  /**
+   * Plane2Cylinder distortion.
+   */
+  [Distortion.PLANE_TO_CYLINDER]: Plane2CylinderFactory;
 
   /**
    * Custom ReversePixelMapperFactory.

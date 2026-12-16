@@ -103,16 +103,20 @@ export enum Distortion {
    */
   DE_POLAR = "DePolar",
 
-  // /**
-  //  * Not implemented.
-  //  */
-  // CYLINDER_TO_PLANE = "Cylinder2Plane", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // PLANE_TO_CYLINDER = "Plane2Cylinder", // TODO: implement
-  //
+  /**
+   * Cylinder2Plane distortion: projects an image wrapped around a cylinder onto the plane touching it at the image
+   * centre (panorama or label correction). Arguments: [fovAngle], the field of view across the image width in
+   * degrees, greater than 0 and at most 160. Extra arguments are ignored, as in ImageMagick.
+   */
+  CYLINDER_TO_PLANE = "Cylinder2Plane",
+
+  /**
+   * Plane2Cylinder distortion, the reverse of {@link Distortion.CYLINDER_TO_PLANE}: projects a flat image onto a
+   * cylinder touching it at the image centre, then unrolls it. Destination pixels behind the horizon get the matte
+   * color. Same arguments as {@link Distortion.CYLINDER_TO_PLANE}.
+   */
+  PLANE_TO_CYLINDER = "Plane2Cylinder",
+
   // /**
   //  * Not implemented.
   //  */

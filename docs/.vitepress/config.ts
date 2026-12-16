@@ -87,6 +87,7 @@ export default defineConfig({
             { text: "Bilinear", link: "/guide/distortions/bilinear" },
             { text: "Barrel", link: "/guide/distortions/barrel" },
             { text: "Polar", link: "/guide/distortions/polar" },
+            { text: "Cylinder", link: "/guide/distortions/cylinder" },
           ],
         },
         {
@@ -230,6 +231,15 @@ export default defineConfig({
             {
               text: "Polar Distortion",
               link: "/examples/polar/polar-example",
+            },
+          ],
+        },
+        {
+          text: "Cylinder",
+          items: [
+            {
+              text: "Cylinder Distortion",
+              link: "/examples/cylinder/cylinder-example",
             },
           ],
         },

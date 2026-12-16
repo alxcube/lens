@@ -79,6 +79,8 @@ interface ReversePixelMapperFactoriesPoolKeyMap {
   [Distortion.BARREL_INVERSE]: BarrelInverseFactory;
   [Distortion.POLAR]: PolarFactory;
   [Distortion.DE_POLAR]: DePolarFactory;
+  [Distortion.CYLINDER_TO_PLANE]: Cylinder2PlaneFactory;
+  [Distortion.PLANE_TO_CYLINDER]: Plane2CylinderFactory;
   [key: Distortion | string]: ReversePixelMapperFactory;
 }
 

@@ -10,9 +10,11 @@ import {
   BarrelInverseFactory,
   BilinearForwardFactory,
   BilinearReverseFactory,
+  Cylinder2PlaneFactory,
   DePolarFactory,
   PerspectiveFactory,
   PerspectiveProjectionFactory,
+  Plane2CylinderFactory,
   PolarFactory,
   PolynomialFactory,
   RigidAffineFactory,
@@ -51,6 +53,8 @@ export const pixelMappingProvider: ServiceProvider = {
     pool.add(Distortion.BARREL_INVERSE, new BarrelInverseFactory());
     pool.add(Distortion.POLAR, new PolarFactory());
     pool.add(Distortion.DE_POLAR, new DePolarFactory());
+    pool.add(Distortion.CYLINDER_TO_PLANE, new Cylinder2PlaneFactory());
+    pool.add(Distortion.PLANE_TO_CYLINDER, new Plane2CylinderFactory());
     container.register("ReversePixelMapperFactoriesPool", pool);
 
     container.register("ReversePixelMapperResolver", (c) => {

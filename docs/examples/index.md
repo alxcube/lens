@@ -40,6 +40,10 @@
 
 - [Polar Distortion](/examples/polar/polar-example)
 
+## Cylinder
+
+- [Cylinder Distortion](/examples/cylinder/cylinder-example)
+
 ## Complex Drawing
 
 - [Drawing 3d Cube](/examples/complex-drawing/3d-cube)

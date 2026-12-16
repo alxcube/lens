@@ -13,8 +13,10 @@ See [cheatsheet](/guide/cheatsheet) of using corresponding ImageMagick features 
 - BarrelInverse
 - BilinearForward (Bilinear)
 - BilinearReverse
+- Cylinder2Plane
 - DePolar
 - Perspective
+- Plane2Cylinder
 - PerspectiveProjection
 - Polar
 - Polynomial

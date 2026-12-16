@@ -234,6 +234,28 @@ const { image: outputImage } = await distort(
 
 ---
 
+### Cylinder2Plane, Plane2Cylinder
+
+ImageMagick:
+
+```shell
+magick "<input-image>" +distort Cylinder2Plane "fov_angle" "<output-image>"
+magick "<input-image>" +distort Plane2Cylinder "fov_angle" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "Cylinder2Plane", // or "Plane2Cylinder"
+  [fovAngle], // degrees across the image width, (0, 160]
+  { viewport: "bestFit" } // +distort; omit for -distort
+);
+```
+
+---
+
 ## Resampling
 
 ### EWA

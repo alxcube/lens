@@ -19,6 +19,8 @@ enum Distortion {
   BARREL_INVERSE = "BarrelInverse",
   POLAR = "Polar",
   DE_POLAR = "DePolar",
+  CYLINDER_TO_PLANE = "Cylinder2Plane",
+  PLANE_TO_CYLINDER = "Plane2Cylinder",
 }
 ```
 
@@ -123,3 +125,19 @@ defaults to the source image centre; angles are in degrees from downward, defaul
 
 [DePolar distortion](/guide/distortions/polar) (polar to Cartesian view), the reverse of `POLAR`. Same arguments as
 `POLAR`.
+
+---
+
+### CYLINDER_TO_PLANE
+
+[Cylinder2Plane distortion](/guide/distortions/cylinder): projects an image wrapped around a cylinder onto the plane
+touching it at the image centre (panorama or label correction). Arguments: `[fovAngle]`, the field of view across the
+image width in degrees, greater than `0` and at most `160`. Extra arguments are ignored, as in ImageMagick.
+
+---
+
+### PLANE_TO_CYLINDER
+
+[Plane2Cylinder distortion](/guide/distortions/cylinder), the reverse of `CYLINDER_TO_PLANE`: projects a flat image
+onto a cylinder touching it at the image centre, then unrolls it. Result pixels behind the horizon get the matte color.
+Same arguments as `CYLINDER_TO_PLANE`.

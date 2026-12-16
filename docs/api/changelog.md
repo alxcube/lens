@@ -28,6 +28,12 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
   ImageMagick, including its best-fit geometry and the special radii `0` and `-1`). Both match ImageMagick's output on
   the comparison suite, except for DePolar with a custom viewport offset, which ImageMagick ignores in the mapping (see
   [Output viewport](/guide/distortions/polar#output-viewport)).
+- Added the [Cylinder2Plane and Plane2Cylinder](/guide/distortions/cylinder) distortions
+  (`Distortion.CYLINDER_TO_PLANE`, `Distortion.PLANE_TO_CYLINDER`), ported from ImageMagick's `-distort Cylinder2Plane`
+  and `-distort Plane2Cylinder`, with `Cylinder2PlaneFactory`, `Plane2CylinderFactory`, the `CylinderDistortionArgs`
+  type and the `Cylinder2Plane` and `Plane2Cylinder` reverse pixel mappers (EWA and best fit supported, as in
+  ImageMagick, including its best-fit geometry; Plane2Cylinder gives the matte color behind its horizon, with an
+  anti-aliased band). Both match ImageMagick's output on the comparison suite.
 - Fixed: with supersampling, the anti-aliased horizon of `Perspective` and `PerspectiveProjection` is one output pixel
   wide, as in ImageMagick. It was `outputScaling` times wider, which could show matte color on the ground side of the
   horizon.
