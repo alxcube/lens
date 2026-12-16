@@ -16,6 +16,8 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
   own reverse pixel mapper, `BilinearForward` (result pixels with no solution get the matte color); BilinearReverse
   creates a `Polynomial` (order 1.5) mapper. With 1 to 3 control points both fall back to `Affine`, as in ImageMagick.
   Both match ImageMagick's output on the comparison suite.
+- Fixed: `Perspective` with 1 to 3 control points falls back to `Affine`, as in ImageMagick, instead of throwing
+  `InvalidArgumentsLength`. `PerspectiveFactory.create()` now returns `Perspective | Affine`.
 - Fixed: `imageViewportOffset` is applied before the reverse pixel mapper is created, so
   `ReversePixelMapperFactory.create()` gets the source viewport with the offset, as ImageMagick's distortions see the
   image page offset. Built-in 2.0 distortions don't depend on it; custom factories that read the viewport offset do.

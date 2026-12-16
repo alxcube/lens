@@ -2665,6 +2665,34 @@
       ],
       "page": "118x113+4+9"
     },
+    "perspective-rose-3cp-affine-bestfit": {
+      "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
+      "command": [
+        "magick",
+        "spec/fixtures/rose.png",
+        "-alpha",
+        "set",
+        "-background",
+        "none",
+        "-mattecolor",
+        "none",
+        "-virtual-pixel",
+        "Transparent",
+        "-filter",
+        "Robidoux",
+        "+distort",
+        "Perspective",
+        "0 0 10 5 70 0 75 20 0 46 0 50",
+        "-print",
+        "%g\\n",
+        "+repage",
+        "-depth",
+        "8",
+        "-strip",
+        "PNG32:compare/references/perspective-rose-3cp-affine-bestfit.png"
+      ],
+      "page": "77x62-1+4"
+    },
     "perspectiveprojection-checker-edge": {
       "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
       "command": [
