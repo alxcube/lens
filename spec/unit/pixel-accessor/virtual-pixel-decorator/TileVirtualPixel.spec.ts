@@ -55,4 +55,36 @@ describe("TileVirtualPixel class", () => {
       expect(spy).toHaveBeenCalledWith(0, 1);
     });
   });
+
+  describe("outside the image on both axes", () => {
+    // Non-square image, so swapped axes are caught.
+    const w = 10;
+    const h = 7;
+    let decorator: TileVirtualPixel<FakeImageAdapter>;
+    let decoratedAdapter: FakeImageAdapter;
+
+    beforeEach(() => {
+      decoratedAdapter = createFakeImageAdapter(createFakeImage(w, h));
+      decorator = new TileVirtualPixel<FakeImageAdapter>(decoratedAdapter);
+    });
+
+    it.each([
+      [-1, -1, 9, 6],
+      [10, -1, 0, 6],
+      [-1, 7, 9, 0],
+      [10, 7, 0, 0],
+      [-10, -7, 0, 0],
+      [-11, -8, 9, 6],
+      [20, 14, 0, 0],
+      [-23, 30, 7, 2],
+    ])(
+      "tiles x and y: (%i, %i) reads (%i, %i)",
+      (x, y, expectedX, expectedY) => {
+        const spy = vi.spyOn(decoratedAdapter, "getPixelColor");
+        decorator.getPixelColor(x, y);
+        expect(spy).toHaveBeenCalledOnce();
+        expect(spy).toHaveBeenCalledWith(expectedX, expectedY);
+      }
+    );
+  });
 });

@@ -51,4 +51,42 @@ describe("HorizontalTileEdgeVirtualPixel class", () => {
     virtualPixel.getPixelColor(width, 1);
     expect(spy).toHaveBeenCalledWith(0, 1);
   });
+
+  describe("outside the image on both axes", () => {
+    // Non-square image, so swapped axes are caught.
+    const w = 10;
+    const h = 7;
+    let decorator: HorizontalTileEdgeVirtualPixel<FakeImageAdapter>;
+    let decoratedAdapter: FakeImageAdapter;
+
+    beforeEach(() => {
+      decoratedAdapter = createFakeImageAdapter(createFakeImage(w, h));
+      decorator = new HorizontalTileEdgeVirtualPixel<FakeImageAdapter>(
+        decoratedAdapter
+      );
+    });
+
+    it.each([
+      // Corners.
+      [-1, -1, 9, 0],
+      [10, -1, 0, 0],
+      [-1, 7, 9, 6],
+      [10, 7, 0, 6],
+      // Far outside: x keeps tiling, y stays clamped.
+      [-3, -5, 7, 0],
+      [13, -20, 3, 0],
+      [-11, 9, 9, 6],
+      [25, 100, 5, 6],
+      [-10, -1, 0, 0],
+      [20, 7, 0, 6],
+    ])(
+      "tiles x, clamps y: (%i, %i) reads (%i, %i)",
+      (x, y, expectedX, expectedY) => {
+        const spy = vi.spyOn(decoratedAdapter, "getPixelColor");
+        decorator.getPixelColor(x, y);
+        expect(spy).toHaveBeenCalledOnce();
+        expect(spy).toHaveBeenCalledWith(expectedX, expectedY);
+      }
+    );
+  });
 });

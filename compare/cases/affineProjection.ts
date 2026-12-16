@@ -6,7 +6,6 @@ import {
 } from "../../src";
 import {
   type DeterministicVirtualPixelMethod,
-  KNOWN_DEVIATIONS,
   VIRTUAL_PIXEL_NAMES,
   imDistort,
   imViewport,
@@ -69,9 +68,6 @@ export const affineProjectionCases: CompareCase[] = [
       background: "#3366cc",
     });
     const name = VIRTUAL_PIXEL_NAMES[virtualPixel];
-    const tileEdge =
-      virtualPixel === VirtualPixelMethod.HORIZONTAL_TILE_EDGE ||
-      virtualPixel === VirtualPixelMethod.VERTICAL_TILE_EDGE;
     return {
       id: `affineprojection-rose-vp-${name.toLowerCase()}`,
       description: `AffineProjection on rose, viewport 140x92-35-23, virtual pixel ${name}, background #3366cc`,
@@ -84,9 +80,7 @@ export const affineProjectionCases: CompareCase[] = [
           viewport: { x: -35, y: -23, width: 140, height: 92 },
         },
       },
-      knownDeviations: tileEdge
-        ? [...r.knownDeviations, KNOWN_DEVIATIONS.tileEdgeVirtualPixels]
-        : r.knownDeviations,
+      knownDeviations: r.knownDeviations,
       magick: [
         ...r.magick,
         ...imViewport(140, 92, -35, -23),
