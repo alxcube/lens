@@ -73,6 +73,8 @@ interface ReversePixelMapperFactoriesPoolKeyMap {
   [Distortion.SCALE_ROTATE_TRANSLATE]: ScaleRotateTranslateFactory;
   [Distortion.SRT]: ScaleRotateTranslateFactory;
   [Distortion.RIGID_AFFINE]: RigidAffineFactory;
+  [Distortion.BILINEAR_FORWARD]: BilinearForwardFactory;
+  [Distortion.BILINEAR_REVERSE]: BilinearReverseFactory;
   [key: Distortion | string]: ReversePixelMapperFactory;
 }
 

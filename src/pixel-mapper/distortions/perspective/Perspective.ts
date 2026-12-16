@@ -188,11 +188,13 @@ export class Perspective
     let validity = r * this.denominator < 0 ? 0 : 1;
     const absR = Math.abs(r) * 2;
 
+    // IM DistortImage(): the anti-aliased horizon band is one output pixel
+    // wide, so it scales with output_scaling (supersampling).
     if (this.absC6 > this.absC7) {
-      if (absR < this.absC6) {
+      if (absR < this.absC6 * scaling) {
         validity = 0.5 - (this.denominator * r) / (this.matrix[6] * scaling);
       }
-    } else if (absR < this.absC7) {
+    } else if (absR < this.absC7 * scaling) {
       validity = 0.5 - (this.denominator * r) / (this.matrix[7] * scaling);
     }
 

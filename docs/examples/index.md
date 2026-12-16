@@ -28,6 +28,10 @@
 
 - [Straightening a Scan](/examples/rigid-affine/straighten-scan)
 
+## Bilinear
+
+- [Bilinear vs Perspective](/examples/bilinear/bilinear-vs-perspective)
+
 ## Complex Drawing
 
 - [Drawing 3d Cube](/examples/complex-drawing/3d-cube)

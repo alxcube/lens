@@ -4,7 +4,7 @@ import {
   InterpolationMethod,
   VirtualPixelMethod,
 } from "../../src";
-import { imDistort, imViewport, resampling } from "./helpers";
+import { KNOWN_DEVIATIONS, imDistort, imViewport, resampling } from "./helpers";
 import type { CompareCase } from "./types";
 
 // Mild keystone.
@@ -145,6 +145,66 @@ export const perspectiveCases: CompareCase[] = [
         "option:distort:scale",
         "4",
         ...imDistort("Perspective", horizonArgs),
+        "-scale",
+        "25%",
+      ],
+    };
+  })(),
+  (() => {
+    // Three control points: ImageMagick falls back to Affine.
+    // prettier-ignore
+    const args = [
+      0, 0,     10, 5,
+      70, 0,    75, 20,
+      0, 46,    0, 50,
+    ];
+    const r = resampling({
+      virtualPixel: VirtualPixelMethod.TRANSPARENT,
+      filter: FilterName.ROBIDOUX,
+    });
+    return {
+      id: "perspective-rose-3cp-affine-bestfit",
+      description:
+        "Perspective with 3 control points (falls back to Affine) on rose, EWA Robidoux, best-fit viewport",
+      source: "rose",
+      lens: {
+        distortion: Distortion.PERSPECTIVE,
+        args,
+        options: { ...r.lens, viewport: "bestFit" },
+      },
+      knownDeviations: r.knownDeviations,
+      magick: [...r.magick, ...imDistort("Perspective", args, true)],
+    };
+  })(),
+  (() => {
+    // Forward matrix whose reverse has c6 = -0.02, c7 = 0.03: the image
+    // origin is on the ground side and the horizon crosses the view, so the
+    // anti-aliased horizon band (IM: |r|*2 < |c7|*output_scaling) differs
+    // from a band that ignores output scaling.
+    const args = [1, 0, 0, 0, 1, 0, 0.02, -0.03];
+    const r = resampling({
+      virtualPixel: VirtualPixelMethod.TILE,
+      filter: FilterName.ROBIDOUX,
+    });
+    return {
+      id: "perspective-checker-horizon-band-supersample-4",
+      description:
+        "PerspectiveProjection with the horizon in view (red matte sky), supersampling x4: the anti-aliased horizon band scales with output scaling",
+      source: "checker",
+      lens: {
+        distortion: Distortion.PERSPECTIVE_PROJECTION,
+        args,
+        options: { ...r.lens, matteColor: "#ff0000", outputScaling: 4 },
+      },
+      knownDeviations: [...r.knownDeviations, KNOWN_DEVIATIONS.supersampleHdri],
+      magick: [
+        ...r.magick,
+        "-mattecolor",
+        "#ff0000",
+        "-set",
+        "option:distort:scale",
+        "4",
+        ...imDistort("PerspectiveProjection", args),
         "-scale",
         "25%",
       ],

@@ -72,7 +72,9 @@ are corresponding _x_ and _y_ coordinates of source image point, and _X_ and _Y_
 are corresponding _x_ and _y_ coordinates of that point in result image.
 :::
 
-Perspective distortion requires at least 4 sets of control points (16 values).
+Perspective distortion requires at least 4 sets of control points (16 values). As in ImageMagick, with 1 to 3 sets
+it falls back to the [Affine](/guide/distortions/affine#affine-distortion-using-control-points) distortion (the
+returned `distortion` is then an `Affine` instance).
 
 If more than 4 sets of control points are given, Least Squares method will be used to
 determine most accurate fitting for distortion.

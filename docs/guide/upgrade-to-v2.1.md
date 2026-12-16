@@ -1,6 +1,8 @@
 # Upgrading from v2.0 to v2.1
 
-Lens 2.1 doesn't change the public API: code written for 2.0 compiles and runs unchanged. What changes is **output**.
+Lens 2.1 changes one return type in the public API (see
+[`PerspectiveFactory.create()` can return `Affine`](#perspectivefactory-create-can-return-affine)); other code written
+for 2.0 compiles and runs unchanged. What mostly changes is **output**.
 Lens now matches ImageMagick much more closely, so the same `distort()` call can give slightly different pixels than in
 2.0. If you compare Lens output against stored images (snapshot or golden tests), expect to regenerate them.
 
@@ -48,6 +50,26 @@ output back.
 | The `GRAY` virtual pixel color is 127.5 (half of the quantum range), as in ImageMagick, instead of 127. | `virtualPixelMethod: GRAY`: one level lighter. |
 | `Arc` with 3 arguments (`[angle, rotation, outerRadius]`) uses the outer radius. In 2.0 it was ignored unless the inner radius was also given. Equal inner and outer radius throw `InvalidArgument`. | `Arc` with exactly 3 arguments: output size and radial scale change. |
 | `Polynomial` rejects non-integer orders other than `1.5` with `InvalidArgument`. | Orders like `1.2`, which 2.0 accepted. |
+| With supersampling, the anti-aliased horizon of `Perspective` / `PerspectiveProjection` is one output pixel wide, as in ImageMagick. In 2.0 it was `outputScaling` times wider and could show matte color on the ground side of the horizon. | `outputScaling` > 1 with a visible horizon. |
+| `Perspective` with 1 to 3 control points falls back to `Affine`, as in ImageMagick, instead of throwing `InvalidArgumentsLength`. | Code that relied on the error. See also the next section. |
+
+## `PerspectiveFactory.create()` can return `Affine`
+
+Because of the fallback above, `PerspectiveFactory.create()` now returns `Perspective | Affine` instead of
+`Perspective`. Calls through `distort()` / `distortUnwrap()` are not affected. TypeScript code that calls the factory
+directly and annotates or uses the result as `Perspective` gets a compile error. Narrow the result when you need
+`Perspective`-only members (`denominator`):
+
+```ts
+import { Perspective, PerspectiveFactory } from "@alxcube/lens";
+
+const mapper = new PerspectiveFactory().create(controlPoints);
+if (mapper instanceof Perspective) {
+  console.log(mapper.denominator);
+}
+```
+
+With at least 4 control points the result is always a `Perspective`, as in 2.0.
 
 ## Custom resample filters: `blur` is clamped
 

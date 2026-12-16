@@ -21,15 +21,14 @@ Which if you compare with the equation used for [Affine Projection](/guide/disto
 you will see that it is the equivalent. As 3 constants is needed for each X and Y formula, you also need to provide
 at least 3 X,Y coordinate pairs. Any more will cause the equation to be least-squares fitted to the coordinates given.
 
-The next `order` or `1.5` is equivalent to a ['BilinearReverse'](https://imagemagick.org/Usage/distorts/#bilinear_reverse)
+The next `order` or `1.5` is equivalent to a ['BilinearReverse'](/guide/distortions/bilinear)
 (remember the equation is used to map destination coordinates to the source image).
 
 $$X_d =	C_{3x} \cdot X_s \cdot Y_s + C_{2x} \cdot X_s + C_{1x} \cdot Y_s + C_{0x},$$
 $$Y_d =	C_{3x} \cdot X_s \cdot Y_s + C_{2y} \cdot X_s + C_{1y} \cdot Y_s + C_{0y}$$
 
-::: warning
-'BilinearReverse' distortion is not implemented in Lens at the moment.
-:::
+`Polynomial` with order `1.5` gives the same result as the [BilinearReverse](/guide/distortions/bilinear)
+distortion with the same control points.
 
 It needs a minimum of 4 coordinates. Basically this is exactly the same as the order `1` equations but with 1 extra term
 added to the polynomial equations. That is, as each equation now has 4 terms per axis, with 4 constants, so you now need
