@@ -4,7 +4,7 @@ import {
   InterpolationMethod,
   VirtualPixelMethod,
 } from "../../src";
-import { imDistort, imViewport, resampling } from "./helpers";
+import { KNOWN_DEVIATIONS, imDistort, imViewport, resampling } from "./helpers";
 import type { CompareCase } from "./types";
 
 // Rotates/shears the 128px checkerboard by three control point pairs.
@@ -92,7 +92,7 @@ export const affineCases: CompareCase[] = [
         args: checkerArgs,
         options: { ...r.lens, outputScaling: 2 },
       },
-      knownDeviations: r.knownDeviations,
+      knownDeviations: [...r.knownDeviations, KNOWN_DEVIATIONS.supersampleHdri],
       magick: [
         ...r.magick,
         "-set",

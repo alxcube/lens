@@ -164,6 +164,8 @@ Sets image [virtual pixel method](/guide/basic-concepts/virtual-pixels-and-matte
 - Default value: `InterpolationMethod.AVERAGE`
 
 Sets image color interpolation method. Should be one of [InterpolationMethod](/api/interpolation-method) values.
+With EWA resampling it is used as a fallback where the filter weights give no usable result (ImageMagick does the
+same with its `-interpolate` setting, whose default is Bilinear).
 
 ---
 

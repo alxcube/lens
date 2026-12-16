@@ -4,7 +4,7 @@ import {
   InterpolationMethod,
   VirtualPixelMethod,
 } from "../../src";
-import { imDistort, resampling } from "./helpers";
+import { KNOWN_DEVIATIONS, imDistort, resampling } from "./helpers";
 import type { CompareCase } from "./types";
 
 /**
@@ -47,7 +47,10 @@ export const arcCases: CompareCase[] = [
         args,
         options: { ...r.lens, viewport: "bestFit" },
       },
-      knownDeviations: r.knownDeviations,
+      knownDeviations: [
+        ...r.knownDeviations,
+        KNOWN_DEVIATIONS.ewaFallbackInterpolation,
+      ],
       magick: [...r.magick, ...imDistort("Arc", args, true)],
     };
   })(),
