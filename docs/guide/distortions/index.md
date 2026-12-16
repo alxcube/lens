@@ -6,3 +6,4 @@
 - [Polynomial](/guide/distortions/polynomial)
 - [ScaleRotateTranslate](/guide/distortions/scale-rotate-translate)
 - [RigidAffine](/guide/distortions/rigid-affine)
+- [Bilinear (BilinearForward, BilinearReverse)](/guide/distortions/bilinear)

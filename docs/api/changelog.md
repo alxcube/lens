@@ -10,6 +10,12 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
   `ScaleRotateTranslateDistortionArgs` type) and `RigidAffineFactory`. Both create an `Affine` reverse pixel mapper and
   match ImageMagick's output on the comparison suite. ImageMagick's `Resize` distortion is not added (see
   [Supported ImageMagick features](/guide/supported-imagemagick-features#distortions)).
+- Added the [BilinearForward and BilinearReverse](/guide/distortions/bilinear) distortions
+  (`Distortion.BILINEAR_FORWARD`, `Distortion.BILINEAR_REVERSE`), ported from ImageMagick's `-distort BilinearForward`
+  and `-distort BilinearReverse`, with `BilinearForwardFactory` and `BilinearReverseFactory`. BilinearForward has its
+  own reverse pixel mapper, `BilinearForward` (result pixels with no solution get the matte color); BilinearReverse
+  creates a `Polynomial` (order 1.5) mapper. With 1 to 3 control points both fall back to `Affine`, as in ImageMagick.
+  Both match ImageMagick's output on the comparison suite.
 - Fixed: `imageViewportOffset` is applied before the reverse pixel mapper is created, so
   `ReversePixelMapperFactory.create()` gets the source viewport with the offset, as ImageMagick's distortions see the
   image page offset. Built-in 2.0 distortions don't depend on it; custom factories that read the viewport offset do.

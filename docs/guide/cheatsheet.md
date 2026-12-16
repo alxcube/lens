@@ -164,6 +164,29 @@ const { image: outputImage } = await distort(
 
 ---
 
+### BilinearForward, BilinearReverse
+
+ImageMagick:
+
+```shell
+magick "<input-image>" -distort BilinearForward "<control-points>" "<output-image>"
+magick "<input-image>" -distort BilinearReverse "<control-points>" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "BilinearForward", // or "BilinearReverse"
+  controlPoints
+);
+```
+
+ImageMagick has no best fit for these, so `+distort` and `viewport: "bestFit"` give an image of the source size.
+
+---
+
 ## Resampling
 
 ### EWA

@@ -84,6 +84,7 @@ export default defineConfig({
               link: "/guide/distortions/scale-rotate-translate",
             },
             { text: "RigidAffine", link: "/guide/distortions/rigid-affine" },
+            { text: "Bilinear", link: "/guide/distortions/bilinear" },
           ],
         },
         {
@@ -200,6 +201,15 @@ export default defineConfig({
             {
               text: "Straightening a Scan",
               link: "/examples/rigid-affine/straighten-scan",
+            },
+          ],
+        },
+        {
+          text: "Bilinear",
+          items: [
+            {
+              text: "Bilinear vs Perspective",
+              link: "/examples/bilinear/bilinear-vs-perspective",
             },
           ],
         },
