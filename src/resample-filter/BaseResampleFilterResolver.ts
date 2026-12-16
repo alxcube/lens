@@ -47,7 +47,10 @@ export class BaseResampleFilterResolver implements ResampleFilterResolver {
       preset = this.filterPresetsPool.get(filter);
     }
     const { blur = 1, windowSupport } = preset;
-    const { filterBlur = blur, filterWindowSupport = windowSupport } = options;
+    const { filterWindowSupport = windowSupport } = options;
+    // IM "filter:blur" multiplies the filter's own blur (e.g. LanczosSharp's).
+    const filterBlur =
+      options.filterBlur === undefined ? blur : blur * options.filterBlur;
     let scale = preset.scale;
     // IM AcquireResizeFilter() divides the window's first zero crossing by the
     // window support ("filter:win-support"), so a window support override
