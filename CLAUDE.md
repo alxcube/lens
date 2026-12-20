@@ -91,7 +91,7 @@ Code that runs per output pixel or per source pixel (reverse mappers' `reverseMa
 - **All work for the upcoming 2.1 release goes into the `v2.1` branch**, not `master`. Cut feature branches from `v2.1` and target PRs at `v2.1`. `master` only receives `v2.1` at release time.
 - One feature (or one coherent group of features) per branch and PR. Don't mix dependency/tooling changes or mass reformatting with feature work.
 - Porting from ImageMagick: work from the actual IM source (`MagickCore/distort.c`, `resample.c`, `resize.c`, `pixel.c` for interpolation), not from memory. Match IM semantics, argument order and defaults. Note deliberate deviations in JSDoc and in the docs.
-- Deliberate deviation: where IM silently substitutes another method for invalid input (e.g. falling back to Affine when Perspective or Bilinear get fewer than 4 control points), Lens throws (`InvalidArgumentsLength` / `InvalidArgument`) instead. The user decides on a fallback. Don't port such fallbacks, and don't treat a Lens error there as a bug.
+- Deliberate deviation: where IM silently substitutes another method for invalid input (e.g. falling back to Affine when Perspective or Bilinear get fewer than 4 control points), Lens throws (`InvalidArgumentsLength` / `InvalidArgument`) instead. The user decides on a fallback. Don't port such fallbacks, and don't treat a Lens error there as a bug. This covers substituting a *method*. Running the same method on another backend (the planned GPU mode falling back to CPU) is allowed, as long as the result reports it (`result.backend`, `result.fallbackReason`).
 - Every feature PR ships with:
   - unit specs under `spec/unit/**` (browser specs if it needs a real canvas);
   - docs for that feature: a page or section in `docs/guide/distortions` and/or `docs/api`, entries in `docs/guide/supported-imagemagick-features.md` and `docs/guide/cheatsheet.md`, and the sidebar in `docs/.vitepress/config.ts` if a page is added;
@@ -107,7 +107,13 @@ Code that runs per output pixel or per source pixel (reverse mappers' `reverseMa
 - Roadmap (done: dependency update, compare tool, `ImageDataAdapter`, IM fidelity fixes, interpolation methods, resample filters, all IM distortions except Resize, which needs a pipeline change and is documented as unsupported, IM page offset semantics, CI, 2.0.2 release with the `BACKPORTS.md` fixes, lens-jimp limited to Lens 2.0.x, 3.0.1 on its branch `v3.0.x`):
   1. Docs rewrite.
   2. Release 2.1 (merge `v2.1` into `master`; switch the README CI badge from `?branch=v2.1` to `?branch=master`).
-  3. GPU implementation (design first, likely a separate package).
+  3. GPU mode, for 2.2 (after 2.1 is released). Built in, not a separate package. Agreed design:
+     - Option `backend: "cpu" | "gpu" | "auto"`, default `"cpu"`; optional `gpu` (a `GPU` or `GPUDevice`, e.g. from the `webgpu` package in Node, no new dependency). `DistortionResult` gets `backend` and `fallbackReason`.
+     - `"gpu"` runs on CPU when WebGPU or an adapter is missing, and for custom mappers without WGSL (`fallbackReason: "unsupported-mapper"`). `"auto"` (picks by image size) only after the spike gives numbers.
+     - WebGPU compute only (WebGL2 maybe later), exported from the subpath `@alxcube/lens/gpu` so CPU-only bundles don't carry it.
+     - `GpuDistortionProcessor` replaces `DistortionProcessor`; viewport, best fit, offsets and output scaling stay on CPU and shared. Each built-in mapper, virtual pixel method, interpolator and EWA filter (weight LUT, as IM's WLUT) gets a WGSL snippet with a fixed signature; shaders are composed per combination and pipelines cached. Manual texel fetch, no hardware sampler (its bilinear fraction is ~8 bits). Adapters get an optional bulk RGBA read/write capability; the others go through the pixel accessor. Tiled dispatches (buffer limits, watchdog on heavy EWA).
+     - f32 on GPU vs f64 on CPU: GPU output is compared to IM with a tolerance; `npm run compare -- --backend gpu` runs in headless Chrome, CI uses SwiftShader.
+     - Phases: 0. spike (Affine, point, bilinear, Edge; measure including upload and readback); 1. all mappers, interpolators, virtual pixel methods; 2. EWA and filters; 3. output scaling, compare/CI, docs.
 
 ## Notes
 
