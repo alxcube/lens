@@ -110,6 +110,10 @@ Bug fixes also released in [v2.0.2](#v2-0-2) are listed here too, for users upgr
   radius now throws `InvalidArgument`, as in ImageMagick.
 - Fixed: `Polynomial` rejects non-integer orders other than `1.5` (e.g. `1.2` was accepted), as ImageMagick does. Arc and
   Polynomial argument checks use `MAGICK_EPSILON`, like ImageMagick's `MagickEpsilon`.
+- Docs: reworked for 2.1. Every distortion page has the same structure (arguments with their ImageMagick form, output
+  viewport, resampling, differences from ImageMagick), the API reference matches the code, and
+  [Supported ImageMagick Features](/guide/supported-imagemagick-features#differences-from-imagemagick) sums up where
+  Lens differs from ImageMagick, including its defaults (`RobidouxSharp` filter, `TRANSPARENT` virtual pixels).
 
 ## v2.0.2
 
