@@ -274,6 +274,18 @@ export default defineConfig({
   },
   markdown: {
     math: true,
+    config(md) {
+      // markdown-it-mathjax3 serializes the SVG attribute as lowercase
+      // `viewbox`. A full page load is fixed by the HTML parser, but after
+      // client-side navigation Vue sets the attribute verbatim, the SVG has no
+      // viewBox and formulas render huge. Restore the case.
+      for (const rule of ["math_inline", "math_block"] as const) {
+        const render = md.renderer.rules[rule];
+        if (!render) continue;
+        md.renderer.rules[rule] = (...args) =>
+          render(...args).replace(/ viewbox=/g, " viewBox=");
+      }
+    },
   },
   vite: {
     resolve: {
