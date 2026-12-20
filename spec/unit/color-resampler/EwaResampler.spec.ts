@@ -47,6 +47,19 @@ class OffsetReversePixelMapper implements EwaReversePixelMapper {
   }
 }
 
+/**
+ * Resample filter with the same weight everywhere.
+ */
+class ConstantWeightFilter extends FakeResampleFilter {
+  constructor(support: number, private readonly weight: number) {
+    super(support);
+  }
+
+  getWeight(): number {
+    return this.weight;
+  }
+}
+
 describe("EwaResampler class", () => {
   let image: FakeImage;
   let imageAdapter: FakeImageAdapter;
@@ -170,6 +183,20 @@ describe("EwaResampler class", () => {
         expect((u - 4) ** 2 + (v - 4.3) ** 2).toBeLessThan(2.4 * 2.4);
       }
       expect(visited.has("4,6")).toBe(true);
+    });
+
+    it("should fall back to interpolation when the weight sum is not positive (divisor <= MagickEpsilon)", () => {
+      // All weights negative: IM falls back to interpolation (resample.c:667)
+      // instead of dividing by a negative weight sum. The default fallback is
+      // Average of the 4 nearest pixels, which are transparent here. Pixel
+      // (3, 3) is inside the ellipse, so the weighted sum would be opaque.
+      const { color, visited } = resampleWithOpaquePixels(
+        [[3, 3]],
+        new OffsetReversePixelMapper(0, 0.3),
+        new ConstantWeightFilter(2, -1)
+      );
+      expect(visited.has("3,3")).toBe(true);
+      expect(color[3]).toBe(0);
     });
   });
 });

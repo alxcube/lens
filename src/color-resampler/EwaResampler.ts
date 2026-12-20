@@ -1,5 +1,5 @@
 import type { ColorInterpolator } from "../color-interpolator";
-import { MAXIMUM_VALUE } from "../constants";
+import { MAGICK_EPSILON, MAXIMUM_VALUE } from "../constants";
 import {
   type HasAverageColor,
   type HasBackgroundColor,
@@ -735,7 +735,10 @@ export class EwaResampler implements EwaColorResampler {
     }
 
     // Result sanity check -- this should NOT happen
-    if (!divisorC || !divisorM) {
+    // IM: if (hit == 0 || divisor_m <= MagickEpsilon || divisor_c <= MagickEpsilon).
+    // A non-positive divisor happens at image edges when only the negative
+    // lobe of the filter covers opaque pixels. No hits means zero divisors.
+    if (divisorM <= MAGICK_EPSILON || divisorC <= MAGICK_EPSILON) {
       /*
        * not enough pixels, or bad weighting in resampling, resort to direct interpolation
        */
