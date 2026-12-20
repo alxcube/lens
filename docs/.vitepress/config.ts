@@ -13,7 +13,7 @@ export default defineConfig({
       "script",
       {
         async: "",
-        src: "https://www.googletagmanager.com/gtag/js?id=UA-161450939-1",
+        src: "https://www.googletagmanager.com/gtag/js?id=G-4M67YJ6JL3",
       },
     ],
     [
@@ -22,7 +22,7 @@ export default defineConfig({
       `window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'UA-161450939-1');`,
+      gtag('config', 'G-4M67YJ6JL3');`,
     ],
   ],
   themeConfig: {
