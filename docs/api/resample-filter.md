@@ -90,7 +90,9 @@ Array of arguments, which will be passed to corresponding [WeightingFunctionFact
 
 - Type: `number`
 
-Filter support value.
+Filter support value. Lens filters are only used cylindrically (EWA), so this is the cylindrical support, as
+ImageMagick's `AcquireResizeFilter()` sets it: `2` for `Robidoux` and `RobidouxSharp`, `sqrt(2)/2` (`Math.SQRT1_2`)
+for `Box`. The working support is `support * blur`.
 
 ---
 
