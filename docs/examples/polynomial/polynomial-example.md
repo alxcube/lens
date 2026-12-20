@@ -1,4 +1,4 @@
-# Polynomial Distortion Example
+# Polynomial Distortion
 
 Adapted example from [ImageMagick docs](https://imagemagick.org/Usage/distorts/#polynomial).
 

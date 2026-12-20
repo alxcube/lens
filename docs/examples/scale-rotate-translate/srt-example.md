@@ -1,4 +1,4 @@
-# ScaleRotateTranslate Example
+# ScaleRotateTranslate Distortion
 
 In this example we will rotate, scale and move the following image with the
 [ScaleRotateTranslate](/guide/distortions/scale-rotate-translate) distortion:

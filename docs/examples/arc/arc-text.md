@@ -1,4 +1,4 @@
-# Arc text
+# Arc Text
 
 Following example show how we can make arc'ed text.
 

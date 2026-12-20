@@ -32,6 +32,7 @@ export default defineConfig({
         },
         {
           text: "Basic Concepts",
+          link: "/guide/basic-concepts/",
           items: [
             {
               text: "Reverse Pixel Mapping",
@@ -57,6 +58,7 @@ export default defineConfig({
         },
         {
           text: "Distortions",
+          link: "/guide/distortions/",
           items: [
             { text: "Affine", link: "/guide/distortions/affine" },
             { text: "Arc", link: "/guide/distortions/arc" },
@@ -133,20 +135,23 @@ export default defineConfig({
         {
           text: "Affine",
           items: [
-            { text: "One Point", link: "/examples/affine/one-point" },
-            { text: "Two Points", link: "/examples/affine/two-points" },
-            { text: "Three Points", link: "/examples/affine/three-points" },
+            { text: "One Point Affine", link: "/examples/affine/one-point" },
+            { text: "Two Points Affine", link: "/examples/affine/two-points" },
+            {
+              text: "Three Points Affine",
+              link: "/examples/affine/three-points",
+            },
           ],
         },
         {
           text: "Arc",
           items: [
             {
-              text: "Drawing Radiation Sign",
+              text: "Drawing a Radiation Sign",
               link: "/examples/arc/draw-radiation-sign",
             },
             {
-              text: "Arc text",
+              text: "Arc Text",
               link: "/examples/arc/arc-text",
             },
           ],
@@ -159,7 +164,7 @@ export default defineConfig({
               link: "/examples/perspective/perspective-control",
             },
             {
-              text: "Drawing 3D box",
+              text: "Drawing a 3D Box",
               link: "/examples/perspective/draw-3d-box",
             },
           ],
@@ -168,7 +173,7 @@ export default defineConfig({
           text: "Polynomial",
           items: [
             {
-              text: "Polynomial Distortion Example",
+              text: "Polynomial Distortion",
               link: "/examples/polynomial/polynomial-example",
             },
           ],
@@ -177,7 +182,7 @@ export default defineConfig({
           text: "ScaleRotateTranslate",
           items: [
             {
-              text: "ScaleRotateTranslate Example",
+              text: "ScaleRotateTranslate Distortion",
               link: "/examples/scale-rotate-translate/srt-example",
             },
           ],
@@ -186,7 +191,7 @@ export default defineConfig({
           text: "RigidAffine",
           items: [
             {
-              text: "Straightening a Scan",
+              text: "Straightening a Scan with RigidAffine",
               link: "/examples/rigid-affine/straighten-scan",
             },
           ],
@@ -240,7 +245,7 @@ export default defineConfig({
           text: "Complex Drawing",
           items: [
             {
-              text: "Drawing 3d Cube",
+              text: "Drawing a 3D Cube",
               link: "/examples/complex-drawing/3d-cube",
             },
           ],

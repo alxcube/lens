@@ -1,14 +1,15 @@
 # API
 
 ::: warning
-All other Lens exports that are not documented in this section should be treated as unstable,
-and can change without incrementing Lens major version.
+Lens exports that are not documented in this section should be treated as unstable: they can change without a
+major version bump.
 :::
 
 - [Types](/api/types)
 - [Distortion API](/api/distortion-api)
 - [Viewport](/api/viewport)
 - [Canvas](/api/canvas)
+- [ImageDataAdapter](/api/image-data-adapter)
 - [Utilities](/api/utils)
 
 ## Enums
@@ -26,3 +27,7 @@ and can change without incrementing Lens major version.
 - [ResampleFilter](/api/resample-filter)
 - [WeightingFunction](/api/weighting-function)
 - [Pool](/api/pool)
+
+## Other
+
+- [Changelog](/api/changelog)

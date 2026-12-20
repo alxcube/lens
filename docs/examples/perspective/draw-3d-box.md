@@ -1,4 +1,4 @@
-# Drawing "3D" box
+# Drawing a 3D Box
 
 In this example shown how you can draw "3D" boxes, using Perspective distortion.
 

@@ -1,4 +1,4 @@
-# Drawing 3D Cube
+# Drawing a 3D Cube
 
 Let's make 3d cube from these images and place text over it.
 
