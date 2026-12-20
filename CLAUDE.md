@@ -29,7 +29,7 @@ Browser tests launch the installed Google Chrome (`channel: "chrome"` in `vitest
 - `src/index.ts` re-exports every module. The public API is everything exported from there.
 - `src/distort.ts` / `src/distortUnwrap.ts` are the top-level functions. They resolve `DistortionService` from the global `serviceContainer`.
 - `src/serviceContainer.ts` builds the global DI container from per-module service providers.
-- `src/version.ts` is **generated** by the `prebuild` script from `package.json`. Don't edit it by hand. Bump the version in `package.json` instead.
+- `src/version.ts` is **generated** by the `prebuild` script from `package.json`. Don't edit it by hand. Bump the version with `npm version <patch|minor|major|x.y.z>`: its `version` hook regenerates `src/version.ts` and stages it, so it lands in the version commit (CI fails on a stale file).
 - `spec/` holds tests. `spec/unit/**` mirrors `src/**`, `spec/mock/` holds fakes (each fake has its own spec), `spec/fixtures/` holds test data, and `spec/testServiceContainer.ts` is a child container with fakes registered.
 - `compare/` is the Lens vs ImageMagick fidelity tool: case definitions, sources, committed IM references, and the vitest runner (see `compare/README.md`).
 - `docs/` is the VitePress site (`guide/`, `api/`, `examples/`, `api/changelog.md`). It's deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `master`.
