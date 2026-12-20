@@ -50,7 +50,7 @@ const { image } = await distort(
 const resultCanvas = document.querySelector("#result");
 resultCanvas.width = image.width;
 resultCanvas.height = image.height;
-resultCanvas.getContext("2d").drawImage(await image.getResource(), 0, 0);
+resultCanvas.getContext("2d").drawImage(image.getResource(), 0, 0);
 ```
 
 :::

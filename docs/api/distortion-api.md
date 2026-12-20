@@ -328,9 +328,11 @@ const result = await distort(image, name, args, {
 
 Abort manually:
 
-```ts {4}
+```ts {6}
 const abortController = new AbortController();
-document.querySelector("#abort-button").onclick = () => abortController.abort();
+document
+  .querySelector("#abort-button")
+  ?.addEventListener("click", () => abortController.abort());
 const result = await distort(image, name, args, {
   abortSignal: abortController.signal,
 });

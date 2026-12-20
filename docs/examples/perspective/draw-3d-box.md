@@ -1,6 +1,6 @@
 # Drawing a 3D Box
 
-In this example shown how you can draw "3D" boxes, using Perspective distortion.
+This example shows how to draw a "3D" box with the Perspective distortion.
 
 Source images:
 
@@ -12,7 +12,7 @@ Box front:
 
 ![Box front](/images/examples/perspective/merlot-front.png)
 
-Code we will use to draw 3d box:
+The code:
 
 ```ts
 import { Canvas, distort } from "@alxcube/lens";
@@ -41,14 +41,10 @@ const frontControlPoints = [
 ];
 
 // distort images
-const results = await Promise.all(
-  [
-    [sideImage, sideControlPoints],
-    [frontImage, frontControlPoints],
-  ].map(([image, args]) =>
-    distort(image, "Perspective", args, { viewport: true })
-  )
-);
+const results = await Promise.all([
+  distort(sideImage, "Perspective", sideControlPoints, { viewport: true }),
+  distort(frontImage, "Perspective", frontControlPoints, { viewport: true }),
+]);
 
 // create canvas for displaying result
 const resultCanvas = document.createElement("canvas");
@@ -65,6 +61,6 @@ for (const { image } of results) {
 document.body.appendChild(resultCanvas);
 ```
 
-And here's the final result:
+The result:
 
 ![Result](/images/examples/perspective/merlot-final.png)

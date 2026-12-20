@@ -1,10 +1,10 @@
 # One Point Affine Distortion
 
-In this example we will apply 1-point affine distortion to the following image:
+In this example we apply a 1-point affine distortion to this image:
 
 ![Test table](/images/examples/affine/test-table.jpg)
 
-Apply single control point affine distortion: move origin from (0, 0) to (100, 100):
+A single control point moves the origin from (0, 0) to (100, 100):
 
 ```ts
 import { Canvas, distortUnwrap, makeCanvas } from "@alxcube/lens";
@@ -23,8 +23,8 @@ document.body.appendChild(canvas);
 
 ![Result without best fit](/images/examples/affine/affine-1-point-1.png)
 
-You can see that image 'moved', but part of it disappeared. That's because distorted image viewport is the same
-as in source image. Let's do the same operation, but with bestFit option:
+The image moved, but part of it disappeared: the distorted image has the same viewport as the source image. Let's do
+the same with the best-fit viewport:
 
 ```ts
 import { Canvas, distortUnwrap, makeCanvas } from "@alxcube/lens";
@@ -45,6 +45,6 @@ document.body.appendChild(canvas);
 
 ![Result with best fit](/images/examples/affine/affine-1-point-2.png)
 
-Looks like nothing changed in source image. But that's wrong. First, image became smoother because of resampling.
-And second, what is more important: it's virtual viewport changed, so you can compose it with other image using
-virtual viewport data to put it in correct position.
+It looks like nothing changed, but two things did. The image is slightly smoother, because it was resampled. More
+importantly, its virtual viewport moved, so you can use it to put the image in the right place when you compose it with
+other images.

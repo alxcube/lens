@@ -3,7 +3,7 @@
 Adapted example from [ImageMagick docs](https://imagemagick.org/Usage/distorts/#polynomial).
 
 <!-- prettier-ignore-start -->
-Use control points from file [grid16-control-points.txt](/grid16-control-points.txt){target="_blank"} to distort source image:
+Distort the source image with the control points from [grid16-control-points.txt](/grid16-control-points.txt){target="_blank"}:
 <!-- prettier-ignore-end -->
 
 ![Grid16](/images/examples/polynomial/grid16.png)
@@ -58,11 +58,11 @@ const revertedImage = await distortUnwrap(
 document.body.appendChild(toHTMLCanvasElement(revertedImage));
 ```
 
-After applying first distortion, we get following result:
+After the first distortion:
 
 ![Grid16 distorted](/images/examples/polynomial/grid16-distorted.png)
 
-And after inverting control point mappings and distorting previous result, we get following image:
+After inverting the control points and distorting the result again:
 
 ![Grid16 reverted](/images/examples/polynomial/grid16-reverted.png)
 
@@ -75,7 +75,7 @@ guaranteed to exactly match the coordinates requested. However for this specific
 close to the expected distorted result, it should be reasonably close.
 
 The polynomial function will generally have the most errors along the edges and especially in the corners of the image.
-This not only effects the pixel locations but also the sampling area (EWA) at the edges.
+This not only affects the pixel locations but also the sampling area (EWA) at the edges.
 
 This is a natural result of the approximation used. A higher order polynomial could have been used, but in this case it
 does not make any great improvements. For this specific case, the polynomial is actually trying to fit itself to
