@@ -75,7 +75,7 @@ Uses black color.
 
 ### GRAY
 
-Uses gray color.
+Uses mid-gray color: half of the quantum range in each color channel (127.5 of 255), opaque.
 
 ---
 

@@ -71,6 +71,21 @@ describe("BaseVirtualPixelDecoratorApplicator class", () => {
       ).toBeInstanceOf(VerticalTileEdgeVirtualPixel);
     });
 
+    it.each([
+      [VirtualPixelMethod.TRANSPARENT, [0, 0, 0, 0]],
+      [VirtualPixelMethod.BLACK, [0, 0, 0, 255]],
+      // IM: QuantumRange/2 (not rounded down in HDRI builds).
+      [VirtualPixelMethod.GRAY, [127.5, 127.5, 127.5, 255]],
+      [VirtualPixelMethod.WHITE, [255, 255, 255, 255]],
+    ])(
+      "should use ImageMagick constant color for method %i",
+      (method, color) => {
+        expect(
+          applicator.decorate(image, method).getPixelColor(-1, -1)
+        ).toEqual(color);
+      }
+    );
+
     it("should throw TypeError when passed non enum value", () => {
       // @ts-expect-error Testing error case
       expect(() => applicator.decorate(image, "Mirror")).toThrow(TypeError);
