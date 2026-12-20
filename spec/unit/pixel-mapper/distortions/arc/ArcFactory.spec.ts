@@ -47,5 +47,11 @@ describe("ArcFactory class", () => {
         InvalidArgument
       );
     });
+
+    it("should throw InvalidArgument when angle or outer radius is below MagickEpsilon (1e-12)", () => {
+      const vp = Viewport.fromLiteral({ width: 100, height: 100 });
+      expect(() => factory.create([1e-13], vp)).toThrow(InvalidArgument);
+      expect(() => factory.create([90, 0, 1e-13], vp)).toThrow(InvalidArgument);
+    });
   });
 });

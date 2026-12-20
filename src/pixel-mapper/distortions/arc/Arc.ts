@@ -1,4 +1,4 @@
-import { EPSILON, M_2PI, M_PI2 } from "../../../constants";
+import { M_2PI, M_PI2, MAGICK_EPSILON } from "../../../constants";
 import { Viewport } from "../../../pixel-accessor";
 import type { Point } from "../../../types";
 import type {
@@ -144,7 +144,7 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
      * dR  and  dA*R*2PI  rather than trying to map dx and dy
      * The results is a very simple orthogonal aligned ellipse.
      */
-    if (v > EPSILON) {
+    if (v > MAGICK_EPSILON) {
       return [this.angleToWidth / (M_2PI * v), 0, 0, this.radiusToHeight];
     } else {
       return [this.viewportWidthX2, 0, 0, this.radiusToHeight];

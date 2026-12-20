@@ -1,6 +1,6 @@
 import { Viewport } from "../../../pixel-accessor";
 import { Arc } from "./Arc";
-import { EPSILON, M_2PI, M_PI2, MAGICK_EPSILON } from "../../../constants";
+import { M_2PI, M_PI2, MAGICK_EPSILON } from "../../../constants";
 import { InvalidArgument } from "../../../exception";
 import { degreesToRadians } from "../../../utils";
 import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory";
@@ -49,11 +49,12 @@ export class ArcFactory
    * @param viewport Source image viewport.
    */
   create(args: ArcDistortionArgs, viewport: Viewport): Arc {
-    if (args.length >= 1 && args[0] < EPSILON) {
+    // IM distort.c GenerateCoefficients(), ArcDistortion: MagickEpsilon checks.
+    if (args.length >= 1 && args[0] < MAGICK_EPSILON) {
       throw new InvalidArgument("Angle too small");
     }
 
-    if (args.length >= 3 && args[2] !== undefined && args[2] < EPSILON) {
+    if (args.length >= 3 && args[2] !== undefined && args[2] < MAGICK_EPSILON) {
       throw new InvalidArgument("Outer radius too small");
     }
 
