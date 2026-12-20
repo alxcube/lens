@@ -110,6 +110,12 @@ Bug fixes also released in [v2.0.2](#v2-0-2) are listed here too, for users upgr
   radius now throws `InvalidArgument`, as in ImageMagick.
 - Fixed: `Polynomial` rejects non-integer orders other than `1.5` (e.g. `1.2` was accepted), as ImageMagick does. Arc and
   Polynomial argument checks use `MAGICK_EPSILON`, like ImageMagick's `MagickEpsilon`.
+- Fixed: `gaussJordanElimination()` follows ImageMagick 7.1.2's `GaussJordanElimination()`. It divides by the pivot as
+  is: pivots below `1e-12` were clamped to `MAGICK_EPSILON`, which gave wrong solutions. Of equal pivot candidates it
+  takes the first, as ImageMagick does, and it swaps rows without the add/subtract trick that lost the smaller of two
+  values of different magnitude. Direct `gaussJordanElimination()` calls are affected, mostly with tiny pivots or
+  non-symmetric matrices. Distortions (`Affine`, `Perspective`, `Bilinear*`, `Polynomial`, `RigidAffine`) are
+  practically unaffected.
 - Docs: reworked for 2.1. Every distortion page has the same structure (arguments with their ImageMagick form, output
   viewport, resampling, differences from ImageMagick), the API reference matches the code, and
   [Supported ImageMagick Features](/guide/supported-imagemagick-features#differences-from-imagemagick) sums up where
