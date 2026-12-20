@@ -76,7 +76,7 @@ const arcCenterY = -viewport.y1;
 See [Arc Center Point Placement](https://www.imagemagick.org/Usage/distorts/#arc_center) at ImageMagick docs.
 :::
 
-## Arc into Full Circle Rings
+## Arc into full circle rings
 
 Long images, like lines of text, arc a lot better over large angles, and can be wrapped into rings.
 

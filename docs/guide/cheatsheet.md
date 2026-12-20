@@ -313,7 +313,7 @@ const { image: outputImage } = await distort(
 
 EWA resampling is the default in both ImageMagick and Lens.
 
-### Interpolated Color Lookup
+### Interpolated color lookup
 
 ImageMagick:
 
@@ -401,7 +401,7 @@ distort(image, distortion, args, {
 
 ---
 
-## Virtual Pixel Method
+## Virtual pixel method
 
 ::: tip
 The example uses the `transparent` method (the Lens default; ImageMagick's default is `edge`); any
@@ -428,7 +428,7 @@ distort(image, distortion, args, {
 
 ---
 
-## Interpolation Method
+## Interpolation method
 
 ::: tip
 The example uses the `integer` method; any of the methods in the table works the same way. Both default to
@@ -614,7 +614,7 @@ with a best fit (`+distort`, `viewport: "bestFit"`). See
 
 ---
 
-### Image Background Color
+### Image background color
 
 ImageMagick:
 
@@ -634,7 +634,7 @@ distort(inputImage, distortion, args, {
 
 ---
 
-### Matte Color
+### Matte color
 
 ImageMagick:
 

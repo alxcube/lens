@@ -1,7 +1,7 @@
 # Resample Filter API
 
 A resample filter gives the weight of each source pixel in [EWA resampling](/guide/basic-concepts/ewa-resampling-and-filters),
-by its distance from the ellipse center. Built-in filters are made from [weighting functions](/api/weighting-function).
+by its distance from the ellipse centre. Built-in filters are made from [weighting functions](/api/weighting-function).
 
 ## ResampleFilter interface
 
@@ -27,7 +27,7 @@ Returns the filter's working support: the radius beyond which weights are zero (
 - Param: `x: number`
 - Returns: `number`
 
-Returns the weight at the given distance from the ellipse center.
+Returns the weight at the given distance from the ellipse centre.
 
 ### Type guard
 

@@ -55,10 +55,10 @@ page, especially in [Cylindrical Filters](https://www.imagemagick.org/Usage/filt
 section.
 :::
 
-## Resampling Failure
+## Resampling failure
 
 In some situations the EWA ellipse doesn't 'hit' any pixel to average: it is so small or thin that it falls between
-the pixel centers. Without any pixel colors, it can't produce a color.
+the pixel centres. Without any pixel colors, it can't produce a color.
 
 This is rare, unless you use custom filter settings. It also happens at image edges, where only the negative lobe of
 a filter covers opaque pixels. Whenever no pixels are hit, or the filter weights don't add up to a positive number,
@@ -79,7 +79,7 @@ const result = await distort(image, distortionName, args, {
 });
 ```
 
-## Interpolated, or Direct Color Lookup
+## Interpolated, or direct color lookup
 
 Set the `preferredResampler` option to `"point"` to turn off EWA resampling:
 

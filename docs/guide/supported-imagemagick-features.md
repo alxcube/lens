@@ -33,13 +33,13 @@ pixels out of the edge pixels (colors and alpha are taken only from the image). 
 `w×h`) and `viewport: { x: 0, y: 0, width: w, height: h }` gives the same pixels except at the image border, where
 virtual pixels blend in.
 
-## Color Lookup Methods
+## Color lookup methods
 
 - Elliptical Weighted Average (EWA), the default
 - Interpolated (`-filter point`)
 - Supersampling (`-set option:distort:scale`)
 
-## Resample Filters
+## Resample filters
 
 The default is `RobidouxSharp` in Lens and `Robidoux` in ImageMagick. All of them are set up as ImageMagick does for `-distort` (cylindrical EWA use), see
 [EWA Resampling and Filters](/guide/basic-concepts/ewa-resampling-and-filters).
@@ -80,7 +80,7 @@ expert `-define filter:*` settings other than `filter:blur` (`filterBlur`) and `
 (`filterWindowSupport`). Custom [filter presets](/api/resample-filter#resamplefilterpreset-interface) cover the
 rest (support, window, sigma, Kaiser beta, B/C).
 
-## Virtual Pixel Methods
+## Virtual pixel methods
 
 Default: `Transparent` in Lens, `Edge` in ImageMagick.
 
@@ -100,7 +100,7 @@ Default: `Transparent` in Lens, `Edge` in ImageMagick.
 
 Not supported: `Dither` and `CheckerTile`.
 
-## Interpolation Methods
+## Interpolation methods
 
 Default: `Bilinear`, as in ImageMagick.
 

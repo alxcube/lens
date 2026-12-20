@@ -1,6 +1,6 @@
 # Filter Weighting Functions API
 
-Weighting functions give the weight of a pixel by its distance from the EWA ellipse center. A
+Weighting functions give the weight of a pixel by its distance from the EWA ellipse centre. A
 [resample filter preset](/api/resample-filter#resamplefilterpreset-interface) combines two of them: a filter function
 and a window function.
 
@@ -25,7 +25,7 @@ interface WeightingFunctionFactory<FactoryArgs extends number[] = number[]> {
 `create()` takes the factory arguments of the preset (`filterFunctionFactoryArgs` or `windowFunctionFactoryArgs`) and
 returns the function.
 
-Weighting functions are called with `x >= 0` (the distance from the ellipse center, divided by blur), the filter
+Weighting functions are called with `x >= 0` (the distance from the ellipse centre, divided by blur), the filter
 `support` and the `windowSupport`. Most functions ignore the last two; `Lagrange` and `CubicSpline` use them.
 
 Weighting functions fill the EWA weight lookup table once per distortion, so they aren't evaluated per pixel.

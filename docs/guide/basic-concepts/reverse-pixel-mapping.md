@@ -4,7 +4,7 @@ Reverse pixel mapping is the image distortion technique Lens uses, as ImageMagic
 
 [[toc]]
 
-## Forward Pixel Mapping
+## Forward pixel mapping
 
 A distortion is a mathematical function. Its parameters are the coordinates of a source image point, and its value is
 the new coordinates of that point:
@@ -23,7 +23,7 @@ the same destination pixel, where only the last color is kept.
 
 The solution is **reverse pixel mapping**.
 
-## Reverse Pixel Mapping
+## Reverse pixel mapping
 
 Instead of looking for the new location of each source pixel, we take the inverse of $f()$:
 $$(u, v) = f_{inv}(x, y)$$

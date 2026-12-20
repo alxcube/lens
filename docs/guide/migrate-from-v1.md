@@ -101,7 +101,7 @@ const result = await distort(image, distortion, args, {
 
 ---
 
-### `repage` option behavior changed
+### `repage` option behaviour changed
 
 In Lens 1.x, a `repage` option set to a `[number, number]` (`Point`) value _added_ the offset to the image viewport
 offset. This was wrong: in v2 it _sets_ the viewport offset to the given value.

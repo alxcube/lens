@@ -2,7 +2,7 @@
 
 [[toc]]
 
-## Virtual Pixels and Tiling
+## Virtual pixels and tiling
 
 A mapped point may miss the source image and land beside it, or far away from it. Lens, like ImageMagick, pretends
 that the source image is surrounded by an infinite 'virtual' surface, defined by the virtual pixel method (the
@@ -10,7 +10,7 @@ that the source image is surrounded by an infinite 'virtual' surface, defined by
 
 This is also useful for generating distorted, or even undistorted, tile patterns of the source image.
 
-## Supported Virtual Pixel Methods
+## Supported virtual pixel methods
 
 ::: tip
 See the effect of each virtual pixel method in the
@@ -34,7 +34,7 @@ Lens supports these [virtual pixel methods](/api/virtual-pixel-method), all of I
 - `VERTICAL_TILE`: the image is tiled vertically only; left and right of the tiles is the background color.
 - `VERTICAL_TILE_EDGE`: the image is tiled vertically; left and right, the side edge columns are repeated.
 
-## Invalid Distortion Pixels (Matte)
+## Invalid distortion pixels (matte)
 
 Sometimes a destination pixel doesn't map to any point of the source plane, not even a virtual pixel. This happens
 with distortions that model 3D space, when the view ray of the pixel never hits the plane of the image: the mapping is

@@ -16,7 +16,7 @@ For a new image, these points are `(0, 0)` and `(imageWidth - 1, imageHeight - 1
 
 Distortions work with viewport coordinates, not image pixel coordinates. Usually they are the same.
 
-## Resolving Output Image Viewport
+## Resolving output image viewport
 
 Lens first creates a blank output image, then loops through its viewport coordinates and maps each to the source
 image to look up its color.

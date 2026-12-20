@@ -5,7 +5,7 @@ Color interpolation methods. The default is `BILINEAR`, as in ImageMagick. Inter
 
 All methods match ImageMagick's `-interpolate` setting (`InterpolatePixelInfo()` in `MagickCore/pixel.c`). As in
 ImageMagick, methods that mix several pixels (except the `AVERAGE` ones) weight color channels by alpha, so the color
-of transparent pixels doesn't bleed into the result. Pixel centers are at integer coordinates.
+of transparent pixels doesn't bleed into the result. Pixel centres are at integer coordinates.
 
 ```ts
 enum InterpolationMethod {
@@ -87,12 +87,12 @@ ImageMagick: `-interpolate Mesh`.
 
 ### NEAREST
 
-Nearest neighbour: returns the color of the pixel whose center is closest, `floor(x + 0.5), floor(y + 0.5)`. Unlike
+Nearest neighbour: returns the color of the pixel whose centre is closest, `floor(x + 0.5), floor(y + 0.5)`. Unlike
 `INTEGER`, it rounds the coordinates instead of flooring them. ImageMagick: `-interpolate Nearest`.
 
 ---
 
 ### SPLINE
 
-Cubic B-spline interpolation of the 4x4 neighbourhood. Smooth, but blurs the image even at pixel centers (it doesn't
+Cubic B-spline interpolation of the 4x4 neighbourhood. Smooth, but blurs the image even at pixel centres (it doesn't
 pass through the pixel values). ImageMagick: `-interpolate Spline`.
