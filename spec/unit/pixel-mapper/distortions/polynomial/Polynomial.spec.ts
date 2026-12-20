@@ -38,6 +38,15 @@ describe("PolynomialFactory class", () => {
       ).toBeInstanceOf(Polynomial);
     });
 
+    it("should throw InvalidArgument for non-integer orders below 1.5, as IM poly_number_terms()", () => {
+      expect(() =>
+        factory.create([1.2].concat(polynomialControlPoints))
+      ).toThrow(InvalidArgument);
+      expect(() =>
+        factory.create([1.4999].concat(polynomialControlPoints))
+      ).toThrow(InvalidArgument);
+    });
+
     it("should throw InvalidArgumentsLength when number of control points is not enough for given polynomial order", () => {
       expect(() =>
         factory.create([3].concat(polynomialControlPoints.slice(0, 36)))
@@ -94,5 +103,45 @@ describe("Polynomial class", () => {
       expect(derivatives[2]).toBeTypeOf("number");
       expect(derivatives[3]).toBeTypeOf("number");
     });
+
+    // Regression: derivatives were overwritten by the last term instead of
+    // summed, and the basis derivatives lacked the power-rule factors (IM 7
+    // poly_basis_dx/dy, distort.c).
+    it.each([
+      [1.5, 4],
+      [2, 6],
+      [3, 10],
+      [4, 15],
+      [5, 21],
+    ])(
+      "should return the derivatives of reverseMap() (order %d, %d terms)",
+      (order, nterms) => {
+        const coeffs = [order, nterms];
+        for (let i = 0; i < nterms * 2; i++) {
+          coeffs.push(((i * 7) % 11) / 10 - 0.5);
+        }
+        const polynomial = new Polynomial(coeffs);
+        const h = 1e-5;
+        for (const [x, y] of [
+          [0.3, 0.7],
+          [1.2, -0.4],
+          [-0.8, 1.1],
+        ]) {
+          const [xp, yp] = [
+            polynomial.reverseMap(x + h, y),
+            polynomial.reverseMap(x, y + h),
+          ];
+          const [xm, ym] = [
+            polynomial.reverseMap(x - h, y),
+            polynomial.reverseMap(x, y - h),
+          ];
+          const [dux, duy, dvx, dvy] = polynomial.getPartialDerivatives(x, y);
+          expect(dux).toBeCloseTo((xp[0] - xm[0]) / (2 * h), 6);
+          expect(duy).toBeCloseTo((yp[0] - ym[0]) / (2 * h), 6);
+          expect(dvx).toBeCloseTo((xp[1] - xm[1]) / (2 * h), 6);
+          expect(dvy).toBeCloseTo((yp[1] - ym[1]) / (2 * h), 6);
+        }
+      }
+    );
   });
 });

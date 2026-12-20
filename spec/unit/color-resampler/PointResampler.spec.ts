@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { isColor, isColorResampler, PointResamplerFactory } from "../../../src";
-import type { ColorResampler } from "../../../src";
+import type { ColorResampler, ReversePixelMapper } from "../../../src";
 import { createFakeImage, FakeImage } from "../../mock/FakeImage";
 import {
   createFakeImageAdapter,
@@ -56,6 +56,35 @@ describe("PointResampler class", () => {
       expect(reverseMapSpy).toHaveBeenCalled();
       expect(getValiditySpy).toHaveBeenCalled();
       expect(getPartialDerivativesSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("validity blending", () => {
+    // Identity mapper with validity 0.25.
+    const partlyValidMapper: ReversePixelMapper = {
+      reverseMap: (x, y) => [x, y],
+      getValidity: () => 0.25,
+    };
+
+    it("should blend with matte color by validity, weighting colors by alpha (CompositePixelInfoBlend)", () => {
+      vi.spyOn(imageAdapter, "getPixelColor").mockReturnValue([
+        200, 100, 50, 255,
+      ]);
+      const point = factory.create(imageAdapter, partlyValidMapper, {
+        matteColor: [0, 0, 0, 0],
+      });
+      // Transparent matte lowers alpha only, the color is kept.
+      expect(point.getResampledColor(4, 4)).toEqual([200, 100, 50, 64]);
+    });
+
+    it("should mix colors of opaque resampled and matte colors by validity", () => {
+      vi.spyOn(imageAdapter, "getPixelColor").mockReturnValue([
+        200, 100, 0, 255,
+      ]);
+      const point = factory.create(imageAdapter, partlyValidMapper, {
+        matteColor: [0, 0, 200, 255],
+      });
+      expect(point.getResampledColor(4, 4)).toEqual([50, 25, 150, 255]);
     });
   });
 });

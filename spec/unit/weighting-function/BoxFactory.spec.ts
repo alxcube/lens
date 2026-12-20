@@ -13,5 +13,11 @@ describe("BoxFactory class", () => {
       expect(box(1, 2, 3)).toBe(1);
       expect(box(300, 200, 100)).toBe(1);
     });
+
+    it("should not limit the weight by support (IM Box() doesn't either)", () => {
+      const box = factory.create();
+      expect(box(Math.SQRT1_2, 0.5, 0.5)).toBe(1);
+      expect(box(0.6, 0.5, 0.5)).toBe(1);
+    });
   });
 });

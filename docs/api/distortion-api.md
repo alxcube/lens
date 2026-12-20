@@ -164,6 +164,8 @@ Sets image [virtual pixel method](/guide/basic-concepts/virtual-pixels-and-matte
 - Default value: `InterpolationMethod.AVERAGE`
 
 Sets image color interpolation method. Should be one of [InterpolationMethod](/api/interpolation-method) values.
+With EWA resampling it is used as a fallback where the filter weights give no usable result (ImageMagick does the
+same with its `-interpolate` setting, whose default is Bilinear).
 
 ---
 
@@ -268,7 +270,8 @@ Overrides `blur` setting of used filter preset, which is 1 by default.
 - Type: `number`
 - Default value: `undefined`
 
-Overrides `windowSupport` setting, which normally equals `support`.
+Overrides `windowSupport` setting, which normally equals `support`. As ImageMagick's `-define filter:win-support`,
+it also rescales the window function (the preset `scale` is divided by the new window support instead of the preset's).
 
 ---
 

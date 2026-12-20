@@ -56,9 +56,9 @@ export class BaseVirtualPixelDecoratorApplicator
         ]);
       case VirtualPixelMethod.GRAY:
         return new ConstantVirtualPixel(decorated, [
-          Math.floor(decorated.getQuantumRange() / 2),
-          Math.floor(decorated.getQuantumRange() / 2),
-          Math.floor(decorated.getQuantumRange() / 2),
+          decorated.getQuantumRange() / 2,
+          decorated.getQuantumRange() / 2,
+          decorated.getQuantumRange() / 2,
           decorated.getQuantumRange(),
         ]);
       case VirtualPixelMethod.WHITE:

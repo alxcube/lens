@@ -1,19 +1,20 @@
 import { describe, it, expect } from "vitest";
-import { EPSILON, perceptibleReciprocal } from "../../../src";
+import { MAGICK_EPSILON, perceptibleReciprocal } from "../../../src";
 
 describe("perceptibleReciprocal() function", () => {
-  it("Should return 1/x when x >= EPSILON", () => {
+  it("should return 1/x when |x| >= MAGICK_EPSILON", () => {
     expect(perceptibleReciprocal(2)).toBe(0.5);
     expect(perceptibleReciprocal(-2)).toBe(-0.5);
-    expect(perceptibleReciprocal(EPSILON)).toBe(1 / EPSILON);
+    expect(perceptibleReciprocal(4)).toBe(0.25);
+    expect(perceptibleReciprocal(MAGICK_EPSILON)).toBe(1 / MAGICK_EPSILON);
+    expect(perceptibleReciprocal(-MAGICK_EPSILON)).toBe(-1 / MAGICK_EPSILON);
   });
 
-  it("Should return (-)1/EPSILON when x < EPSILON", () => {
-    expect(
-      perceptibleReciprocal(
-        0.0000000000000002220446049250313080847263336181640625 -
-          0.0000000000000000000000000000001
-      )
-    ).toBe(1 / EPSILON);
+  it("should return ±1/MAGICK_EPSILON with the sign of x when |x| < MAGICK_EPSILON, as IM MagickSafeReciprocal()", () => {
+    expect(perceptibleReciprocal(0)).toBe(1e12);
+    expect(perceptibleReciprocal(1e-13)).toBe(1e12);
+    expect(perceptibleReciprocal(-1e-20)).toBe(-1e12);
+    // Number.EPSILON (the 2.0.x threshold) is below MagickEpsilon.
+    expect(perceptibleReciprocal(Number.EPSILON)).toBe(1e12);
   });
 });

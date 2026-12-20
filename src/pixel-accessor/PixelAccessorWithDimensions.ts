@@ -24,7 +24,7 @@ export function isPixelAccessorWithDimensions(
   obj: unknown
 ): obj is PixelAccessorWithDimensions {
   return (
-    typeof isPixelAccessor(obj) &&
+    isPixelAccessor(obj) &&
     typeof (obj as Partial<PixelAccessorWithDimensions>).width === "number" &&
     typeof (obj as Partial<PixelAccessorWithDimensions>).height === "number"
   );

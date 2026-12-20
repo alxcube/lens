@@ -7,7 +7,8 @@ This means one extra argument is needed before the control points are given:
 const args = [order, u1, v1, x1, y1, /* ..., */ uN, vN, xN, yN];
 ```
 
-The `order` argument is usually an integer from `1` onward, though a special value of `1.5` can also be used.
+The `order` argument is an integer from `1` to `5`, though a special value of `1.5` can also be used. Other values throw
+`InvalidArgument`.
 This defines the 'order' or complexity of the 2-dimensional mathematical equation (using both `x` and `y`), that will
 be applied.
 

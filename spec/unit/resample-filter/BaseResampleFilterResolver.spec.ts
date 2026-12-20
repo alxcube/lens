@@ -41,6 +41,27 @@ describe("BaseResampleFilterResolver", () => {
       expect(resolver.resolve(filter)).toBe(filter);
     });
 
+    // IM AcquireResizeFilter(): scale = window first crossing / window support.
+    it("should rescale the window when filterWindowSupport is overridden", () => {
+      const preset = {
+        filterFunctionFactory: "Box",
+        filterFunctionFactoryArgs: [],
+        windowFunctionFactory: "CubicBC",
+        windowFunctionFactoryArgs: [1, 0],
+        support: 2,
+        scale: 0.5, // first crossing 1 / window support 2
+      };
+      const plain = resolver.resolve(preset);
+      const wide = resolver.resolve(preset, { filterWindowSupport: 4 });
+      expect(wide.getWorkingSupport()).toBe(2);
+      // window(x * 1/4) == plain window((x/2) * 1/2)
+      expect(wide.getWeight(2)).toBe(plain.getWeight(1));
+      expect(wide.getWeight(4)).toBe(plain.getWeight(2));
+      expect(
+        resolver.resolve(preset, { filterWindowSupport: 2 }).getWeight(1)
+      ).toBe(plain.getWeight(1));
+    });
+
     it("should throw when given string which is not registered filter preset name", () => {
       expect(() => resolver.resolve("filter-that-is-not-registered")).toThrow();
     });

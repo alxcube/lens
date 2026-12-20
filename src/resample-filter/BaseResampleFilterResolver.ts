@@ -1,3 +1,4 @@
+import { perceptibleReciprocal } from "../utils";
 import { isResampleFilter } from "./ResampleFilter";
 import { isResampleFilterPreset } from "./ResampleFilterPreset";
 import type {
@@ -48,13 +49,28 @@ export class BaseResampleFilterResolver implements ResampleFilterResolver {
     }
     const { blur = 1, windowSupport } = preset;
     const { filterBlur = blur, filterWindowSupport = windowSupport } = options;
+    let scale = preset.scale;
+    // IM AcquireResizeFilter() divides the window's first zero crossing by the
+    // window support ("filter:win-support"), so a window support override
+    // rescales the window. preset.scale is already divided by the preset's
+    // own window support.
+    const presetWindowSupport = windowSupport ?? preset.support;
+    if (
+      filterWindowSupport !== undefined &&
+      filterWindowSupport !== presetWindowSupport
+    ) {
+      scale =
+        scale *
+        presetWindowSupport *
+        perceptibleReciprocal(filterWindowSupport);
+    }
     return this.filterFactory.create(
       preset.filterFunctionFactory,
       preset.filterFunctionFactoryArgs,
       preset.windowFunctionFactory,
       preset.windowFunctionFactoryArgs,
       preset.support,
-      preset.scale,
+      scale,
       filterBlur,
       filterWindowSupport
     );

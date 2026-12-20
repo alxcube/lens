@@ -101,6 +101,19 @@ describe("Perspective class", () => {
     it("should return number", () => {
       expect(perspective.getValidity(1, 0, 1)).toBeTypeOf("number");
     });
+
+    it("should scale the horizon anti-aliasing band by output scaling, as ImageMagick does", () => {
+      // r = 0.01x + 1; the horizon is at x = -100.
+      const horizon = new Perspective([1, 0, 0, 0, 1, 0, 0.01, 0], 1);
+      // r = 0.004: |r|*2 = 0.008 is inside the band at scaling 1 (< 0.01)...
+      expect(horizon.getValidity(-99.6, 0, 1)).toBeCloseTo(0.1, 10);
+      // ...but outside it at scaling 0.25 (>= 0.0025): fully valid.
+      expect(horizon.getValidity(-99.6, 0, 0.25)).toBe(1);
+      // r = 0.001: inside the narrower band, blended with the scaled slope.
+      expect(horizon.getValidity(-99.9, 0, 0.25)).toBeCloseTo(0.1, 10);
+      // Sky side stays invalid.
+      expect(horizon.getValidity(-101, 0, 0.25)).toBeLessThanOrEqual(0);
+    });
   });
 
   describe("getPartialDerivatives() method", () => {

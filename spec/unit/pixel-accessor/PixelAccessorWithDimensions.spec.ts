@@ -19,4 +19,12 @@ describe("isPixelAccessorWithDimensions() function", () => {
       true
     );
   });
+
+  // Regression: `typeof isPixelAccessor(obj)` was always truthy, so the
+  // PixelAccessor check was skipped.
+  it("should return false for an object with dimensions that isn't a PixelAccessor", () => {
+    expect(isPixelAccessorWithDimensions({ width: 10, height: 10 })).toBe(
+      false
+    );
+  });
 });

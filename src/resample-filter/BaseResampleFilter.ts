@@ -1,4 +1,4 @@
-import { EPSILON } from "../constants";
+import { MAGICK_EPSILON, MAXIMUM_VALUE } from "../constants";
 import type { ResampleFilter } from "./ResampleFilter";
 import type { WeightingFunction } from "../weighting-function";
 
@@ -12,6 +12,16 @@ import type { WeightingFunction } from "../weighting-function";
  */
 export class BaseResampleFilter implements ResampleFilter {
   /**
+   * X-scale (blur-sharpen), clamped like IM's AcquireResizeFilter() does.
+   */
+  private readonly blur: number;
+
+  /**
+   * 1 / blur, as IM multiplies by MagickSafeReciprocal(blur).
+   */
+  private readonly blurReciprocal: number;
+
+  /**
    * Window support, usually equal to support (expert only).
    */
   private readonly windowSupport: number;
@@ -23,7 +33,9 @@ export class BaseResampleFilter implements ResampleFilter {
    * @param windowingFunction Windowing function.
    * @param support Filter region of support - the filter support limit.
    * @param scale Dimension scaling to fit window support (usually 1.0).
-   * @param [blur=1] X-scale (blur-sharpen).
+   * @param [blur=1] X-scale (blur-sharpen). As in ImageMagick, values below
+   * `1e-12` (MagickEpsilon), including zero, negative values and NaN, are raised
+   * to `1e-12`.
    * @param [windowSupport=null] Window support, usually equal to support (expert only).
    */
   constructor(
@@ -31,9 +43,14 @@ export class BaseResampleFilter implements ResampleFilter {
     private readonly windowingFunction: WeightingFunction,
     private readonly support: number,
     private readonly scale: number,
-    private readonly blur = 1,
+    blur = 1,
     windowSupport?: number
   ) {
+    // IM resize.c, AcquireResizeFilter(): the negated test also rejects NaN.
+    this.blur = !(blur >= MAGICK_EPSILON)
+      ? MAGICK_EPSILON
+      : Math.min(blur, MAXIMUM_VALUE);
+    this.blurReciprocal = 1 / this.blur;
     this.windowSupport =
       windowSupport !== undefined ? windowSupport : this.support;
   }
@@ -47,10 +64,15 @@ export class BaseResampleFilter implements ResampleFilter {
 
   /**
    * @inheritDoc
+   *
+   * Follows IM GetResizeFilterWeight(): the window is evaluated at every `x`,
+   * including the centre (some windows, e.g. Jinc, aren't 1 at 0), and is
+   * skipped only when the window support is below MagickEpsilon.
    */
   getWeight(x: number): number {
-    const xBlur = x / this.blur;
-    const scale = xBlur < EPSILON ? 1 : this.window(this.scale * xBlur);
+    const xBlur = Math.abs(x) * this.blurReciprocal;
+    const scale =
+      this.windowSupport < MAGICK_EPSILON ? 1 : this.window(xBlur * this.scale);
     return scale * this.filter(xBlur);
   }
 

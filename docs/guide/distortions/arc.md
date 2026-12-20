@@ -51,7 +51,8 @@ arc will always be aligned to a pixel 'corner', so the resulting image will stil
 an even number of pixels wide.
 
 If you provide the fourth `inner radius` argument, you can get complete control of
-the width of the ring, or its 'radial height'.
+the width of the ring, or its 'radial height'. The inner and outer radius must differ, otherwise `InvalidArgument` is
+thrown.
 
 This will distort the radial scaling of the image, and effectively separates the radial
 scaling from the 'arc width' or angle of the resulting image. In other words the

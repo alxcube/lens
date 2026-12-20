@@ -5,7 +5,8 @@ import type { VirtualViewportPixelAccessor } from "../VirtualViewportPixelAccess
 import { AbstractVirtualPixelDecorator } from "./AbstractVirtualPixelDecorator";
 
 /**
- * HorizontalTileEdge virtual pixel decorator.
+ * HorizontalTileEdge virtual pixel decorator: tile horizontally, closest edge
+ * vertically.
  */
 export class HorizontalTileEdgeVirtualPixel<
   DecoratedType extends VirtualViewportPixelAccessor &
@@ -13,21 +14,18 @@ export class HorizontalTileEdgeVirtualPixel<
     HasBackgroundColor
 > extends AbstractVirtualPixelDecorator<DecoratedType> {
   /**
+   * Tiles horizontally (x modulo width) and clamps y to the closest edge row,
+   * so pixels above or below the image keep tiling along x. Same as IM
+   * HorizontalTileEdgeVirtualPixelMethod (cache.c, GetVirtualPixelCacheNexus).
+   *
    * @inheritDoc
    */
   getVirtualPixelColor(x: number, y: number): Color {
-    if (y < 0 || y >= this.height) {
-      return this.decorated.getPixelColor(
-        Math.max(0, Math.min(this.width - 1, x)),
-        Math.max(0, Math.min(this.height - 1, y))
-      );
-    }
     const rx = x % this.width;
-    const ry = y % this.height;
 
     return this.decorated.getPixelColor(
       rx < 0 ? this.width + rx : rx,
-      ry < 0 ? this.height + ry : ry
+      Math.max(0, Math.min(this.height - 1, y))
     );
   }
 }
