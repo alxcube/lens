@@ -1,6 +1,6 @@
 import { Viewport } from "../../../pixel-accessor";
 import { Arc } from "./Arc";
-import { EPSILON, M_2PI, M_PI2 } from "../../../constants";
+import { EPSILON, M_2PI, M_PI2, MAGICK_EPSILON } from "../../../constants";
 import { InvalidArgument } from "../../../exception";
 import { degreesToRadians } from "../../../utils";
 import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory";
@@ -88,6 +88,10 @@ export class ArcFactory
       }
 
       c2 = args[2];
+    }
+
+    if (args.length >= 4 && Math.abs(c3) < MAGICK_EPSILON) {
+      throw new InvalidArgument("Inner and outer radius are equal");
     }
 
     const c4 = (viewport.getWidth() - 1) / 2;

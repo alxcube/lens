@@ -3,6 +3,7 @@ import {
   Arc,
   type ArcDistortionArgs,
   ArcFactory,
+  InvalidArgument,
   Viewport,
 } from "../../../../../src";
 
@@ -38,6 +39,13 @@ describe("ArcFactory class", () => {
       const arc = factory.create([90, 0, 200, 50], vp);
       expect(arc.c2).toBe(200);
       expect(arc.c3).toBe(150);
+    });
+
+    it("should throw InvalidArgument when inner and outer radius are equal", () => {
+      const vp = Viewport.fromLiteral({ width: 100, height: 100 });
+      expect(() => factory.create([90, 0, 100, 100], vp)).toThrow(
+        InvalidArgument
+      );
     });
   });
 });
