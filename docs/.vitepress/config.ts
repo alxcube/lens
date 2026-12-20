@@ -7,7 +7,24 @@ export default defineConfig({
   title: "Lens Docs",
   description: "Lens documentation website",
   lastUpdated: true,
-  head: [["link", { rel: "icon", href: "/lens/favicon.ico" }]],
+  head: [
+    ["link", { rel: "icon", href: "/lens/favicon.ico" }],
+    [
+      "script",
+      {
+        async: "",
+        src: "https://www.googletagmanager.com/gtag/js?id=UA-161450939-1",
+      },
+    ],
+    [
+      "script",
+      {},
+      `window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'UA-161450939-1');`,
+    ],
+  ],
   themeConfig: {
     search: {
       provider: "local",
