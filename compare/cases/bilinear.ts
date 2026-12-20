@@ -45,14 +45,6 @@ const roseArgs = [
   0, 46,    2, 44,
 ];
 
-// Three control points: ImageMagick falls back to Affine.
-// prettier-ignore
-const threePointArgs = [
-  0, 0,     10, 5,
-  70, 0,    75, 20,
-  0, 46,    0, 50,
-];
-
 /** Visible matte color for cases with invalid pixels. */
 const MATTE = "#ff0000";
 
@@ -181,29 +173,7 @@ export const bilinearCases: CompareCase[] = [
       ],
     };
   })(),
-  ...(["BilinearForward", "BilinearReverse"] as const).map(
-    (name): CompareCase => {
-      const r = resampling({
-        virtualPixel: VirtualPixelMethod.TRANSPARENT,
-        filter: FilterName.ROBIDOUX,
-      });
-      return {
-        id: `${name.toLowerCase()}-rose-3cp-affine-bestfit`,
-        description: `${name} with 3 control points (falls back to Affine) on rose, EWA Robidoux, best-fit viewport`,
-        source: "rose",
-        lens: {
-          distortion:
-            name === "BilinearForward"
-              ? Distortion.BILINEAR_FORWARD
-              : Distortion.BILINEAR_REVERSE,
-          args: threePointArgs,
-          options: { ...r.lens, viewport: "bestFit" },
-        },
-        knownDeviations: r.knownDeviations,
-        magick: [...r.magick, ...imDistort(name, threePointArgs, true)],
-      };
-    }
-  ),
+
   (() => {
     // i = u, j = v * (1 - u / 256): c9 = 0, so IM solves the degenerate
     // (linear) case y = -c / b. b = 0 at i = 256 (inside the viewport).

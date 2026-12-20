@@ -1,4 +1,3 @@
-import { Affine, AffineFactory } from "../affine";
 import { Perspective } from "./Perspective";
 import { InvalidArgumentsLength } from "../../../exception";
 import { LeastSquares } from "../../../utils";
@@ -8,34 +7,24 @@ import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory"
 /**
  * Perspective distortion factory.
  *
- * As in ImageMagick, with fewer than 4 control points (fewer than 16
- * arguments) the distortion falls back to {@link Affine} (see {@link AffineFactory}).
+ * Unlike ImageMagick, which falls back to Affine when given fewer than 4
+ * control points, Lens throws {@link InvalidArgumentsLength}: it doesn't
+ * silently switch to another distortion. Use the Affine distortion
+ * explicitly for 1 to 3 control points.
  *
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00745 Generating perspective distortion matrix
  * from control points at ImageMagick source
  */
 export class PerspectiveFactory implements ReversePixelMapperFactory {
   /**
-   * PerspectiveFactory constructor.
-   *
-   * @param affineFactory Factory used for the fallback with fewer than 4 control points.
-   */
-  constructor(private readonly affineFactory = new AffineFactory()) {}
-
-  /**
-   * Creates Perspective instance using control points array, or Affine instance when fewer than 4 control points
-   * are given.
+   * Creates Perspective instance using control points array.
    *
    * @param controlPoints Mappings of control points [u0, v0, x0, y0, ... , un, vn, xn, yn] where
    * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
-   * @throws InvalidArgumentsLength when the number of arguments is not a multiple of 4, or no arguments are given.
+   * @throws InvalidArgumentsLength when the number of arguments is not a multiple of 4, or less than 16.
    */
-  create(controlPoints: number[]): Perspective | Affine {
-    if (controlPoints.length < 16) {
-      // IM GenerateCoefficients(): not enough control points, fall back to Affine.
-      return this.affineFactory.create(controlPoints);
-    }
-    if (controlPoints.length % 4 !== 0) {
+  create(controlPoints: number[]): Perspective {
+    if (controlPoints.length < 16 || controlPoints.length % 4 !== 0) {
       throw new InvalidArgumentsLength(
         `Number of arguments must be multiple of 4 and at least 16 arguments (4 control points) expected. ` +
           `${controlPoints.length} arguments given.`

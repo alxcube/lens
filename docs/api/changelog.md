@@ -23,7 +23,8 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
   (`Distortion.BILINEAR_FORWARD`, `Distortion.BILINEAR_REVERSE`), ported from ImageMagick's `-distort BilinearForward`
   and `-distort BilinearReverse`, with `BilinearForwardFactory` and `BilinearReverseFactory`. BilinearForward has its
   own reverse pixel mapper, `BilinearForward` (result pixels with no solution get the matte color); BilinearReverse
-  creates a `Polynomial` (order 1.5) mapper. With 1 to 3 control points both fall back to `Affine`, as in ImageMagick.
+  creates a `Polynomial` (order 1.5) mapper. Both need at least 4 control points and, unlike ImageMagick, don't fall back
+  to `Affine` with fewer (`InvalidArgumentsLength`).
   Both match ImageMagick's output on the comparison suite.
 - Added the [Barrel and BarrelInverse](/guide/distortions/barrel) distortions (`Distortion.BARREL`,
   `Distortion.BARREL_INVERSE`), ported from ImageMagick's `-distort Barrel` and `-distort BarrelInverse`, with
@@ -51,8 +52,6 @@ Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviou
 - Fixed: with supersampling, the anti-aliased horizon of `Perspective` and `PerspectiveProjection` is one output pixel
   wide, as in ImageMagick. It was `outputScaling` times wider, which could show matte color on the ground side of the
   horizon.
-- Fixed: `Perspective` with 1 to 3 control points falls back to `Affine`, as in ImageMagick, instead of throwing
-  `InvalidArgumentsLength`. `PerspectiveFactory.create()` now returns `Perspective | Affine`.
 - Fixed: `imageViewportOffset` is applied before the reverse pixel mapper is created, so
   `ReversePixelMapperFactory.create()` gets the source viewport with the offset, as ImageMagick's distortions see the
   image page offset. Built-in 2.0 distortions don't depend on it; custom factories that read the viewport offset do.

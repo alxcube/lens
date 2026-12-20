@@ -72,9 +72,9 @@ are corresponding _x_ and _y_ coordinates of source image point, and _X_ and _Y_
 are corresponding _x_ and _y_ coordinates of that point in result image.
 :::
 
-Perspective distortion requires at least 4 sets of control points (16 values). As in ImageMagick, with 1 to 3 sets
-it falls back to the [Affine](/guide/distortions/affine#affine-distortion-using-control-points) distortion (the
-returned `distortion` is then an `Affine` instance).
+Perspective distortion requires at least 4 sets of control points (16 values). With fewer, `InvalidArgumentsLength` is
+thrown. ImageMagick silently falls back to the Affine distortion there; Lens doesn't switch distortions behind your
+back, so use [Affine](/guide/distortions/affine#affine-distortion-using-control-points) explicitly for 1 to 3 points.
 
 If more than 4 sets of control points are given, Least Squares method will be used to
 determine most accurate fitting for distortion.

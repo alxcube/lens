@@ -62,7 +62,7 @@ export enum Distortion {
   /**
    * Bilinear distortion fitted to control points, mapping source to destination: straight source lines parallel to
    * the axes stay straight. Arguments are sets of control points mappings: [u0, v0, x0, y0, ..., uN, vN, xN, yN]
-   * (at least 4 points; with 1 to 3 points it falls back to Affine), where u*, v* are source image coords,
+   * (at least 4 points, no Affine fallback unlike ImageMagick), where u*, v* are source image coords,
    * x*, y* are destination image coords. Destination pixels with no solution get the matte color.
    */
   BILINEAR_FORWARD = "BilinearForward",
@@ -70,7 +70,7 @@ export enum Distortion {
   /**
    * Bilinear distortion fitted to control points, mapping destination to source (a polynomial of order 1.5):
    * straight destination lines parallel to the axes stay straight. Arguments are sets of control points mappings:
-   * [u0, v0, x0, y0, ..., uN, vN, xN, yN] (at least 4 points; with 1 to 3 points it falls back to Affine),
+   * [u0, v0, x0, y0, ..., uN, vN, xN, yN] (at least 4 points, no Affine fallback unlike ImageMagick),
    * where u*, v* are source image coords, x*, y* are destination image coords.
    */
   BILINEAR_REVERSE = "BilinearReverse",

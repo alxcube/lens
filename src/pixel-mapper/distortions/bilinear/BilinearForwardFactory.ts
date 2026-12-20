@@ -1,4 +1,3 @@
-import { Affine, AffineFactory } from "../affine";
 import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory";
 import { BilinearForward } from "./BilinearForward";
 import { bilinearCoefficients } from "./bilinearCoefficients";
@@ -16,33 +15,24 @@ import { bilinearCoefficients } from "./bilinearCoefficients";
  * them per pixel. Straight lines in the source image that are parallel to the
  * axes stay straight in the destination image.
  *
- * As in ImageMagick, with fewer than 4 control points (fewer than 16
- * arguments) the distortion falls back to {@link Affine} (see {@link AffineFactory}).
+ * Unlike ImageMagick, which falls back to Affine when given fewer than 4
+ * control points, Lens throws `InvalidArgumentsLength`: it doesn't
+ * silently switch to another distortion. Use the Affine distortion
+ * explicitly for 1 to 3 control points.
  *
  * @see https://imagemagick.org/Usage/distorts/#bilinear Bilinear distortion at ImageMagick docs
  * @see https://github.com/ImageMagick/ImageMagick/blob/7.1.2-38/MagickCore/distort.c GenerateCoefficients(), BilinearForwardDistortion at ImageMagick source
  */
 export class BilinearForwardFactory implements ReversePixelMapperFactory {
   /**
-   * BilinearForwardFactory constructor.
-   *
-   * @param affineFactory Factory used for the fallback with fewer than 4 control points.
-   */
-  constructor(private readonly affineFactory = new AffineFactory()) {}
-
-  /**
-   * Returns BilinearForward instance, or Affine instance when fewer than 4 control points are given.
+   * Returns BilinearForward instance.
    *
    * @param controlPoints Mappings of control points [u0, v0, x0, y0, ... , un, vn, xn, yn] where
    * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
-   * @throws InvalidArgumentsLength when the number of arguments is not a multiple of 4, or no arguments are given.
+   * @throws InvalidArgumentsLength when the number of arguments is not a multiple of 4, or less than 16.
    * @throws TypeError when the least-squares system can't be solved.
    */
-  create(controlPoints: number[]): BilinearForward | Affine {
-    if (controlPoints.length < 16) {
-      return this.affineFactory.create(controlPoints);
-    }
-
+  create(controlPoints: number[]): BilinearForward {
     return new BilinearForward(
       bilinearCoefficients(controlPoints, true, "BilinearForward")
     );

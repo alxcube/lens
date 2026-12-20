@@ -1,7 +1,5 @@
 import { beforeEach, describe, it, expect } from "vitest";
 import {
-  Affine,
-  AffineFactory,
   BilinearForward,
   BilinearForwardFactory,
   BilinearReverseFactory,
@@ -38,13 +36,10 @@ describe("BilinearForwardFactory class", () => {
       );
     });
 
-    it("should fall back to Affine with fewer than 4 control points", () => {
-      const args = [0, 0, 5, 5, 10, 0, 20, 5, 0, 10, 5, 15];
-      const mapper = factory.create(args);
-      expect(mapper).toBeInstanceOf(Affine);
-      expect((mapper as Affine).matrix).toEqual(
-        new AffineFactory().create(args).matrix
-      );
+    it("should throw InvalidArgumentsLength with fewer than 4 control points (no Affine fallback)", () => {
+      expect(() =>
+        factory.create([0, 0, 5, 5, 10, 0, 20, 5, 0, 10, 5, 15])
+      ).toThrowError(InvalidArgumentsLength);
     });
 
     it("should throw InvalidArgumentsLength on invalid arguments count", () => {
@@ -113,8 +108,10 @@ describe("BilinearReverseFactory class", () => {
       }
     });
 
-    it("should fall back to Affine with fewer than 4 control points", () => {
-      expect(factory.create([0, 0, 5, 5])).toBeInstanceOf(Affine);
+    it("should throw InvalidArgumentsLength with fewer than 4 control points (no Affine fallback)", () => {
+      expect(() => factory.create([0, 0, 5, 5])).toThrowError(
+        InvalidArgumentsLength
+      );
     });
 
     it("should throw InvalidArgumentsLength on invalid arguments count", () => {
