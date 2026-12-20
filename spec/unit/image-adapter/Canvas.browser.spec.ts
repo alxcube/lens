@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Canvas, makeCanvas, preloadHtmlImage, Viewport } from "../../../src";
 import { createCheckerBoardImage } from "../../helper/createCheckerBoardImage";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -127,6 +127,26 @@ describe("Canvas class", () => {
       const scaled = instance.scale(2);
       const resource = scaled.getResource();
       expect(resource).toBeInstanceOf(HTMLCanvasElement);
+    });
+  });
+
+  describe("isOffscreen() method", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("should return true for OffscreenCanvas and false for HTMLCanvasElement", () => {
+      expect(canvas.isOffscreen()).toBe(true);
+      expect(new Canvas(makeCanvas(2, 2, true)).isOffscreen()).toBe(false);
+    });
+
+    // Regression: `typeof OffscreenCanvas !== undefined` was always true, so
+    // the instanceof check ran (and threw) where OffscreenCanvas is missing.
+    it("should return false without throwing when OffscreenCanvas is not available", () => {
+      const htmlCanvas = new Canvas(makeCanvas(2, 2, true));
+      vi.stubGlobal("OffscreenCanvas", undefined);
+      expect(() => htmlCanvas.isOffscreen()).not.toThrow();
+      expect(htmlCanvas.isOffscreen()).toBe(false);
     });
   });
 });
