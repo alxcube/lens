@@ -2,69 +2,49 @@
 
 [[toc]]
 
-There are still a few problems with the [Reverse Pixel Mapping](/guide/basic-concepts/reverse-pixel-mapping)
-technique. First of all is that when mapping a pixel from a fixed integer position in
-the destination, you can end up with a non-integer position in the source image.
-That is a location that falls somewhere between the individual pixels on the source
-image. To determine what color should be returned a process called Interpolation is
-used to determine the final color for that real position by mixing the colors of the
-surrounding pixels.
+[Reverse pixel mapping](/guide/basic-concepts/reverse-pixel-mapping) still has a few problems. First, a destination
+pixel at an integer position usually maps to a non-integer position in the source image, somewhere between the source
+pixels. A process called **interpolation** determines the color at that position by mixing the colors of the
+surrounding pixels (see [InterpolationMethod](/api/interpolation-method)).
 
-The Interpolation setting will also handle the case when a part of a distorted image
-becomes 'stretched out' so that a single source pixel becomes smeared over a large area
-of the destination image. However, the opposite is not handled very well by a simple
-interpolation method. And that requires other techniques which we will look at below.
+Interpolation also handles the case where part of the image is 'stretched out', so that a single source pixel is
+smeared over a large area of the destination. The opposite, where the image is compressed, is not handled well by
+interpolation, and needs the techniques below.
 
 ## Supersampling
 
-Interpolation works well for simple image distortions. But if part of the source image
-gets compressed into a much smaller area, each destination pixel could actually
-require a merging of a much larger area of the source image. Remember pixels are not
-really points, but represent a rectangular area of a real image.
+Interpolation works well for simple distortions. But if part of the source image is compressed into a much smaller
+area, each destination pixel should merge a much larger area of the source image. Remember that pixels are not points:
+each represents a rectangular area of a real image.
 
-This means in some cases we really should be trying to compress a large area of the
-source image into a single destination pixel. When this happens a simple Pixel Lookup
-will fail, as it only looks up the color at a single 'point' in the source image
-(using the surrounding pixel neighbourhood), and does not merge and combine all the
-colors of the input image that may have to be compressed into that single pixel.
+A simple pixel lookup fails there: it only looks up the color at a single 'point' of the source image (using the
+surrounding pixels), and doesn't merge all the colors of the source area that is compressed into that destination
+pixel.
 
-The result of this is that a destination pixel could end up with an essentially random
-color from the source image, rather than an average of all the colors involved. This
-is not in itself bad, but when all the pixels in a area doe this you get images with
-seemingly random, isolated pixels, Moire effects, and aliased 'stair-casing' effects.
-Thin lines also start to look more like dotted and dashed lines, or could disappear
-entirely. All these effects are known collectively as Aliasing Artifacts.
+A destination pixel then gets an essentially random color from the source area rather than the average of all its
+colors. When all the pixels in an area do this, you get seemingly random isolated pixels, moiré patterns and
+'stair-casing'. Thin lines look dotted or dashed, or disappear entirely. These effects are known as **aliasing
+artifacts**.
 
-One solution to this to do more color lookups from the source image, for each and every
-pixel in the destination to try to determine a more correct color for each
-pixel in the destination image. The simplest solution is generally known as
-supersampling, or oversampling.
-See the [Wikipedia Entry on Supersampling](https://en.wikipedia.org/wiki/Supersampling).
+One solution is to do more color lookups in the source image for every destination pixel. The simplest form is
+known as **supersampling**, or oversampling. See
+[Supersampling](https://en.wikipedia.org/wiki/Supersampling) on Wikipedia.
 
-By taking more samples from the source image, over the area that will map onto each
-destination pixel, the final color of that pixel will become a more accurate
-representation of distorted image at that point. The more color samples you make,
-the more accurate the final color will be, and a smoother more realistic look will
-be generated, though the slower the distortion becomes.
+By taking more samples over the source area that maps onto each destination pixel, the color of that pixel
+represents the distorted image more accurately. The more samples, the smoother and more realistic the result, and the
+slower the distortion.
 
-Remember this technique only really improves the general look of the destination in
-areas where the source image becomes compressed by more than 50%.
-In areas where the distortion magnifies the source image, or keeps it about the same
-scale, a single Interpolated Look Up of the source image look up will generally
-produce a good result with just one single lookup.
+Supersampling only improves areas where the source image is compressed by more than 50%. Where the distortion
+magnifies the image, or keeps about the same scale, a single interpolated lookup already gives a good result.
 
-One final word of warning. Supersampling is limited by the number of samples that
-was used for each pixel in the final image, and thus the amount of scaling used
-in the final resize. This determines the final 'quality' of the distorted image.
-But by using larger scaling factors, the distorted image will of course be much much
-slower to generate. But have even higher quality, has its limits.
+The quality of supersampling is limited by the number of samples per destination pixel, i.e. the scaling factor.
+Larger factors are much slower, and still have their limits.
 
-In summary, supersampling can improve the look of images with only minor distortions,
-such as rotations, shears, affine, and simple perspective. But it has limits to the
-types of distortions that it can improve.
+In summary, supersampling improves images with moderate distortions, such as rotations, shears, affine and simple
+perspective distortions, but it can't fix every distortion.
 
 ::: tip
-To use supersampling in Lens, you can set `outputScaling` option to some value, larger than 1:
+To use supersampling in Lens, set the `outputScaling` option to a value larger than 1:
 
 ```ts{2}
 const result = await distort(image, distortionName, args, {
@@ -76,73 +56,50 @@ const result = await distort(image, distortionName, args, {
 
 ## Area resampling
 
-One of the best alternatives to supersampling methods is Area Resampling.
+One of the best alternatives to supersampling is **area resampling**.
 
-Rather than distorting a larger image and averaging the results by resizing, which is
-just taking and averaging more samples from the image, we actually determine exactly
-how many pixels from the source image should be merged together (based on the 'scale'
-of the distortion at that point) to generate each specific output pixel. That is
-figure out a rough 'area' within the source image, each output pixel represents, and
-merge (filter) all the pixels in that area according to a resampling filter.
+Rather than distorting a larger image and averaging the result by resizing, area resampling determines how many
+source pixels should be merged for each output pixel, based on the 'scale' of the distortion at that point. It finds
+the rough 'area' of the source image that each output pixel represents, and merges (filters) all the pixels in that
+area with a resampling filter.
 
-When area resampling a distorted image, the area of pixel (window) to get samples
-from will not only change position, but also will change size. As such one pixel in
-the destination may only need to merge a few source image colors, or even just one
-single interpolated color lookup (such as in enlargements). While another pixel
-elsewhere in the destination image, may need to sample a very large number of
-pixels to generate the correct final color. Close to infinities it may even have to
-include all the pixels in the source image as part of the sampling process.
+The sampling area doesn't only move, it also changes size. One destination pixel may need only a few source colors,
+or a single interpolated lookup (in enlargements), while another may need a very large number of pixels. Near
+infinity (e.g. a perspective horizon) it may even have to include the whole source image.
 
-Also, the area that a destination pixel represents in the source image, may not be a
-simple square, circle, or even ellipse but may actually be a highly distorted shape,
-according to the distortion being used. Calculating and handling such awkward shapes
-can be very time-consuming, or near impossible to achieve.
+The area that a destination pixel represents in the source image may also not be a square, circle or ellipse, but a
+highly distorted shape, depending on the distortion. Handling such shapes exactly is very slow, or impossible.
 
 ## Elliptical Weighted Average (EWA)
 
-Using an elliptical area of the source image to calculate colors for each destination
-pixel, is a method known as **Elliptical Weighted Average (EWA)** Resampling, and was
-outlined in the PDF research paper _"Fundamentals of Texture Mapping and Image Warping"_
-by Paul Heckbert (who also wrote the 'zoom' program from which practically all image
-resize algorithms are derived).
+Using an elliptical area of the source image for each destination pixel is known as **Elliptical Weighted Average
+(EWA)** resampling. It was described by Paul Heckbert in _"Fundamentals of Texture Mapping and Image Warping"_.
 
-An ellipse is the perfect shape for either Affine Distortions or Perspective
-Distortions. It is especially good for extreme scale reductions. And while not perfect
-for other distortions, it is generally a reasonable fit for many other distortions,
-such as Arc and [Polar](/guide/distortions/polar) Distortions (but not their reverse), as well a radial distortions
-like the [Barrel Distortion](/guide/distortions/barrel).
+An ellipse is the exact shape for [Affine](/guide/distortions/affine) and
+[Perspective](/guide/distortions/perspective) distortions, and it is especially good for extreme scale reductions.
+It is a reasonable fit for many other distortions, such as [Arc](/guide/distortions/arc),
+[Polar](/guide/distortions/polar) and radial distortions like [Barrel](/guide/distortions/barrel).
 
-But it is a poor fit for non-linear distortion mappings such as De-Polar and Shepard's
-Distortion, as such it is not used for these distortions: as in ImageMagick, De-Polar
-uses a unit ellipse, which does no area resampling.
+It is a poor fit for strongly non-linear mappings such as [DePolar](/guide/distortions/polar) and
+[Shepards](/guide/distortions/shepards). As in ImageMagick, these use a fixed unit ellipse, which does no area
+resampling.
 
-::: warning
-Shepard's distortion is not implemented in Lens at the moment.
-:::
-
-Supersampling does not have this shape problem as each 'sample' is reverse mapped onto
-the destination. So it becomes the better sampling method in such cases. But as
-mentioned it may not sample all the pixels needed, or even sample too many pixels.
+Supersampling doesn't have this shape problem, as each sample is reverse mapped on its own, so it is the better method
+for such distortions. But as mentioned, it may sample too few or too many pixels.
 
 ## Summary
 
-Using a simple ellipse (EWA resampling) to do 'area resampling' does produce good
-results, as all the source pixels involved in scaled, affine or perspective
-distortions, will be merged to produce the final color of an individual destination
-pixel.
+Area resampling with an ellipse (EWA) gives good results for scaled, affine and perspective distortions: all the
+source pixels involved are merged into each destination pixel. It is the default in Lens and ImageMagick.
 
-In cases of very non-linear distortions, such as in De-Polar Distorts, or
-indeterminate distortions, such as Shepard's Distortion or even ray-tracing, finding
-the correct 'Area' to resample all the source pixels needed, becomes prohibitive, and
-supersampling is the best method to improve results.
+For very non-linear distortions, such as DePolar, or indeterminate ones, such as Shepards, finding the right area is
+impractical, and supersampling is the best way to improve the result.
 
-But for straight tiling, enlargements, and unscaled rotations, a very fast single
-'point' interpolated lookup is probably all that is required.
+For plain tiling, enlargements and unscaled rotations, a fast single interpolated lookup
+(`preferredResampler: "point"`) is usually all you need.
 
-Remember however all resampling techniques are just methods for determining the color
-of each individual pixel. It is not actually part of how an image is distorted,
-except with regard to the mapping of locations between destination and source
-(or visa-versa if possible).
+All these resampling techniques only determine the color of each pixel. Where each pixel comes from is decided by the
+distortion itself.
 
 ---
 
