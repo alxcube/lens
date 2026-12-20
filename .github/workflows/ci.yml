@@ -10,10 +10,11 @@ on:
 permissions:
   contents: read
 
-# One run per branch or PR: a new push cancels the run it replaces.
+# One run per branch or PR. A new push to a PR cancels the run it replaces;
+# pushes to master / v2.1 are queued, so every commit there gets a status.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -22,10 +23,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      # Same Node as the docs deploy (deploy.yml).
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
       - name: Install dependencies
         run: npm ci
@@ -39,6 +41,10 @@ jobs:
         run: npm test
       - name: Build (includes ES2020 syntax check)
         run: npm run build
+      # prebuild regenerates src/version.ts from package.json: a version bump
+      # without the regenerated file shows up here.
+      - name: Check generated files are committed
+        run: git diff --exit-code
       # Compares Lens against the committed ImageMagick references; doesn't
       # need ImageMagick installed.
       - name: Compare with ImageMagick references
@@ -53,15 +59,16 @@ jobs:
       - name: Build docs
         run: npm run docs:build
 
-  # The library supports Node >= 22.12: run the Node unit tests on the oldest
-  # and the newest supported major too.
+  # The dev toolchain (vite, vitest, eslint) needs Node >= 22.12: run the Node
+  # unit tests on the other supported majors too. (The built library is
+  # ES2020 and runs on older Node versions.)
   node-versions:
     name: Unit tests on Node ${{ matrix.node }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 26]
+        node: [22, 24]
     steps:
       - name: Checkout
         uses: actions/checkout@v7

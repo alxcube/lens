@@ -5,7 +5,7 @@ Lens (`@alxcube/lens`) is a TypeScript library for image distortions (every Imag
 ## Commands
 
 ```bash
-npm ci                    # install (node_modules is not committed); needs Node >= 22.12
+npm ci                    # install (node_modules is not committed); the dev toolchain needs Node >= 22.12 (the built library is ES2020 and runs on older Node)
 npm run build             # prebuild regenerates src/version.ts, then tsc (typecheck only, noEmit) + vite lib build -> dist/, then check:syntax (es-check: bundles must be ES2020 syntax and APIs)
 npm test                  # node unit tests, then browser tests (headless Chrome via Playwright)
 npm run test:node         # vitest watch, excludes **/*.browser.*
@@ -33,7 +33,7 @@ Browser tests launch the installed Google Chrome (`channel: "chrome"` in `vitest
 - `spec/` holds tests. `spec/unit/**` mirrors `src/**`, `spec/mock/` holds fakes (each fake has its own spec), `spec/fixtures/` holds test data, and `spec/testServiceContainer.ts` is a child container with fakes registered.
 - `compare/` is the Lens vs ImageMagick fidelity tool: case definitions, sources, committed IM references, and the vitest runner (see `compare/README.md`).
 - `docs/` is the VitePress site (`guide/`, `api/`, `examples/`, `api/changelog.md`). It's deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `master`.
-- `.github/workflows/ci.yml` is CI for pushes and PRs to `master` / `v2.1`: on Node 24 it runs `npm ci`, `npx tsc`, `npm run lint:check`, `npm test` (browser tests use the runner's Google Chrome), `npm run build`, `npm run compare` (the report is uploaded as the `compare-report` artifact) and `npm run docs:build`; Node unit tests also run on Node 22 and 26. Keep it in step with the pre-PR checklist below.
+- `.github/workflows/ci.yml` is CI for pushes and PRs to `master` / `v2.1`: on Node 26 (the same as `deploy.yml`; keep them in step) it runs `npm ci`, `npx tsc`, `npm run lint:check`, `npm test` (browser tests use the runner's Google Chrome; if an image drops it, add `npx playwright install --with-deps chromium` and `PLAYWRIGHT_CHANNEL: ""`), `npm run build`, `git diff --exit-code` (catches a stale generated `src/version.ts`), `npm run compare` (the report is uploaded as the `compare-report` artifact) and `npm run docs:build`; Node unit tests also run on Node 22 and 24. Keep it in step with the pre-PR checklist below.
 
 ## Architecture
 
@@ -107,7 +107,7 @@ Code that runs per output pixel or per source pixel (reverse mappers' `reverseMa
   1. 2.0.2 patch release from `master` with the fixes listed in `BACKPORTS.md`.
   2. `@alxcube/lens-jimp` update for 2.1 (local branch `v2.1` in `../lens-jimp`) and a decision on its future now that `ImageDataAdapter` exists.
   3. Docs rewrite.
-  4. Release 2.1.
+  4. Release 2.1 (merge `v2.1` into `master`; switch the README CI badge from `?branch=v2.1` to `?branch=master`).
   5. GPU implementation (design first, likely a separate package).
 
 ## Notes
