@@ -679,9 +679,10 @@ export class EwaResampler implements EwaColorResampler {
     const v1 = Math.ceil(v0 - this.vLimit);
     const v2 = Math.floor(v0 + this.vLimit);
 
-    // scan line start and getWidth across the parallelogram
+    // scan line start and width across the parallelogram. IM casts the width
+    // to ssize_t (truncation toward zero), resample.c: uw = (ssize_t)(2*Uwidth)+1
     let u1 = u0 + (v1 - v0) * this.slope - this.uWidth;
-    const uw = 2 * this.uWidth + 1;
+    const uw = Math.trunc(2 * this.uWidth) + 1;
 
     const A = this.A;
     const B = this.B;
@@ -695,7 +696,8 @@ export class EwaResampler implements EwaColorResampler {
 
     const DDQ = 2 * A;
 
-    for (let v = v1; v < v2; v++) {
+    // the last scan line (v2) is included, as in IM: for (v=v1; v<=v2; v++)
+    for (let v = v1; v <= v2; v++) {
       const ustart = Math.ceil(u1); // first pixel in scanline
       u1 += this.slope; // start of next scan line
       const uend = ustart + uw;
@@ -711,8 +713,10 @@ export class EwaResampler implements EwaColorResampler {
       // count up the weighted pixel colors
       for (let u = ustart; u < uend; u++) {
         // Note that the ellipse has been pre-scaled so F = this.weightLookupTableLength
-        if (Q < this.weightLookupTableSize) {
-          let weight = weightLookupTable[Math.floor(Q)];
+        // IM: if ((Q > -1.0) && (Q < WLUT_WIDTH)) weight = filter_lut[(int) Q];
+        // (int) truncates toward zero, so -1 < Q < 0 maps to index 0
+        if (Q > -1 && Q < this.weightLookupTableSize) {
+          let weight = weightLookupTable[Math.trunc(Q)];
           const [r, g, b, a] = image.getPixelColor(u, v);
           alpha += weight * a;
           divisorM += weight;

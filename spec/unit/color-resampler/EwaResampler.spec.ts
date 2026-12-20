@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  type Color,
+  type EwaReversePixelMapper,
+  type PartialDerivatives,
+  type PixelAccessor,
+  type Point,
   EwaResampler,
   EwaResamplerFactory,
   isColor,
@@ -14,6 +19,33 @@ import {
 import { FakeResampleFilter } from "../../mock/FakeResampleFilter";
 import { FakeReversePixelMapper } from "../../mock/FakeReversePixelMapper";
 import { testServiceContainer } from "../../testServiceContainer";
+
+/**
+ * Identity mapper with a constant offset of the sampling point, a constant
+ * scaling of the partial derivatives and a constant validity.
+ */
+class OffsetReversePixelMapper implements EwaReversePixelMapper {
+  readonly isConstantPartialDerivatives = true;
+
+  constructor(
+    private readonly du: number,
+    private readonly dv: number,
+    private readonly scale = 1,
+    private readonly validity = 1
+  ) {}
+
+  getPartialDerivatives(): PartialDerivatives {
+    return [this.scale, 0, 0, this.scale];
+  }
+
+  getValidity(): number {
+    return this.validity;
+  }
+
+  reverseMap(x: number, y: number): Point {
+    return [x + this.du, y + this.dv];
+  }
+}
 
 describe("EwaResampler class", () => {
   let image: FakeImage;
@@ -79,6 +111,65 @@ describe("EwaResampler class", () => {
       expect(Array.isArray(table));
       expect(table.length).toBe(1024);
       table.forEach((n) => expect(n).toBeTypeOf("number"));
+    });
+  });
+
+  describe("EWA scan (ImageMagick resample.c parity)", () => {
+    const opaqueRed: Color = [255, 0, 0, 255];
+    const transparent: Color = [0, 0, 0, 0];
+
+    /**
+     * Resamples output pixel (4, 4) of an image where only the given source
+     * pixels are opaque red.
+     */
+    function resampleWithOpaquePixels(
+      opaque: [number, number][],
+      pixelMapper: EwaReversePixelMapper,
+      resampleFilter: FakeResampleFilter
+    ): { color: Color; visited: Set<string> } {
+      const visited = new Set<string>();
+      vi.spyOn(
+        imageAdapter as PixelAccessor,
+        "getPixelColor"
+      ).mockImplementation((x: number, y: number) => {
+        visited.add(`${x},${y}`);
+        return opaque.some(([u, v]) => u === x && v === y)
+          ? opaqueRed
+          : transparent;
+      });
+      const ewa = factory.create(imageAdapter, pixelMapper, {
+        resampleFilter,
+      });
+      return { color: ewa.getResampledColor(4, 4), visited };
+    }
+
+    it("should include the last scanline of the ellipse bounding parallelogram (v <= v2)", () => {
+      // Sampling point u0 = 4, v0 = 4.3, support 2: scanlines v = 3..6 (v2 =
+      // floor(6.3) = 6). Pixel (4, 6) is inside the ellipse (Q = 1.7^2 < 4)
+      // and only on the last scanline.
+      const { color, visited } = resampleWithOpaquePixels(
+        [[4, 6]],
+        new OffsetReversePixelMapper(0, 0.3),
+        new FakeResampleFilter(2)
+      );
+      expect(visited.has("4,6")).toBe(true);
+      expect(color[3]).toBeGreaterThan(0);
+      expect(color[0]).toBe(255);
+    });
+
+    it("should read only pixels inside the ellipse, up to the last scanline, with a fractional scanline width", () => {
+      // Fractional uWidth (2.4 for scaling 1.2): IM scans
+      // (ssize_t)(2 * Uwidth) + 1 = 5 pixels per scanline.
+      const { visited } = resampleWithOpaquePixels(
+        [],
+        new OffsetReversePixelMapper(0, 0.3, 1.2),
+        new FakeResampleFilter(2)
+      );
+      for (const key of visited) {
+        const [u, v] = key.split(",").map(Number);
+        expect((u - 4) ** 2 + (v - 4.3) ** 2).toBeLessThan(2.4 * 2.4);
+      }
+      expect(visited.has("4,6")).toBe(true);
     });
   });
 });
