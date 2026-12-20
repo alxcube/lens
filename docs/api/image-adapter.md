@@ -1,9 +1,11 @@
 # ImageAdapter interface
 
-- Provides image per-pixel access to underlying image resource.
-- Stores image virtual viewport.
-- Creates blank images for distorted output images.
-- Stores image settings: background color, [quantum range](/api/types#color).
+An `ImageAdapter` wraps an image resource for Lens. It:
+
+- reads and writes the pixels of the underlying image resource;
+- holds the image's virtual [viewport](/api/viewport);
+- creates blank images for the distortion output;
+- holds image settings: background color, [quantum range](/api/types#color).
 
 Built-in `ImageAdapter` implementations:
 
@@ -59,7 +61,7 @@ Read-only image height.
 Returns image virtual [viewport](/api/viewport).
 
 ::: warning
-Returned viewport is mutable! Do not modify it, unless you know what you do.
+The returned viewport is the adapter's own, mutable object. Change it only on purpose, e.g. to set a source offset.
 :::
 
 ---
@@ -84,8 +86,8 @@ Returns image background [color](/api/types#color).
 
 - Param: `color: Color` - [color](/api/types#color)
 
-Sets image background color. It doesn't change anything on image - this color is used in virtual pixel methods
-and in color interpolation.
+Sets the image background color. It doesn't change the image: the color is used by the `BACKGROUND` virtual pixel
+and interpolation methods.
 
 ---
 
@@ -120,27 +122,27 @@ Sets image pixel color at given coordinates to given color.
 
 - Returns: `Color`
 
-Returns average [color](/api/types#color) of whole image.
+Returns the average [color](/api/types#color) of the whole image.
 
 ---
 
 ### getBlank()
 
 - Param: `viewport: Viewport` - [Viewport](/api/viewport) class instance.
-- Returns: `ImageInterface<ResourceType>`
+- Returns: `ImageAdapter<ResourceType>`
 
-Returns new instance of ImageInterface with empty underlying image resource, which will
-be used as 'canvas' for drawing distorted image pixel by pixel.
+Returns a new adapter with a blank (transparent) image resource of the viewport's size, and that viewport. Lens draws
+the distorted image into it pixel by pixel.
 
 ---
 
 ### scale()
 
 - Param: `scale: number` - scale factor.
-- Returns: `ImageInteface<ResourceType>`
+- Returns: `ImageAdapter<ResourceType>`
 
-Returns new image adapter instance with underlying image resource and virtual viewport scaled by given scale
-factor.
+Returns a new adapter with the image resource and the virtual viewport scaled by the given factor. Used to scale down
+the result of [supersampling](/api/distortion-api#outputscaling).
 
 ---
 
@@ -148,11 +150,11 @@ factor.
 
 - Returns: `ResourceType`
 
-Returns underlying image resource, which depends on concrete implementation.
+Returns the underlying image resource. Its type depends on the adapter.
 
 ::: tip
-Built-in browser image adapter `Canvas` will return either `OffscreenCanvas` if offscreen canvas was passed to
-constructor, or `HTMLCanvasElement` if canvas element was passed to constructor.
+The built-in `Canvas` adapter returns an `OffscreenCanvas` if it was created with one, and an `HTMLCanvasElement` if
+it was created with a canvas element.
 :::
 
 ---
@@ -161,12 +163,11 @@ constructor, or `HTMLCanvasElement` if canvas element was passed to constructor.
 
 - Returns: `void`
 
-This method is called after image distortion is processed, and used to sync changes to image pixel data and underlying
-image resource.
+Writes pending pixel changes to the underlying image resource. Lens calls it after the distortion is processed.
 
 ## Type Guard
 
-`isImageAdapter()` function checks if given argument is `ImageAdapter` and can be used as type guard:
+`isImageAdapter()` checks if a value is an `ImageAdapter`, and can be used as a type guard:
 
 ```ts
 import { isImageAdapter, type ImageAdapter } from "@alxcube/lens";

@@ -1,6 +1,8 @@
 # Filter Weighting Functions API
 
-Weighting functions are responsive for pixel color weights, depending on how far pixels are from EWA ellipse center.
+Weighting functions give the weight of a pixel by its distance from the EWA ellipse center. A
+[resample filter preset](/api/resample-filter#resamplefilterpreset-interface) combines two of them: a filter function
+and a window function.
 
 ## WeightingFunction interface
 
@@ -12,7 +14,7 @@ interface WeightingFunction {
 
 ## WeightingFunctionFactory interface
 
-`WeightingFunctionFactory` interface creates weighting functions.
+Creates weighting functions.
 
 ```ts
 interface WeightingFunctionFactory<FactoryArgs extends number[] = number[]> {
@@ -20,20 +22,20 @@ interface WeightingFunctionFactory<FactoryArgs extends number[] = number[]> {
 }
 ```
 
-The `create()` method of weighting function factory may accept arguments which may be used to calculate weighting
-function arguments.
+`create()` takes the factory arguments of the preset (`filterFunctionFactoryArgs` or `windowFunctionFactoryArgs`) and
+returns the function.
 
 Weighting functions are called with `x >= 0` (the distance from the ellipse center, divided by blur), the filter
 `support` and the `windowSupport`. Most functions ignore the last two; `Lagrange` and `CubicSpline` use them.
 
 Weighting functions fill the EWA weight lookup table once per distortion, so they aren't evaluated per pixel.
 
-Example from lens source - `Gaussian()` function factory:
+The `Gaussian` factory from the Lens source:
 
 ```ts
 export class GaussianFactory implements WeightingFunctionFactory<[number]> {
   create(sigma: number): WeightingFunction {
-    const coefficient1 = magickSafeReciprocal(2.0 * sigma * sigma);
+    const coefficient1 = perceptibleReciprocal(2.0 * sigma * sigma);
     return function gaussian(x: number): number {
       return Math.exp(-coefficient1 * x * x);
     };
@@ -47,10 +49,10 @@ Built-in factories: `BoxFactory`, `CubicBCFactory` (args `[b, c]`), `TriangleFac
 `LagrangeFactory`, `CosineFactory`, `CubicSplineFactory`. See [WeightingFunctionName](/api/weighting-function-name)
 for the formulas.
 
-## WeightingFunctionFactoryPool type
+## WeightingFunctionFactoriesPool type
 
-[Pool](/api/pool) of `WeightingFunctionFactory` implementations, which keys are [WeightingFunctionName](/api/weighting-function-name)
-enum values.
+[Pool](/api/pool) of `WeightingFunctionFactory` implementations. Its keys are the
+[WeightingFunctionName](/api/weighting-function-name) values.
 
 ```ts
 interface WeightingFunctionFactoriesPoolKeyMap {

@@ -1,7 +1,7 @@
 # WeightingFunctionName enum
 
 Enum of built-in weighting functions. They are ported from ImageMagick 7.1.2 `MagickCore/resize.c`; the names are
-the [WeightingFunctionFactoriesPool](/api/weighting-function#weightingfunctionfactorypool-type) keys.
+the [WeightingFunctionFactoriesPool](/api/weighting-function#weightingfunctionfactoriespool-type) keys.
 
 ```ts
 enum WeightingFunctionName {

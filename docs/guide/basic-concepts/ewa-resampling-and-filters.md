@@ -34,8 +34,9 @@ set up as ImageMagick sets them up for `-distort`, i.e. for cylindrical (EWA) us
 
 Which one to use:
 
-- `ROBIDOUX` (default): a good general-purpose filter tuned for EWA, sharp without visible ringing.
-- `ROBIDOUX_SHARP`, `LANCZOS_2_SHARP`, `MITCHELL`: similar, slightly sharper or softer cubic-like results.
+- `ROBIDOUX_SHARP` (the Lens default) and `ROBIDOUX` (the ImageMagick default): good general-purpose filters tuned
+  for EWA, sharp without visible ringing. `ROBIDOUX_SHARP` is slightly sharper.
+- `LANCZOS_2_SHARP`, `MITCHELL`: similar, slightly sharper or softer cubic-like results.
 - `LANCZOS`, `LANCZOS_SHARP`, `LANCZOS_RADIUS`: sharper, with some ringing (halos) at hard edges. Good for
   photographs and strong minification.
 - `GAUSSIAN`, `CUBIC`, `SPLINE`, `QUADRATIC`: smooth and blurry, no ringing. Good for noisy images or to avoid

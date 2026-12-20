@@ -1,9 +1,12 @@
-# Reverse Pixel Mapping API
+# Reverse Pixel Mapper API
 
 ## ReversePixelMapper interface
 
-General interface for [Reverse Pixel Mapping](/guide/basic-concepts/reverse-pixel-mapping). Maps output image point
-coordinates into source image point coordinates using mathematical function.
+The interface of every distortion: it maps result image coordinates to source image coordinates
+([reverse pixel mapping](/guide/basic-concepts/reverse-pixel-mapping)). Each built-in distortion is a class that
+implements it (`Affine`, `Arc`, `Perspective`, `Polynomial`, `BilinearForward`, `Barrel`, `Polar`, `DePolar`,
+`Cylinder2Plane`, `Plane2Cylinder`, `Shepards`). Implement it to write your own distortion, and pass the instance to
+[distort()](/api/distortion-api#distort).
 
 ```ts
 interface ReversePixelMapper {
@@ -16,30 +19,34 @@ interface ReversePixelMapper {
 
 #### reverseMap()
 
-- Params: `x: number`, `y: number` - Output image point coordinates.
-- Returns: `Point` - Source image point coordinates in [Point](/api/types#point) format
+- Params: `x: number`, `y: number` - result image point coordinates.
+- Returns: `Point` - source image point coordinates, a [Point](/api/types#point).
 
-Returns corresponding source image point coordinates for given output (destination, distorted) image point coordinates.
+Returns the source image point for a result (destination, distorted) image point.
 
 ---
 
 #### getValidity()
 
-- Params: `x: number`, `y: number` - Output image point coordinates.
+- Params:
+  - `x: number`, `y: number` - result image point coordinates.
+  - `scaling: number` - the [supersampling](/api/distortion-api#outputscaling) factor, for mappers whose
+    anti-aliased band should stay one output pixel wide.
 - Returns: `number`
 
-Returns number that represents how mathematically valid is mapping. If validity is < 0 -- the mapping is invalid.
-When mapping is invalid, matte color will be used. When validity is between 0 and 1, resampled color and matte color
-are blended by validity, each color weighted by its alpha (as ImageMagick does), so a transparent matte color only
-lowers alpha.
+Returns how valid the mapping is at this point. `1` (or more) is valid. At `0` or below, the mapping is invalid and
+the pixel gets the matte color. Between `0` and `1`, the resampled color and the matte color are blended by validity,
+each weighted by its alpha (as ImageMagick does), so a transparent matte color only lowers alpha. Most distortions
+always return `1`.
 
 ### Type guard
 
-`isReversePixelMapper()` function checks if given argument is `ReversePixelMapper` and can be used as type guard.
+`isReversePixelMapper()` checks if a value is a `ReversePixelMapper`, and can be used as a type guard.
 
 ## ReversePixelMapperFactory interface
 
-Creates `ReversePixelMapper` concrete implementation.
+Creates a `ReversePixelMapper` from distortion arguments. Every distortion name is a factory registered in the
+[ReversePixelMapperFactoriesPool](#reversepixelmapperfactoriespool-type).
 
 ```ts
 interface ReversePixelMapperFactory<T extends number[] = number[]> {
@@ -52,15 +59,18 @@ interface ReversePixelMapperFactory<T extends number[] = number[]> {
 #### create()
 
 - Params:
-  - `args: T` - Array of numbers, which are distortion arguments, different for concrete implementations.
-  - `viewport: Viewport` - instance of [Viewport](/api/viewport) class.
+  - `args: T` - the distortion arguments.
+  - `viewport: Viewport` - the source image [viewport](/api/viewport), with `imageViewportOffset` applied. Used for
+    defaults that depend on the image size or position, such as a default centre.
 
-Creates instance of concrete `ReversePixelMapper`.
+Creates the `ReversePixelMapper`. Throws `InvalidArgumentsLength` or `InvalidArgument` for invalid arguments.
 
 ## ReversePixelMapperFactoriesPool type
 
-[Pool](/api/pool) of `ReversePixelMapperFactory` instances. Pool keys are [Distortion](/api/distortion) enum values,
-which are alse distortion names, which you pass to `distort()` function second argument.
+[Pool](/api/pool) of `ReversePixelMapperFactory` instances. Its keys are the [Distortion](/api/distortion) enum
+values: the distortion names you pass to `distort()`. To add a distortion by name, add its factory to the pool
+(`serviceContainer.resolve("ReversePixelMapperFactoriesPool")`) and extend the key map by declaration merging for type
+checking.
 
 ```ts
 interface ReversePixelMapperFactoriesPoolKeyMap {
@@ -82,7 +92,7 @@ interface ReversePixelMapperFactoriesPoolKeyMap {
   [Distortion.CYLINDER_TO_PLANE]: Cylinder2PlaneFactory;
   [Distortion.PLANE_TO_CYLINDER]: Plane2CylinderFactory;
   [Distortion.SHEPARDS]: ShepardsFactory;
-  [key: Distortion | string]: ReversePixelMapperFactory;
+  [key: string]: ReversePixelMapperFactory;
 }
 
 type ReversePixelMapperFactoriesPool = Pool<
@@ -93,12 +103,13 @@ type ReversePixelMapperFactoriesPool = Pool<
 
 ## BestFitReversePixelMapper interface
 
-Interface extends `ReversePixelMapper` and provides props and methods for
+Extends `ReversePixelMapper` with
 [best-fit viewport](/guide/basic-concepts/virtual-viewport#calculating-best-fit-viewport) calculation.
 
 ```ts
 interface BestFitReversePixelMapper extends ReversePixelMapper {
   readonly forceBestFit?: boolean;
+  readonly skipSourceOffsetCorrection?: boolean;
   getBestFitViewport(viewport: Viewport): Viewport;
 }
 ```
@@ -109,8 +120,18 @@ interface BestFitReversePixelMapper extends ReversePixelMapper {
 
 - Type: `boolean`
 
-Optional boolean property which is flag of that given pixel mapper will force to use best-fit output image viewport,
-rather than source image viewport, unless custom user-provided viewport is given.
+Optional. When `true`, the best-fit viewport is used even without the `viewport` option, unless a custom viewport is
+given. `Arc` sets it.
+
+---
+
+#### skipSourceOffsetCorrection
+
+- Type: `boolean`
+
+Optional. When `true`, the [source offset](/guide/basic-concepts/virtual-viewport#source-image-offset) is never
+subtracted from the mapped coordinates, even with a best fit. `Arc` sets it, as ImageMagick never subtracts the
+offset for Arc.
 
 ### Methods
 
@@ -119,17 +140,19 @@ rather than source image viewport, unless custom user-provided viewport is given
 - Param: `viewport: Viewport` - source image [Viewport](/api/viewport)
 - Returns: `Viewport`
 
-Calculates output image best-fit viewport, based on given source image viewport.
+Returns the best-fit viewport of the result for the given source image viewport.
 
 ### Type guard
 
-`isBestFitReversePixelMapper()` functions checks if given argument is `BestFitReversePixelMapper` and can be used
-as type guard.
+`isBestFitReversePixelMapper()` checks if a value is a `BestFitReversePixelMapper`, and can be used as a type guard.
+`isBestFitInEffect(mapper, viewport)` tells whether a distortion with this mapper and `viewport` option uses its best
+fit, and `isSourceOffsetCorrected(mapper, viewport)` whether the source offset is subtracted from the lookup.
 
 ## EwaReversePixelMapper interface
 
-Interface extends `ReversePixelMapper` and provides properties and methods, required for performing
-[EWA resampling](/guide/basic-concepts/pixel-color-lookup#elliptical-weighted-average-ewa).
+Extends `ReversePixelMapper` with the partial derivatives needed for
+[EWA resampling](/guide/basic-concepts/pixel-color-lookup#elliptical-weighted-average-ewa). EWA resampling (the
+default) requires it.
 
 ```ts
 type PartialDerivatives = [number, number, number, number];
@@ -146,19 +169,32 @@ interface EwaReversePixelMapper extends ReversePixelMapper {
 
 - Type: `boolean`
 
-Flag of pixel mapper having constant partial derivatives. If true, there is no need for EWA resampler to call
-`getPartialDerivatives()` method for each pixel.
+`true` if the partial derivatives are the same at every point (e.g. Affine). The EWA resampler then calls
+`getPartialDerivatives()` only once.
 
 ### Methods
 
 #### getPartialDerivatives()
 
-- Params: `x: number`, `y: number` - output image point coordinates
+- Params: `x: number`, `y: number` - result image point coordinates.
 - Returns: `PartialDerivatives` - array of 4 numbers.
 
-Returns array of 4 numbers which are partial derivatives: `dux`, `dvy`, `dvx`, `dvy` and are used for EWA ellipse
-params calculation.
+Returns the partial derivatives of the reverse mapping at this point, `[du/dx, du/dy, dv/dx, dv/dy]` (ImageMagick's
+`dux`, `duy`, `dvx`, `dvy`). They define the EWA ellipse.
 
 ### Type guard
 
-`isEwaReversePixelMapper()` function checks if given argument is `EwaReversePixelMapper` and can be used as type guard.
+`isEwaReversePixelMapper()` checks if a value is an `EwaReversePixelMapper`, and can be used as a type guard.
+
+## OutputViewportAwareReversePixelMapper interface
+
+Extends `ReversePixelMapper` for mappers that depend on the output viewport. Lens calls `setOutputViewport()` with
+the resolved output viewport (before supersampling) before processing pixels. `DePolar` implements it.
+
+```ts
+interface OutputViewportAwareReversePixelMapper extends ReversePixelMapper {
+  setOutputViewport(viewport: Viewport): void;
+}
+```
+
+`isOutputViewportAwareReversePixelMapper()` checks if a value implements it, and can be used as a type guard.

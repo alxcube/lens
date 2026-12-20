@@ -48,7 +48,7 @@ the Jinc zero crossings `3.2383154841662362` and `2.2331305943815286`. The worki
 
 ### ROBIDOUX
 
-Keys cubic tuned for EWA. The default filter.
+Keys cubic tuned for EWA. ImageMagick's default filter for `-distort`.
 
 - Filter function: [CUBIC_BC](/api/weighting-function-name#cubic-bc)
 - Filter function factory arguments: B = `0.3782157550939987`, C = `0.3108921224530007`
@@ -62,7 +62,7 @@ Keys cubic tuned for EWA. The default filter.
 
 ### ROBIDOUX_SHARP
 
-Slightly sharper version of Robidoux.
+Slightly sharper version of Robidoux. The Lens default filter.
 
 - Filter function: [CUBIC_BC](/api/weighting-function-name#cubic-bc)
 - Filter function factory arguments: B = `0.2620145123990142`, C = `0.3689927438004929`

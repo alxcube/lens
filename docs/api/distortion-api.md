@@ -1,14 +1,17 @@
-# API: Image Distortion
+# Distortion API
 
 ## distort()
 
 - Type:
 
 ```ts
-declare function distort<ResourceType>(
+declare function distort<
+  ResourceType,
+  K extends keyof ReversePixelMapperFactoriesPoolKeyMap,
+>(
   image: ResourceType | ImageAdapter<ResourceType>,
-  distortion: Distortion,
-  args: number[],
+  distortion: K,
+  args: GetReversePixelMapperFactoryArgs<K>,
   options?: DistortionServiceOptions
 ): Promise<DistortionResult<ResourceType>>;
 
@@ -21,28 +24,30 @@ declare function distort<ResourceType>(
 
 - Params (overload 1):
   - `image: ResourceType | ImageAdapter<ResourceType>` - Source image
-  - `distortion: Distortion` - [Distortion](/api/distortion) enum value (or corresponding string).
-  - `args: number[]` - Distortion arguments.
-  - `options?: DistortionServiceOptions` - options
+  - `distortion` - distortion name: a [Distortion](/api/distortion) enum value or the same string.
+  - `args` - distortion arguments, an array of numbers. Its type depends on the distortion (e.g. 1 to 4 numbers for
+    `Arc`).
+  - `options?: DistortionServiceOptions` - options.
 - Params (overload 2):
   - `image: ResourceType | ImageAdapter<ResourceType>` - Source image
   - `reversePixelMapper: ReversePixelMapper` - [ReversePixelMapper](/api/reverse-pixel-mapper) interface implementation.
   - `options?: DistortionServiceOptions`
 - Returns: `Promise<DistortionResult<ResourceType>>`
 
-Most common use is _overload 1_. It takes source image, distortion name, distortion arguments and options and returns
-Promise that will be resolved with `DistortionResult` interface, containing distorted image and some additional data.
+The usual form is _overload 1_: it takes the source image, a distortion name, the distortion arguments and options,
+and returns a Promise of a [DistortionResult](#distortionresult-interface) with the distorted image.
 
-Source image can be either supported image resource, or [ImageAdapter](/api/image-adapter) interface implementing object.
+The source image is either a supported image resource (`HTMLCanvasElement`, `OffscreenCanvas` or
+[raw RGBA data](/api/image-data-adapter#imagedatalike)) or an [ImageAdapter](/api/image-adapter).
 
-Distortion name is one of `Distortion` enum values (or corresponding string).
-And `args` is distortion arguments array, which is array of numbers.
+_Overload 2_ takes a [ReversePixelMapper](/api/reverse-pixel-mapper) instead of the name and arguments: one from an
+earlier `DistortionResult.distortion`, a mapper created with its class (e.g. `new Shepards(points, power)`), or your
+own implementation.
 
-Instead of distortion name and arguments, _overload 2_ can be used, which accepts object implementing
-`ReversePixelMapper` interface as second argument. You may get it from `DistortionResult.distortion`, got earlier,
-or event create by yourself, implementing custom image distortion.
+The options are described [below](#distortionserviceoptions-type).
 
-The last argument is options object, which will be described below.
+Invalid arguments reject the Promise before any pixel is processed: `InvalidArgumentsLength` for a wrong number of arguments,
+`InvalidArgument` for an invalid value (both extend `LensException`), `RangeError` for an unknown distortion name.
 
 ## DistortionResult interface
 
@@ -59,9 +64,9 @@ interface DistortionResult<ResourceType> {
 
 ### image
 
-- Type: `ImageInterface<ResourceType>`
+- Type: `ImageAdapter<ResourceType>`
 
-[ImageAdatpter](/api/image-adapter) of distorted image. It contains underlying image resource and virtual viewport.
+[ImageAdapter](/api/image-adapter) of the distorted image. It holds the image resource and its virtual viewport.
 
 ---
 
@@ -69,9 +74,8 @@ interface DistortionResult<ResourceType> {
 
 - Type: `ReversePixelMapper`
 
-Instance of [ReversePixelMapper](/api/reverse-pixel-mapper) interface, used for current distortion. It is concrete
-`ReversePixelMapper` instance and may be used for inspecting exposed distortion function coefficients or for applying
-similar distortion, using _overload 2_ of `distort()` function.
+The [ReversePixelMapper](/api/reverse-pixel-mapper) used for the distortion. Use it to inspect the computed
+coefficients, or to apply the same distortion to another image with _overload 2_ of `distort()`.
 
 ---
 
@@ -79,7 +83,7 @@ similar distortion, using _overload 2_ of `distort()` function.
 
 - Type: `number`
 
-Timestamp of distortion process start.
+Time the distortion processing started (`Date.now()`).
 
 ---
 
@@ -87,7 +91,7 @@ Timestamp of distortion process start.
 
 - Type: `number`
 
-Timestamp of distortion process finish.
+Time the distortion processing finished (`Date.now()`).
 
 ---
 
@@ -95,7 +99,7 @@ Timestamp of distortion process finish.
 
 - Type: `number`
 
-Distortion process duration.
+Duration of the distortion processing, in milliseconds.
 
 ---
 
@@ -103,8 +107,8 @@ Distortion process duration.
 
 - Type: `number[]`
 
-Array of 1024 numbers, which are color weights, calculated by `ResampleFilter`, used in EWA resampling.
-This property is defined only if EWA resampling was used.
+The 1024 filter weights that EWA resampling looked up, computed from the `ResampleFilter`. Only set when EWA
+resampling was used.
 
 ## DistortionServiceOptions type
 
@@ -116,7 +120,7 @@ type DistortionServiceOptions = {
   imageBackgroundColor?: Color | string;
   imageViewportOffset?: Point;
   outputScaling?: number;
-  preferredResampler?: "point" | "ewa";
+  preferredResampler?: "point" | "ewa" | string;
   filter?: FilterName | ResampleFilterPreset | ResampleFilter;
   filterBlur?: number;
   filterWindowSupport?: number;
@@ -132,18 +136,16 @@ type DistortionServiceOptions = {
 - Type: `"bestFit" | boolean | ViewportLiteral`
 - Default value: `undefined`
 
-Controls output image [viewport](/guide/basic-concepts/virtual-viewport).
-When set to `true` or `"bestFit"`, lens will calculate best-fit viewport for distortion result to contain whole distorted
-image with all paddings trimmed. If selected distortion doesn't support best-fit viewport calculation, source image
-viewport will be used for output image.
+Sets the output image [viewport](/guide/basic-concepts/virtual-viewport):
 
-When set to [viewport literal](/api/types#viewportliteral), provided viewport will be used as output image viewport.
-
-When omitted, uses source image viewport as output viewport, unless selected distortion forces best-fit viewport.
+- `true` or `"bestFit"`: a best-fit viewport that holds the whole distorted image (ImageMagick's `+distort`). For a
+  distortion without best fit, the source image viewport is used.
+- A [ViewportLiteral](/api/types#viewportliteral) (or a [Viewport](/api/viewport)): exactly this viewport
+  (ImageMagick's `-define distort:viewport`).
+- `false` or omitted: the source image viewport (ImageMagick's `-distort`). `Arc` always uses its best fit here.
 
 ::: info
-Custom viewport, provided using `ViewportLiteral` has the highest priority, and always will be used as output image
-viewport, even if distortion forces best-fit.
+A viewport you provide always wins, even for `Arc`.
 :::
 
 ---
@@ -153,7 +155,7 @@ viewport, even if distortion forces best-fit.
 - Type: `VirtualPixelMethod`
 - Default value: `VirtualPixelMethod.TRANSPARENT`
 
-Sets image [virtual pixel method](/guide/basic-concepts/virtual-pixels-and-matte). Should be one of
+Sets the [virtual pixel method](/guide/basic-concepts/virtual-pixels-and-matte): one of the
 [VirtualPixelMethod](/api/virtual-pixel-method) values.
 
 ---
@@ -163,9 +165,9 @@ Sets image [virtual pixel method](/guide/basic-concepts/virtual-pixels-and-matte
 - Type: `InterpolationMethod`
 - Default value: `InterpolationMethod.BILINEAR`
 
-Sets image color interpolation method. Should be one of [InterpolationMethod](/api/interpolation-method) values.
-With EWA resampling it is used as a fallback where the filter weights give no usable result. ImageMagick does the
-same with its `-interpolate` setting, and both default to Bilinear.
+Sets the color interpolation method: one of the [InterpolationMethod](/api/interpolation-method) values. It is used
+for every pixel with `preferredResampler: "point"`, and with EWA resampling only where the filter weights give no
+usable result. ImageMagick does the same with its `-interpolate` setting, and also defaults to Bilinear.
 
 ---
 
@@ -174,19 +176,14 @@ same with its `-interpolate` setting, and both default to Bilinear.
 - Type: `Color | string`
 - Default value: `[0, 0, 0, 0]`
 
-Sets image background color. Can be either [Color](/api/types#color), or string.
+Sets the image background color, used by the `BACKGROUND` virtual pixel and interpolation methods (ImageMagick's
+`-background`). Either a [Color](/api/types#color) or a string:
 
-::: info
-Lens supports color options in following formats:
+- hex: `"#fff"`, `"#ffffff"`, `"#ffffffff"` (with alpha);
+- `"rgb(255, 255, 255)"`, `"rgba(255, 255, 255, 0.5)"`, also with percentages: `"rgb(100%, 100%, 100%)"`;
+- `"transparent"`.
 
-- HEX (`"#ffffff"`, `"#fff"`)
-- HEXA (`"#ffffffff"`)
-- RGB (`"rgb(255, 255, 255)"`, `"rgb(100%, 100%, 100%)"`)
-- RGBA (`"rgba(255, 255, 255, 0.5)"`, `"rgba(100%, 100%, 100%, 1)"`)
-- Array: `[255, 255, 255, 255]`
-- Special string constant for transparent color: `"transparent"`
-
-:::
+A string that can't be parsed is treated as the default color.
 
 ---
 
@@ -195,14 +192,14 @@ Lens supports color options in following formats:
 - Type: `Point`
 - Default value: `undefined`
 
-Adds specified offset to source image viewport before distortion: ImageMagick's page offset (`-page` / `-repage`).
+Adds an offset to the source image viewport: ImageMagick's page offset (`-page` / `-repage` before `-distort`).
 It is handled as in ImageMagick: offset-dependent defaults such as the default centre include it, but the offset is
 subtracted from the source lookup only in a best-fit distortion (`viewport: "bestFit"` or `true`), and never for Arc.
 Without a best fit the image doesn't move, and without a `viewport` option the result starts at `(0, 0)`. See
 [Source image offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
 
-You can also create instance of [ImageAdapter](/api/image-adapter) and set the offset on it; it works the same way
-(Lens removes it for the distortion when it isn't subtracted, and restores it afterwards):
+You can also set the offset on an [ImageAdapter](/api/image-adapter) yourself; it works the same way (Lens removes it
+for the distortion when it isn't subtracted, and restores it afterwards):
 
 ```ts {2-3,6}
 import { Canvas, distort } from "@alxcube/lens";
@@ -214,7 +211,7 @@ adapter.getViewport().offset(offsetX, offsetY);
 const result = await distort(adapter, distortion, args);
 ```
 
-Instead of this, if you are not explicitly creating adapter, you may use this option:
+Without an adapter of your own, use the option:
 
 ```ts {2-3,6}
 import { distort } from "@alxcube/lens";
@@ -233,9 +230,9 @@ const result = await distort(image, distortion, args, {
 - Type: `number`
 - Default value: `1`
 
-This is actually, [supersampling](/guide/basic-concepts/pixel-color-lookup#supersampling) factor. It won't change output
-image size, but instead, internally, will make output image canvas `outputScaling` times larger than normal result
-and after distortion is processed, this output image will be resized to `1 / outputScaling` scale (normal size).
+The [supersampling](/guide/basic-concepts/pixel-color-lookup#supersampling) factor, `>= 1` (ImageMagick's
+`-set option:distort:scale`). It doesn't change the output size: Lens renders the result `outputScaling` times larger
+and then scales it down to the normal size.
 
 ---
 
@@ -244,27 +241,33 @@ and after distortion is processed, this output image will be resized to `1 / out
 - Type: `"point" | "ewa"`
 - Default value: `"ewa"`
 
-When set to `"point"`, turns off EWA resampling, which makes distortion process much faster, but produces
-aliasing artifacts.
-Otherwise, uses EWA resampling.
+`"point"` turns off EWA resampling and uses [interpolated lookup](/guide/basic-concepts/ewa-resampling-and-filters#interpolated-or-direct-color-lookup)
+(ImageMagick's `-filter point`): much faster, but it aliases where the image is shrunk. A custom `ReversePixelMapper`
+that doesn't implement [EwaReversePixelMapper](/api/reverse-pixel-mapper#ewareversepixelmapper-interface) needs
+`"point"`: EWA throws `InvalidArgument` for it.
 
 ---
 
 ### filter
 
-- Type: `"FilterName | ResampleFilterPreset | ResampleFilter"`
-- Default value: `"Robidoux"`
+- Type: `FilterName | ResampleFilterPreset | ResampleFilter`
+- Default value: `"RobidouxSharp"`
 
-Specifies [resample filter](/api/resample-filter), used in EWA resampling.
-Can be one of built-in [filter preset names](/api/filter-name) or custom
-[filter settings object](/api/resample-filter#resamplefilterpreset-interface).
+The [resample filter](/api/resample-filter) for EWA resampling (ImageMagick's `-filter`): a built-in
+[filter name](/api/filter-name), a custom [filter preset](/api/resample-filter#resamplefilterpreset-interface), or a
+`ResampleFilter` instance.
+
+::: info
+ImageMagick's default for `-distort` is `Robidoux`. To match ImageMagick's output without `-filter`, pass
+`filter: "Robidoux"`.
+:::
 
 ---
 
 ### filterBlur
 
 - Type: `number`
-- Default value: `undefined`
+- Default value: `1`
 
 Multiplies the `blur` setting of the used filter preset (`1` for most presets), as ImageMagick's
 `-define filter:blur` does. Values `> 1` blur, values `< 1` sharpen.
@@ -276,8 +279,9 @@ Multiplies the `blur` setting of the used filter preset (`1` for most presets), 
 - Type: `number`
 - Default value: `undefined`
 
-Overrides `windowSupport` setting, which normally equals `support`. As ImageMagick's `-define filter:win-support`,
-it also rescales the window function (the preset `scale` is divided by the new window support instead of the preset's).
+Replaces the preset's `windowSupport` (which defaults to its `support`). Like ImageMagick's
+`-define filter:win-support`, it also rescales the window function: the preset `scale` is multiplied by the old window
+support and divided by the new one.
 
 ---
 
@@ -286,32 +290,23 @@ it also rescales the window function (the preset `scale` is divided by the new w
 - Type: `Color | string`
 - Default value: `[0, 0, 0, 0]`
 
-Sets [matte color](/guide/basic-concepts/virtual-pixels-and-matte#invalid-distortion-pixels-matte).
-Can be either [Color](/api/types#color), or string.
-
-::: info
-Lens supports color options in following formats:
-
-- HEX (`"#ffffff"`, `"#fff"`)
-- HEXA (`"#ffffffff"`)
-- RGB (`"rgb(255, 255, 255)"`, `"rgb(100%, 100%, 100%)"`)
-- RGBA (`"rgba(255, 255, 255, 0.5)"`, `"rgba(100%, 100%, 100%, 1)"`)
-- Array: `[255, 255, 255, 255]`
-- Special string constant for transparent color: `"transparent"`
-
-:::
+Sets the [matte color](/guide/basic-concepts/virtual-pixels-and-matte#invalid-distortion-pixels-matte) for pixels
+where the distortion is undefined (ImageMagick's `-mattecolor`). Same formats as
+[imageBackgroundColor](#imagebackgroundcolor).
 
 ---
 
 ### repage
 
 - Type: `boolean | Point | ViewportLiteral`
-- Default value: `undefined`
+- Default value: `false`
 
-Changes output image viewport after distortion.
-When set to [ViewportLiteral](/api/types#viewportliteral), sets distorted image viewport to such as given.
-When set to [Point](/api/types#point) value, sets image viewport offset to corresponding point coordinates.
-When set to `true`, resets viewport offset to (0, 0).
+Changes the output image viewport after the distortion, like ImageMagick's `-repage` after `-distort`:
+
+- `true`: resets the viewport offset to `(0, 0)` (`+repage`);
+- a [Point](/api/types#point): sets the viewport offset to it;
+- a [ViewportLiteral](/api/types#viewportliteral): sets the viewport to it;
+- `false`: keeps the viewport.
 
 ---
 
@@ -320,11 +315,10 @@ When set to `true`, resets viewport offset to (0, 0).
 - Type: `AbortSignal`
 - Default value: `undefined`
 
-Allows to pass AbortSignal for ability to abort distortion later.
+An `AbortSignal` to abort the distortion. The returned Promise then rejects with the signal's `reason`, or with an
+`AbortException` if the reason isn't an `Error`.
 
-Examples:
-
-Abort after timeout
+Abort after a timeout:
 
 ```ts {2}
 const result = await distort(image, name, args, {
@@ -332,7 +326,7 @@ const result = await distort(image, name, args, {
 });
 ```
 
-Abort manually
+Abort manually:
 
 ```ts {4}
 const abortController = new AbortController();
@@ -349,17 +343,21 @@ const result = await distort(image, name, args, {
 - Type: `number`
 - Default value: `50`
 
-Specifies timout of distortion processing, before further processing will be delayed to the next event loop iteration.
+Lens processes pixels for at most this many milliseconds at a time, then yields to the event loop, so a long distortion
+doesn't block the page.
 
 ## distortUnwrap()
 
 - Type:
 
 ```ts
-declare function distortUnwrap<ResourceType>(
+declare function distortUnwrap<
+  ResourceType,
+  K extends keyof ReversePixelMapperFactoriesPoolKeyMap,
+>(
   image: ResourceType | ImageAdapter<ResourceType>,
-  distortion: Distortion,
-  args: number[],
+  distortion: K,
+  args: GetReversePixelMapperFactoryArgs<K>,
   options?: DistortionServiceOptions
 ): Promise<ResourceType>;
 
@@ -372,15 +370,15 @@ declare function distortUnwrap<ResourceType>(
 
 - Params (overload 1):
   - `image: ResourceType | ImageAdapter<ResourceType>` - Source image
-  - `distortion: Distortion` - [Distortion](/api/distortion) enum value (or corresponding string).
-  - `args: number[]` - Distortion arguments.
-  - `options?: DistortionServiceOptions` - options
+  - `distortion` - distortion name: a [Distortion](/api/distortion) enum value or the same string.
+  - `args` - distortion arguments, an array of numbers. Its type depends on the distortion (e.g. 1 to 4 numbers for
+    `Arc`).
+  - `options?: DistortionServiceOptions` - options.
 - Params (overload 2):
   - `image: ResourceType | ImageAdapter<ResourceType>` - Source image
   - `reversePixelMapper: ReversePixelMapper` - [ReversePixelMapper](/api/reverse-pixel-mapper) interface implementation.
   - `options?: DistortionServiceOptions`
 - Returns: `Promise<ResourceType>`
 
-This function is similar to [distort()](#distort) and accepts same arguments.
-The only difference is that it returns `Promise` which resolves to unwrapped underlying image resource.
-It can be used if you only need distorted image, and don't need it's virtual viewport and other distortion details.
+Same as [distort()](#distort), but resolves with the distorted image resource itself
+(`result.image.getResource()`). Use it when you need neither the virtual viewport nor the other result details.

@@ -9,14 +9,12 @@ declare function toHTMLCanvasElement(
 ```
 
 - Param: `canvas: OffscreenCanvas | HTMLCanvasElement`
-- Returns: `HTMLCanvasElemens`
+- Returns: `HTMLCanvasElement`
 
-If `OffscreenCanvas` instance is passed to function, it creates new `HTMLCanvasElement`, draws offscreen canvas
-content on it, and returns it.
-If `HTMLCanvasElement` instance is passed, function returns it unchanged.
+Given an `OffscreenCanvas`, creates an `HTMLCanvasElement`, draws the offscreen canvas on it and returns it. Given an
+`HTMLCanvasElement`, returns it unchanged.
 
-This may be useful if you need to insert distortion result canvas in DOM and is not sure if distorted image is
-`OffscreenCanvas` of `HtmlCanvasElement`.
+Use it to insert a distortion result into the DOM when it may be either kind of canvas.
 
 Example:
 
@@ -46,7 +44,7 @@ results.forEach(insertInBody);
 ```ts
 declare function preloadHtmlImage(
   src: string,
-  image = new Image()
+  image?: HTMLImageElement
 ): Promise<HTMLImageElement>;
 ```
 
@@ -55,19 +53,24 @@ declare function preloadHtmlImage(
   - `image?: HTMLImageElement`
 - Returns: `Promise<HTMLImageElement>`
 
-Returns promise which will be fulfilled with `HTMLImageElement` after it is completely loaded.
-If `image` argument is passed, uses it as preloader, and resolves returned promise with it. Otherwise, creates new
-`HTMLImageElement` for preloading.
-Rejects returned promise on loading error with `Error` instance.
+Loads an image and resolves with the `HTMLImageElement` once it is completely loaded. If `image` is given, it is
+used for loading and returned; otherwise a new `HTMLImageElement` is created. Rejects with an `Error` if the image
+fails to load.
 
 ## makeCanvas()
 
 ```ts
+declare function makeCanvas(width: number, height: number): OffscreenCanvas;
 declare function makeCanvas(
   width: number,
   height: number,
-  onscreen?: boolean
-): OffscreenCanvas | HTMLCanvasElement;
+  onscreen: false
+): OffscreenCanvas;
+declare function makeCanvas(
+  width: number,
+  height: number,
+  onscreen: true
+): HTMLCanvasElement;
 ```
 
 - Params:
@@ -76,5 +79,4 @@ declare function makeCanvas(
   - `onscreen?: boolean`
 - Returns: `OffscreenCanvas | HTMLCanvasElement`
 
-Returns canvas of given size. If `onscreen` argument is omitted or set to `false`, returns `OffscreenCanvas`.
-If `onscreen` is set to `true`, returns `HTMLCanvasElement`.
+Returns a canvas of the given size: an `OffscreenCanvas`, or an `HTMLCanvasElement` if `onscreen` is `true`.
