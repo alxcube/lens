@@ -29,8 +29,9 @@ Returns corresponding source image point coordinates for given output (destinati
 - Returns: `number`
 
 Returns number that represents how mathematically valid is mapping. If validity is < 0 -- the mapping is invalid.
-When mapping is invalid, matte color will be used. When validity is between 0 and 1, blended color of matte color
-and resampled color will be used.
+When mapping is invalid, matte color will be used. When validity is between 0 and 1, resampled color and matte color
+are blended by validity, each color weighted by its alpha (as ImageMagick does), so a transparent matte color only
+lowers alpha.
 
 ### Type guard
 

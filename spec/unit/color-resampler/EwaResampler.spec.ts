@@ -198,5 +198,18 @@ describe("EwaResampler class", () => {
       expect(visited.has("3,3")).toBe(true);
       expect(color[3]).toBe(0);
     });
+
+    it("should blend with matte color by validity, weighting colors by alpha (CompositePixelInfoBlend)", () => {
+      vi.spyOn(imageAdapter, "getPixelColor").mockReturnValue([
+        200, 100, 50, 255,
+      ]);
+      const ewa = factory.create(
+        imageAdapter,
+        new OffsetReversePixelMapper(0, 0, 1, 0.25),
+        { resampleFilter: filter, matteColor: [0, 0, 0, 0] }
+      );
+      // Transparent matte lowers alpha only, the color is kept.
+      expect(ewa.getResampledColor(4, 4)).toEqual([200, 100, 50, 64]);
+    });
   });
 });

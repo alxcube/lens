@@ -14,8 +14,8 @@ import type {
   EwaReversePixelMapper,
   ReversePixelMapper,
 } from "../pixel-mapper";
-import { blendColors } from "../utils";
 import type { EwaColorResampler } from "./EwaColorResampler";
+import { compositeBlend } from "./compositeBlend";
 
 /**
  * Clamps color channel value to given quantum range.
@@ -528,7 +528,13 @@ export class EwaResampler implements EwaColorResampler {
       const color = this.getWeightedAverage(u - 0.5, v - 0.5);
 
       if (validity < 1) {
-        return blendColors(color, this.matteColor, validity);
+        return compositeBlend(
+          color,
+          validity,
+          this.matteColor,
+          1 - validity,
+          this.quantumRange
+        );
       }
 
       return color;

@@ -1,8 +1,8 @@
 import type { ColorInterpolator } from "../color-interpolator";
 import type { HasBackgroundColor, PixelAccessor } from "../pixel-accessor";
 import type { Color } from "../types";
-import { blendColors } from "../utils";
 import type { ColorResampler } from "./ColorResampler";
+import { compositeBlend } from "./compositeBlend";
 import type { ReversePixelMapper } from "../pixel-mapper";
 
 /**
@@ -90,7 +90,13 @@ export class PointResampler implements ColorResampler {
       const color = this.interpolator.interpolate(this.image, u - 0.5, v - 0.5);
 
       if (validity < 1) {
-        return blendColors(color, this.matteColor, validity);
+        return compositeBlend(
+          color,
+          validity,
+          this.matteColor,
+          1 - validity,
+          this.image.getQuantumRange()
+        );
       }
 
       return color;
