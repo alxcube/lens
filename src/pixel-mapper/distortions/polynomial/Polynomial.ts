@@ -79,10 +79,10 @@ export class Polynomial implements ReversePixelMapper, EwaReversePixelMapper {
       const basisDy = polyBasisDy(k, x, y);
       const indexX = 2 + k;
       const indexY = indexX + n;
-      dux = basisDx * this.coeffs[indexX];
-      duy = basisDy * this.coeffs[indexX];
-      dvx = basisDx * this.coeffs[indexY];
-      dvy = basisDy * this.coeffs[indexY];
+      dux += basisDx * this.coeffs[indexX];
+      duy += basisDy * this.coeffs[indexX];
+      dvx += basisDx * this.coeffs[indexY];
+      dvy += basisDy * this.coeffs[indexY];
     }
 
     return [dux, duy, dvx, dvy];
@@ -203,8 +203,7 @@ function polyBasisFn(n: number, x: number, y: number): number {
 }
 
 /**
- * Returns polynomial term for x derivative
- * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00209
+ * Returns polynomial term for x derivative (IM 7 poly_basis_dx, distort.c:209).
  *
  * @param n
  * @param x
@@ -222,35 +221,35 @@ function polyBasisDx(n: number, x: number, y: number): number {
     case 3:
       return y; /* bilinear    order = 1.5 terms = 4 */
     case 4:
-      return x;
+      return 2.0 * x;
     case 5:
       return 0.0; /* quadratic   order = 2   terms = 6 */
     case 6:
-      return x * x;
+      return 3.0 * x * x;
     case 7:
-      return x * y;
+      return 2.0 * x * y;
     case 8:
       return y * y;
     case 9:
       return 0.0; /* cubic       order = 3   terms = 10 */
     case 10:
-      return x * x * x;
+      return 4.0 * x * x * x;
     case 11:
-      return x * x * y;
+      return 3.0 * x * x * y;
     case 12:
-      return x * y * y;
+      return 2.0 * x * y * y;
     case 13:
       return y * y * y;
     case 14:
       return 0.0; /* quartic     order = 4   terms = 15 */
     case 15:
-      return x * x * x * x;
+      return 5.0 * x * x * x * x;
     case 16:
-      return x * x * x * y;
+      return 4.0 * x * x * x * y;
     case 17:
-      return x * x * y * y;
+      return 3.0 * x * x * y * y;
     case 18:
-      return x * y * y * y;
+      return 2.0 * x * y * y * y;
     case 19:
       return y * y * y * y;
     case 20:
@@ -260,8 +259,7 @@ function polyBasisDx(n: number, x: number, y: number): number {
 }
 
 /**
- * Returns polynomial term for y derivative.
- * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00237
+ * Returns polynomial term for y derivative (IM 7 poly_basis_dy, distort.c:237).
  *
  * @param n
  * @param x
@@ -281,11 +279,37 @@ function polyBasisDy(n: number, x: number, y: number): number {
     case 4:
       return 0.0;
     case 5:
-      return y; /* quadratic   order = 2   terms = 6 */
-    default:
-      return polyBasisDx(n - 1, x, y); /* weird but true */
+      return 2.0 * y; /* quadratic   order = 2   terms = 6 */
+    case 6:
+      return 0.0;
+    case 7:
+      return x * x;
+    case 8:
+      return 2.0 * x * y;
+    case 9:
+      return 3.0 * y * y; /* cubic       order = 3   terms = 10 */
+    case 10:
+      return 0.0;
+    case 11:
+      return x * x * x;
+    case 12:
+      return 2.0 * x * x * y;
+    case 13:
+      return 3.0 * x * y * y;
+    case 14:
+      return 4.0 * y * y * y; /* quartic     order = 4   terms = 15 */
+    case 15:
+      return 0.0;
+    case 16:
+      return x * x * x * x;
+    case 17:
+      return 2.0 * x * x * x * y;
+    case 18:
+      return 3.0 * x * x * y * y;
+    case 19:
+      return 4.0 * x * y * y * y;
+    case 20:
+      return 5.0 * y * y * y * y; /* quintic     order = 5   terms = 21 */
   }
-  /* NOTE: the only reason that last is not true for 'quadratic'
-     is due to the re-arrangement of terms to allow for 'bilinear'
-  */
+  return 0.0; /* should never happen */
 }
