@@ -14,12 +14,9 @@ Lens has no dependencies and needs no extra packages in Node.js: it distorts raw
 [ImageDataAdapter](/api/image-data-adapter). To read and write image files, use any library that gives you raw
 RGBA pixels, for example [sharp](https://www.npmjs.com/package/sharp) or [pngjs](https://www.npmjs.com/package/pngjs).
 
-If you work with [Jimp](https://www.npmjs.com/package/jimp) objects, the optional
-[Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter lets you pass them directly:
-
-```shell
-npm i jimp @alxcube/lens-jimp
-```
+[Jimp](https://www.npmjs.com/package/jimp) works too: pass its `bitmap` (see the example below). The
+[Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter is for Lens 2.0.x only and isn't needed with
+Lens 2.1.
 
 ## Browser support
 
@@ -160,20 +157,22 @@ writeFileSync("path/to/result.png", PNG.sync.write(output));
 ```
 
 ```js [Node (Jimp)]
-import { Adapter } from "@alxcube/lens-jimp";
-import { distort } from "@alxcube/lens";
+import { Jimp } from "jimp";
+import { distortUnwrap } from "@alxcube/lens";
 
-// create image adapter for source image
-const image = await Adapter.createFromFile("path/to/image.png");
+// load image file
+const image = await Jimp.read("path/to/image.png");
 
-// distort image
-const distortionResult = await distort(image, "Arc", [180]);
-
-// get underlying Jimp instance
-const jimpImage = distortionResult.image.getResource();
+// Jimp bitmap has { width, height, data } shape
+const result = await distortUnwrap(image.bitmap, "Arc", [180]);
 
 // save result
-jimpImage.write("path/to/result.png");
+const output = Jimp.fromBitmap({
+  width: result.width,
+  height: result.height,
+  data: Buffer.from(result.data),
+});
+await output.write("path/to/result.png");
 ```
 
 :::
@@ -213,22 +212,9 @@ Raw RGBA image data (`{ width, height, data }` with `Uint8ClampedArray` or `Uint
 `ImageData`) can be passed directly in any environment: it is wrapped in [ImageDataAdapter](/api/image-data-adapter).
 The result resource is `ImageData` for `ImageData` input, and a plain `{ width, height, data }` object otherwise.
 
-To pass Jimp objects directly in Node, import the optional `@alxcube/lens-jimp` for side effect. It will register
-Jimp adapter factory in Lens `ImageAdapter` factories pool, and then you will be able to pass Jimp instances to
-`distort()` function. This only need to be done once, so you can put this import somewhere in your app initialization
-module.
-
-```js
-import "@alxcube/lens-jimp"; // import for side effect
-import jimp from "jimp";
-import { distort } from "@alxcube/lens";
-
-// load image file
-const image = await Jimp.read("path/to/image.png");
-
-// distort image
-const result = await distort(image, "Arc", [180]);
-```
+A Jimp image is passed the same way, as its `bitmap` (`distort(image.bitmap, ...)`). The
+[Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter, which let Lens 2.0 take Jimp objects directly,
+supports Lens 2.0.x only.
 
 ### Distortion Result
 

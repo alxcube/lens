@@ -12,8 +12,8 @@ Built-in `ImageAdapter` implementations:
   Jimp bitmap and anything else shaped `{ width, height, data }`). Works in Node.js, browsers and Web Workers with no
   extra packages.
 
-For use with [Jimp](https://www.npmjs.com/package/jimp) image objects there is also
-[Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) `ImageAdapter` implementation (optional).
+[Jimp](https://www.npmjs.com/package/jimp) images are passed as their `bitmap` to `ImageDataAdapter`. The
+[Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter supports Lens 2.0.x only.
 
 ```ts
 interface ImageAdapter<ResourceType> {
@@ -153,8 +153,6 @@ Returns underlying image resource, which depends on concrete implementation.
 ::: tip
 Built-in browser image adapter `Canvas` will return either `OffscreenCanvas` if offscreen canvas was passed to
 constructor, or `HTMLCanvasElement` if canvas element was passed to constructor.
-
-[Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter will return `Jimp`.
 :::
 
 ---

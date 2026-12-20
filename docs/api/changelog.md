@@ -58,7 +58,7 @@ Bug fixes also released in [v2.0.2](#v2-0-2) are listed here too, for users upgr
   image page offset. Built-in 2.0 distortions don't depend on it; custom factories that read the viewport offset do.
 - Added [ImageDataAdapter](/api/image-data-adapter): built-in `ImageAdapter` for raw RGBA image data
   (`{ width, height, data }`: `ImageData`, sharp raw output, pngjs, Jimp bitmap). Lens now works in Node.js with no
-  extra packages; `@alxcube/lens-jimp` is optional. The adapter is registered by default, so such objects can be
+  extra packages. `@alxcube/lens-jimp` supports Lens 2.0.x only: pass a Jimp image's `bitmap` instead. The adapter is registered by default, so such objects can be
   passed directly to `distort()` and `distortUnwrap()`.
 - Fixed: EWA resampling now scans the same pixels as ImageMagick. It includes the last scanline of the ellipse
   bounding parallelogram and uses ImageMagick's integer scanline width. Before, edges lost the filter's ringing on one

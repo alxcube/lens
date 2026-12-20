@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Lens (`@alxcube/lens`) is a TypeScript library for image distortions (every ImageMagick `-distort` method except Resize: affine, perspective, arc, polynomial, bilinear, barrel, polar, cylinder, Shepards…), ported from ImageMagick algorithms. It uses reverse pixel mapping, EWA (elliptical weighted average) resampling, and supersampling. It works in the browser and in Node.js out of the box: canvases in the browser, raw RGBA image data (`ImageDataAdapter`) anywhere. External adapters such as `@alxcube/lens-jimp` are optional. Docs: https://alxcube.github.io/lens (sources in `docs/`, VitePress).
+Lens (`@alxcube/lens`) is a TypeScript library for image distortions (every ImageMagick `-distort` method except Resize: affine, perspective, arc, polynomial, bilinear, barrel, polar, cylinder, Shepards…), ported from ImageMagick algorithms. It uses reverse pixel mapping, EWA (elliptical weighted average) resampling, and supersampling. It works in the browser and in Node.js out of the box: canvases in the browser, raw RGBA image data (`ImageDataAdapter`) anywhere. `@alxcube/lens-jimp` (`../lens-jimp`) supports Lens 2.0.x only and is not maintained for 2.1+: Jimp users pass `image.bitmap`. Docs: https://alxcube.github.io/lens (sources in `docs/`, VitePress).
 
 ## Commands
 
@@ -104,12 +104,10 @@ Code that runs per output pixel or per source pixel (reverse mappers' `reverseMa
 - Behaviour changes for users upgrading from 2.0.x (changed defaults, different output for the same call, e.g. Bilinear becoming the default interpolation) get a note with the way to restore the old behaviour in the 2.0 → 2.1 upgrade guide `docs/guide/upgrade-to-v2.1.md` (create it, plus a sidebar link, with the first such change), and are marked as behaviour changes in the changelog.
 - The public API is everything exported from `src/index.ts`. Treat changes to it as semver-relevant and call them out in the PR.
 - A fix for behaviour that already exists in the released 2.0.x line (a bug, not a new feature) also gets a row in `BACKPORTS.md` in the same PR, so it can be backported to the next 2.0.x patch release from `master`. Fixes for 2.1-only code don't go there.
-- Roadmap (done: dependency update, compare tool, `ImageDataAdapter`, IM fidelity fixes, interpolation methods, resample filters, all IM distortions except Resize, which needs a pipeline change and is documented as unsupported, IM page offset semantics, CI):
-  1. 2.0.2 patch release from `master` with the fixes listed in `BACKPORTS.md`.
-  2. `@alxcube/lens-jimp` update for 2.1 (local branch `v2.1` in `../lens-jimp`) and a decision on its future now that `ImageDataAdapter` exists.
-  3. Docs rewrite.
-  4. Release 2.1 (merge `v2.1` into `master`; switch the README CI badge from `?branch=v2.1` to `?branch=master`).
-  5. GPU implementation (design first, likely a separate package).
+- Roadmap (done: dependency update, compare tool, `ImageDataAdapter`, IM fidelity fixes, interpolation methods, resample filters, all IM distortions except Resize, which needs a pipeline change and is documented as unsupported, IM page offset semantics, CI, 2.0.2 release with the `BACKPORTS.md` fixes, lens-jimp limited to Lens 2.0.x, 3.0.1 on its branch `v3.0.x`):
+  1. Docs rewrite.
+  2. Release 2.1 (merge `v2.1` into `master`; switch the README CI badge from `?branch=v2.1` to `?branch=master`).
+  3. GPU implementation (design first, likely a separate package).
 
 ## Notes
 

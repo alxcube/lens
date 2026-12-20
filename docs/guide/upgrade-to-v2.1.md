@@ -94,7 +94,19 @@ output doesn't change. If you combine a custom preset that sets its own `blur` w
 
 Lens 2.1 adds [ImageDataAdapter](/api/image-data-adapter), registered by default. It accepts raw RGBA data
 (`{ width, height, data }`): browser `ImageData`, sharp raw output, pngjs images, a Jimp `bitmap`. Lens now works in
-Node.js without extra packages. `@alxcube/lens-jimp` keeps working, but you don't need it anymore.
+Node.js without extra packages.
+
+`@alxcube/lens-jimp` supports Lens 2.0.x only (from 3.0.1 its `@alxcube/lens` peer dependency is `~2.0.0`) and is not
+maintained for 2.1. Remove it and pass the Jimp `bitmap` instead:
+
+```ts
+import "@alxcube/lens-jimp"; // [!code --]
+const result = await distort(jimpImage, "Arc", [180]); // [!code --]
+const result = await distort(jimpImage.bitmap, "Arc", [180]); // [!code ++]
+```
+
+The result resource is then a plain `{ width, height, data }` object instead of a Jimp image; create a Jimp image from
+it (Jimp 1.x: `Jimp.fromBitmap({ width, height, data: Buffer.from(data) })`).
 
 If you registered your own `ImageAdapterFactory` for resources shaped like `{ width, height, data }`, the built-in
 factory now matches them first, because it is registered before yours. Pass your adapter instance to `distort()`
