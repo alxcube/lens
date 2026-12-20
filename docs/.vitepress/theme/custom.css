@@ -1,0 +1,114 @@
+/* Home page sections below the hero. Widths and paddings follow the default
+   theme's hero and features containers. */
+
+.home-section {
+  box-sizing: border-box;
+  max-width: calc(1152px + 2 * 24px);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.home-section + .home-section,
+.home-features + .home-section {
+  margin-top: 72px;
+}
+
+.home-section:first-child {
+  margin-top: 48px;
+}
+
+@media (min-width: 640px) {
+  .home-section {
+    max-width: calc(1152px + 2 * 48px);
+    padding: 0 48px;
+  }
+}
+
+@media (min-width: 960px) {
+  .home-section {
+    max-width: calc(1152px + 2 * 64px);
+    padding: 0 64px;
+  }
+
+  .home-section + .home-section,
+  .home-features + .home-section {
+    margin-top: 96px;
+  }
+}
+
+.home-section--flush {
+  margin-bottom: 24px;
+}
+
+.home-heading {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+  color: var(--vp-c-text-1);
+}
+
+.home-lead {
+  max-width: 720px;
+  margin: 8px 0 24px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--vp-c-text-2);
+}
+
+/* Feature icons are inline SVG with currentColor. */
+.home-features .VPFeature .icon {
+  color: var(--vp-c-brand-1);
+}
+
+.home-features .VPFeature .details code {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.9em;
+}
+
+.home-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  margin-top: 24px;
+}
+
+@media (max-width: 860px) {
+  .home-code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.home-code-snippet.vp-doc div[class*="language-"],
+.home-code-snippet.vp-doc .vp-code-group {
+  margin: 0;
+}
+
+.home-code-snippet.vp-doc .vp-code-group .tabs {
+  border-radius: 8px 8px 0 0;
+}
+
+.home-code-more {
+  margin: 16px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.home-code-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.home-code-result img {
+  max-width: 100%;
+}
+
+.home-code-result figcaption {
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}

@@ -290,7 +290,8 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: {
-        "@alxcube/lens": resolve(__dirname, "../../"),
+        // Docs components (the home page demo) use Lens from the sources.
+        "@alxcube/lens": resolve(__dirname, "../../src/index.ts"),
       },
     },
   },
