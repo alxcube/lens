@@ -11,7 +11,6 @@ lines in photos) and [image registration](https://en.wikipedia.org/wiki/Image_re
 onto a surface seen at an angle.
 
 ```ts
-// prettier-ignore
 const result = await distort(image, "Perspective", [
   97, 236, 97, 236, // keep these two points
   275, 255, 275, 255,
@@ -72,7 +71,6 @@ ImageMagick: `-distort PerspectiveProjection "sx,ry,tx,rx,sy,ty,px,py"`.
 The 8 coefficients of the forward matrix above, row by row. The 9th coefficient is always 1 and is not passed.
 
 ```ts
-// prettier-ignore
 const result = await distort(image, "PerspectiveProjection", [
   sx, ry, tx, rx, sy, ty, px, py,
 ]);
