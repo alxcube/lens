@@ -1186,34 +1186,6 @@
       ],
       "page": "120x140+10-10"
     },
-    "bilinearforward-rose-3cp-affine-bestfit": {
-      "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
-      "command": [
-        "magick",
-        "spec/fixtures/rose.png",
-        "-alpha",
-        "set",
-        "-background",
-        "none",
-        "-mattecolor",
-        "none",
-        "-virtual-pixel",
-        "Transparent",
-        "-filter",
-        "Robidoux",
-        "+distort",
-        "BilinearForward",
-        "0 0 10 5 70 0 75 20 0 46 0 50",
-        "-print",
-        "%g\\n",
-        "+repage",
-        "-depth",
-        "8",
-        "-strip",
-        "PNG32:compare/references/bilinearforward-rose-3cp-affine-bestfit.png"
-      ],
-      "page": "77x62-1+4"
-    },
     "bilinearreverse-checker-docs-ewa": {
       "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
       "command": [
@@ -1241,34 +1213,6 @@
         "PNG32:compare/references/bilinearreverse-checker-docs-ewa.png"
       ],
       "page": "128x128+0+0"
-    },
-    "bilinearreverse-rose-3cp-affine-bestfit": {
-      "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
-      "command": [
-        "magick",
-        "spec/fixtures/rose.png",
-        "-alpha",
-        "set",
-        "-background",
-        "none",
-        "-mattecolor",
-        "none",
-        "-virtual-pixel",
-        "Transparent",
-        "-filter",
-        "Robidoux",
-        "+distort",
-        "BilinearReverse",
-        "0 0 10 5 70 0 75 20 0 46 0 50",
-        "-print",
-        "%g\\n",
-        "+repage",
-        "-depth",
-        "8",
-        "-strip",
-        "PNG32:compare/references/bilinearreverse-rose-3cp-affine-bestfit.png"
-      ],
-      "page": "77x62-1+4"
     },
     "bilinearreverse-rose-point-bestfit": {
       "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
@@ -3233,34 +3177,6 @@
         "PNG32:compare/references/perspective-gradient-bestfit.png"
       ],
       "page": "118x113+4+9"
-    },
-    "perspective-rose-3cp-affine-bestfit": {
-      "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",
-      "command": [
-        "magick",
-        "spec/fixtures/rose.png",
-        "-alpha",
-        "set",
-        "-background",
-        "none",
-        "-mattecolor",
-        "none",
-        "-virtual-pixel",
-        "Transparent",
-        "-filter",
-        "Robidoux",
-        "+distort",
-        "Perspective",
-        "0 0 10 5 70 0 75 20 0 46 0 50",
-        "-print",
-        "%g\\n",
-        "+repage",
-        "-depth",
-        "8",
-        "-strip",
-        "PNG32:compare/references/perspective-rose-3cp-affine-bestfit.png"
-      ],
-      "page": "77x62-1+4"
     },
     "perspectiveprojection-checker-edge": {
       "imageMagick": "Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org",

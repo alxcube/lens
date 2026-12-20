@@ -91,6 +91,7 @@ Code that runs per output pixel or per source pixel (reverse mappers' `reverseMa
 - **All work for the upcoming 2.1 release goes into the `v2.1` branch**, not `master`. Cut feature branches from `v2.1` and target PRs at `v2.1`. `master` only receives `v2.1` at release time.
 - One feature (or one coherent group of features) per branch and PR. Don't mix dependency/tooling changes or mass reformatting with feature work.
 - Porting from ImageMagick: work from the actual IM source (`MagickCore/distort.c`, `resample.c`, `resize.c`, `pixel.c` for interpolation), not from memory. Match IM semantics, argument order and defaults. Note deliberate deviations in JSDoc and in the docs.
+- Deliberate deviation: where IM silently substitutes another method for invalid input (e.g. falling back to Affine when Perspective or Bilinear get fewer than 4 control points), Lens throws (`InvalidArgumentsLength` / `InvalidArgument`) instead. The user decides on a fallback. Don't port such fallbacks, and don't treat a Lens error there as a bug.
 - Every feature PR ships with:
   - unit specs under `spec/unit/**` (browser specs if it needs a real canvas);
   - docs for that feature: a page or section in `docs/guide/distortions` and/or `docs/api`, entries in `docs/guide/supported-imagemagick-features.md` and `docs/guide/cheatsheet.md`, and the sidebar in `docs/.vitepress/config.ts` if a page is added;

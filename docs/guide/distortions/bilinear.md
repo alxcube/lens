@@ -35,9 +35,9 @@ where it goes in the result.
 
 - With 4 control points, the points are mapped exactly. With more, the coefficients are fitted to all of them by least
   squares.
-- With 1 to 3 control points, both distortions fall back to [Affine](/guide/distortions/affine), as in ImageMagick
-  (the returned `distortion` is then an `Affine` instance, and best fit works).
-- If the number of arguments is not a multiple of 4, or no arguments are given, `InvalidArgumentsLength` is thrown.
+- If the number of arguments is not a multiple of 4, or less than 16 (4 control points), `InvalidArgumentsLength` is
+  thrown. ImageMagick silently falls back to the Affine distortion with 1 to 3 control points; Lens doesn't switch
+  distortions behind your back, so use [Affine](/guide/distortions/affine) explicitly for 1 to 3 points.
   If the points can't be fitted (for example all of them are the same point), `TypeError` is thrown.
 
 The returned `distortion` is a `BilinearForward` instance for BilinearForward, and a `Polynomial` instance (order
