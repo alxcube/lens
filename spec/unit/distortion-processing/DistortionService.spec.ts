@@ -1,10 +1,12 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DistortionService,
+  InvalidArgumentsLength,
   isImageAdapter,
   isReversePixelMapper,
   serviceContainer,
 } from "../../../src";
+import type { ReversePixelMapperFactory } from "../../../src";
 import type { FakeImage } from "../../mock/FakeImage";
 import { createFakeImage } from "../../mock/FakeImage";
 import {
@@ -12,8 +14,8 @@ import {
   FakeImageAdapter,
 } from "../../mock/FakeImageAdapter";
 import { FakeReversePixelMapper } from "../../mock/FakeReversePixelMapper";
-// Import test container for side effect -- adding fake image adapter and reverse pixel mapper factories in pools
-import "../../testServiceContainer";
+// Test container adds fake image adapter and reverse pixel mapper factories in pools
+import { TEST_REVERSE_PIXEL_MAPPER_FACTORY } from "../../testServiceContainer";
 
 describe("DistortionService class", () => {
   let image: FakeImage;
@@ -68,6 +70,61 @@ describe("DistortionService class", () => {
       expect(imageAdapter.getBackgroundColor()).toEqual([255, 255, 255, 255]);
       expect(imageAdapter.getViewport().x1).toBe(10);
       expect(imageAdapter.getViewport().y1).toBe(10);
+    });
+
+    describe("imageViewportOffset and the reverse pixel mapper factory", () => {
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      function spyOnFactoryCreate() {
+        return vi.spyOn(
+          serviceContainer
+            .resolve("ReversePixelMapperFactoriesPool")
+            .get(
+              TEST_REVERSE_PIXEL_MAPPER_FACTORY
+            ) as ReversePixelMapperFactory,
+          "create"
+        );
+      }
+
+      it("should pass viewport with imageViewportOffset applied to the reverse pixel mapper factory", async () => {
+        let factoryViewport: [number, number] | undefined;
+        spyOnFactoryCreate().mockImplementation((_args, viewport) => {
+          factoryViewport = [viewport.x1, viewport.y1];
+          return new FakeReversePixelMapper();
+        });
+
+        await service.distort(
+          imageAdapter,
+          TEST_REVERSE_PIXEL_MAPPER_FACTORY,
+          [],
+          {
+            imageViewportOffset: [10, 10],
+          }
+        );
+
+        expect(factoryViewport).toEqual([10, 10]);
+        expect(imageAdapter.getViewport().x1).toBe(10);
+        expect(imageAdapter.getViewport().y1).toBe(10);
+      });
+
+      it("should leave user-supplied image adapter unchanged when the reverse pixel mapper can't be created", async () => {
+        spyOnFactoryCreate().mockImplementation(() => {
+          throw new InvalidArgumentsLength("test");
+        });
+
+        await expect(
+          service.distort(imageAdapter, TEST_REVERSE_PIXEL_MAPPER_FACTORY, [], {
+            imageViewportOffset: [10, 10],
+            imageBackgroundColor: "#fff",
+          })
+        ).rejects.toThrowError(InvalidArgumentsLength);
+
+        expect(imageAdapter.getViewport().x1).toBe(0);
+        expect(imageAdapter.getViewport().y1).toBe(0);
+        expect(imageAdapter.getBackgroundColor()).toEqual([0, 0, 0, 0]);
+      });
     });
   });
 });
