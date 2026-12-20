@@ -1,6 +1,6 @@
 # InterpolationMethod enum
 
-Color interpolation methods enum. Interpolation picks the color at a fractional source position: with the
+Color interpolation methods. The default is `BILINEAR`, as in ImageMagick. Interpolation picks the color at a fractional source position: with the
 `"point"` resampler for every output pixel, and with EWA resampling where the filter finds no usable weights.
 
 All methods match ImageMagick's `-interpolate` setting (`InterpolatePixelInfo()` in `MagickCore/pixel.c`). As in
@@ -27,25 +27,25 @@ enum InterpolationMethod {
 
 ### AVERAGE
 
-Returns average color of 4 closest neighbor pixels. ImageMagick: `-interpolate Average`.
+The average color of the 4 closest pixels. ImageMagick: `-interpolate Average`.
 
 ---
 
 ### AVERAGE_9
 
-Returns average color of 9 closest neighbor pixels. ImageMagick: `-interpolate Average9`.
+The average color of the 9 closest pixels. ImageMagick: `-interpolate Average9`.
 
 ---
 
 ### AVERAGE_16
 
-Returns average color of 16 closest neighbor pixels. ImageMagick: `-interpolate Average16`.
+The average color of the 16 closest pixels. ImageMagick: `-interpolate Average16`.
 
 ---
 
 ### BACKGROUND
 
-Returns image background color. Uses for debugging. ImageMagick: `-interpolate Background`.
+Returns the image background color. Useful for debugging. ImageMagick: `-interpolate Background`.
 
 ---
 
@@ -73,7 +73,7 @@ values, but can overshoot near hard edges (results are clamped). ImageMagick: `-
 
 ### INTEGER
 
-Returns single pixel color (no interpolation): the pixel at `floor(x), floor(y)`. ImageMagick: `-interpolate Integer`.
+The color of a single pixel (no interpolation): the pixel at `floor(x), floor(y)`. ImageMagick: `-interpolate Integer`.
 
 ---
 

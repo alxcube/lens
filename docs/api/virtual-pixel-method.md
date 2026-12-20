@@ -20,93 +20,89 @@ enum VirtualPixelMethod {
 }
 ```
 
-Virtual pixels are pixels that are out of actual image bounds. There are different methods that can be used to
-get color of such pixels.
+Virtual pixels are the pixels outside the image bounds. The virtual pixel method decides their color. The default is
+`TRANSPARENT` (ImageMagick's default is `EDGE`). `DITHER` and `CHECKER_TILE` are not supported.
 
 ::: tip
-
-See virtual pixel methods behavior [examples](https://legacy.imagemagick.org/Usage/misc/#virtual-pixel) at ImageMagick docs.
-
+See [examples](https://legacy.imagemagick.org/Usage/misc/#virtual-pixel) of each method at ImageMagick docs.
 :::
 
 ## Method descriptions
 
 ### BACKGROUND
 
-Uses image background color.
+The image background color (`imageBackgroundColor`).
 
 ---
 
 ### EDGE
 
-Uses color of closest image edge pixel.
+The color of the closest image edge pixel.
 
 ---
 
 ### MIRROR
 
-Behaves like if image is infinite pattern, and each next tile of that pattern is mirrored version of sibling tile.
+The image is tiled infinitely, and each tile is a mirrored copy of its neighbours.
 
 ---
 
 ### RANDOM
 
-Uses random color from image color palette.
+The color of a random image pixel.
 
 ---
 
 ### TILE
 
-Behaves like if image is infinite pattern.
+The image is tiled infinitely in all directions.
 
 ---
 
 ### TRANSPARENT
 
-Uses transparent color.
+Transparent.
 
 ---
 
 ### BLACK
 
-Uses black color.
+Opaque black.
 
 ---
 
 ### GRAY
 
-Uses mid-gray color: half of the quantum range in each color channel (127.5 of 255), opaque.
+Opaque mid-gray: half of the quantum range in each color channel (127.5 of 255).
 
 ---
 
 ### WHITE
 
-Uses white color.
+Opaque white.
 
 ---
 
 ### HORIZONTAL_TILE
 
-Behaves like image is infinitely tiled pattern across horizontal axis and uses background color for vertical axis.
+The image is tiled horizontally only; above and below the tiles is the background color.
 
 ---
 
 ### VERTICAL_TILE
 
-Behaves like image is infinitely tiled pattern across vertical axis and uses background color for horizontal axis.
+The image is tiled vertically only; left and right of the tiles is the background color.
 
 ---
 
 ### HORIZONTAL_TILE_EDGE
 
-Behaves like image is infinitely tiled pattern across horizontal axis and uses closest edge pixel color across
-vertical axis. Above and below the image the top and bottom rows keep tiling horizontally: x is taken modulo the
-image width, y is clamped to the closest row.
+The image is tiled horizontally; above and below, the top and bottom rows are repeated, and keep tiling
+horizontally: x is taken modulo the image width, y is clamped to the closest row.
 
 ---
 
 ### VERTICAL_TILE_EDGE
 
-Behaves like image is infinitely tiled pattern across vertical axis and uses closest edge pixel color across
-horizontal axis. Left and right of the image the leftmost and rightmost columns keep tiling vertically: y is taken
-modulo the image height, x is clamped to the closest column.
+The image is tiled vertically; left and right, the leftmost and rightmost columns are repeated, and keep tiling
+vertically: y is taken modulo the image height, x is clamped to the closest column.

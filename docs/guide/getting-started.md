@@ -10,9 +10,10 @@ Install from npm:
 npm i @alxcube/lens
 ```
 
-Lens has no dependencies and needs no extra packages in Node.js: it distorts raw RGBA image data with the built-in
-[ImageDataAdapter](/api/image-data-adapter). To read and write image files, use any library that gives you raw
-RGBA pixels, for example [sharp](https://www.npmjs.com/package/sharp) or [pngjs](https://www.npmjs.com/package/pngjs).
+Lens has no dependencies. In browsers it distorts canvases; in Node.js (and everywhere else) it distorts raw RGBA
+image data with the built-in [ImageDataAdapter](/api/image-data-adapter). To read and write image files in Node.js,
+use any library that gives you raw RGBA pixels, for example [sharp](https://www.npmjs.com/package/sharp) or
+[pngjs](https://www.npmjs.com/package/pngjs).
 
 [Jimp](https://www.npmjs.com/package/jimp) works too: pass its `bitmap` (see the example below). The
 [Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter is for Lens 2.0.x only and isn't needed with
@@ -22,35 +23,35 @@ Lens 2.1.
 
 Lens supports these browsers:
 
-| Browser | Minimum version |
-| --- | --- |
-| Chrome | 87 |
-| Edge | 88 |
-| Firefox | 78 |
-| Safari (macOS and iOS) | 14 |
+| Browser                | Minimum version |
+| ---------------------- | --------------- |
+| Chrome                 | 87              |
+| Edge                   | 88              |
+| Firefox                | 78              |
+| Safari (macOS and iOS) | 14              |
 
-Both the ES module and the UMD build need these versions. For older browsers, transpile Lens together with your own
+Both the ES module and the UMD bundle need these versions. For older browsers, transpile Lens together with your own
 code, e.g. with `@vitejs/plugin-legacy` or Babel.
 
 ## Import
 
 ### Browser
 
-Lens is distributed in ES module format and in UMD format.
+Lens is distributed as an ES module (`dist/lens.js`) and as a UMD bundle (`dist/lens.umd.cjs`).
 
-If you are using bundler, you can import library components from `@alxcube/lens`:
+With a bundler, import from `@alxcube/lens`:
 
 ```ts
 import { distort } from "@alxcube/lens";
 ```
 
-If not using bundlers, you can import directly from Lens ES module:
+Without a bundler, import from the ES module file:
 
 ```js
 import { distort } from "path/to/lens.js";
 ```
 
-Or you can load UMD version, so lens will be available in global namespace as 'lens':
+Or load the UMD bundle, which defines the global `lens`:
 
 ```html {7}
 <!DOCTYPE html>
@@ -62,10 +63,11 @@ Or you can load UMD version, so lens will be available in global namespace as 'l
     <script type="text/javascript" src="path/to/lens.umd.cjs"></script>
     <script>
       console.log(lens.VERSION);
-      const image = lens.Canvas.createFromUrl("path/to/image.png").then(
-        (image) => lens.distort(image, "Arc", [90])
-      );
-      // ...
+      lens.Canvas.createFromUrl("path/to/image.png")
+        .then((image) => lens.distortUnwrap(image, "Arc", [90]))
+        .then((canvas) =>
+          document.body.appendChild(lens.toHTMLCanvasElement(canvas))
+        );
     </script>
   </body>
 </html>
@@ -73,7 +75,7 @@ Or you can load UMD version, so lens will be available in global namespace as 'l
 
 ### Node.js
 
-Lens can be imported in Node as ES module and as CommonJS module:
+In Node.js, Lens can be imported as an ES module or as a CommonJS module:
 
 ::: code-group
 
@@ -91,7 +93,7 @@ const { distort } = require("@alxcube/lens");
 
 ### Hello World
 
-Here is basic example of how you can use lens to distort image using Arc distortion:
+A basic example: curve an image with the [Arc](/guide/distortions/arc) distortion.
 
 ::: code-group
 
@@ -179,15 +181,14 @@ await output.write("path/to/result.png");
 
 ### Passing image resources directly to distort()
 
-In previous example we used adapter static methods for image adapter creation. But you can pass image resources directly
-to `distort()` function. Internally they will be wrapped in corresponding adapter interface.
+The browser example above creates an image adapter with `Canvas.createFromUrl()`. You can also pass image resources
+directly to `distort()`: they are wrapped in the matching [image adapter](/api/image-adapter).
 
-In browser, you can pass instance of `HTMLCanvasElement` or `OffscreenCanvas` to `distort()`.
+In browsers, pass an `HTMLCanvasElement` or an `OffscreenCanvas`.
 
 ::: info
-Underlying resource type of result image matches that of source image. That means, if you pass `HTMLCanvasElement`
-to `distort()`, result image `getResource()` method will also return instance of `HTMLCanvasElement`.
-And if you pass `OffscreenCanvas`, result resource will be `OffscreenCanvas` too.
+The result resource has the same type as the source: for an `HTMLCanvasElement` source, `getResource()` of the result
+returns an `HTMLCanvasElement`, and for an `OffscreenCanvas`, an `OffscreenCanvas`.
 :::
 
 ```ts
@@ -209,43 +210,41 @@ const result = await distort(canvas, "Arc", [180]);
 ---
 
 Raw RGBA image data (`{ width, height, data }` with `Uint8ClampedArray` or `Uint8Array` data, including browser
-`ImageData`) can be passed directly in any environment: it is wrapped in [ImageDataAdapter](/api/image-data-adapter).
+`ImageData`) can be passed directly in any environment: it is wrapped in an [ImageDataAdapter](/api/image-data-adapter).
 The result resource is `ImageData` for `ImageData` input, and a plain `{ width, height, data }` object otherwise.
 
 A Jimp image is passed the same way, as its `bitmap` (`distort(image.bitmap, ...)`). The
 [Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter, which let Lens 2.0 take Jimp objects directly,
 supports Lens 2.0.x only.
 
-### Distortion Result
+### Distortion result
 
-The `distort()` function returns `DistortionResult` interface, which is plain object with following fields:
+`distort()` resolves with a [DistortionResult](/api/distortion-api#distortionresult-interface), a plain object with
+these fields:
 
-- `image` - `ImageAdapter` interface object with distorted image.
-- `distortion` - `ReversePixelMapper` interface instance, which was used for distortion. You can use it for
-  inspecting specific distortion coefficients, calculated internally, or for reusing for similar distortion of other
-  image, since `distort()` also accepts `ReversePixelMapper` instance instead _distortion name_ and _distortion arguments_.
-- `startTimestamp` - timestamp of distortion processing start.
-- `endTimestamp` - timestamp of distortion processing end.
-- `duration` - duration of distortion process in milliseconds.
-- `weightLookupTable` - this property is added only if EWA resampling was used, and contains color weight values,
-  calculated by resample filter. It is unlikely that you ever need this property.
+- `image`: an [ImageAdapter](/api/image-adapter) with the distorted image.
+- `distortion`: the [ReversePixelMapper](/api/reverse-pixel-mapper) used for the distortion. Use it to inspect the
+  computed coefficients, or pass it to `distort()` instead of the distortion name and arguments to distort another
+  image the same way.
+- `startTimestamp`, `endTimestamp`: when the distortion processing started and ended.
+- `duration`: the processing time in milliseconds.
+- `weightLookupTable`: the filter weights, only with EWA resampling. You will rarely need it.
 
-`ImageAdapter` in distortion result holds image virtual viewport which is required for correct composition of
-multiple distorted images, or may be used for further image distortions. If all this stuff is redundant for your
-use case, you can replace `distort()` function to `distortUnwrap()`, which accepts same arguments, but returns
-unwrapped underlying image resource:
+The `ImageAdapter` holds the image's [virtual viewport](/guide/basic-concepts/virtual-viewport), which you need to
+compose several distorted images correctly. If you don't need it, use `distortUnwrap()`: it takes the same arguments
+and resolves with the image resource itself:
 
 ```ts
 import { distortUnwrap } from "@alxcube/lens";
 
 const image = new OffscreenCanvas(100, 100);
 
-// ... draw something on canvas
+// ... draw something on the canvas
 
-// distort image and get distorted image canvas
+// distort the image and get the distorted canvas
 const resultOffscreenCanvas = await distortUnwrap(image, "Arc", [180]);
 
-// this is equal to:
+// the same as:
 // const { image: resultImage } = await distort(image, "Arc", [180]);
-// const resultOffscreenCanvas = await resultImage.getResource();
+// const resultOffscreenCanvas = resultImage.getResource();
 ```

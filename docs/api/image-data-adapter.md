@@ -1,16 +1,16 @@
 # ImageDataAdapter class
 
-Implementation of [ImageAdapter](/api/image-adapter) interface for raw RGBA image data. It has no dependencies and
+[ImageAdapter](/api/image-adapter) implementation for raw RGBA image data. It has no dependencies and
 works everywhere: Node.js, browsers and Web Workers. This is the built-in way to use Lens in Node.js.
 
 ::: info
-This page describes only the resource type, constructor and static methods.
-Other public methods and props description can be found on [ImageAdapter](/api/image-adapter) page.
+This page describes only the resource type, the constructor and static methods. The other methods and properties are
+described on the [ImageAdapter](/api/image-adapter) page.
 :::
 
 ::: tip
-You can pass image data directly to `distort()` and `distortUnwrap()` functions -- it will be wrapped in
-`ImageDataAdapter` internally.
+You can pass image data directly to `distort()` and `distortUnwrap()`: it is wrapped in an `ImageDataAdapter`
+internally.
 :::
 
 ## ImageDataLike
@@ -48,7 +48,7 @@ Distortion results (and other images the adapter creates) are:
 Pixels are read and written directly in `data`, with no premultiplied alpha round trip (unlike canvas). Written
 values are clamped to 0..255 and rounded the way `Uint8ClampedArray` does it.
 
-`scale()` (used by [supersampling](/api/distortion-api)) does an alpha-weighted area average. When it scales down by
+`scale()` (used by [supersampling](/api/distortion-api#outputscaling)) does an alpha-weighted area average. When it scales down by
 an integer factor it averages whole N×N blocks, like ImageMagick `-scale`.
 
 ## Constructor
@@ -74,4 +74,4 @@ const adapter = new ImageDataAdapter({
 - Param: `height: number`
 - Returns: `ImageDataAdapter`
 
-Creates adapter with a transparent image of given size (plain object with `Uint8ClampedArray` data).
+Creates an adapter with a transparent image of the given size (a plain object with `Uint8ClampedArray` data).
