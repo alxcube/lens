@@ -1,6 +1,8 @@
-# Lens - ImageMagick cheatsheet
+# Lens - ImageMagick Cheatsheet
 
-This cheatsheet describes how ImageMagick CLI arguments and options map into corresponding Lens arguments and options.
+How ImageMagick command line distortions and options map to Lens arguments and options. All Lens calls here use
+[distort()](/api/distortion-api#distort); [distortUnwrap()](/api/distortion-api#distortunwrap) takes the same
+arguments.
 
 [[toc]]
 
@@ -116,6 +118,27 @@ const { image: outputImage } = await distort(
 
 ---
 
+### Polynomial
+
+ImageMagick:
+
+```shell
+magick "<input-image>" -distort Polynomial "<order> <control-points>" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(inputImage, "Polynomial", [
+  order,
+  ...controlPoints,
+]);
+```
+
+ImageMagick has no best fit for Polynomial, so `+distort` and `viewport: "bestFit"` give an image of the source size.
+
+---
+
 ### ScaleRotateTranslate
 
 ImageMagick:
@@ -139,9 +162,8 @@ const { image: outputImage } = await distort(
 ```
 <!-- prettier-ignore-end -->
 
-The short name `"SRT"` works in Lens too. ImageMagick's page offset (`-page` / `-repage`) is `imageViewportOffset` in Lens; both are used for the default
-centre. As in ImageMagick, the offset moves the image only with `+distort` (`viewport: "bestFit"`); see
-[Source image offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
+The short name `"SRT"` works in Lens too. The default centre includes the
+[source image offset](#source-image-offset).
 
 ---
 
@@ -193,8 +215,9 @@ ImageMagick has no best fit for these, so `+distort` and `viewport: "bestFit"` g
 ImageMagick:
 
 ```shell
-magick "<input-image>" -distort Barrel "A B C [D [X Y]]" "<output-image>"
-magick "<input-image>" -distort BarrelInverse "Ax Bx Cx Dx Ay By Cy Dy [X Y]" "<output-image>"
+magick "<input-image>" -distort Barrel "A B C [D] [X Y]" "<output-image>"
+magick "<input-image>" -distort Barrel "Ax Bx Cx Dx Ay By Cy Dy [X Y]" "<output-image>"
+magick "<input-image>" -distort BarrelInverse "<same arguments>" "<output-image>"
 ```
 
 Lens:
@@ -216,8 +239,8 @@ ImageMagick has no best fit for these, so `+distort` and `viewport: "bestFit"` g
 ImageMagick:
 
 ```shell
-magick "<input-image>" +distort Polar "Rmax [Rmin [X Y [StartAngle [EndAngle]]]]" "<output-image>"
-magick "<input-image>" +distort DePolar "Rmax [Rmin [X Y [StartAngle [EndAngle]]]]" "<output-image>"
+magick "<input-image>" +distort Polar "Rmax [Rmin [X,Y [StartAngle [EndAngle]]]]" "<output-image>"
+magick "<input-image>" +distort DePolar "Rmax [Rmin [X,Y [StartAngle [EndAngle]]]]" "<output-image>"
 ```
 
 Lens:
@@ -288,7 +311,7 @@ const { image: outputImage } = await distort(
 
 ### EWA
 
-## EWA resampling is used by default in ImageMagick and Lens.
+EWA resampling is the default in both ImageMagick and Lens.
 
 ### Interpolated Color Lookup
 
@@ -333,8 +356,11 @@ distort(image, distortion, args, {
 ## Resample filter
 
 ::: tip
-See list of [supported filters](/guide/supported-imagemagick-features.md#resample-filters).
+See the list of [supported filters](/guide/supported-imagemagick-features#resample-filters).
 :::
+
+The default filter is `RobidouxSharp` in Lens and `Robidoux` in ImageMagick. Pass `filter: "Robidoux"` to match
+ImageMagick without `-filter`.
 
 ImageMagick:
 
@@ -378,8 +404,8 @@ distort(image, distortion, args, {
 ## Virtual Pixel Method
 
 ::: tip
-In following example "transparent" virtual pixel method is used for clarity. You can use any of supported methods.
-See list of [supported virtual pixel methods](/guide/supported-imagemagick-features.md#virtual-pixel-methods).
+The example uses the `transparent` method (the Lens default; ImageMagick's default is `edge`); any
+[supported virtual pixel method](/guide/supported-imagemagick-features#virtual-pixel-methods) works the same way.
 :::
 
 ImageMagick:
@@ -405,8 +431,8 @@ distort(image, distortion, args, {
 ## Interpolation Method
 
 ::: tip
-In following example "integer" interpolation method is used for clarity. You can use any of supported methods.
-See list of [supported interpolation methods](/guide/supported-imagemagick-features.md#interpolation-methods).
+The example uses the `integer` method; any of the methods in the table works the same way. Both default to
+`Bilinear`.
 :::
 
 | ImageMagick `-interpolate` | Lens `InterpolationMethod` |
@@ -447,8 +473,7 @@ distort(image, distortion, args, {
 
 ### Best-fit output viewport
 
-ImageMagick:
-(using `+distort` instead `-distort`)
+ImageMagick (`+distort` instead of `-distort`):
 
 ```shell
 magick "<input-image>" +distort ...
@@ -480,7 +505,7 @@ magick "<input-image>" \
 
 Lens:
 
-```ts {6-11]
+```ts {6-11}
 distort(image, distortion, args, {
   viewport: { width: width, height: height, x: offsetX, y: offsetY },
 });
@@ -565,6 +590,30 @@ distort(inputImage, distortion, args, {
 
 ---
 
+### Source image offset
+
+ImageMagick:
+
+```shell {2}
+magick "<input-image>" \
+-repage +<offset-x>+<offset-y> \
+-distort ...
+```
+
+Lens:
+
+```ts {2}
+distort(inputImage, distortion, args, {
+  imageViewportOffset: [offsetX, offsetY],
+});
+```
+
+As in ImageMagick, the offset moves offset-dependent defaults such as the default centre, but moves the image only
+with a best fit (`+distort`, `viewport: "bestFit"`). See
+[Source image offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
+
+---
+
 ### Image Background Color
 
 ImageMagick:
@@ -575,17 +624,7 @@ magick "<input-image>" \
 -distort ...
 ```
 
-Lens:
-::: info
-Lens supports color options in following formats:
-
-- HEX (`"#ffffff"`, `"#fff"`)
-- HEXA (`"#ffffffff"`)
-- RGB (`"rgb(255, 255, 255)"`, `"rgb(100%, 100%, 100%)"`)
-- RGBA (`"rgba(255, 255, 255, 0.5)"`, `"rgba(100%, 100%, 100%, 1)"`)
-- Array: `[255, 255, 255, 255]`
-- Special string constant for transparent color: `"transparent"`
-  :::
+Lens (see the [supported color formats](/api/distortion-api#imagebackgroundcolor)):
 
 ```ts {2}
 distort(inputImage, distortion, args, {
@@ -605,22 +644,10 @@ magick "<input-image>" \
 -distort ...
 ```
 
-Lens:
-::: info
-Lens supports color options in following formats:
-
-- HEX (`"#ffffff"`, `"#fff"`)
-- HEXA (`"#ffffffff"`)
-- RGB (`"rgb(255, 255, 255)"`, `"rgb(100%, 100%, 100%)"`)
-- RGBA (`"rgba(255, 255, 255, 0.5)"`, `"rgba(100%, 100%, 100%, 1)"`)
-- Array: `[255, 255, 255, 255]`
-- Special string constant for transparent color: `"transparent"`
-  :::
+Lens (see the [supported color formats](/api/distortion-api#imagebackgroundcolor)):
 
 ```ts {2}
 distort(inputImage, distortion, args, {
   matteColor: color,
 });
 ```
-
----

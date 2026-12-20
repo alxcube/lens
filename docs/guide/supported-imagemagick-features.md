@@ -1,28 +1,31 @@
-# Supported ImageMagick features
+# Supported ImageMagick Features
+
+What Lens supports of ImageMagick's `-distort` and the settings it uses. Lens follows ImageMagick 7.1.2, and the
+[compare tool](/guide/what-is-lens#fidelity-to-imagemagick) checks its output against it.
 
 ::: tip
-See [cheatsheet](/guide/cheatsheet) of using corresponding ImageMagick features in Lens.
+The [cheatsheet](/guide/cheatsheet) shows how to use each feature in Lens.
 :::
 
 ## Distortions
 
-- Affine
-- AffineProjection
-- Arc
-- Barrel
-- BarrelInverse
-- BilinearForward (Bilinear)
-- BilinearReverse
-- Cylinder2Plane
-- DePolar
-- Perspective
-- PerspectiveProjection
-- Plane2Cylinder
-- Polar
-- Polynomial
-- RigidAffine
-- ScaleRotateTranslate (SRT)
-- Shepards (with `-define shepards:power`)
+- [Affine](/guide/distortions/affine)
+- [AffineProjection](/guide/distortions/affine#affineprojection-arguments)
+- [Arc](/guide/distortions/arc)
+- [Barrel](/guide/distortions/barrel)
+- [BarrelInverse](/guide/distortions/barrel)
+- [BilinearForward](/guide/distortions/bilinear) (ImageMagick's `Bilinear`)
+- [BilinearReverse](/guide/distortions/bilinear)
+- [Cylinder2Plane](/guide/distortions/cylinder)
+- [DePolar](/guide/distortions/polar)
+- [Perspective](/guide/distortions/perspective)
+- [PerspectiveProjection](/guide/distortions/perspective#perspectiveprojection-arguments)
+- [Plane2Cylinder](/guide/distortions/cylinder)
+- [Polar](/guide/distortions/polar)
+- [Polynomial](/guide/distortions/polynomial)
+- [RigidAffine](/guide/distortions/rigid-affine)
+- [ScaleRotateTranslate](/guide/distortions/scale-rotate-translate) (`SRT`)
+- [Shepards](/guide/distortions/shepards) (with `-define shepards:power`)
 
 Not supported: `Resize`. ImageMagick's `-distort Resize` is an affine scale to a fixed size that also leaves virtual
 pixels out of the edge pixels (colors and alpha are taken only from the image). Lens's pipeline has no such mode. An
@@ -32,13 +35,13 @@ virtual pixels blend in.
 
 ## Color Lookup Methods
 
-- Elliptical Weighted Average
-- Interpolated
-- Supersampling
+- Elliptical Weighted Average (EWA), the default
+- Interpolated (`-filter point`)
+- Supersampling (`-set option:distort:scale`)
 
 ## Resample Filters
 
-All of them are set up as ImageMagick does for `-distort` (cylindrical EWA use), see
+The default is `RobidouxSharp` in Lens and `Robidoux` in ImageMagick. All of them are set up as ImageMagick does for `-distort` (cylindrical EWA use), see
 [EWA Resampling and Filters](/guide/basic-concepts/ewa-resampling-and-filters).
 
 - Robidoux
@@ -79,6 +82,8 @@ rest (support, window, sigma, Kaiser beta, B/C).
 
 ## Virtual Pixel Methods
 
+Default: `Transparent` in Lens, `Edge` in ImageMagick.
+
 - Background
 - Edge
 - Mirror
@@ -93,7 +98,11 @@ rest (support, window, sigma, Kaiser beta, B/C).
 - HorizontalTileEdge
 - VerticalTileEdge
 
+Not supported: `Dither` and `CheckerTile`.
+
 ## Interpolation Methods
+
+Default: `Bilinear`, as in ImageMagick.
 
 - Average
 - Average9
@@ -106,3 +115,32 @@ rest (support, window, sigma, Kaiser beta, B/C).
 - Mesh
 - Nearest
 - Spline
+
+## Options
+
+- `+distort` (best-fit viewport): `viewport: "bestFit"`
+- `-define distort:viewport`: `viewport`
+- `-set option:distort:scale`: `outputScaling`
+- `-page` / `-repage` before `-distort` (source page offset): `imageViewportOffset`
+- `-repage` / `+repage` after `-distort`: `repage`
+- `-background`: `imageBackgroundColor`
+- `-mattecolor`: `matteColor`
+- `-filter`, `-define filter:blur`, `-define filter:win-support`: `filter`, `filterBlur`, `filterWindowSupport`
+- `-interpolate`: `interpolationMethod`
+- `-virtual-pixel`: `virtualPixelMethod`
+- `-define shepards:power`: the `Shepards` constructor
+
+## Differences from ImageMagick
+
+- Where ImageMagick silently substitutes another distortion (`Perspective`, `BilinearForward` and `BilinearReverse`
+  with fewer than 4 control points fall back to `Affine`), Lens throws `InvalidArgumentsLength`.
+- Where ImageMagick fails without a message and returns the image unchanged (a best fit with no area for `DePolar`,
+  `Cylinder2Plane` or `Plane2Cylinder`), Lens throws `InvalidArgument`.
+- Different defaults: the resample filter is `RobidouxSharp` (ImageMagick: `Robidoux`), and the virtual pixel method
+  is `Transparent` (ImageMagick: `Edge`). Set `filter` and `virtualPixelMethod` to get ImageMagick's defaults.
+- With supersampling, Lens keeps the intermediate image in 8 bits, clamped. ImageMagick's HDRI build doesn't clamp
+  it, so edge pixels can differ by a few levels.
+- With supersampling, the `BilinearForward` EWA circle is scaled by the output scaling; ImageMagick doesn't scale it.
+- The colors of the `Random` virtual pixel method are random, so they never match ImageMagick's.
+- The built-in image adapters are 8-bit RGBA: ImageMagick's other color spaces, channel depths and `-channel` settings
+  don't apply.
