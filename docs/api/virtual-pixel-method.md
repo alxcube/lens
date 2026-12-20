@@ -100,11 +100,13 @@ Behaves like image is infinitely tiled pattern across vertical axis and uses bac
 ### HORIZONTAL_TILE_EDGE
 
 Behaves like image is infinitely tiled pattern across horizontal axis and uses closest edge pixel color across
-vertical axis.
+vertical axis. Above and below the image the top and bottom rows keep tiling horizontally: x is taken modulo the
+image width, y is clamped to the closest row.
 
 ---
 
 ### VERTICAL_TILE_EDGE
 
 Behaves like image is infinitely tiled pattern across vertical axis and uses closest edge pixel color across
-horizontal axis.
+horizontal axis. Left and right of the image the leftmost and rightmost columns keep tiling vertically: y is taken
+modulo the image height, x is clamped to the closest column.
