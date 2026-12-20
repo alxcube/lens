@@ -1,5 +1,3 @@
-import { perceptibleReciprocal } from "./perceptibleReciprocal";
-
 /**
  * Array of numbers.
  */
@@ -45,6 +43,12 @@ export type Matrix = Vector[];
  *  than a 'row first array'. For details see http://en.wikipedia.org/wiki/Gauss-Jordan_elimination
  *
  *
+ * Follows IM 7.1.2 GaussJordanElimination(), except that IM reduces the matrix in `long double` (80-bit on x86-64)
+ * and this function in `double`. On a well-conditioned system the results agree to double precision. On a singular
+ * system (e.g. a least-squares fit with too few distinct control points) the last pivot is rounding noise rather than
+ * zero, so neither IM nor Lens throws and both return one arbitrary solution out of infinitely many. The two picks
+ * differ, and IM's also differs between platforms with a different `long double`.
+ *
  * @see https://imagemagick.org/api/MagickCore/matrix_8c_source.html#l00480 GaussJordanElimination() at
  * ImageMagick source.
  *
@@ -60,23 +64,21 @@ export function gaussJordanElimination(
   results = cloneMatrix(results);
   const rank = coefficients.length;
   const numVectors = results.length;
-  const cols = new Array(rank).fill(0);
-  const rows = new Array(rank).fill(0);
-  const pivots = new Array(rank).fill(0);
-  let col = 0;
-  let row = 0;
+  const cols = new Array<number>(rank).fill(0);
+  const rows = new Array<number>(rank).fill(0);
+  const pivots = new Array<number>(rank).fill(0);
 
   for (let i = 0; i < rank; i++) {
+    // Partial pivoting: the largest absolute value in the unreduced submatrix. Strict `>` keeps the first of equal
+    // candidates, as IM does.
     let max = 0;
+    let row = -1;
+    let col = -1;
 
     for (let j = 0; j < rank; j++) {
       if (pivots[j] !== 1) {
         for (let k = 0; k < rank; k++) {
-          if (pivots[k] !== 0) {
-            if (pivots[k] > 1) {
-              unsolvable();
-            }
-          } else if (Math.abs(coefficients[j][k]) >= max) {
+          if (pivots[k] === 0 && Math.abs(coefficients[j][k]) > max) {
             max = Math.abs(coefficients[j][k]);
             row = j;
             col = k;
@@ -85,15 +87,18 @@ export function gaussJordanElimination(
       }
     }
 
+    // IM also rejects max < LDBL_MIN, which no non-zero double is.
+    if (row === -1 || col === -1) {
+      unsolvable();
+    }
+
     pivots[col]++;
 
     if (row !== col) {
-      for (let k = 0; k < rank; k++) {
-        swap(coefficients, row, k, col, k);
-      }
+      swapRows(coefficients, row, col);
 
       for (let k = 0; k < numVectors; k++) {
-        swap(results, k, row, k, col);
+        swap(results[k], row, col);
       }
     }
 
@@ -104,7 +109,8 @@ export function gaussJordanElimination(
       unsolvable();
     }
 
-    const scale = perceptibleReciprocal(coefficients[col][col]);
+    // Plain reciprocal, as in IM: a small but non-zero pivot is a valid pivot, so no MagickEpsilon clamping here.
+    const scale = 1 / coefficients[col][col];
     coefficients[col][col] = 1;
 
     for (let j = 0; j < rank; j++) {
@@ -134,7 +140,7 @@ export function gaussJordanElimination(
   for (let j = rank - 1; j >= 0; j--) {
     if (cols[j] !== rows[j]) {
       for (let i = 0; i < rank; i++) {
-        swap(coefficients, i, rows[j], i, cols[j]);
+        swap(coefficients[i], rows[j], cols[j]);
       }
     }
   }
@@ -143,34 +149,38 @@ export function gaussJordanElimination(
 }
 
 /**
- * Swaps matrix values by given row and col.
+ * Swaps two elements of a vector through a temporary, so no precision is lost.
  *
  * @internal
- * @param array
- * @param row1
- * @param col1
- * @param row2
- * @param col2
+ * @param vector
+ * @param index1
+ * @param index2
  */
-function swap(
-  array: Matrix,
-  row1: number,
-  col1: number,
-  row2: number,
-  col2: number
-): void {
-  if (array[row1][col1] !== array[row2][col2]) {
-    array[row1][col1] += array[row2][col2];
-    array[row2][col2] = array[row1][col1] - array[row2][col2];
-    array[row1][col1] -= array[row2][col2];
-  }
+function swap(vector: Vector, index1: number, index2: number): void {
+  const temp = vector[index1];
+  vector[index1] = vector[index2];
+  vector[index2] = temp;
+}
+
+/**
+ * Swaps two matrix rows.
+ *
+ * @internal
+ * @param matrix
+ * @param row1
+ * @param row2
+ */
+function swapRows(matrix: Matrix, row1: number, row2: number): void {
+  const temp = matrix[row1];
+  matrix[row1] = matrix[row2];
+  matrix[row2] = temp;
 }
 
 function cloneMatrix(matrix: Matrix): Matrix {
   return matrix.map((vector) => vector.slice());
 }
 
-function unsolvable() {
+function unsolvable(): never {
   throw new TypeError("Can't solve given matrix using Gauss-Jordan method");
 }
 

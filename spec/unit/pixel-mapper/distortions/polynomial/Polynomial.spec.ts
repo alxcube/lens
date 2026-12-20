@@ -52,6 +52,24 @@ describe("PolynomialFactory class", () => {
         factory.create([3].concat(polynomialControlPoints.slice(0, 36)))
       ).toThrow(InvalidArgumentsLength);
     });
+
+    it("should not throw for a singular fit, like IM, and should still map the control points", () => {
+      // Order 3 with control points on 3 distinct rows only: y(y - 144)(y - 288) and a matching cubic in x vanish on
+      // all of them, so the normal matrix is singular. Rounding leaves a tiny last pivot instead of 0, so IM doesn't
+      // report 'Unsolvable Matrix' either. The solution is one of infinitely many; only the control points are fixed.
+      const args = [
+        3, 0, 0, 0, 0, 360, 0, 360, 0, 0, 288, 0, 288, 360, 288, 360, 288, 180,
+        0, 180, 0, 180, 288, 180, 288, 0, 144, 0, 144, 360, 144, 360, 144,
+        118.8, 144, 118.8, 123.84, 241.2, 144, 241.2, 164.16,
+      ];
+      const polynomial = factory.create(args);
+
+      for (let i = 1; i < args.length; i += 4) {
+        const [u, v] = polynomial.reverseMap(args[i + 2], args[i + 3]);
+        expect(u).toBeCloseTo(args[i], 6);
+        expect(v).toBeCloseTo(args[i + 1], 6);
+      }
+    });
   });
 });
 
