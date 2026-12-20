@@ -41,6 +41,8 @@ See the [Shepards example](/examples/shepards/shepards-example) for more.
 
 ## Arguments
 
+ImageMagick: `-distort Shepards "u0,v0 x0,y0 u1,v1 x1,y1 ..."`.
+
 Control points `[u0, v0, x0, y0, ..., uN, vN, xN, yN]`, the same as for [Affine](/guide/distortions/affine) and
 [Perspective](/guide/distortions/perspective): `(u, v)` is a source image point, `(x, y)` the result image point it
 moves to. At least one control point is required; a number of arguments that isn't a multiple of 4 throws
@@ -102,6 +104,12 @@ With `imageViewportOffset` (ImageMagick's page offset), the control points stay 
 doesn't move: as in ImageMagick, the offset is subtracted from the source lookup only in a best-fit distortion, and
 Shepards has no best fit. See [source offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
 :::
+
+## Differences from ImageMagick
+
+None in the output: Shepards matches ImageMagick's output on the
+[compare suite](/guide/what-is-lens#fidelity-to-imagemagick). ImageMagick's `-define shepards:power` is a
+[constructor argument](#power) of the `Shepards` mapper in Lens.
 
 ---
 

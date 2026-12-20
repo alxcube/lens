@@ -23,6 +23,8 @@ See the [Polar example](/examples/polar/polar-example) for more, including a DeP
 
 ## Arguments
 
+ImageMagick: `-distort Polar "Rmax [Rmin [CenterX,CenterY [StartAngle [EndAngle]]]]"`, and the same for `DePolar`.
+
 Both take the same arguments, all optional: `[Rmax, Rmin, CenterX, CenterY, StartAngle, EndAngle]`.
 
 | Argument               | Default                    | Meaning                                                                                                             |
@@ -83,6 +85,14 @@ resampling.
   scale `c6 / r`; Lens keeps it to match ImageMagick's output.
 - **DePolar** uses a unit ellipse, as ImageMagick does ("derivatives are useless"), so EWA does no area resampling
   there. To reduce aliasing where DePolar compresses the image, use [supersampling](/guide/cheatsheet#supersampling).
+
+## Differences from ImageMagick
+
+- A DePolar best fit with `EndAngle < StartAngle` throws `InvalidArgument`, where ImageMagick fails without a message
+  and returns the image unchanged.
+
+Otherwise both match ImageMagick's output on the [compare suite](/guide/what-is-lens#fidelity-to-imagemagick),
+including ImageMagick's tangential EWA scale for Polar.
 
 ---
 

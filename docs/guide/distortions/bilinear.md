@@ -26,19 +26,23 @@ const forward = await distort(image, "BilinearForward", controlPoints);
 const reverse = await distort(image, "BilinearReverse", controlPoints);
 ```
 
+| Source                                      | `BilinearForward`                                                  | `BilinearReverse`                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| ![Grid](/images/examples/bilinear/grid.png) | ![BilinearForward](/images/examples/bilinear/bilinear-forward.png) | ![BilinearReverse](/images/examples/bilinear/bilinear-reverse.png) |
+
 ## Arguments
 
-`controlPoints` is a flat array of control points mappings `[u0, v0, x0, y0, ..., uN, vN, xN, yN]`, as for the
-[Affine](/guide/distortions/affine#affine-distortion-using-control-points) and
-[Perspective](/guide/distortions/perspective) distortions: `u*, v*` is a point in the source image and `x*, y*` is
-where it goes in the result.
+ImageMagick: `-distort BilinearForward "u0,v0 x0,y0 ..."` (or `-distort Bilinear`), `-distort BilinearReverse "..."`.
+
+A flat array of control points `[u0, v0, x0, y0, ..., uN, vN, xN, yN]`, as for
+[Affine](/guide/distortions/affine#affine-arguments) and [Perspective](/guide/distortions/perspective#perspective-arguments):
+`u, v` is a point in the source image and `x, y` is where it goes in the result.
 
 - With 4 control points, the points are mapped exactly. With more, the coefficients are fitted to all of them by least
   squares.
 - If the number of arguments is not a multiple of 4, or less than 16 (4 control points), `InvalidArgumentsLength` is
-  thrown. ImageMagick silently falls back to the Affine distortion with 1 to 3 control points; Lens doesn't switch
-  distortions behind your back, so use [Affine](/guide/distortions/affine) explicitly for 1 to 3 points.
-  If the points can't be fitted (for example all of them are the same point), `TypeError` is thrown.
+  thrown (see [differences](#differences-from-imagemagick)).
+- If the points can't be fitted (for example all of them are the same point), `TypeError` is thrown.
 
 The returned `distortion` is a `BilinearForward` instance for BilinearForward, and a `Polynomial` instance (order
 `1.5`) for BilinearReverse.
@@ -61,16 +65,21 @@ ImageMagick doesn't compute scaling for BilinearForward and uses the filter's un
 the same. This means that where BilinearForward shrinks the image a lot, EWA doesn't blur it more, and the result can
 alias.
 
-::: info Deviation with supersampling
-With [supersampling](/guide/cheatsheet#supersampling), Lens scales that circle by the output scaling (as for all
-distortions), ImageMagick doesn't (`-set option:distort:scale`).
-:::
-
 ## Output viewport
 
 ImageMagick can't compute a best-fit viewport for these distortions, so `viewport: "bestFit"` (ImageMagick's
 `+distort`) gives an image of the source size, as without it. Use a
 [custom viewport](/guide/cheatsheet#custom-output-viewport) to see more of the result.
+
+## Differences from ImageMagick
+
+- With 1 to 3 control points, ImageMagick silently falls back to the Affine distortion. Lens throws
+  `InvalidArgumentsLength` instead: it doesn't switch distortions behind your back. Use
+  [Affine](/guide/distortions/affine) explicitly for 1 to 3 control points.
+- With [supersampling](/guide/cheatsheet#supersampling), Lens scales the BilinearForward EWA circle by the output
+  scaling (as for all distortions); ImageMagick doesn't (`-set option:distort:scale`).
+
+Otherwise both match ImageMagick's output on the [compare suite](/guide/what-is-lens#fidelity-to-imagemagick).
 
 ---
 

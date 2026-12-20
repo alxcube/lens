@@ -1,6 +1,6 @@
 # Distortion enum
 
-Enum of built-in distortion names.
+Enum of built-in distortion names. Pass a value (or the same string) to [distort()](/api/distortion-api#distort).
 
 ```ts
 enum Distortion {
@@ -29,37 +29,44 @@ enum Distortion {
 
 ### AFFINE
 
-[Affine distortion using control points](/guide/distortions/affine#affine-distortion-using-control-points).
+[Affine distortion](/guide/distortions/affine#affine-arguments) fitted to control points:
+`[u0, v0, x0, y0, ..., uN, vN, xN, yN]` (at least 1 point), where `u, v` are source image coordinates and `x, y` the
+result coordinates.
 
 ---
 
 ### AFFINE_PROJECTION
 
-[Affine distortion using forward affine matrix](/guide/distortions/affine#affine-distortion-using-affine-matrix).
+[Affine distortion](/guide/distortions/affine#affineprojection-arguments) given as the forward affine matrix:
+`[sx, rx, ry, sy, tx, ty]`.
 
 ---
 
 ### PERSPECTIVE
 
-[Perspective distortion using control points](/guide/distortions/perspective#using-control-points).
+[Perspective distortion](/guide/distortions/perspective#perspective-arguments) fitted to at least 4 control points
+(no Affine fallback with fewer, unlike ImageMagick).
 
 ---
 
 ### PERSPECTIVE_PROJECTION
 
-[Perspective distortion using forward perspective matrix](/guide/distortions/perspective#using-forward-mapping-perspective-matrix).
+[Perspective distortion](/guide/distortions/perspective#perspectiveprojection-arguments) given as the forward
+perspective matrix: `[sx, ry, tx, rx, sy, ty, px, py]`.
 
 ---
 
 ### ARC
 
-[Arc distortion](/guide/distortions/arc).
+[Arc distortion](/guide/distortions/arc): curves the image into an arc or circle.
+`[arcAngle, rotationAngle?, outerRadius?, innerRadius?]`.
 
 ---
 
 ### POLYNOMIAL
 
-[Polynomial distortion](/guide/distortions/polynomial)
+[Polynomial distortion](/guide/distortions/polynomial): a polynomial of order 1 to 5 (or 1.5) fitted to control
+points. `[order, u0, v0, x0, y0, ..., uN, vN, xN, yN]`.
 
 ---
 

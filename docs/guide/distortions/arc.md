@@ -1,74 +1,48 @@
 # Arc Distortion
 
-::: tip
-See [Arc Distortion](https://www.imagemagick.org/Usage/distorts/#arc)
-at ImageMagick distortions guide for examples.
-:::
+The Arc distortion curves an image into an arc, or into a full circle or ring. The top edge of the image becomes the
+outer edge of the arc.
+
+```ts
+const result = await distort(image, "Arc", [90]);
+```
+
+| Source                                            | `Arc [90]`                                         | `Arc [360]`                                          |
+| ------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
+| ![Text](/images/examples/arc/arc-text-source.png) | ![Arc 90](/images/examples/arc/arc-text-90deg.png) | ![Arc 360](/images/examples/arc/arc-text-360deg.png) |
+
+See the [Arc Text](/examples/arc/arc-text) and [Drawing a Radiation Sign](/examples/arc/draw-radiation-sign)
+examples.
 
 [[toc]]
 
-## Explanation
+## Arguments
 
-Arc distortion curves image into arc or even into full circle.
+ImageMagick: `-distort Arc "arc_angle rotate_angle top_radius bottom_radius"`.
 
-By default, it will curve the given image into a perfectly circular arc over the angle
-given, and without other arguments it will try to preserve the scaling of both the
-horizontal center-line of the image, and the image's aspect ratio, as much as possible.
+`[arcAngle, rotationAngle, outerRadius, innerRadius]`. Only the first argument is required; the others can be added
+in this order.
 
-To do this it takes up to four arguments:
+| Argument        | Default               | Meaning                                                      |
+| --------------- | --------------------- | ------------------------------------------------------------ |
+| `arcAngle`      | (required)            | The angle, in degrees, over which the image width is curved. |
+| `rotationAngle` | `0`                   | Rotates the result around the centre of the arc, in degrees. |
+| `outerRadius`   | from the image width  | The radius of the top edge of the image.                     |
+| `innerRadius`   | from the image aspect | The radius of the bottom edge of the image.                  |
 
-1. `arc angle`
-2. `rotation angle`
-3. `outer radius`
-4. `inner radius`
+- With the angle only, Arc keeps the scale of the image as much as possible: the horizontal centre line of the image
+  gets the radius at which its length fits the arc angle, and the image keeps its aspect ratio. The larger the angle,
+  the smaller and tighter the radius. With a large angle, the bottom edge reaches the centre of the arc, and the lower
+  part of the image disappears beyond it.
+- `outerRadius` sets the radius of the top edge instead. The image still keeps its aspect ratio, scaled to fit.
+- `innerRadius` also sets the radius of the bottom edge, which gives you full control of the width of the ring. The
+  image aspect ratio is then no longer kept. With `innerRadius` `0` the image fills the whole circle, with its bottom
+  edge wrapped at the centre.
 
-However only the `arc angle` is required, the other arguments are optional, and can be
-added as needed, in the sequence given.
-
-Adding the second argument `rotation angle` allows you to rotate the output image
-around the circle.
-
-When no specific radius argument has been set, the Arc distortion method takes great
-pains to try to ensure the original images scale is preserved as much as possible.
-To do this the horizontal center line of the image is set to the 'ideal radius' for the
-width and the given `arc angle` of the source image.
-
-This means that if you arc the image over a larger `arc angle`, the radius of the
-center-line used will also shrink by the same factor. As such the radius of the
-center-line will be smaller and tighter.
-
-If you set large angle over which to arc the image, the bottom edge will hit the center
-of the distortion, and beyond, which results in the lower part of the source image
-disappearing into oblivion.
-
-The third argument `outer radius` will override the 'ideal' center line radius that
-is calculated, so that the top of the image will become a circle of the radius given.
-Actual output image will be 2px larger that `outer radius` x 2 to allow anti-aliasing.
-
-The image still remains the same aspect ratio, just scaled so as to fit the circle of
-the radius requested. Remember the radius can be floating point, but the center of an
-arc will always be aligned to a pixel 'corner', so the resulting image will still be
-an even number of pixels wide.
-
-If you provide the fourth `inner radius` argument, you can get complete control of
-the width of the ring, or its 'radial height'. The inner and outer radius must differ, otherwise `InvalidArgument` is
-thrown.
-
-This will distort the radial scaling of the image, and effectively separates the radial
-scaling from the 'arc width' or angle of the resulting image. In other words the
-original image aspect ratio will no longer be preserved.
-
-You can even force it to completely fill the inside of the circle, wrapping the bottom
-edge of the input image at the center, or 'pole' of the distortion.
-
-### Usage example
+An `arcAngle` below `1e-12` (ImageMagick's `MagickEpsilon`) or an `outerRadius` below it throws `InvalidArgument`, and
+so do equal inner and outer radii. The returned `distortion` is an `Arc` instance.
 
 ```ts
-const arcAngle = 360;
-const rotationAngle = 0;
-const outerRadius = 100;
-const innerRadius = 0;
-
 const result = await distort(image, "Arc", [
   arcAngle,
   rotationAngle,
@@ -77,10 +51,10 @@ const result = await distort(image, "Arc", [
 ]);
 ```
 
-## Note about viewport
+## Output viewport
 
-Arc distortion forces generation of best-fit viewport for resulting image regardless of
-`viewport` option. But you can override it by providing custom output viewport:
+Arc always uses its best-fit viewport, whatever the `viewport` option: the result holds the whole arc, plus a pixel
+on each side for anti-aliasing. A viewport you provide is used instead:
 
 ```ts {2}
 const result = await distort(image, "Arc", [90], {
@@ -88,8 +62,8 @@ const result = await distort(image, "Arc", [90], {
 });
 ```
 
-Also, arc center will be located at (0, 0), according to generated best fit virtual
-viewport. Corresponding result image point can be then found like so:
+The centre of the arc is at `(0, 0)` of the virtual canvas. It is always on a pixel corner, so a full circle is an
+even number of pixels wide. To find the centre in the result image, use its viewport offset:
 
 ```ts
 const { image } = await distort(sourceImage, "Arc", args);
@@ -99,17 +73,15 @@ const arcCenterY = -viewport.y1;
 ```
 
 ::: tip
-See [Arc Center Point Placement](https://www.imagemagick.org/Usage/distorts/#arc_center)
-at ImageMagick Arc distortion details
+See [Arc Center Point Placement](https://www.imagemagick.org/Usage/distorts/#arc_center) at ImageMagick docs.
 :::
 
 ## Arc into Full Circle Rings
 
-Longer images will 'Arc' distort a lot better over very large angles. For example you
-can wrap long images (like text messages) into rings.
+Long images, like lines of text, arc a lot better over large angles, and can be wrapped into rings.
 
-If you want to distort image into full circle, `VirtualPixelMethod.HORIZONTAL_TILE` virtual
-pixel method is recommended to use in order to hide small gap between edges:
+For a full circle, use the `HORIZONTAL_TILE` virtual pixel method, to hide the small seam where the two image edges
+meet:
 
 ```ts {6}
 import { distort, VirtualPixelMethod } from "@alxcube/lens";
@@ -121,9 +93,19 @@ const result = await distort(image, "Arc", [360], {
 });
 ```
 
+## Resampling
+
+Works with [EWA](/guide/cheatsheet#ewa) and [interpolated](/guide/cheatsheet#interpolated-color-lookup) resampling.
+The EWA ellipse follows the radial and angular scale of the arc at every pixel.
+
+## Differences from ImageMagick
+
+None known: Lens matches ImageMagick's output on the [compare suite](/guide/what-is-lens#fidelity-to-imagemagick),
+including the [source offset](/guide/basic-concepts/virtual-viewport#source-image-offset), which ImageMagick never
+subtracts for Arc.
+
 ---
 
 ## Links
 
-- [Arc Distortion Details](https://www.imagemagick.org/Usage/distorts/#arc)
-  at ImageMagick docs.
+- [Arc distortion](https://www.imagemagick.org/Usage/distorts/#arc) at ImageMagick docs.

@@ -31,6 +31,9 @@ and it is the form some lens correction tools use. See the [Barrel example](/exa
 
 ## Arguments
 
+ImageMagick: `-distort Barrel "A B C [D [X Y]]"`, `-distort Barrel "Ax Bx Cx Dx Ay By Cy Dy [X Y]"`, and the same for
+`BarrelInverse`.
+
 | Number of arguments | Arguments                                |
 | ------------------- | ---------------------------------------- |
 | 3                   | `[A, B, C]`                              |
@@ -72,6 +75,10 @@ With `imageViewportOffset` (ImageMagick's page offset), the default centre moves
 doesn't: as in ImageMagick, the offset is subtracted from the source lookup only in a best-fit distortion, and these
 distortions have no best fit. See [source offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
 :::
+
+## Differences from ImageMagick
+
+None known: both match ImageMagick's output on the [compare suite](/guide/what-is-lens#fidelity-to-imagemagick).
 
 ---
 

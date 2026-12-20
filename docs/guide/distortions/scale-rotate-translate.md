@@ -1,17 +1,28 @@
 # ScaleRotateTranslate Distortion
 
-ScaleRotateTranslate (SRT) is an affine distortion given as a centre point, a scale, a rotation angle and a
-translation, rather than as control points or a matrix. It is the simplest way to rotate, scale and move an image.
-It supports best fit viewport calculation.
+ScaleRotateTranslate (SRT) is an [affine distortion](/guide/distortions/affine) given as a centre point, a scale, a
+rotation angle and a translation, rather than as control points or a matrix. It is the simplest way to rotate, scale
+and move an image.
 
 ```ts
-const result = await distort(image, "ScaleRotateTranslate", args);
+// Scale to 70% and rotate by 30 degrees around the image centre
+const result = await distort(image, "ScaleRotateTranslate", [0.7, 30], {
+  viewport: "bestFit",
+});
 ```
 
+| Source                                                | `ScaleRotateTranslate [0.7, 30]`, best fit                |
+| ----------------------------------------------------- | --------------------------------------------------------- |
+| ![Test table](/images/examples/affine/test-table.jpg) | ![SRT](/images/examples/scale-rotate-translate/srt-2.jpg) |
+
+See the [ScaleRotateTranslate Distortion](/examples/scale-rotate-translate/srt-example) example.
+
 `"SRT"` (`Distortion.SRT`) is an alias of `"ScaleRotateTranslate"` (`Distortion.SCALE_ROTATE_TRANSLATE`), as in
-ImageMagick (`-distort SRT`). Both names take the same arguments and give the same result.
+ImageMagick. Both names take the same arguments and give the same result.
 
 ## Arguments
+
+ImageMagick: `-distort SRT "X,Y ScaleX,ScaleY Angle NewX,NewY"`.
 
 The meaning of the arguments depends on how many are given (1 to 7):
 
@@ -40,6 +51,20 @@ Internally the arguments are converted to the 6 coefficients of an [affine disto
 SRT gives exactly the same result as the equivalent `Affine` or `AffineProjection` distortion. The returned
 `distortion` is an `Affine` instance.
 
+## Output viewport
+
+SRT supports a best-fit viewport (`viewport: "bestFit"`, ImageMagick's `+distort`) that holds the whole result.
+Without it, the result has the source image's viewport.
+
+With [imageViewportOffset](/api/distortion-api#imageviewportoffset), the default centre includes the offset, but the
+image moves with its offset only with a best fit, as in ImageMagick. See
+[source offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
+
+## Resampling
+
+Works with [EWA](/guide/cheatsheet#ewa) and [interpolated](/guide/cheatsheet#interpolated-color-lookup) resampling,
+as [Affine](/guide/distortions/affine#resampling).
+
 ## Examples
 
 Rotate by 30 degrees clockwise around the image centre:
@@ -66,7 +91,9 @@ const result = await distort(
 );
 ```
 
-See also the [ScaleRotateTranslate example](/examples/scale-rotate-translate/srt-example).
+## Differences from ImageMagick
+
+None known: Lens matches ImageMagick's output on the [compare suite](/guide/what-is-lens#fidelity-to-imagemagick).
 
 ---
 

@@ -30,6 +30,8 @@ round trip.
 
 ## Arguments
 
+ImageMagick: `-distort Cylinder2Plane "fov_angle"`, `-distort Plane2Cylinder "fov_angle"`.
+
 Both take one argument: `[fovAngle]`, the angular field of view across the width of the source image, in degrees. It
 must be greater than `0` and at most `160`.
 
@@ -102,6 +104,14 @@ well (a 1024 px image with `[150]` and the source viewport takes about a minute 
 [supersampling](/guide/cheatsheet#supersampling).
 
 :::
+
+## Differences from ImageMagick
+
+- A best fit whose height is less than one pixel throws `InvalidArgument`, where ImageMagick fails without a message
+  and returns the image unchanged.
+
+Otherwise both match ImageMagick's output on the [compare suite](/guide/what-is-lens#fidelity-to-imagemagick),
+including ImageMagick's Plane2Cylinder EWA term.
 
 ---
 
