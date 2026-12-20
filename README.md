@@ -1,5 +1,7 @@
 # Lens
 
+[![CI](https://github.com/alxcube/lens/actions/workflows/ci.yml/badge.svg?branch=v2.1)](https://github.com/alxcube/lens/actions/workflows/ci.yml)
+
 Lens is pure javascript library for image distortions using algorithms from [ImageMagick](https://imagemagick.org).
 
 Browser and Node.js are supported out of the box, with no extra packages: in browsers Lens works with canvases,

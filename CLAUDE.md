@@ -12,6 +12,7 @@ npm run test:node         # vitest watch, excludes **/*.browser.*
 npm run test:browser      # vitest in browser mode, only **/*.browser.spec.*
 npx vitest --run spec/unit/pixel-mapper/distortions/arc/Arc.spec.ts   # single file
 npm run lint              # eslint (flat config: eslint.config.js) + prettier --write (it rewrites files)
+npm run lint:check        # eslint + prettier --check, no writes (what CI runs)
 npm run compare           # Lens vs ImageMagick pixel comparison (compare/), report in compare/report/index.html
 npm run compare:generate -- <id-filter>  # regenerate ImageMagick references (needs IM 7.1.2-38 `magick`; see compare/README.md)
 npm run docs:dev          # local docs site
@@ -32,6 +33,7 @@ Browser tests launch the installed Google Chrome (`channel: "chrome"` in `vitest
 - `spec/` holds tests. `spec/unit/**` mirrors `src/**`, `spec/mock/` holds fakes (each fake has its own spec), `spec/fixtures/` holds test data, and `spec/testServiceContainer.ts` is a child container with fakes registered.
 - `compare/` is the Lens vs ImageMagick fidelity tool: case definitions, sources, committed IM references, and the vitest runner (see `compare/README.md`).
 - `docs/` is the VitePress site (`guide/`, `api/`, `examples/`, `api/changelog.md`). It's deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `master`.
+- `.github/workflows/ci.yml` is CI for pushes and PRs to `master` / `v2.1`: on Node 24 it runs `npm ci`, `npx tsc`, `npm run lint:check`, `npm test` (browser tests use the runner's Google Chrome), `npm run build`, `npm run compare` (the report is uploaded as the `compare-report` artifact) and `npm run docs:build`; Node unit tests also run on Node 22 and 26. Keep it in step with the pre-PR checklist below.
 
 ## Architecture
 
@@ -101,13 +103,12 @@ Code that runs per output pixel or per source pixel (reverse mappers' `reverseMa
 - Behaviour changes for users upgrading from 2.0.x (changed defaults, different output for the same call, e.g. Bilinear becoming the default interpolation) get a note with the way to restore the old behaviour in the 2.0 → 2.1 upgrade guide `docs/guide/upgrade-to-v2.1.md` (create it, plus a sidebar link, with the first such change), and are marked as behaviour changes in the changelog.
 - The public API is everything exported from `src/index.ts`. Treat changes to it as semver-relevant and call them out in the PR.
 - A fix for behaviour that already exists in the released 2.0.x line (a bug, not a new feature) also gets a row in `BACKPORTS.md` in the same PR, so it can be backported to the next 2.0.x patch release from `master`. Fixes for 2.1-only code don't go there.
-- Roadmap (done: dependency update, compare tool, `ImageDataAdapter`, IM fidelity fixes, interpolation methods, resample filters, all IM distortions except Resize, which needs a pipeline change and is documented as unsupported):
-  1. CI on GitHub Actions for pushes and PRs to `v2.1` / `master`: `npm ci`, `npx tsc`, lint (check only, no `--write`), `npm test` (node + browser), `npm run build` (includes `check:syntax`), `npm run compare` and `npm run docs:build`.
-  2. 2.0.2 patch release from `master` with the fixes listed in `BACKPORTS.md`.
-  3. `@alxcube/lens-jimp` update for 2.1 (local branch `v2.1` in `../lens-jimp`) and a decision on its future now that `ImageDataAdapter` exists.
-  4. Docs rewrite.
-  5. Release 2.1.
-  6. GPU implementation (design first, likely a separate package).
+- Roadmap (done: dependency update, compare tool, `ImageDataAdapter`, IM fidelity fixes, interpolation methods, resample filters, all IM distortions except Resize, which needs a pipeline change and is documented as unsupported, IM page offset semantics, CI):
+  1. 2.0.2 patch release from `master` with the fixes listed in `BACKPORTS.md`.
+  2. `@alxcube/lens-jimp` update for 2.1 (local branch `v2.1` in `../lens-jimp`) and a decision on its future now that `ImageDataAdapter` exists.
+  3. Docs rewrite.
+  4. Release 2.1.
+  5. GPU implementation (design first, likely a separate package).
 
 ## Notes
 
