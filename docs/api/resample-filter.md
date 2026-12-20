@@ -108,7 +108,8 @@ Filter scale value.
 
 - Type: `number`
 
-Optional filter blur value. Defaults to `1`.
+Optional filter blur value. Defaults to `1`. Values below `1e-12` (including `0`, negative values and `NaN`) are
+raised to `1e-12`, as in ImageMagick.
 
 ---
 
