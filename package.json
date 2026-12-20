@@ -23,6 +23,7 @@
     "compare:generate": "tsx compare/scripts/generate.ts",
     "lint": "eslint ./src ./spec ./compare && npm run prettier",
     "prettier": "prettier --write 'src/**/*.ts' 'spec/**/*.ts' 'compare/**/*.ts'",
+    "lint:check": "eslint ./src ./spec ./compare && prettier --check 'src/**/*.ts' 'spec/**/*.ts' 'compare/**/*.ts'",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"
