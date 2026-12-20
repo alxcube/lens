@@ -1,6 +1,6 @@
 # Shepards Distortion
 
-Adapted examples from [ImageMagick docs](https://imagemagick.org/Usage/distorts/#shepards).
+Adapted examples from [ImageMagick docs](https://usage.imagemagick.org/distorts/#shepards).
 
 A grid and a photo reshaped by moving a few control points with the [Shepards](/guide/distortions/shepards)
 distortion.

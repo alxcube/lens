@@ -24,7 +24,7 @@ Virtual pixels are the pixels outside the image bounds. The virtual pixel method
 `TRANSPARENT` (ImageMagick's default is `EDGE`). `DITHER` and `CHECKER_TILE` are not supported.
 
 ::: tip
-See [examples](https://legacy.imagemagick.org/Usage/misc/#virtual-pixel) of each method at ImageMagick docs.
+See [examples](https://usage.imagemagick.org/misc/#virtual-pixel) of each method at ImageMagick docs.
 :::
 
 ## Method descriptions

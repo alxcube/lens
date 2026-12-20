@@ -98,6 +98,6 @@ including ImageMagick's tangential EWA scale for Polar.
 
 ## Links
 
-- [Polar distortion](https://imagemagick.org/Usage/distorts/#polar) at ImageMagick docs.
-- [DePolar distortion](https://imagemagick.org/Usage/distorts/#depolar) at ImageMagick docs.
+- [Polar distortion](https://usage.imagemagick.org/distorts/#polar) at ImageMagick docs.
+- [DePolar distortion](https://usage.imagemagick.org/distorts/#depolar) at ImageMagick docs.
 - [Polar coordinate system](https://en.wikipedia.org/wiki/Polar_coordinate_system) at Wikipedia.

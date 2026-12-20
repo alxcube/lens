@@ -99,4 +99,4 @@ None known: Lens matches ImageMagick's output on the [compare suite](/guide/what
 
 ## Links
 
-- [ScaleRotateTranslate distortion](https://imagemagick.org/Usage/distorts/#srt) at ImageMagick docs.
+- [ScaleRotateTranslate distortion](https://usage.imagemagick.org/distorts/#srt) at ImageMagick docs.

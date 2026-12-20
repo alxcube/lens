@@ -1,6 +1,6 @@
 # Polynomial Distortion
 
-Adapted example from [ImageMagick docs](https://imagemagick.org/Usage/distorts/#polynomial).
+Adapted example from [ImageMagick docs](https://usage.imagemagick.org/distorts/#polynomial).
 
 <!-- prettier-ignore-start -->
 Distort the source image with the control points from [grid16-control-points.txt](/grid16-control-points.txt){target="_blank"}:

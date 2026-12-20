@@ -1,6 +1,6 @@
 # Bilinear vs Perspective
 
-Adapted example from [ImageMagick docs](https://imagemagick.org/Usage/distorts/#bilinear).
+Adapted example from [ImageMagick docs](https://usage.imagemagick.org/distorts/#bilinear).
 
 The same four control points, applied to a grid with diagonals and a circle, with the
 [Perspective](/guide/distortions/perspective), [BilinearForward](/guide/distortions/bilinear) and

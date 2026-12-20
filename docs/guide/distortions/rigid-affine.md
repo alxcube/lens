@@ -53,5 +53,5 @@ None known: Lens matches ImageMagick's output on the [compare suite](/guide/what
 
 ## Links
 
-- [Rigid affine distortion](https://imagemagick.org/Usage/distorts/#rigid_affine) at ImageMagick docs.
+- [`-distort` option](https://imagemagick.org/command-line-options/#distort) at ImageMagick docs (lists RigidAffine).
 - [Similarity transformation](<https://en.wikipedia.org/wiki/Similarity_(geometry)>) at Wikipedia.

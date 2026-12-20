@@ -45,4 +45,4 @@ How the size of the destination image is chosen is explained in
 
 ## Links
 
-- [General Distortion Techniques](https://www.imagemagick.org/Usage/distorts/#summary) at ImageMagick docs.
+- [General Distortion Techniques](https://usage.imagemagick.org/distorts/#summary) at ImageMagick docs.

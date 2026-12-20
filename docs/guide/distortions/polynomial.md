@@ -72,4 +72,4 @@ None known: Lens matches ImageMagick's output on the [compare suite](/guide/what
 
 ## Links
 
-- [Polynomial distortion](https://imagemagick.org/Usage/distorts/#polynomial) at ImageMagick docs.
+- [Polynomial distortion](https://usage.imagemagick.org/distorts/#polynomial) at ImageMagick docs.

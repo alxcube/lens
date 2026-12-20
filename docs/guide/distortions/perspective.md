@@ -94,7 +94,7 @@ const result = await distort(image, "Perspective", args, {
 ## Viewing distant horizons
 
 ::: tip
-See [Viewing Distant Horizons](https://www.imagemagick.org/Usage/distorts/#horizon) at ImageMagick docs for examples.
+See [Viewing Distant Horizons](https://usage.imagemagick.org/distorts/#horizon) at ImageMagick docs for examples.
 :::
 
 If the control points or the matrix put a vanishing point inside the result, a 'horizon' appears. On one side of it
@@ -128,5 +128,5 @@ Otherwise Lens matches ImageMagick's output on the [compare suite](/guide/what-i
 
 ## Links
 
-- [Perspective distortion](https://www.imagemagick.org/Usage/distorts/#perspective) at ImageMagick docs.
+- [Perspective distortion](https://usage.imagemagick.org/distorts/#perspective) at ImageMagick docs.
 - [Affine transformations (and cousins)](http://www.leptonica.org/affine.html) at Leptonica.

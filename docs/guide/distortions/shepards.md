@@ -115,5 +115,5 @@ None in the output: Shepards matches ImageMagick's output on the
 
 ## Links
 
-- [Shepards distortion](https://imagemagick.org/Usage/distorts/#shepards) at ImageMagick docs.
+- [Shepards distortion](https://usage.imagemagick.org/distorts/#shepards) at ImageMagick docs.
 - [Inverse distance weighting](https://en.wikipedia.org/wiki/Inverse_distance_weighting) at Wikipedia.

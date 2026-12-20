@@ -1,6 +1,6 @@
 # Barrel Distortion
 
-Adapted example from [ImageMagick docs](https://imagemagick.org/Usage/distorts/#barrel).
+Adapted example from [ImageMagick docs](https://usage.imagemagick.org/distorts/#barrel).
 
 A grid with diagonals and a circle, distorted with the [Barrel and BarrelInverse](/guide/distortions/barrel)
 distortions:

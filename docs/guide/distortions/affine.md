@@ -105,7 +105,7 @@ None known: Lens matches ImageMagick's output on the [compare suite](/guide/what
 
 ## Links
 
-- [Affine distortion](https://www.imagemagick.org/Usage/distorts/#affine) at ImageMagick docs.
-- [Affine transform details](https://www.imagemagick.org/Usage/distorts/affine/) at ImageMagick docs.
+- [Affine distortion](https://usage.imagemagick.org/distorts/#affine) at ImageMagick docs.
+- [Affine transform details](https://usage.imagemagick.org/distorts/affine/) at ImageMagick docs.
 - [Affine transformation](https://en.wikipedia.org/wiki/Affine_transformation) at Wikipedia.
 - [Affine transformations (and cousins)](http://www.leptonica.org/affine.html) at Leptonica.

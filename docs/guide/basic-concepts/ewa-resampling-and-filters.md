@@ -50,8 +50,8 @@ ImageMagick's `-define filter:blur`.
 
 ::: tip
 If you are interested in deeper understanding of filters, you can find much more
-detailed info at [ImageMagick Resample Filters](https://www.imagemagick.org/Usage/filter/)
-page, especially in [Cylindrical Filters](https://www.imagemagick.org/Usage/filter/#cylindrical)
+detailed info at [ImageMagick Resample Filters](https://usage.imagemagick.org/filter/)
+page, especially in [Cylindrical Filters](https://usage.imagemagick.org/filter/#cylindrical)
 section.
 :::
 
@@ -102,5 +102,5 @@ compressed.
 
 ## Links
 
-- [Resample Filters](https://www.imagemagick.org/Usage/filter/) at ImageMagick docs.
-- [EWA Resampling and Filters](https://www.imagemagick.org/Usage/distorts/#distort_ewa) at ImageMagick docs.
+- [Resample Filters](https://usage.imagemagick.org/filter/) at ImageMagick docs.
+- [EWA Resampling and Filters](https://usage.imagemagick.org/distorts/#distort_ewa) at ImageMagick docs.

@@ -105,4 +105,4 @@ distortion itself.
 
 ## Links
 
-- [Pixel Color Lookup](https://www.imagemagick.org/Usage/distorts/#lookup) at ImageMagick docs.
+- [Pixel Color Lookup](https://usage.imagemagick.org/distorts/#lookup) at ImageMagick docs.

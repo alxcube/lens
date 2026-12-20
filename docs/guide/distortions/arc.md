@@ -73,7 +73,7 @@ const arcCenterY = -viewport.y1;
 ```
 
 ::: tip
-See [Arc Center Point Placement](https://www.imagemagick.org/Usage/distorts/#arc_center) at ImageMagick docs.
+See [Arc Center Point Placement](https://usage.imagemagick.org/distorts/#arc_center) at ImageMagick docs.
 :::
 
 ## Arc into full circle rings
@@ -108,4 +108,4 @@ subtracts for Arc.
 
 ## Links
 
-- [Arc distortion](https://www.imagemagick.org/Usage/distorts/#arc) at ImageMagick docs.
+- [Arc distortion](https://usage.imagemagick.org/distorts/#arc) at ImageMagick docs.

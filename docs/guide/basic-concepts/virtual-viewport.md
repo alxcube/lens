@@ -205,7 +205,7 @@ const bestFit = await distort(image, "SRT", [30], {
 
 ## Links
 
-- [Viewport section](https://www.imagemagick.org/Usage/distorts/#distort_viewport) at
+- [Viewport section](https://usage.imagemagick.org/distorts/#distort_viewport) at
   ImageMagick distortions page.
-- [Virtual Canvas](https://www.imagemagick.org/Usage/basics/#virtual_canvas) at
+- [Virtual Canvas](https://usage.imagemagick.org/basics/#virtual_canvas) at
   ImageMagick docs.

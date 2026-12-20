@@ -1,6 +1,6 @@
 # Cylinder Distortion
 
-Adapted examples from [ImageMagick docs](https://imagemagick.org/Usage/distorts/#cylinder2plane).
+Adapted examples from [ImageMagick docs](https://usage.imagemagick.org/distorts/#cylinder2plane).
 
 A grid and a photo projected between a plane and a cylinder with the
 [Cylinder2Plane and Plane2Cylinder](/guide/distortions/cylinder) distortions.

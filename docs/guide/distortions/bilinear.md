@@ -85,5 +85,5 @@ Otherwise both match ImageMagick's output on the [compare suite](/guide/what-is-
 
 ## Links
 
-- [Bilinear distortions](https://imagemagick.org/Usage/distorts/#bilinear) at ImageMagick docs.
+- [Bilinear distortions](https://usage.imagemagick.org/distorts/#bilinear) at ImageMagick docs.
 - [Bilinear interpolation](https://en.wikipedia.org/wiki/Bilinear_interpolation) at Wikipedia.

@@ -84,6 +84,6 @@ None known: both match ImageMagick's output on the [compare suite](/guide/what-i
 
 ## Links
 
-- [Barrel distortion](https://imagemagick.org/Usage/distorts/#barrel) at ImageMagick docs.
-- [BarrelInverse distortion](https://imagemagick.org/Usage/distorts/#barrelinverse) at ImageMagick docs.
+- [Barrel distortion](https://usage.imagemagick.org/distorts/#barrel) at ImageMagick docs.
+- [BarrelInverse distortion](https://usage.imagemagick.org/distorts/#barrelinverse) at ImageMagick docs.
 - [Distortion (optics)](<https://en.wikipedia.org/wiki/Distortion_(optics)>) at Wikipedia.

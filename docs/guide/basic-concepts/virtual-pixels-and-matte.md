@@ -14,7 +14,7 @@ This is also useful for generating distorted, or even undistorted, tile patterns
 
 ::: tip
 See the effect of each virtual pixel method in the
-[ImageMagick docs](https://www.imagemagick.org/Usage/misc/#virtual-pixel).
+[ImageMagick docs](https://usage.imagemagick.org/misc/#virtual-pixel).
 :::
 
 Lens supports these [virtual pixel methods](/api/virtual-pixel-method), all of ImageMagick's except `Dither` and
@@ -52,9 +52,9 @@ the matte color.
 
 ## Links
 
-- [Virtual Pixels details](https://www.imagemagick.org/Usage/misc/#virtual-pixel) at
+- [Virtual Pixels details](https://usage.imagemagick.org/misc/#virtual-pixel) at
   ImageMagick docs.
-- [Virtual Pixels section](https://www.imagemagick.org/Usage/distorts/#distort_virtual)
+- [Virtual Pixels section](https://usage.imagemagick.org/distorts/#distort_virtual)
   at ImageMagick Distort docs.
-- [Invalid Distortions Pixels section](https://www.imagemagick.org/Usage/distorts/#distort_invalid)
+- [Invalid Distortions Pixels section](https://usage.imagemagick.org/distorts/#distort_invalid)
   at ImageMagick Distort docs.

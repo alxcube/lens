@@ -1,8 +1,7 @@
 # What is Lens?
 
 Lens is a TypeScript library for raster image distortions. It is a port of ImageMagick's `-distort` operator
-([DistortImage()](https://imagemagick.org/api/MagickCore/distort_8c_source.html#l01667) and the resampling code
-around it) and gives the same results: the same distortions, arguments, defaults, filters and virtual pixel methods.
+(`DistortImage()` and the resampling code around it) and gives the same results: the same distortions, arguments, defaults, filters and virtual pixel methods.
 
 Lens uses [reverse pixel mapping](/guide/basic-concepts/reverse-pixel-mapping): for every pixel of the result, it
 finds where it comes from in the source image and looks up the color there.

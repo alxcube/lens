@@ -1,6 +1,6 @@
 # Polar Distortion
 
-Adapted examples from [ImageMagick docs](https://imagemagick.org/Usage/distorts/#polar).
+Adapted examples from [ImageMagick docs](https://usage.imagemagick.org/distorts/#polar).
 
 A photo wrapped around a centre and unrolled again with the [Polar and DePolar](/guide/distortions/polar)
 distortions.

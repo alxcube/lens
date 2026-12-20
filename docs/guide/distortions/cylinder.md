@@ -117,5 +117,5 @@ including ImageMagick's Plane2Cylinder EWA term.
 
 ## Links
 
-- [Cylinder2Plane distortion](https://imagemagick.org/Usage/distorts/#cylinder2plane) at ImageMagick docs.
-- [Plane2Cylinder distortion](https://imagemagick.org/Usage/distorts/#plane2cylinder) at ImageMagick docs.
+- [Cylinder2Plane distortion](https://usage.imagemagick.org/distorts/#cylinder2plane) at ImageMagick docs.
+- [Plane2Cylinder distortion](https://usage.imagemagick.org/distorts/#plane2cylinder) at ImageMagick docs.
