@@ -78,8 +78,10 @@ export class ArcFactory
     c3 = viewport.getHeight() - 1;
     c2 = viewport.getWidth() / c1 + c3 / 2;
 
-    if (args.length >= 3 && args[2] !== undefined && args[3] !== undefined) {
-      if (args.length >= 4) {
+    // Outer radius alone (3 args) scales the radial size; with the inner
+    // radius (4 args) it sets it, as in IM.
+    if (args.length >= 3 && args[2] !== undefined) {
+      if (args.length >= 4 && args[3] !== undefined) {
         c3 = args[2] - args[3];
       } else {
         c3 *= args[2] / c2;

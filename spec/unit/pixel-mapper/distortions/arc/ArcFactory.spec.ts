@@ -23,5 +23,21 @@ describe("ArcFactory class", () => {
         args.pop();
       } while (args.length);
     });
+
+    it("should set the outer radius and scale the radial size when given 3 arguments, as IM", () => {
+      const vp = Viewport.fromLiteral({ width: 100, height: 100 });
+      const arc = factory.create([90, 0, 200], vp);
+      // Without radii: c2 = width / angle + (height - 1) / 2, c3 = height - 1.
+      const defaultC2 = 100 / (Math.PI / 2) + 99 / 2;
+      expect(arc.c2).toBe(200);
+      expect(arc.c3).toBeCloseTo((99 * 200) / defaultC2, 10);
+    });
+
+    it("should set outer and inner radius when given 4 arguments", () => {
+      const vp = Viewport.fromLiteral({ width: 100, height: 100 });
+      const arc = factory.create([90, 0, 200, 50], vp);
+      expect(arc.c2).toBe(200);
+      expect(arc.c3).toBe(150);
+    });
   });
 });
