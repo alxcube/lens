@@ -36,7 +36,8 @@ See [InterpolationMethod](/api/interpolation-method) for the six new methods add
 ## Output changes from bug fixes
 
 These were bugs: 2.0 didn't do what ImageMagick does. They are fixed in 2.1 and there is no option to get the old
-output back.
+output back. All of them were also released in [2.0.2](/api/changelog#v2-0-2), so if you upgrade from 2.0.2 this
+section doesn't apply.
 
 | What changed | Who is affected |
 | --- | --- |
