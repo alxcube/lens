@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.0.3
+
+Bug-fix release.
+
+- Fixed `serviceContainer.restore()` leaving the container without `ColorResamplerFactoriesPool` when the pool was
+  first created after `backup()`: every later distortion threw `Service "ColorResamplerFactoriesPool" was not found`.
+  The pool is now registered with the other services, so it can also be resolved before `ColorResamplerResolver`, and
+  a pool registered by the user is no longer replaced on first use.
+
 ## v2.0.2
 
 Bug-fix release: backports of ImageMagick fidelity fixes found during 2.1 development. No new features.
