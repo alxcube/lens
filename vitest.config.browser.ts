@@ -11,6 +11,9 @@ export default mergeConfig(
       include: ["**/*.browser.spec.*"],
       exclude: [...configDefaults.exclude, ".claude/**"],
       root: fileURLToPath(new URL("./", import.meta.url)),
+      // LENS_GPU_TESTS=require (CI): the GPU specs fail instead of skipping
+      // when the browser has no WebGPU adapter (spec/helper/browserTestGpu.ts).
+      env: { LENS_GPU_TESTS: process.env.LENS_GPU_TESTS ?? "" },
       browser: {
         enabled: true,
         headless: true,

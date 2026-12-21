@@ -6,7 +6,7 @@ import {
   MIN_DISPATCH_COST,
   planDispatches,
   TARGET_DISPATCH_MS,
-} from "../../../src/gpu";
+} from "../../../src/gpu/internal";
 
 /**
  * Fake device whose dispatches take `time(cost)` ms (fake clock).

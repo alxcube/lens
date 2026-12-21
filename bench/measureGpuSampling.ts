@@ -4,7 +4,7 @@
 // lavapipe: VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json npx tsx bench/measureGpuSampling.ts
 import { create } from "webgpu";
 import { InterpolationMethod, VirtualPixelMethod } from "../src";
-import { registerGpuBackend } from "../src/gpu";
+import { registerGpuBackend } from "../src/gpu/internal";
 import {
   DETERMINISTIC_VIRTUAL_PIXEL_METHODS,
   INTERPOLATION_COMPARISON,

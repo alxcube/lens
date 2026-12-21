@@ -116,7 +116,8 @@ resampling was used.
 
 - Type: `"cpu" | "gpu"`
 
-The backend the distortion ran on.
+The backend the distortion ran on: `"cpu"` with [`backend: "cpu"`](#backend-1) (the default) and whenever the
+distortion fell back to the CPU (see [`fallbackReason`](#fallbackreason)), `"gpu"` when it ran on the GPU.
 
 ### fallbackReason
 
@@ -404,10 +405,11 @@ const result = await distort(image, "SRT", [0.5, 30], {
 result.backend; // "gpu", or "cpu" with result.fallbackReason
 ```
 
-::: warning Experimental (2.2 development)
+::: tip
 The GPU backend supports EWA resampling and the point resampler, with every interpolation and virtual pixel method,
 output scaling and any output viewport. Custom mappers and resamplers run on CPU, as does anything else the GPU doesn't
-support; the result says why ([`fallbackReason`](#fallbackreason)).
+support; the result says why ([`fallbackReason`](#fallbackreason)). The [GPU backend guide](/guide/gpu) covers
+setup in the browser and in Node.js, when the GPU pays off, and TypeScript settings.
 :::
 
 `"auto"` runs on the GPU when it pays off, and on CPU otherwise. Like `"gpu"`, it needs `registerGpuBackend()` and
@@ -537,7 +539,8 @@ bug and would happen again: the distortion runs on CPU with `"gpu-error"` at onc
 
 The WebGPU entry point for `backend: "gpu"` and `"auto"`. A `GPU` object's device is requested once and cached
 (until it is lost). In Node.js, pass
-`create([])` of the [`webgpu`](https://www.npmjs.com/package/webgpu) package (Lens doesn't depend on it).
+`create([])` of the [`webgpu`](https://www.npmjs.com/package/webgpu) package (Lens doesn't depend on it). TypeScript
+users in Node.js may need `skipLibCheck`, see [TypeScript in Node.js](/guide/gpu#typescript-in-node-js).
 
 ## distortUnwrap()
 
@@ -575,3 +578,21 @@ declare function distortUnwrap<ResourceType>(
 
 Same as [distort()](#distort), but resolves with the distorted image resource itself
 (`result.image.getResource()`). Use it when you need neither the virtual viewport nor the other result details.
+
+## registerGpuBackend()
+
+- Import: `import { registerGpuBackend } from "@alxcube/lens/gpu";`
+- Type:
+
+```ts
+declare function registerGpuBackend(container?: ServiceContainer): void;
+```
+
+- Params:
+  - `container?: ServiceContainer` - the service container to register the backend in. Defaults to the global one
+    that `distort()` and `distortUnwrap()` use.
+
+Registers the WebGPU backend, so that distortions with [`backend: "gpu"` or `"auto"`](#backend-1) run on the GPU
+where they can. Call it once, before distorting; calling it again replaces the backend, and the devices and shaders
+it has cached stay valid. It's the only export of the `@alxcube/lens/gpu` subpath, which keeps the GPU code out of
+CPU-only bundles. See the [GPU backend guide](/guide/gpu).

@@ -1,6 +1,6 @@
 import { Distortion, FilterName, VirtualPixelMethod } from "../../src";
-import { imDistort, resampling } from "./helpers";
-import type { CompareCase } from "./types";
+import { KNOWN_DEVIATIONS, imDistort, resampling } from "./helpers";
+import type { CompareCase, CompareGpuSettings } from "./types";
 
 // Mild keystone (same as perspective-checker-tilt-*): mixes slight
 // magnification and minification, so blur, ringing and aliasing of the filter
@@ -49,6 +49,18 @@ const GRADIENT_FILTERS = [
 ];
 
 /**
+ * GPU settings of a filter case: the windowless Sinc filters have tiny EWA
+ * divisors that amplify f32 rounding (KNOWN_DEVIATIONS.gpuSincDivisor).
+ *
+ * @param filter
+ */
+function sincGpu(filter: FilterName): CompareGpuSettings | undefined {
+  return filter === FilterName.SINC || filter === FilterName.SINC_FAST
+    ? { knownDeviations: [KNOWN_DEVIATIONS.gpuSincDivisor] }
+    : undefined;
+}
+
+/**
  * EWA resample filter cases.
  */
 export const resampleFilterCases: CompareCase[] = [
@@ -67,6 +79,7 @@ export const resampleFilterCases: CompareCase[] = [
         options: r.lens,
       },
       knownDeviations: r.knownDeviations,
+      gpu: sincGpu(filter),
       magick: [...r.magick, ...imDistort("Perspective", tiltArgs)],
     };
   }),
@@ -85,6 +98,7 @@ export const resampleFilterCases: CompareCase[] = [
         options: r.lens,
       },
       knownDeviations: r.knownDeviations,
+      gpu: sincGpu(filter),
       magick: [...r.magick, ...imDistort("AffineProjection", minifyArgs)],
     };
   }),

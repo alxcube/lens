@@ -81,7 +81,7 @@ lensFeatures:
     linkText: Fidelity
     icon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>'
   - title: Browser and Node.js
-    details: Canvases in the browser, raw RGBA pixels anywhere (sharp, pngjs, Jimp). No dependencies, written in TypeScript.
+    details: Canvases in the browser, raw RGBA pixels anywhere (sharp, pngjs, Jimp), on the CPU or on the GPU with WebGPU. No dependencies, written in TypeScript.
     link: /guide/getting-started
     linkText: Get started
     icon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M9.5 8.5 7 11l2.5 2.5M14.5 8.5 17 11l-2.5 2.5"/></svg>'

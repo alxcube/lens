@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cases } from "./cases";
+import { compareBackend } from "./lib/backend";
 import { readManifest } from "./lib/manifest";
 import { referencePath } from "./lib/paths";
 import { formatMetricsRow, saveCaseResult } from "./lib/report";
@@ -12,7 +13,7 @@ const manifest = readManifest();
 // known deviations: shows what still differs from ImageMagick.
 const strict = process.env.COMPARE_STRICT === "1";
 
-describe("Lens vs ImageMagick", () => {
+describe(`Lens (${compareBackend}) vs ImageMagick`, () => {
   for (const compareCase of cases) {
     const hasReference = existsSync(referencePath(compareCase.id));
     // Cases without a reference are skipped: run `npm run compare:generate`.

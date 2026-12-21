@@ -30,22 +30,78 @@ export const KNOWN_DEVIATIONS = {
       "intermediate image in 8 bits, clamped. Edge pixels of supersampled output differ by a few levels.",
     tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 9, minPsnr: 50 },
   },
+
+  // GPU run only (`npm run compare -- --backend gpu`, case.gpu.knownDeviations):
+  // the GPU computes in f32, the CPU in f64. Measured on an NVIDIA RTX 4070
+  // and on lavapipe (Mesa llvmpipe), both with Dawn; numbers are GPU vs IM.
+
+  gpuNearestFlip: {
+    id: "gpu-f32-nearest-flip",
+    reason:
+      "GPU only (f32). Where the mapped coordinate lies within f32 rounding of a source pixel edge (rational " +
+      "coefficients put whole rows or columns exactly on it), Nearest picks the neighbouring source pixel. On a " +
+      "smooth gradient that is a few levels: interpolate-nearest-affine-gradient-zoom-transparent, 2 px of " +
+      "16384, max 2 levels, the CPU result equals IM.",
+    tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 4, minPsnr: 50 },
+  },
+  gpuSincDivisor: {
+    id: "gpu-sinc-small-divisor",
+    reason:
+      "GPU only (f32). The windowless Sinc / SincFast EWA filters have so much negative lobe mass that the " +
+      "weight sum (divisor) is small: median 0.04-0.06 against 5-7 for Lanczos in the same cases, while single " +
+      "weights reach 1. Dividing by it amplifies f32 summation error and LUT index flips (Q per pixel vs IM's " +
+      "forward differences) by about 100x. Perspective checker: 9 px > 1 level (0.012-0.018 % pixelmatch), " +
+      "max 101 (alpha), PSNR 50.2-50.8 dB; gradient minify: 13 px, max 7, PSNR 72 dB. Lanczos and the other " +
+      "filters stay within 1 level.",
+    tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 110, minPsnr: 50 },
+  },
+  gpuHorizon: {
+    id: "gpu-f32-horizon",
+    reason:
+      "GPU only (f32). On a Perspective horizon the mapped coordinates and the EWA ellipse grow without bound: " +
+      "which pixels reach the ellipse limit (average or background color instead of the scan), and which " +
+      "tile pixel a huge coordinate wraps to, differ between f32 and f64. Only pixels on the horizon line " +
+      "differ (same with Edge, Tile, Mirror and Background virtual pixels). " +
+      "perspective-checker-horizon-band-supersample-4: 81 values > 1 level, all on the horizon line, max 17 " +
+      "levels (one of the 16 subsamples), PSNR 49.4 dB (NVIDIA) / 50.7 dB (lavapipe), pixelmatch 0 %.",
+    tolerance: { maxMismatchRatio: 0.001, maxChannelDiff: 20, minPsnr: 48 },
+  },
 } satisfies Record<string, KnownDeviation>;
 
 /**
+ * Known deviations of a case for the given backend: the CPU ones, plus the
+ * GPU ones on GPU.
+ *
+ * @param compareCase
+ * @param backend
+ */
+export function caseKnownDeviations(
+  compareCase: CompareCase,
+  backend: "cpu" | "gpu" = "cpu"
+): KnownDeviation[] {
+  return [
+    ...(compareCase.knownDeviations ?? []),
+    ...(backend === "gpu" ? (compareCase.gpu?.knownDeviations ?? []) : []),
+  ];
+}
+
+/**
  * Returns the effective tolerance of a case: the default, loosened by its
- * known deviations (unless `strict`), then the case's own override.
+ * known deviations (unless `strict`), then the case's own override. On GPU,
+ * the GPU known deviations and the GPU override apply on top of these.
  *
  * @param compareCase
  * @param strict Ignore known deviations (COMPARE_STRICT=1).
+ * @param backend Backend of the run.
  */
 export function caseTolerance(
   compareCase: CompareCase,
-  strict = false
+  strict = false,
+  backend: "cpu" | "gpu" = "cpu"
 ): CompareTolerance {
   const tolerance = { ...DEFAULT_TOLERANCE };
   if (!strict) {
-    for (const { tolerance: t } of compareCase.knownDeviations ?? []) {
+    for (const { tolerance: t } of caseKnownDeviations(compareCase, backend)) {
       tolerance.maxMismatchRatio = Math.max(
         tolerance.maxMismatchRatio,
         t.maxMismatchRatio
@@ -57,7 +113,11 @@ export function caseTolerance(
       tolerance.minPsnr = Math.min(tolerance.minPsnr, t.minPsnr);
     }
   }
-  return { ...tolerance, ...compareCase.tolerance };
+  return {
+    ...tolerance,
+    ...compareCase.tolerance,
+    ...(backend === "gpu" ? compareCase.gpu?.tolerance : {}),
+  };
 }
 
 /**

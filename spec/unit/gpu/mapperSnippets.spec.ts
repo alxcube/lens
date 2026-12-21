@@ -13,7 +13,7 @@ import {
   POLYNOMIAL_TERMS,
   polynomialSnippet,
   shepardsSnippet,
-} from "../../../src/gpu";
+} from "../../../src/gpu/internal";
 
 const viewport = new Viewport(0, 0, 63, 47);
 const context = { viewport, scaling: 1 };

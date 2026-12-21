@@ -3,7 +3,7 @@
 // lavapipe: VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json npx tsx bench/measureGpuCases.ts
 import { create } from "webgpu";
 import { InterpolationMethod } from "../src";
-import { registerGpuBackend } from "../src/gpu";
+import { registerGpuBackend } from "../src/gpu/internal";
 import { GPU_CASES, measureGpuCase } from "../spec/helper/gpuCpuComparison";
 
 const filter = process.argv[2] ?? "";

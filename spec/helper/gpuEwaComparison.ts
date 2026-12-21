@@ -6,7 +6,7 @@ import {
   type ResampleFilterPreset,
   VirtualPixelMethod,
 } from "../../src";
-import { registerGpuBackend } from "../../src/gpu";
+import { registerGpuBackend } from "../../src/gpu/internal";
 import {
   GPU_CASES,
   GPU_TOLERANCE,

@@ -10,7 +10,7 @@ import {
   nearestSnippet,
   PARAMS_SIZE,
   pointResamplerProgram,
-} from "../../../src/gpu";
+} from "../../../src/gpu/internal";
 
 const mapper = affineSnippet.compile(new Affine([1, 0, 0, 0, 1, 0]));
 

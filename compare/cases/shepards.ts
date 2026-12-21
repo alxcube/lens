@@ -5,7 +5,7 @@ import {
   InterpolationMethod,
   VirtualPixelMethod,
 } from "../../src";
-import { imDistort, imViewport, resampling } from "./helpers";
+import { KNOWN_DEVIATIONS, imDistort, imViewport, resampling } from "./helpers";
 import type { CompareCase } from "./types";
 
 /**
@@ -165,6 +165,21 @@ export const shepardsCases: CompareCase[] = [
         },
       },
       knownDeviations: r.knownDeviations,
+      gpu: {
+        knownDeviations: [KNOWN_DEVIATIONS.gpuNearestFlip],
+        // The viewport puts output pixel centres exactly on control point
+        // (24.5, 24.5) (x = 24.5 in rows 5-14, y = 24.5 in row 14), where
+        // the mapping is u = x + 7.5 plus the other points' pull, ~3e-7 px
+        // at power 8: below f32 resolution at u = 32 (3.8e-6), so f64 lands
+        // just below the checker square edge and f32 on it. 34 px along that
+        // edge pick the other square: 0.143-0.147 % pixelmatch, max 208
+        // levels, PSNR 33.5-33.7 dB (NVIDIA / lavapipe). The CPU matches IM.
+        tolerance: {
+          maxMismatchRatio: 0.002,
+          maxChannelDiff: 208,
+          minPsnr: 33,
+        },
+      },
       magick: [
         ...r.magick,
         ...imPower(8),

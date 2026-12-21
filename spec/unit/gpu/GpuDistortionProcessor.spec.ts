@@ -13,7 +13,7 @@ import {
   GpuDistortionProcessor,
   type GpuPipeline,
   pointResamplerProgram,
-} from "../../../src/gpu";
+} from "../../../src/gpu/internal";
 
 describe("GpuDistortionProcessor class", () => {
   describe("process() method", () => {

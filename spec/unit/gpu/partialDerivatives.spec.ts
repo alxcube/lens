@@ -5,7 +5,7 @@ import {
   edgeSnippet,
   findMapperSnippet,
   nearestSnippet,
-} from "../../../src/gpu";
+} from "../../../src/gpu/internal";
 import { GPU_CASES, runGpuCase } from "../../helper/gpuCpuComparison";
 import { getNodeTestGpu } from "../../helper/nodeTestGpu";
 

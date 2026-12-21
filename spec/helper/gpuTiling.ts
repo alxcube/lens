@@ -16,7 +16,8 @@ import {
   type GpuRunLimits,
   type GpuRunStats,
   registerGpuBackend,
-} from "../../src/gpu";
+  registerGpuBackendWithOptions,
+} from "../../src/gpu/internal";
 import {
   compareImages,
   createGpuTestImage,
@@ -51,7 +52,7 @@ export async function runWithLimits(
   stats?: GpuRunStats;
 }> {
   let stats: GpuRunStats | undefined;
-  registerGpuBackend(serviceContainer, {
+  registerGpuBackendWithOptions(serviceContainer, {
     limits,
     onRunStats: (s) => {
       stats = s;

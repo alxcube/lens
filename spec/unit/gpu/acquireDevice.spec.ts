@@ -6,7 +6,7 @@ import {
   getReadyDevice,
   hasPipeline,
   isGpuDevice,
-} from "../../../src/gpu";
+} from "../../../src/gpu/internal";
 
 /**
  * Fake GPUDevice: enough for isGpuDevice() and the lost promise.

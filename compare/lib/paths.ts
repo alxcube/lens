@@ -27,9 +27,14 @@ export const referencesDir = join(compareDir, "references");
 export const manifestPath = join(referencesDir, "manifest.json");
 
 /**
- * Generated report (git-ignored).
+ * Generated report (git-ignored): compare/report/, or compare/report-gpu/
+ * for a run with `--backend gpu` (COMPARE_BACKEND=gpu), so both reports can
+ * exist side by side.
  */
-export const reportDir = join(compareDir, "report");
+export const reportDir = join(
+  compareDir,
+  process.env.COMPARE_BACKEND === "gpu" ? "report-gpu" : "report"
+);
 
 /**
  * Source image files by name.

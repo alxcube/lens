@@ -7,3 +7,4 @@ docs/.vitepress/dist
 docs/.vitepress/cache
 .vitest/
 compare/report/
+compare/report-gpu/

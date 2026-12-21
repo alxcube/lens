@@ -171,6 +171,7 @@ export const perspectiveCases: CompareCase[] = [
         options: { ...r.lens, matteColor: "#ff0000", outputScaling: 4 },
       },
       knownDeviations: [...r.knownDeviations, KNOWN_DEVIATIONS.supersampleHdri],
+      gpu: { knownDeviations: [KNOWN_DEVIATIONS.gpuHorizon] },
       magick: [
         ...r.magick,
         "-mattecolor",
