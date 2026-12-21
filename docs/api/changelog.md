@@ -53,14 +53,14 @@ the GPU. See the [GPU backend guide](/guide/gpu).
 - The ImageMagick comparison also runs on the GPU backend (`npm run compare -- --backend gpu`, in CI on Mesa's
   lavapipe): every case runs on the GPU and passes; GPU-only deviations are documented with measured numbers.
 
-## Unreleased (2.1.2)
+## v2.1.2
 
 - **(output change)** Fixed output viewports with a fractional origin: a [`viewport`](/api/distortion-api#viewport)
   like `{ x: 0.5, … }`, or an [`outputScaling`](/api/distortion-api#outputscaling) that makes the scaled origin
   fractional (`viewport.x` 1 with `outputScaling: 1.5`). Every pixel was written one column (and with a fractional `y`,
   one row) too early: the first pixel of each row landed at the end of the row above, and the last column (or row) was
   left transparent. Output pixel `(i, j)` now gets the color at viewport position `(x1 + i, y1 + j)`. Integer origins
-  give the same output as before. Also to be released in 2.0.4.
+  give the same output as before. Also released in [v2.0.4](#v2-0-4).
 
 ## v2.1.1
 
@@ -189,6 +189,11 @@ Bug fixes also released in [v2.0.2](#v2-0-2) are listed here too, for users upgr
   viewport, resampling, differences from ImageMagick), the API reference matches the code, and
   [Supported ImageMagick Features](/guide/supported-imagemagick-features#differences-from-imagemagick) sums up where
   Lens differs from ImageMagick, including its defaults (`RobidouxSharp` filter, `TRANSPARENT` virtual pixels).
+
+## v2.0.4
+
+Bug-fix release: the fractional output viewport origin fix from [v2.1.2](#v2-1-2) (pixels written one column or row
+too early).
 
 ## v2.0.3
 
