@@ -2,7 +2,7 @@
   "name": "@alxcube/lens",
   "version": "2.1.2",
   "type": "module",
-  "description": "Pure javascript library for high quality image transforms like affine, perspective, arc using algorithms from ImageMagick and incorporates reverse pixel mapping technique and elliptical weighted average resampling.",
+  "description": "Image distortions for the browser and Node.js, ported from ImageMagick: affine, perspective, bilinear, arc, polar, barrel, cylinder, polynomial, Shepards and more, with reverse pixel mapping, EWA resampling, interpolation and supersampling.",
   "main": "./dist/lens.umd.cjs",
   "module": "./dist/lens.js",
   "types": "./dist/lens.d.ts",
