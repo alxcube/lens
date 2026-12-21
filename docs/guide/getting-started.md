@@ -17,7 +17,7 @@ use any library that gives you raw RGBA pixels, for example [sharp](https://www.
 
 [Jimp](https://www.npmjs.com/package/jimp) works too: pass its `bitmap` (see the example below). The
 [Lens-Jimp](https://www.npmjs.com/package/@alxcube/lens-jimp) adapter is for Lens 2.0.x only and isn't needed with
-Lens 2.1.
+Lens 2.1 and later.
 
 ## Browser support
 

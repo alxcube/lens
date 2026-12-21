@@ -62,6 +62,14 @@ decide what to do instead.
 [Supported ImageMagick Features](/guide/supported-imagemagick-features) lists what is supported, and the
 [cheatsheet](/guide/cheatsheet) shows the Lens equivalent of each ImageMagick option.
 
+## What's new in v2.2
+
+Lens 2.2 can run distortions on the GPU with WebGPU, in the browser and in Node.js: set `backend: "gpu"` (or `"auto"`)
+after registering the backend from `@alxcube/lens/gpu`. Every built-in distortion, resampler, filter, interpolation
+and virtual pixel method runs there, tens of times faster on large images, and Lens falls back to the CPU, visibly,
+where the GPU can't run it. The CPU stays the default. See the [GPU backend](/guide/gpu) guide and the
+[changelog](/api/changelog#v2-2-0).
+
 ## What's new in v2.1
 
 Lens 2.1 adds the Barrel, Polar, Cylinder, Shepards, Bilinear, RigidAffine and ScaleRotateTranslate distortions, the

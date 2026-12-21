@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (2.2)
+## v2.2.0
 
 Lens 2.2 adds a WebGPU backend. The CPU pipeline stays the default, and nothing changes for code that doesn't ask for
 the GPU. See the [GPU backend guide](/guide/gpu).
