@@ -10,6 +10,13 @@
 - New optional `BulkRgbaAccessor` image adapter capability (`readRgba()` / `writeRgba()`, `isBulkRgbaAccessor()`),
   implemented by `ImageDataAdapter` and `Canvas`.
 
+## v2.1.1 (unreleased)
+
+- Fixed `serviceContainer.restore()` leaving the container without `ColorResamplerFactoriesPool` when the pool was
+  first created after `backup()`: every later distortion threw `Service "ColorResamplerFactoriesPool" was not found`.
+  The pool is now registered with the other services, so it can also be resolved before `ColorResamplerResolver`, and
+  a pool registered by the user is no longer replaced on first use. Also affects 2.0.x.
+
 ## v2.1.0
 
 Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviour changes.
