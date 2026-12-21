@@ -26,7 +26,7 @@ export type DistortionBackend = "cpu" | "gpu" | "auto";
  * * `"webgpu-unavailable"`: no `gpu` option and no `navigator.gpu`.
  * * `"no-adapter"`: no WebGPU adapter, or the device request failed.
  * * `"unsupported-mapper"`: the reverse pixel mapper has no GPU implementation
- *   (custom mappers, and built-in ones not ported yet).
+ *   (custom mappers and subclasses of built-in ones).
  * * `"unsupported-resampler"`: the color resampler isn't supported (EWA).
  * * `"unsupported-interpolation"`: the interpolation method isn't supported.
  * * `"unsupported-virtual-pixel-method"`: the virtual pixel method isn't
@@ -37,6 +37,8 @@ export type DistortionBackend = "cpu" | "gpu" | "auto";
  *   255).
  * * `"image-too-large"`: the source or result exceeds the device's buffer or
  *   dispatch limits.
+ * * `"mapper-too-large"`: the mapper's coefficients exceed the device's buffer
+ *   limit (Shepards with millions of control points).
  */
 export type GpuFallbackReason =
   | "gpu-not-registered"
@@ -48,7 +50,8 @@ export type GpuFallbackReason =
   | "unsupported-virtual-pixel-method"
   | "unsupported-option"
   | "unsupported-image"
-  | "image-too-large";
+  | "image-too-large"
+  | "mapper-too-large";
 
 /**
  * WebGPU entry point accepted by the `gpu` option: a `GPU` object

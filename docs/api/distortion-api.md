@@ -124,8 +124,9 @@ The backend the distortion ran on.
 
 Why a distortion with [`backend: "gpu"`](#backend-1) ran on CPU: `"gpu-not-registered"`, `"webgpu-unavailable"`,
 `"no-adapter"`, `"unsupported-mapper"`, `"unsupported-resampler"`, `"unsupported-interpolation"`,
-`"unsupported-virtual-pixel-method"`, `"unsupported-option"`, `"unsupported-image"` or `"image-too-large"`. Not set when
-it ran on GPU or another backend was asked for.
+`"unsupported-virtual-pixel-method"`, `"unsupported-option"`, `"unsupported-image"`, `"image-too-large"` or
+`"mapper-too-large"` (the mapper's coefficients exceed the device's buffer limit: Shepards with millions of control
+points). Not set when it ran on GPU or another backend was asked for.
 
 ## DistortionServiceOptions type
 
@@ -389,13 +390,32 @@ result.backend; // "gpu", or "cpu" with result.fallbackReason
 ```
 
 ::: warning Experimental (2.2 development)
-For now the GPU backend supports the Affine mapper (also from the AffineProjection, ScaleRotateTranslate and
-RigidAffine distortions), the point resampler with Nearest and Bilinear interpolation, and Edge virtual pixels, at output
-scaling 1. Anything else runs on CPU and the result says why ([`fallbackReason`](#fallbackreason)). The GPU computes in
-32-bit floats: results may differ from CPU by one level per channel (Bilinear) or pick the neighbouring pixel when the
-mapped coordinate is within about 1e-4 of a pixel edge (Nearest).
+For now the GPU backend supports the point resampler with Nearest and Bilinear interpolation and Edge virtual pixels, at
+output scaling 1. Anything else runs on CPU and the result says why ([`fallbackReason`](#fallbackreason)).
 :::
 
+The GPU runs the mappers of every built-in distortion:
+
+| Distortion                                                        | GPU | Notes                                                                                                                                                                          |
+| ----------------------------------------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Affine, AffineProjection, ScaleRotateTranslate (SRT), RigidAffine | yes |                                                                                                                                                                                |
+| Perspective, PerspectiveProjection                                | yes | Matte beyond the horizon and the anti-aliased horizon band as on CPU.                                                                                                          |
+| BilinearForward                                                   | yes | Matte where the mapping has no solution, as on CPU.                                                                                                                            |
+| BilinearReverse, Polynomial (orders 1 to 5)                       | yes |                                                                                                                                                                                |
+| Arc, Polar, DePolar                                               | yes |                                                                                                                                                                                |
+| Cylinder2Plane, Plane2Cylinder                                    | yes | Plane2Cylinder: matte beyond the horizon, as on CPU.                                                                                                                           |
+| Barrel, BarrelInverse                                             | yes |                                                                                                                                                                                |
+| Shepards                                                          | yes | Cost grows with output pixels × control points. Runs on CPU (`"mapper-too-large"`) only when the control points exceed the device's storage buffer limit (millions of points). |
+
+A custom [reverse pixel mapper](/api/reverse-pixel-mapper), or a subclass of a built-in one, runs on CPU
+(`fallbackReason: "unsupported-mapper"`): the GPU has no code for it.
+
+The GPU computes in 32-bit floats, the CPU in 64-bit ones. With Bilinear interpolation results differ by at most one
+level per channel; with Nearest, a mapped coordinate within about 1e-4 of a pixel edge may pick the neighbouring pixel.
+Lens prepares the coefficients so that 32 bits are enough: Polynomial coefficients are rewritten for coordinates centred
+on the output, the BilinearForward root is computed in a form that doesn't cancel, and sine, cosine and arctangent are
+computed by Lens itself (WGSL's built-ins may be off by a fraction of a pixel on some devices). A pixel right on a
+validity boundary (where BilinearForward has exactly one solution) can be matte on one backend and not on the other.
 `"auto"` is reserved for picking the backend by image size; for now it is the same as `"cpu"`.
 
 ### gpu

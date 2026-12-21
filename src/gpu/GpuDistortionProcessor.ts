@@ -12,6 +12,7 @@ import {
 } from "../image-adapter";
 import { encodeParams, PARAMS_SIZE, WORKGROUP_SIZE } from "./composeShader";
 import type { GpuPipeline } from "./pipelineCache";
+import type { MapperProgram } from "./snippets";
 import { BUFFER_USAGE, MAP_MODE_READ } from "./webgpuConstants";
 
 /**
@@ -93,7 +94,7 @@ export class GpuDistortionProcessor implements DistortionProcessor {
    *
    * @param device
    * @param pipeline
-   * @param coefficients Mapper coefficients.
+   * @param mapperProgram The mapper's program, giving its coefficients.
    * @param job
    * @param cpuProcessor Processor to run on CPU instead.
    * @param reportFallback Called with the reason when running on CPU.
@@ -101,7 +102,7 @@ export class GpuDistortionProcessor implements DistortionProcessor {
   constructor(
     private readonly device: GPUDevice,
     private readonly pipeline: GpuPipeline,
-    private readonly coefficients: number[],
+    private readonly mapperProgram: MapperProgram,
     private readonly job: GpuDistortionJob,
     private readonly cpuProcessor: DistortionProcessor,
     private readonly reportFallback: (reason: GpuFallbackReason) => void
@@ -116,7 +117,13 @@ export class GpuDistortionProcessor implements DistortionProcessor {
   ): Promise<ImageAdapter<ResourceType>> {
     const { abortSignal } = this.job;
     throwIfAborted(abortSignal);
-    const fallbackReason = this.checkLimits(targetImage);
+    const viewport = targetImage.getViewport();
+    const scaling = resampler.getScaling();
+    // Read now: best fit and the output viewport have changed the mapper.
+    const coefficients = new Float32Array(
+      this.mapperProgram.coefficients({ viewport, scaling })
+    );
+    const fallbackReason = this.checkLimits(targetImage, coefficients);
     if (fallbackReason) {
       this.reportFallback(fallbackReason);
       return this.cpuProcessor.process(targetImage, resampler);
@@ -126,7 +133,6 @@ export class GpuDistortionProcessor implements DistortionProcessor {
       targetImage instanceof VirtualViewportProxy
         ? (targetImage.getAdapter() as ImageAdapter<ResourceType>)
         : targetImage;
-    const viewport = targetImage.getViewport();
     const source = this.job.source;
     const sourceViewport = source.getViewport();
     const quantumScale = 1 / source.getQuantumRange();
@@ -140,10 +146,11 @@ export class GpuDistortionProcessor implements DistortionProcessor {
       srcOffset: [sourceViewport.x1, sourceViewport.y1],
       outSize: [target.width, target.height],
       srcSize: [source.width, source.height],
-      scaling: resampler.getScaling(),
+      scaling,
     });
     await this.run(
       params,
+      coefficients,
       readRgba(source),
       target.width,
       target.height,
@@ -160,9 +167,11 @@ export class GpuDistortionProcessor implements DistortionProcessor {
    * Returns the reason to run on CPU, if the output can't run on the device.
    *
    * @param targetImage
+   * @param coefficients
    */
   private checkLimits(
-    targetImage: ImageAdapter<unknown>
+    targetImage: ImageAdapter<unknown>,
+    coefficients: Float32Array
   ): GpuFallbackReason | undefined {
     const viewport = targetImage.getViewport();
     // The CPU loop writes pixel (x, y) at floor(x - x1): with a fractional
@@ -186,6 +195,9 @@ export class GpuDistortionProcessor implements DistortionProcessor {
     ) {
       return "image-too-large";
     }
+    if (coefficients.byteLength > maxBytes) {
+      return "mapper-too-large";
+    }
     return undefined;
   }
 
@@ -193,6 +205,7 @@ export class GpuDistortionProcessor implements DistortionProcessor {
    * Uploads the source, dispatches the shader and reads the result back.
    *
    * @param params Encoded LensParams.
+   * @param coefficients Mapper coefficients.
    * @param sourceRgba
    * @param width Output width.
    * @param height Output height.
@@ -201,6 +214,7 @@ export class GpuDistortionProcessor implements DistortionProcessor {
    */
   private async run(
     params: ArrayBuffer,
+    coefficients: Float32Array,
     sourceRgba: Uint8Array | Uint8ClampedArray,
     width: number,
     height: number,
@@ -209,7 +223,6 @@ export class GpuDistortionProcessor implements DistortionProcessor {
     const { device } = this;
     const { pipeline, layout } = this.pipeline;
     const outputSize = width * height * 4;
-    const coefficients = new Float32Array(this.coefficients);
 
     const paramsBuffer = device.createBuffer({
       size: PARAMS_SIZE,

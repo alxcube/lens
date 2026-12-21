@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { Affine } from "../../../src";
 import {
   affineSnippet,
   bilinearSnippet,
@@ -10,8 +11,10 @@ import {
   PARAMS_SIZE,
 } from "../../../src/gpu";
 
+const mapper = affineSnippet.compile(new Affine([1, 0, 0, 0, 1, 0]));
+
 const components = {
-  mapper: affineSnippet,
+  mapper,
   virtualPixel: edgeSnippet,
   interpolation: bilinearSnippet,
 };
@@ -20,7 +23,7 @@ describe("composeShader() function", () => {
   it("should contain the prelude, every snippet and the entry point", () => {
     const code = composeShader(components);
     expect(code).toContain("struct LensParams");
-    expect(code).toContain(affineSnippet.code);
+    expect(code).toContain(mapper.code);
     expect(code).toContain(edgeSnippet.code);
     expect(code).toContain(bilinearSnippet.code);
     expect(code).toContain("fn main(");

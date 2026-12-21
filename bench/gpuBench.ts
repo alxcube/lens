@@ -1,19 +1,23 @@
-// CPU vs GPU benchmark core: Affine (SRT rotation), point resampler,
-// Bilinear, Edge, output = source size. Shared by the Node.js (Dawn) and
-// browser runners; see bench/README.md.
+// CPU vs GPU benchmark core: a distortion per case (Affine rotation,
+// Perspective, Polynomial, Shepards), point resampler, Bilinear, Edge,
+// output = source size. Shared by the Node.js (Dawn) and browser runners;
+// see bench/README.md.
 import {
   distort,
   ImageDataAdapter,
   InterpolationMethod,
+  type ReversePixelMapperFactoriesPoolKeyMap,
+  serviceContainer,
   VirtualPixelMethod,
 } from "../src";
 import {
   acquireDevice,
-  affineSnippet,
   bilinearSnippet,
   edgeSnippet,
   encodeParams,
+  findMapperSnippet,
   getPipeline,
+  type MapperProgram,
   PARAMS_SIZE,
   registerGpuBackend,
   WORKGROUP_SIZE,
@@ -25,7 +29,66 @@ const OPTIONS = {
   interpolationMethod: InterpolationMethod.BILINEAR,
   virtualPixelMethod: VirtualPixelMethod.EDGE,
 } as const;
-const ARGS = [1, 30];
+
+/**
+ * A benchmarked distortion; arguments by image size.
+ */
+export interface BenchCase {
+  name: string;
+  distortion: keyof ReversePixelMapperFactoriesPoolKeyMap;
+  args: (size: number) => number[];
+}
+
+/**
+ * Control points [u, v, x, y] of a smooth warp on a columns × rows grid.
+ *
+ * @param size
+ * @param columns
+ * @param rows
+ */
+function warp(size: number, columns: number, rows: number): number[] {
+  const points: number[] = [];
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < columns; i++) {
+      const u = (i * (size - 1)) / (columns - 1);
+      const v = (j * (size - 1)) / (rows - 1);
+      const nu = u / size;
+      const nv = v / size;
+      points.push(
+        u,
+        v,
+        u + size * 0.08 * Math.sin(nv * 3 + nu) + size * 0.05 * nu * nu,
+        v + size * 0.06 * Math.cos(nu * 4) - size * 0.04 * nu * nv
+      );
+    }
+  }
+  return points;
+}
+
+/**
+ * Benchmark cases.
+ */
+export const BENCH_CASES: Record<string, BenchCase> = {
+  affine: { name: "Affine (SRT 30°)", distortion: "SRT", args: () => [1, 30] },
+  perspective: {
+    name: "Perspective",
+    distortion: "Perspective",
+    args: (s) =>
+      [0, 0, 0.05, 0.03, 1, 0, 0.9, 0.1, 0, 1, 0.05, 0.95, 1, 1, 0.95, 0.9].map(
+        (v) => v * (s - 1)
+      ),
+  },
+  polynomial: {
+    name: "Polynomial order 3",
+    distortion: "Polynomial",
+    args: (s) => [3, ...warp(s, 5, 4)],
+  },
+  shepards: {
+    name: "Shepards, 25 points",
+    distortion: "Shepards",
+    args: (s) => warp(s, 5, 5),
+  },
+};
 
 /**
  * One benchmark row, times in ms.
@@ -46,6 +109,24 @@ export interface BenchRow {
   kernel: number;
   /** Upload + readback of the image alone (no dispatch), best of runs. */
   transfer: number;
+}
+
+/**
+ * Returns the mapper program of a case for given size.
+ *
+ * @param benchCase
+ * @param size
+ */
+function mapperProgram(benchCase: BenchCase, size: number): MapperProgram {
+  const viewport = image(size).getViewport();
+  const mapper = serviceContainer
+    .resolve("ReversePixelMapperResolver")
+    .resolve(benchCase.distortion, benchCase.args(size) as never, viewport);
+  const snippet = findMapperSnippet(mapper);
+  if (!snippet) {
+    throw new Error(`No GPU snippet for ${benchCase.name}`);
+  }
+  return snippet.compile(mapper);
 }
 
 const now = () => performance.now();
@@ -90,21 +171,26 @@ function image(size: number): ImageDataAdapter {
  */
 async function measureDevice(
   device: GPUDevice,
+  benchCase: BenchCase,
   size: number,
   runs: number
 ): Promise<{ kernel: number; transfer: number }> {
+  const program = mapperProgram(benchCase, size);
   const { pipeline, layout } = await getPipeline(device, {
-    mapper: affineSnippet,
+    mapper: program,
     virtualPixel: edgeSnippet,
     interpolation: bilinearSnippet,
   });
+  const coefficients = new Float32Array(
+    program.coefficients({ viewport: image(size).getViewport(), scaling: 1 })
+  );
   const bytes = size * size * 4;
   const rgba = image(size).readRgba();
   const buffer = (usage: number, s = bytes) =>
     device.createBuffer({ size: s, usage });
   const params = buffer(0x40 | 0x08, PARAMS_SIZE);
   const src = buffer(0x80 | 0x08);
-  const coeffs = buffer(0x80 | 0x08, 32);
+  const coeffs = buffer(0x80 | 0x08, coefficients.byteLength);
   const dst = buffer(0x80 | 0x04);
   const read = buffer(0x01 | 0x08);
   device.queue.writeBuffer(
@@ -120,9 +206,7 @@ async function measureDevice(
       scaling: 1,
     })
   );
-  const c = Math.cos(Math.PI / 6);
-  const s = Math.sin(Math.PI / 6);
-  device.queue.writeBuffer(coeffs, 0, new Float32Array([c, s, 0, -s, c, 0]));
+  device.queue.writeBuffer(coeffs, 0, coefficients);
   device.queue.writeBuffer(src, 0, rgba);
   const bindGroup = device.createBindGroup({
     layout,
@@ -163,19 +247,23 @@ async function measureDevice(
  * @param sizes Image sizes (square).
  * @param runs Runs per measurement (best is kept).
  * @param log
+ * @param benchCase
  */
 export async function runGpuBench(
   createGpu: () => GPU,
   sizes: number[],
   runs: number,
-  log: (line: string) => void
+  log: (line: string) => void,
+  benchCase: BenchCase = BENCH_CASES.affine
 ): Promise<BenchRow[]> {
   registerGpuBackend();
   const rows: BenchRow[] = [];
+  const { distortion } = benchCase;
   for (const size of sizes) {
+    const ARGS = benchCase.args(size) as never;
     const cpu = await best(
       runs,
-      (input: ImageDataAdapter) => distort(input, "SRT", ARGS, OPTIONS),
+      (input: ImageDataAdapter) => distort(input, distortion, ARGS, OPTIONS),
       () => image(size)
     );
 
@@ -183,7 +271,7 @@ export async function runGpuBench(
     const gpu = createGpu();
     const firstImage = image(size);
     const start = now();
-    const first = await distort(firstImage, "SRT", ARGS, {
+    const first = await distort(firstImage, distortion, ARGS, {
       ...OPTIONS,
       backend: "gpu",
       gpu,
@@ -203,7 +291,7 @@ export async function runGpuBench(
     const deviceTime = now() - t;
     t = now();
     await getPipeline(device, {
-      mapper: affineSnippet,
+      mapper: mapperProgram(benchCase, size),
       virtualPixel: edgeSnippet,
       interpolation: bilinearSnippet,
     });
@@ -212,10 +300,15 @@ export async function runGpuBench(
     const warm = await best(
       runs,
       (input: ImageDataAdapter) =>
-        distort(input, "SRT", ARGS, { ...OPTIONS, backend: "gpu", gpu }),
+        distort(input, distortion, ARGS, { ...OPTIONS, backend: "gpu", gpu }),
       () => image(size)
     );
-    const { kernel, transfer } = await measureDevice(device, size, runs);
+    const { kernel, transfer } = await measureDevice(
+      device,
+      benchCase,
+      size,
+      runs
+    );
     const row: BenchRow = {
       size,
       cpu,

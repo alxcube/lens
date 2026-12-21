@@ -1,4 +1,4 @@
-import type { MapperSnippet, WgslSnippet } from "./snippets";
+import type { WgslSnippet } from "./snippets";
 
 /**
  * Pipeline components of one shader.
@@ -6,9 +6,9 @@ import type { MapperSnippet, WgslSnippet } from "./snippets";
  */
 export interface ShaderComponents {
   /**
-   * Reverse pixel mapper: `lens_reverse_map()`, `lens_validity()`.
+   * Reverse pixel mapper program: `lens_reverse_map()`, `lens_validity()`.
    */
-  mapper: MapperSnippet;
+  mapper: WgslSnippet;
 
   /**
    * Virtual pixel method: `lens_virtual_pixel()`.
@@ -100,6 +100,70 @@ fn lens_perceptible_reciprocal(x: f32) -> f32 {
   return s / LENS_MAGICK_EPSILON;
 }
 
+const LENS_PI: f32 = 3.14159265358979;
+const LENS_PI_2: f32 = 1.57079632679490;
+const LENS_PI_4: f32 = 0.785398163397448;
+
+// sin and cos of x (Cephes sinf()/cosf(): Cody-Waite reduction to an octant
+// and minimax polynomials), about 1 ulp for |x| < 8192. WGSL's built-ins
+// only promise an absolute error of 2^-11 (a quarter pixel at a 500 px
+// radius), so the mappers use these, which give the same result on every
+// device.
+fn lens_sincos(x: f32) -> vec2f {
+  let ax = abs(x);
+  var j = u32(ax * 1.27323954473516);
+  var y = f32(j);
+  if ((j & 1u) == 1u) {
+    j += 1u;
+    y += 1.0;
+  }
+  j = j & 7u;
+  let z = ((ax - y * 0.78515625) - y * 2.4187564849853515625e-4) - y * 3.77489497744594108e-8;
+  let zz = z * z;
+  let c = ((2.443315711809948e-5 * zz - 1.388731625493765e-3) * zz + 4.166664568298827e-2) * zz * zz - 0.5 * zz + 1.0;
+  let s = ((-1.9515295891e-4 * zz + 8.3321608736e-3) * zz - 1.6666654611e-1) * zz * z + z;
+  var r: vec2f;
+  switch j {
+    case 0u: { r = vec2f(s, c); }
+    case 2u: { r = vec2f(c, -s); }
+    case 4u: { r = vec2f(-s, -c); }
+    default: { r = vec2f(-c, s); }
+  }
+  return vec2f(select(r.x, -r.x, x < 0.0), r.y);
+}
+
+// atan(x) (Cephes atanf()), about 1 ulp, see lens_sincos().
+fn lens_atan(x: f32) -> f32 {
+  let ax = abs(x);
+  var y = 0.0;
+  var t = ax;
+  if (ax > 2.414213562373095) {
+    y = LENS_PI_2;
+    t = -1.0 / ax;
+  } else if (ax > 0.4142135623730950) {
+    y = LENS_PI_4;
+    t = (ax - 1.0) / (ax + 1.0);
+  }
+  let z = t * t;
+  y += (((8.05374449538e-2 * z - 1.38776856032e-1) * z + 1.99777106478e-1) * z - 3.33329491539e-1) * z * t + t;
+  return select(y, -y, x < 0.0);
+}
+
+// atan2(y, x) as Math.atan2() for finite arguments (a zero is taken as +0).
+fn lens_atan2(y: f32, x: f32) -> f32 {
+  if (x == 0.0) {
+    if (y > 0.0) {
+      return LENS_PI_2;
+    }
+    return select(0.0, -LENS_PI_2, y < 0.0);
+  }
+  let a = lens_atan(y / x);
+  if (x < 0.0) {
+    return select(a + LENS_PI, a - LENS_PI, y < 0.0);
+  }
+  return a;
+}
+
 // Source pixel by image index, in range.
 fn lens_source(x: i32, y: i32) -> vec4f {
   return unpack4x8unorm(lens_src[u32(y) * lens_params.srcSize.x + u32(x)]);
@@ -168,7 +232,8 @@ export function getShaderKey(components: ShaderComponents): string {
  * * mapper: `fn lens_reverse_map(p: vec2f) -> vec2f` (output pixel centre to
  *   source coordinates) and `fn lens_validity(p: vec2f, scaling: f32) -> f32`
  *   (0 invalid, 1 valid, in between blended with the matte), reading
- *   `lens_coeffs`;
+ *   `lens_coeffs`; helpers `lens_sincos()`, `lens_atan()`, `lens_atan2()`
+ *   give device-independent trigonometry;
  * * virtual pixels: `fn lens_virtual_pixel(x: i32, y: i32) -> vec4f`, for
  *   image indices outside the source;
  * * interpolation: `fn lens_interpolate(x: f32, y: f32) -> vec4f`, reading
