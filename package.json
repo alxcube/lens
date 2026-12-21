@@ -20,6 +20,7 @@
     "test:node": "vitest",
     "test:browser": "vitest --config vitest.config.browser.ts",
     "lint": "eslint ./src ./spec --ext .ts && npm run prettier",
+    "lint:check": "eslint ./src ./spec --ext .ts && prettier --check 'src/**/*.ts' 'spec/**/*.ts'",
     "prettier": "prettier --write 'src/**/*.ts' 'spec/**/*.ts'",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
