@@ -3,7 +3,26 @@ import type { Color } from "../types";
 import type { ImageAdapter } from "./ImageAdapter";
 
 /**
- * Adds virtual viewport offset support to ImageAdapter.
+ * Tolerance for float error in `(origin + index) - origin` with a fractional
+ * viewport origin, which may come out just below the index.
+ */
+const PIXEL_INDEX_TOLERANCE = 1e-6;
+
+/**
+ * Converts a viewport coordinate to a pixel index: the pixel whose cell
+ * `[origin + index, origin + index + 1)` holds the coordinate.
+ *
+ * @param coordinate Viewport coordinate.
+ * @param origin Viewport origin (`x1` or `y1`), may be fractional.
+ */
+function toPixelIndex(coordinate: number, origin: number): number {
+  return Math.floor(coordinate - origin + PIXEL_INDEX_TOLERANCE);
+}
+
+/**
+ * Adds virtual viewport offset support to ImageAdapter. Pixel `(i, j)` of the
+ * wrapped adapter is at viewport position `(x1 + i, y1 + j)`, also with a
+ * fractional origin.
  */
 export class VirtualViewportProxy<
   ResourceType,
@@ -52,8 +71,8 @@ export class VirtualViewportProxy<
    */
   getPixelColor(x: number, y: number): Color {
     return this.adapter.getPixelColor(
-      Math.floor(x - this.offsetX),
-      Math.floor(y - this.offsetY)
+      toPixelIndex(x, this.offsetX),
+      toPixelIndex(y, this.offsetY)
     );
   }
 
@@ -62,8 +81,8 @@ export class VirtualViewportProxy<
    */
   setPixelColor(x: number, y: number, color: Color): void {
     this.adapter.setPixelColor(
-      Math.floor(x - this.offsetX),
-      Math.floor(y - this.offsetY),
+      toPixelIndex(x, this.offsetX),
+      toPixelIndex(y, this.offsetY),
       color
     );
   }

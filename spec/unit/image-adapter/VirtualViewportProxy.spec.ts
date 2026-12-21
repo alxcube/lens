@@ -57,6 +57,44 @@ describe("VirtualViewportProxy class", () => {
     });
   });
 
+  describe("with fractional viewport origin", () => {
+    // 0.1 * 3 = 0.30000000000000004, and (x1 + 2) - x1 is 1.9999999999999998.
+    const x1 = 0.1 * 3;
+    const y1 = -2.5;
+
+    beforeEach(() => {
+      adapter.setViewport(
+        Viewport.fromLiteral({ width, height, x: x1, y: y1 })
+      );
+      proxy = new VirtualViewportProxy<FakeImage>(adapter);
+    });
+
+    it("should write pixel (x1 + i, y1 + j) at adapter pixel (i, j)", () => {
+      const color = [0, 0, 0, 255] as const;
+      const spy = vi.spyOn(adapter, "setPixelColor");
+      for (const [i, j] of [
+        [0, 0],
+        [2, 1],
+        [width - 1, height - 1],
+      ]) {
+        proxy.setPixelColor(x1 + i, y1 + j, color);
+        expect(spy).toHaveBeenLastCalledWith(i, j, color);
+      }
+    });
+
+    it("should read pixel (x1 + i, y1 + j) from adapter pixel (i, j)", () => {
+      const spy = vi.spyOn(adapter, "getPixelColor");
+      proxy.getPixelColor(x1 + 2, y1 + 1);
+      expect(spy).toHaveBeenLastCalledWith(2, 1);
+    });
+
+    it("should read the pixel whose cell holds the coordinate", () => {
+      const spy = vi.spyOn(adapter, "getPixelColor");
+      proxy.getPixelColor(x1 + 2.9, y1 + 0.5);
+      expect(spy).toHaveBeenLastCalledWith(2, 0);
+    });
+  });
+
   describe("getViewport() method", () => {
     it("should return wrapped adapter's viewport", () => {
       expect(proxy.getViewport()).toBe(adapter.getViewport());
