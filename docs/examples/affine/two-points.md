@@ -1,10 +1,10 @@
 # Two Points Affine Distortion
 
-In this example we will apply 2-points affine distortion to the following image:
+In this example we apply a 2-point affine distortion to this image:
 
 ![Test table](/images/examples/affine/test-table.jpg)
 
-Apply affine distortion with 2 control points (apply scaling, rotation and translation):
+With 2 control points the distortion scales, rotates and translates the image:
 
 ```ts
 import {
@@ -31,9 +31,9 @@ document.body.appendChild(canvas);
 
 ![Result without best fit](/images/examples/affine/affine-2-points-1.png)
 
-I set virtual pixels to yellow color for better understanding output image size.
+The virtual pixels are yellow here, to show the size of the output image.
 
-And now apply the same transform, but with bestFit option:
+Now the same distortion with the best-fit viewport:
 
 ```ts
 import {
@@ -59,6 +59,6 @@ canvas.getContext("2d").drawImage(image, 0, 0);
 document.body.appendChild(canvas);
 ```
 
-We will get following result:
+The result:
 
 ![Result with best fit](/images/examples/affine/affine-2-points-2.png)

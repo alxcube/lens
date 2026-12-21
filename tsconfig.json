@@ -4,7 +4,6 @@
     "target": "ES2020",
     "moduleResolution": "bundler",
     "sourceMap": true,
-    "types": ["offscreencanvas"],
     "declaration": false,
     "allowSyntheticDefaultImports": true,
     "noImplicitAny": true,
@@ -21,6 +20,8 @@
   ],
   "include": [
     "src/**/*",
-    "spec/**/*"
+    "spec/**/*",
+    "compare/**/*",
+    "vitest.config.compare.ts"
   ]
 }

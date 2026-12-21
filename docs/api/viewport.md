@@ -1,6 +1,6 @@
 # Viewport class
 
-Class for storing image virtual viewport info and providing helper methods.
+Holds an image's [virtual viewport](/guide/basic-concepts/virtual-viewport), with helper methods.
 
 ```ts
 declare class Viewport {
@@ -66,7 +66,7 @@ Y coordinate of bottom-right image pixel in virtual coordinate space.
 - Params: `viewportLiteral: ViewportLiteral` - [viewport literal](/api/types#viewportliteral) object.
 - Returns: `Viewport` instance.
 
-Creates new instance from viewport literal object.
+Creates a viewport from a viewport literal.
 
 ## Methods
 
@@ -105,7 +105,7 @@ Expands viewport to contain given point coordinates.
 
 ### clone()
 
-- Returns: `Vieport` instance
+- Returns: `Viewport` instance
 
 Returns new viewport with same bounds.
 
@@ -115,7 +115,8 @@ Returns new viewport with same bounds.
 
 - Returns: `this`
 
-Expands viewport by one pixel if needed after best-fit viewport calculation for antialiasing purpose.
+Rounds the bounds outwards to whole pixels after a best-fit viewport calculation, as ImageMagick does:
+`x1 = floor(x1 - 0.5)`, `x2 = ceil(x2 - 0.5)`, and the same for `y`.
 
 ---
 
@@ -124,7 +125,7 @@ Expands viewport by one pixel if needed after best-fit viewport calculation for 
 - Params: `scale: number` - scale factor
 - Returns: `this`
 
-Scales viewport by given factor.
+Scales the viewport offset and size by the given factor.
 
 ---
 
@@ -132,7 +133,7 @@ Scales viewport by given factor.
 
 - Returns: `this`
 
-Resets viewport offset to (0, 0).
+Moves the viewport to `(0, 0)`, keeping its size.
 
 ---
 
@@ -141,4 +142,4 @@ Resets viewport offset to (0, 0).
 - Params: `x: number`, `y: number`
 - Returns: `this`
 
-Adds given offset to current viewport offset.
+Adds the given offset to the viewport offset.

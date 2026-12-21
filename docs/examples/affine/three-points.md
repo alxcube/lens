@@ -1,10 +1,10 @@
 # Three Points Affine Distortion
 
-In this example we will apply 3-points affine distortion to the following image:
+In this example we apply a 3-point affine distortion to this image:
 
 ![Test table](/images/examples/affine/test-table.jpg)
 
-Apply affine distortion with 3 control points (apply scaling, rotation, translation and shearing):
+With 3 control points the distortion scales, rotates, translates and shears the image:
 
 ```ts
 import {
@@ -31,9 +31,9 @@ document.body.appendChild(canvas);
 
 ![Result without best fit](/images/examples/affine/affine-3-points-1.png)
 
-I set virtual pixels to yellow color for better understanding output image size.
+The virtual pixels are yellow here, to show the size of the output image.
 
-And now apply the same transform, but with bestFit option:
+Now the same distortion with the best-fit viewport:
 
 ```ts
 import {
@@ -59,6 +59,6 @@ canvas.getContext("2d").drawImage(image, 0, 0);
 document.body.appendChild(canvas);
 ```
 
-We will get following result:
+The result:
 
 ![Result with best fit](/images/examples/affine/affine-3-points-2.png)

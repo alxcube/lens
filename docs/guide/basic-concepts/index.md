@@ -1,4 +1,4 @@
-# Basic concepts
+# Basic Concepts
 
 - [Reverse Pixel Mapping](/guide/basic-concepts/reverse-pixel-mapping)
 - [Pixel Color Lookup](/guide/basic-concepts/pixel-color-lookup)

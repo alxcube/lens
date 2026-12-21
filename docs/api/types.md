@@ -1,6 +1,6 @@
 # Types
 
-Common Lens types
+Common Lens types.
 
 ## Color
 
@@ -8,16 +8,11 @@ Common Lens types
 type Color = readonly [number, number, number, number];
 ```
 
-Color type.
+A color: an array of 4 channel values, `[red, green, blue, alpha]`.
 
-Array of 4 elements representing color channel values:
-\[red, green, blue, alpha]
-
-Each channel value must be in range \[0; _QuantumRange_], where `QuantumRange` is maximal channel value, which
-depends on color depth and generally equals `255` for 8 bits per channel color depth, unless underlying image
-interface supports bigger values.
-Alpha channel equals 0 for completely transparent color and `QuantumRange` (255 for 8 bits per channel) for fully
-opaque color.
+Each value is in the range \[0; _QuantumRange_]. The quantum range is the maximum channel value. It depends on the
+image adapter, and is `255` for the built-in adapters (8 bits per channel). Alpha is `0` for a fully transparent color
+and the quantum range for a fully opaque one. Colors are straight, not premultiplied by alpha.
 
 ## Point
 
@@ -25,7 +20,7 @@ opaque color.
 type Point = [number, number];
 ```
 
-Tuple of X and Y coordinates.
+A pair of X and Y coordinates.
 
 ## ViewportLiteral
 
@@ -35,19 +30,18 @@ type ViewportLiteral =
   | { width: number; height: number; x?: number; y?: number };
 ```
 
-Describes image virtual viewport. Used only for creating [`Viewport`](/api/viewport) class instance.
+Describes an image virtual viewport, e.g. for the `viewport` and `repage` options. It is converted to a
+[`Viewport`](/api/viewport) instance.
 
-Can be defined in two forms:
+It has two forms:
 
-- `{x1, y1, x2, y2}`, where `x1`, `x2` are coordinates of top-left apex image pixel, and `x2`, `y2` are coordinates of
-  bottom-right apex image pixel.
-- `{width, height, x?, y?}`, where `width`, `height` are image viewport width and height, and `x`, `y` are optional
-  origin offset coordinates.
+- `{x1, y1, x2, y2}`: `x1`, `y1` are the coordinates of the top-left image pixel, and `x2`, `y2` of the bottom-right
+  one.
+- `{width, height, x?, y?}`: the viewport width and height, and the optional offset of its origin (default `0`).
 
 ::: info
-Virtual viewport coordinates and image pixel coordinates are not the same. Image pixel coordinates always are:
-$x \in [0, width - 1], y \in [0, height - 1]$
-And virtual viewport coordinates may be any values.
+Virtual viewport coordinates and image pixel coordinates are not the same. Image pixel coordinates are always
+$x \in [0, width - 1], y \in [0, height - 1]$, while virtual viewport coordinates can have any values.
 
 See [Virtual Viewport](/guide/basic-concepts/virtual-viewport)
 :::

@@ -4,23 +4,22 @@
 See [Perspective control](https://en.wikipedia.org/wiki/Perspective_control) at Wikipedia
 :::
 
-With Lens you can correct perspective distortion of objects on photo.
+With Lens you can correct the perspective distortion of objects in photos.
 
-Look at this photo of art object:
+Look at this photo of a sculpture:
 
 ![Art object](/images/examples/perspective/fall.jpg)
 
-It looks like sculpture is 'falling':
+The sculpture looks like it is 'falling':
 
 ![Guides](/images/examples/perspective/fall_lines.png)
 
-Let's correct this with Perspective distortion. I've marked control points that we will use. Magenta points
-(1, 2) are staying still. And points 3 and 4 are moving from their original position (green) to the new position
-(red):
+Let's correct this with the Perspective distortion. These are the control points we will use: the magenta points
+(1, 2) stay in place, and points 3 and 4 move from their original position (green) to the new one (red):
 
 ![Control points](/images/examples/perspective/fall_marked.jpg)
 
-Let's apply that perspective transform and see what we will get:
+Let's apply the distortion:
 
 ```ts
 import { distort, Canvas } from "@alxcube/lens";
@@ -33,7 +32,7 @@ const controlPoints   = [
   95, 432, 97, 432,     // Move (95, 432) to (97, 432).
   282, 397, 275, 397    // Move (282, 397) to (275, 397).
 ];
-const { image } = distort(sourceImage, "Perspective", controlPoints);
+const { image } = await distort(sourceImage, "Perspective", controlPoints);
 
 // display result
 const canvas = document.createElement("canvas");
@@ -45,13 +44,12 @@ document.body.appendChild(canvas);
 
 ![Perspective applied](/images/examples/perspective/fall_perspective.png)
 
-As you can see, there's no more falling effect, but some empty area appeared. And you may not noticed it, but part
-of image at the top was cropped.
+The falling effect is gone, but some empty areas appeared, and a part of the image at the top was cut off.
 
-Using more hard work, we can pre-calculate viewport for distortion to crop the excess and make image rectangular.
+With some more work, we can calculate a viewport that crops the empty areas and keeps the image rectangular.
 
 ::: warning
-This is not universal way for viewport calculation. It used for this particular example in demo purposes.
+This is not a general way to calculate a viewport. It only works for this example.
 :::
 
 ```ts

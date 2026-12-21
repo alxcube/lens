@@ -1,5 +1,7 @@
 # Examples
 
+Each guide page in [Distortions](/guide/distortions/) links to its examples.
+
 ## Affine
 
 - [One Point Affine Distortion](/examples/affine/one-point)
@@ -8,18 +10,46 @@
 
 ## Arc
 
-- [Drawing Radiation Sign](/examples/arc/draw-radiation-sign)
+- [Drawing a Radiation Sign](/examples/arc/draw-radiation-sign)
 - [Arc Text](/examples/arc/arc-text)
 
 ## Perspective
 
 - [Perspective Control](/examples/perspective/perspective-control)
-- [Drawing 3d Box](/examples/perspective/draw-3d-box)
+- [Drawing a 3D Box](/examples/perspective/draw-3d-box)
 
 ## Polynomial
 
-- [Polynomial Distortion Example](/examples/polynomial/polynomial-example)
+- [Polynomial Distortion](/examples/polynomial/polynomial-example)
+
+## ScaleRotateTranslate
+
+- [ScaleRotateTranslate Distortion](/examples/scale-rotate-translate/srt-example)
+
+## RigidAffine
+
+- [Straightening a Scan with RigidAffine](/examples/rigid-affine/straighten-scan)
+
+## Bilinear
+
+- [Bilinear vs Perspective](/examples/bilinear/bilinear-vs-perspective)
+
+## Barrel
+
+- [Barrel Distortion](/examples/barrel/barrel-example)
+
+## Polar
+
+- [Polar Distortion](/examples/polar/polar-example)
+
+## Cylinder
+
+- [Cylinder Distortion](/examples/cylinder/cylinder-example)
+
+## Shepards
+
+- [Shepards Distortion](/examples/shepards/shepards-example)
 
 ## Complex Drawing
 
-- [Drawing 3d Cube](/examples/complex-drawing/3d-cube)
+- [Drawing a 3D Cube](/examples/complex-drawing/3d-cube)

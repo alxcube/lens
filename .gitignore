@@ -5,3 +5,5 @@ gh-pages/
 gh-pages-src-1.x/
 docs/.vitepress/dist
 docs/.vitepress/cache
+.vitest/
+compare/report/

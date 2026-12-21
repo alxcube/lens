@@ -6,7 +6,7 @@ import {
   type VirtualPixelDecoratorApplicator,
   VirtualPixelMethod,
 } from "../pixel-accessor";
-import { isReversePixelMapper } from "../pixel-mapper";
+import { isReversePixelMapper, isSourceOffsetCorrected } from "../pixel-mapper";
 import { isColor } from "../types";
 import type {
   DistortionController,
@@ -45,7 +45,16 @@ export type DistortionServiceOptions = DistortionControllerOptions &
     imageBackgroundColor?: Color | string;
 
     /**
-     * Source image viewport offset. May impact on pixel mapping calculation.
+     * Source image viewport offset, ImageMagick's page offset (`-repage`).
+     *
+     * Distortion factories always see the offset source viewport, so it
+     * affects offset-dependent coefficients such as the default centre. As in
+     * ImageMagick, the offset is subtracted from the mapped source coordinates
+     * only in a best-fit distortion (`viewport: "bestFit"` or `true` with a
+     * distortion that supports best fit), and never for Arc. With the source
+     * viewport or a user-provided viewport the source is looked up at the
+     * mapped coordinates as they are, and the output viewport starts at
+     * `(0, 0)` unless given.
      */
     imageViewportOffset?: Point;
   };
@@ -147,9 +156,7 @@ export class DistortionService {
   distort<ResourceType>(
     image: ResourceType | ImageAdapter<ResourceType>,
     distortionOrMapper:
-      | keyof ReversePixelMapperFactoriesPoolKeyMap
-      | string
-      | ReversePixelMapper,
+      keyof ReversePixelMapperFactoriesPoolKeyMap | string | ReversePixelMapper,
     argsOrOptions: number[] | DistortionServiceOptions | undefined,
     mayBeOptions?: DistortionServiceOptions
   ): Promise<DistortionResult<ResourceType>>;
@@ -165,9 +172,7 @@ export class DistortionService {
   async distort<ResourceType>(
     image: ResourceType | ImageAdapter<ResourceType>,
     distortionOrMapper:
-      | keyof ReversePixelMapperFactoriesPoolKeyMap
-      | string
-      | ReversePixelMapper,
+      keyof ReversePixelMapperFactoriesPoolKeyMap | string | ReversePixelMapper,
     argsOrOptions: number[] | DistortionServiceOptions | undefined,
     mayBeOptions?: DistortionServiceOptions
   ): Promise<DistortionResult<ResourceType>> {
@@ -178,19 +183,45 @@ export class DistortionService {
       mayBeOptions
     );
 
-    const colorResampler = this.getColorResampler(
-      imageAdapter,
+    // As in ImageMagick, the source offset (page) is subtracted from the
+    // source lookups only in a best-fit distortion other than Arc. Otherwise
+    // an offset already set on the adapter's viewport is removed for the
+    // duration of the distortion (the mapper was created with it), and
+    // restored afterwards.
+    const sourceViewport = imageAdapter.getViewport();
+    const correctOffset = isSourceOffsetCorrected(
       reversePixelMapper,
-      options
+      options.viewport
     );
+    const removedX = correctOffset ? 0 : sourceViewport.x1;
+    const removedY = correctOffset ? 0 : sourceViewport.y1;
+    const removeOffset = removedX !== 0 || removedY !== 0;
+    if (removeOffset) {
+      sourceViewport.offset(-removedX, -removedY);
+    }
 
-    const startTimestamp = Date.now();
-    const distortedImage = await this.distortionController.distort(
-      imageAdapter,
-      reversePixelMapper,
-      colorResampler,
-      options
-    );
+    let colorResampler: ColorResampler;
+    let distortedImage: ImageAdapter<ResourceType>;
+    let startTimestamp: number;
+    try {
+      colorResampler = this.getColorResampler(
+        imageAdapter,
+        reversePixelMapper,
+        options
+      );
+
+      startTimestamp = Date.now();
+      distortedImage = await this.distortionController.distort(
+        imageAdapter,
+        reversePixelMapper,
+        colorResampler,
+        options
+      );
+    } finally {
+      if (removeOffset) {
+        sourceViewport.offset(removedX, removedY);
+      }
+    }
     const endTimestamp = Date.now();
 
     const weightLookupTable = isEwaColorResampler(colorResampler)
@@ -236,15 +267,13 @@ export class DistortionService {
   private clarifyArguments<ResourceType>(
     image: ResourceType | ImageAdapter<ResourceType>,
     distortionOrMapper:
-      | keyof ReversePixelMapperFactoriesPoolKeyMap
-      | string
-      | ReversePixelMapper,
+      keyof ReversePixelMapperFactoriesPoolKeyMap | string | ReversePixelMapper,
     argsOrOptions: number[] | DistortionServiceOptions | undefined,
     mayBeOptions?: DistortionServiceOptions
   ): [
     ImageAdapter<ResourceType>,
     ReversePixelMapper,
-    DistortionServiceOptions
+    DistortionServiceOptions,
   ] {
     const imageAdapter = this.resolveImageAdapter(image);
 
@@ -255,7 +284,7 @@ export class DistortionService {
         );
       }
       const options = argsOrOptions || {};
-      this.setImageAdapterOptions(imageAdapter, options);
+      this.setImageAdapterOptions(imageAdapter, distortionOrMapper, options);
       return [imageAdapter, distortionOrMapper, options];
     }
 
@@ -264,10 +293,11 @@ export class DistortionService {
     }
     const options = mayBeOptions || {};
 
-    // Factories get the source viewport with imageViewportOffset applied, as
-    // the adapter has it during the distortion. Resolve against an offset
-    // copy, so a factory that throws leaves a user-supplied adapter unchanged;
-    // apply the options to the adapter only after the mapper is created.
+    // Factories get the source viewport as ImageMagick sees it, image page
+    // offset included (e.g. the default ScaleRotateTranslate centre depends
+    // on it). Resolve against an offset copy, so a factory that throws leaves
+    // a user-supplied adapter unchanged; apply the options to the adapter only
+    // after the mapper is created.
     const { imageViewportOffset } = options;
     const viewport = imageViewportOffset
       ? imageAdapter
@@ -282,7 +312,7 @@ export class DistortionService {
       viewport
     );
 
-    this.setImageAdapterOptions(imageAdapter, options);
+    this.setImageAdapterOptions(imageAdapter, reversePixelMapper, options);
 
     return [imageAdapter, reversePixelMapper, options];
   }
@@ -305,7 +335,7 @@ export class DistortionService {
       filter = "RobidouxSharp",
       preferredResampler,
       virtualPixelMethod = VirtualPixelMethod.TRANSPARENT,
-      interpolationMethod = InterpolationMethod.AVERAGE,
+      interpolationMethod = InterpolationMethod.BILINEAR,
     } = options;
 
     const realMatteColor = this.resolveColor(
@@ -336,12 +366,19 @@ export class DistortionService {
    * reverse pixel mapper was created. The background color is resolved before
    * anything is changed, so an invalid color leaves the adapter untouched.
    *
+   * The viewport offset is applied to the adapter (so that source lookups
+   * subtract it) only where ImageMagick subtracts the page offset: in a
+   * best-fit distortion other than Arc (see isSourceOffsetCorrected()).
+   * Otherwise it only affects the mapper's coefficients.
+   *
    * @param image
+   * @param reversePixelMapper
    * @param options
    * @private
    */
   private setImageAdapterOptions<T>(
     image: ImageAdapter<T>,
+    reversePixelMapper: ReversePixelMapper,
     options: DistortionServiceOptions
   ): void {
     const { imageBackgroundColor, imageViewportOffset } = options;
@@ -349,7 +386,10 @@ export class DistortionService {
     image.setBackgroundColor(
       this.resolveColor(imageBackgroundColor, image.getQuantumRange())
     );
-    if (imageViewportOffset) {
+    if (
+      imageViewportOffset &&
+      isSourceOffsetCorrected(reversePixelMapper, options.viewport)
+    ) {
       image.getViewport().offset(...imageViewportOffset);
     }
   }

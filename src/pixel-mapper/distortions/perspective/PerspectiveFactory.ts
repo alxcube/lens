@@ -7,6 +7,11 @@ import type { ReversePixelMapperFactory } from "../../ReversePixelMapperFactory"
 /**
  * Perspective distortion factory.
  *
+ * Unlike ImageMagick, which falls back to Affine when given fewer than 4
+ * control points, Lens throws {@link InvalidArgumentsLength}: it doesn't
+ * silently switch to another distortion. Use the Affine distortion
+ * explicitly for 1 to 3 control points.
+ *
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l00745 Generating perspective distortion matrix
  * from control points at ImageMagick source
  */
@@ -16,6 +21,7 @@ export class PerspectiveFactory implements ReversePixelMapperFactory {
    *
    * @param controlPoints Mappings of control points [u0, v0, x0, y0, ... , un, vn, xn, yn] where
    * (u*, v*) are source (x, y) point and (x*, y*) are destination (x, y) point.
+   * @throws InvalidArgumentsLength when the number of arguments is not a multiple of 4, or less than 16.
    */
   create(controlPoints: number[]): Perspective {
     if (controlPoints.length < 16 || controlPoints.length % 4 !== 0) {

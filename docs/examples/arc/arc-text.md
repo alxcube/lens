@@ -1,6 +1,6 @@
-# Arc text
+# Arc Text
 
-Following example show how we can make arc'ed text.
+This example curves text with the Arc distortion.
 
 Source images:
 
@@ -10,7 +10,7 @@ Regular text:
 Text, rotated 180 degrees:
 ![180deg text](/images/examples/arc/arc-text-source-180.png)
 
-use following code to arc text to different angles:
+Arc the text over different angles:
 
 ```ts
 import { Canvas, distortUnwrap, type ImageAdapter } from "@alxcube/lens";
@@ -58,7 +58,7 @@ for (const angle of angles) {
 }
 ```
 
-We get following results:
+The results:
 
 - For regular text:
   - 30 deg angle: ![Regular 30 deg](/images/examples/arc/arc-text-30deg.png)
@@ -66,7 +66,7 @@ We get following results:
   - 180 deg angle: ![Regular 180 deg](/images/examples/arc/arc-text-180deg.png)
   - 360 deg angle: ![Regular 360 deg](/images/examples/arc/arc-text-360deg.png)
 - For 180 deg rotated text:
-  - 30 deg angle: ![Regular 30 deg](/images/examples/arc/arc-text-180-30deg.png)
-  - 90 deg angle: ![Regular 90 deg](/images/examples/arc/arc-text-180-90deg.png)
-  - 180 deg angle: ![Regular 180 deg](/images/examples/arc/arc-text-180-180deg.png)
-  - 360 deg angle: ![Regular 360 deg](/images/examples/arc/arc-text-180-360deg.png)
+  - 30 deg angle: ![Rotated 30 deg](/images/examples/arc/arc-text-180-30deg.png)
+  - 90 deg angle: ![Rotated 90 deg](/images/examples/arc/arc-text-180-90deg.png)
+  - 180 deg angle: ![Rotated 180 deg](/images/examples/arc/arc-text-180-180deg.png)
+  - 360 deg angle: ![Rotated 360 deg](/images/examples/arc/arc-text-180-360deg.png)

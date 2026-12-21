@@ -55,4 +55,40 @@ describe("MirrorVirtualPixel class", () => {
       expect(spy).toHaveBeenCalledWith(0, 1);
     });
   });
+
+  describe("outside the image on both axes", () => {
+    // Non-square image, so swapped axes are caught.
+    const w = 10;
+    const h = 7;
+    let decorator: MirrorVirtualPixel<FakeImageAdapter>;
+    let decoratedAdapter: FakeImageAdapter;
+
+    beforeEach(() => {
+      decoratedAdapter = createFakeImageAdapter(createFakeImage(w, h));
+      decorator = new MirrorVirtualPixel<FakeImageAdapter>(decoratedAdapter);
+    });
+
+    it.each([
+      [-1, -1, 0, 0],
+      [10, -1, 9, 0],
+      [-1, 7, 0, 6],
+      [10, 7, 9, 6],
+      // Period is two widths / heights.
+      [-10, -7, 9, 6],
+      [-11, -8, 9, 6],
+      [-20, -14, 0, 0],
+      [-21, -15, 0, 0],
+      [19, 13, 0, 0],
+      [20, 14, 0, 0],
+      [-3, 16, 2, 2],
+    ])(
+      "mirrors x and y: (%i, %i) reads (%i, %i)",
+      (x, y, expectedX, expectedY) => {
+        const spy = vi.spyOn(decoratedAdapter, "getPixelColor");
+        decorator.getPixelColor(x, y);
+        expect(spy).toHaveBeenCalledOnce();
+        expect(spy).toHaveBeenCalledWith(expectedX, expectedY);
+      }
+    );
+  });
 });

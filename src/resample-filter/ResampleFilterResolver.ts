@@ -7,13 +7,16 @@ import type { ResampleFilter } from "./ResampleFilter";
  */
 export interface ResampleFilterResolverOptions {
   /**
-   * Resample filter blur. Only used for filter presets.
+   * Resample filter blur factor. Only used for filter presets. Multiplies the
+   * preset's own `blur`, as ImageMagick's `-define filter:blur` does.
    * @default 1
    */
   filterBlur?: number;
 
   /**
-   * Filter window support. Only used for filter presets.
+   * Filter window support. Only used for filter presets. Replaces the
+   * preset's window support and rescales the window function, as
+   * ImageMagick's `-define filter:win-support` does.
    */
   filterWindowSupport?: number;
 }

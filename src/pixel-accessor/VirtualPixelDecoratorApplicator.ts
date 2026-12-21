@@ -17,7 +17,7 @@ export interface VirtualPixelDecoratorApplicator {
   decorate<
     DecoratedType extends VirtualViewportPixelAccessor &
       HasAverageColor &
-      HasBackgroundColor
+      HasBackgroundColor,
   >(
     decorated: DecoratedType,
     method: VirtualPixelMethod

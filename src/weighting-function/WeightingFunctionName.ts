@@ -42,73 +42,78 @@ export enum WeightingFunctionName {
    */
   CUBIC_BC = "CubicBC",
 
-  // /**
-  //  * Not implemented.
-  //  */
-  // TRIANGLE = "Triangle", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // HANN = "Hann", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // HAMMING = "Hamming", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // BLACKMAN = "Blackman", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // GAUSSIAN = "Gaussian", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // QUADRATIC = "Quadratic", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // JINC = "Jinc", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // SINC = "Sinc", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // SINC_FAST = "SincFast", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // KAISER = "Kaiser", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // WELCH = "Welch", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // BOHMAN = "Bohman", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // LAGRANGE = "Lagrange", // TODO: implement
-  //
-  // /**
-  //  * Not implemented.
-  //  */
-  // COSINE = "Cosine", // TODO: implement
+  /**
+   * Triangle (tent) function: `1 - x` for `x < 1`, else `0`. Bartlett window.
+   */
+  TRIANGLE = "Triangle",
+
+  /**
+   * Hann cosine window: `0.5 + 0.5 * cos(pi * x)`.
+   */
+  HANN = "Hann",
+
+  /**
+   * Hamming offset cosine window: `0.54 + 0.46 * cos(pi * x)`.
+   */
+  HAMMING = "Hamming",
+
+  /**
+   * Blackman 2nd order cosine window: `0.42 + 0.5 * cos(pi * x) + 0.08 * cos(2 * pi * x)`.
+   */
+  BLACKMAN = "Blackman",
+
+  /**
+   * Gaussian `exp(-x^2 / (2 * sigma^2))`. Factory argument: `sigma` (ImageMagick default `0.5`).
+   */
+  GAUSSIAN = "Gaussian",
+
+  /**
+   * Quadratic B-Spline approximation of Gaussian, support 1.5.
+   */
+  QUADRATIC = "Quadratic",
+
+  /**
+   * Jinc `J1(pi * x) / x` (`pi / 2` at 0), the radial counterpart of Sinc.
+   */
+  JINC = "Jinc",
+
+  /**
+   * Sinc `sin(pi * x) / (pi * x)` computed with a trig call.
+   */
+  SINC = "Sinc",
+
+  /**
+   * Fast polynomial approximation of Sinc over `[-4, 4]` (ImageMagick Q16 coefficients), trig call beyond.
+   */
+  SINC_FAST = "SincFast",
+
+  /**
+   * Kaiser (Bessel) window `I0(beta * sqrt(1 - x^2)) / I0(beta)`. Factory argument: `beta` (ImageMagick default `6.5`).
+   */
+  KAISER = "Kaiser",
+
+  /**
+   * Welch parabolic window: `1 - x^2` for `x < 1`, else `0`.
+   */
+  WELCH = "Welch",
+
+  /**
+   * Bohman window: `(1 - x) * cos(pi * x) + sin(pi * x) / pi`.
+   */
+  BOHMAN = "Bohman",
+
+  /**
+   * Lagrange piecewise polynomial fit of Sinc. Its order is `trunc(2 * windowSupport)`; `0` beyond the support.
+   */
+  LAGRANGE = "Lagrange",
+
+  /**
+   * Cosine window: `cos(pi / 2 * x)`.
+   */
+  COSINE = "Cosine",
+
+  /**
+   * Piecewise cubic spline with 2, 3 or 4 lobes, picked by the filter support (`<= 2`, `<= 3`, larger).
+   */
+  CUBIC_SPLINE = "CubicSpline",
 }

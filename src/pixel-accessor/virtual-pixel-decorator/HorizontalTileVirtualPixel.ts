@@ -3,6 +3,7 @@ import type { HasAverageColor } from "../HasAverageColor";
 import type { HasBackgroundColor } from "../HasBackgroundColor";
 import type { VirtualViewportPixelAccessor } from "../VirtualViewportPixelAccessor";
 import { AbstractVirtualPixelDecorator } from "./AbstractVirtualPixelDecorator";
+import { virtualPixelModulo } from "./virtualPixelModulo";
 
 /**
  * HorizontalTile virtual pixel decorator.
@@ -10,7 +11,7 @@ import { AbstractVirtualPixelDecorator } from "./AbstractVirtualPixelDecorator";
 export class HorizontalTileVirtualPixel<
   DecoratedType extends VirtualViewportPixelAccessor &
     HasAverageColor &
-    HasBackgroundColor
+    HasBackgroundColor,
 > extends AbstractVirtualPixelDecorator<DecoratedType> {
   /**
    * @inheritDoc
@@ -19,12 +20,9 @@ export class HorizontalTileVirtualPixel<
     if (y < 0 || y >= this.height) {
       return this.decorated.getBackgroundColor();
     }
-    const rx = x % this.width;
-    const ry = y % this.height;
-
     return this.decorated.getPixelColor(
-      rx < 0 ? this.width + rx : rx,
-      ry < 0 ? this.height + ry : ry
+      virtualPixelModulo(x, this.width).remainder,
+      virtualPixelModulo(y, this.height).remainder
     );
   }
 }

@@ -1,7 +1,7 @@
 # Resample Filter API
 
-Resample filter uses [weighting functions](/api/weighting-function) for calculating pixel color weights, depending on
-distance from EWA ellipse center in EWA resampling.
+A resample filter gives the weight of each source pixel in [EWA resampling](/guide/basic-concepts/ewa-resampling-and-filters),
+by its distance from the ellipse centre. Built-in filters are made from [weighting functions](/api/weighting-function).
 
 ## ResampleFilter interface
 
@@ -18,7 +18,7 @@ interface ResampleFilter {
 
 - Returns: `number`
 
-Returns filter practical working support.
+Returns the filter's working support: the radius beyond which weights are zero (`support * blur` for presets).
 
 ---
 
@@ -27,15 +27,16 @@ Returns filter practical working support.
 - Param: `x: number`
 - Returns: `number`
 
-Returns color weight at given distance from EWA ellipse center.
+Returns the weight at the given distance from the ellipse centre.
 
 ### Type guard
 
-`isResampleFilter` function checks if given argument is `ResampleFilter` and can be used as type guard.
+`isResampleFilter()` checks if a value is a `ResampleFilter`, and can be used as a type guard.
 
 ## ResampleFilterPreset interface
 
-`ResampleFilterPreset` interface is object with predefined resample filter settings.
+Settings of a resample filter. Every [FilterName](/api/filter-name) is a preset; pass your own as the `filter` option
+for a custom filter.
 
 ```ts
 interface ResampleFilterPreset {
@@ -54,10 +55,10 @@ interface ResampleFilterPreset {
 
 #### filterFunctionFactory
 
-- Type: `WeightingFunctionFactoryName | string`
+- Type: `WeightingFunctionName | string`
 
-[Name](/api/weighting-function-name) of weighting function factory. Internally, factory will be supplied by `filterFunctionFactoryArgs` to produce
-**filter function**, which is responsible for pixel color weights inside EWA ellipse.
+[Name](/api/weighting-function-name) of the weighting function factory that creates the **filter function**, with
+`filterFunctionFactoryArgs`. The filter function gives the weights inside the EWA ellipse.
 
 ---
 
@@ -65,16 +66,17 @@ interface ResampleFilterPreset {
 
 - Type: `number[]`
 
-Array of arguments, which will be passed to corresponding [WeightingFunctionFactory](/api/weighting-function#weightingfunctionfactory-interface).
+Arguments for the [WeightingFunctionFactory](/api/weighting-function#weightingfunctionfactory-interface) (e.g.
+`[b, c]` for `CubicBC`), or `[]`.
 
 ---
 
 #### windowFunctionFactory
 
-- Type: `WeightingFunctionFactoryName | string`
+- Type: `WeightingFunctionName | string`
 
-[Name](/api/weighting-function-name) of weighting function factory. Internally, factory will be supplied by `filterFunctionFactoryArgs` to produce
-**window function**, which is responsible for modulation of **filter function**.
+[Name](/api/weighting-function-name) of the weighting function factory that creates the **window function**, with
+`windowFunctionFactoryArgs`. The window function modulates the filter function (`Box` for none).
 
 ---
 
@@ -82,7 +84,8 @@ Array of arguments, which will be passed to corresponding [WeightingFunctionFact
 
 - Type: `number[]`
 
-Array of arguments, which will be passed to corresponding [WeightingFunctionFactory](/api/weighting-function#weightingfunctionfactory-interface).
+Arguments for the [WeightingFunctionFactory](/api/weighting-function#weightingfunctionfactory-interface) (e.g.
+`[b, c]` for `CubicBC`), or `[]`.
 
 ---
 
@@ -91,8 +94,9 @@ Array of arguments, which will be passed to corresponding [WeightingFunctionFact
 - Type: `number`
 
 Filter support value. Lens filters are only used cylindrically (EWA), so this is the cylindrical support, as
-ImageMagick's `AcquireResizeFilter()` sets it: `2` for `Robidoux` and `RobidouxSharp`, `sqrt(2)/2` (`Math.SQRT1_2`)
-for `Box`. The working support is `support * blur`.
+ImageMagick's `AcquireResizeFilter()` sets it: e.g. `2` for `Robidoux`, `sqrt(2)/2` (`Math.SQRT1_2`) for `Box`, the
+third Jinc zero `3.2383154841662362` for 3-lobe Jinc filters such as `Lanczos`. See [FilterName](/api/filter-name)
+for every preset. The working support is `support * blur`.
 
 ---
 
@@ -100,7 +104,9 @@ for `Box`. The working support is `support * blur`.
 
 - Type: `number`
 
-Filter scale value.
+Window scale: the window function is evaluated at `x * scale`. As ImageMagick's `ResizeFilter.scale`, it is the
+window function's first zero crossing divided by the window support (e.g. `1.2196698912665045 / 3.2383154841662362`
+for a Jinc window on a 3-lobe Jinc filter, `1 / support` for Hann). It has no effect with a `Box` window.
 
 ---
 
@@ -108,7 +114,8 @@ Filter scale value.
 
 - Type: `number`
 
-Optional filter blur value. Defaults to `1`. Values below `1e-12` (including `0`, negative values and `NaN`) are
+Optional filter blur, default `1`: the filter is stretched by this factor (`> 1` blurs, `< 1` sharpens). The `filterBlur` distortion option multiplies it, like ImageMagick's
+`-define filter:blur`. Values below `1e-12` (including `0`, negative values and `NaN`) are
 raised to `1e-12`, as in ImageMagick.
 
 ---
@@ -117,22 +124,26 @@ raised to `1e-12`, as in ImageMagick.
 
 - Type: `number`
 
-Optional filter window support value. By default, equals filter support.
+Optional window support, default `support`. The window is skipped (treated as 1) when
+the window support is below `1e-12`, as in ImageMagick. The `filterWindowSupport` distortion option replaces it and
+rescales `scale` to match.
 
 ### Type guard
 
-`isResampleFilterPreset` checks if given argument is `ResampleFilterPreset` and can be used as type guard.
+`isResampleFilterPreset()` checks if a value is a `ResampleFilterPreset`, and can be used as a type guard.
 
 ## ResampleFilterPresetsPool interface
 
-[Pool](/api/pool) of built-in filter presets. Keys are [FilterName](/api/filter-name) enum values.
+[Pool](/api/pool) of filter presets. Its keys are the [FilterName](/api/filter-name) values. Add a preset to it
+(`serviceContainer.resolve("ResampleFilterPresetsPool")`) to use it by name.
 
 ```ts
 interface ResampleFilterPresetsPoolKeyMap {
   [FilterName.ROBIDOUX]: ResampleFilterPreset;
   [FilterName.ROBIDOUX_SHARP]: ResampleFilterPreset;
   [FilterName.BOX]: ResampleFilterPreset;
-  [key: FilterName | string]: ResampleFilterPreset;
+  // ... one entry per FilterName
+  [key: string]: ResampleFilterPreset;
 }
 
 type ResampleFilterPresetsPool = Pool<

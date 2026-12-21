@@ -1,7 +1,10 @@
 import { type ImageAdapter, VirtualViewportProxy } from "../image-adapter";
 import type { OutputViewportResolver } from "../output-viewport-strategy";
 import type { ViewportLiteral } from "../pixel-accessor";
-import type { ReversePixelMapper } from "../pixel-mapper";
+import {
+  isOutputViewportAwareReversePixelMapper,
+  type ReversePixelMapper,
+} from "../pixel-mapper";
 import type { ColorResampler } from "../color-resampler";
 import type {
   DistortionProcessorFactory,
@@ -11,8 +14,7 @@ import type {
 /**
  * DistortionController options.
  */
-export interface DistortionControllerOptions
-  extends DistortionProcessorFactoryOptions {
+export interface DistortionControllerOptions extends DistortionProcessorFactoryOptions {
   /**
    * Destination image viewport option.
    * * When set to ViewportLiteral (or Viewport, which also implements ViewportLiteral) object, output image will
@@ -109,6 +111,9 @@ export class DistortionController {
       reversePixelMapper,
       viewport
     );
+    if (isOutputViewportAwareReversePixelMapper(reversePixelMapper)) {
+      reversePixelMapper.setOutputViewport(outputViewport.clone());
+    }
     if (outputScaling !== 1) {
       outputViewport.scale(outputScaling);
     }

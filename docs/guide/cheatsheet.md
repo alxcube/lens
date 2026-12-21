@@ -1,6 +1,8 @@
-# Lens - ImageMagick cheatsheet
+# Lens - ImageMagick Cheatsheet
 
-This cheatsheet describes how ImageMagick CLI arguments and options map into corresponding Lens arguments and options.
+How ImageMagick command line distortions and options map to Lens arguments and options. All Lens calls here use
+[distort()](/api/distortion-api#distort); [distortUnwrap()](/api/distortion-api#distortunwrap) takes the same
+arguments.
 
 [[toc]]
 
@@ -109,8 +111,197 @@ Lens:
 ```ts
 const { image: outputImage } = await distort(
   inputImage,
-  "PerpsectiveProjection",
+  "PerspectiveProjection",
   [sx, ry, tx, rx, sy, ty, px, py]
+);
+```
+
+---
+
+### Polynomial
+
+ImageMagick:
+
+```shell
+magick "<input-image>" -distort Polynomial "<order> <control-points>" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(inputImage, "Polynomial", [
+  order,
+  ...controlPoints,
+]);
+```
+
+ImageMagick has no best fit for Polynomial, so `+distort` and `viewport: "bestFit"` give an image of the source size.
+
+---
+
+### ScaleRotateTranslate
+
+ImageMagick:
+
+```shell
+magick "<input-image>" \
+-distort SRT "<x>,<y> <scale-x>,<scale-y> <angle> <new-x>,<new-y>" \
+"<output-image>"
+```
+
+Lens (any of the 1 to 7 argument forms, see
+[ScaleRotateTranslate](/guide/distortions/scale-rotate-translate#arguments)):
+
+<!-- prettier-ignore-start -->
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "ScaleRotateTranslate",
+  [x, y, scaleX, scaleY, angle, newX, newY]
+);
+```
+<!-- prettier-ignore-end -->
+
+The short name `"SRT"` works in Lens too. The default centre includes the
+[source image offset](#source-image-offset).
+
+---
+
+### RigidAffine
+
+ImageMagick:
+
+```shell
+magick "<input-image>" -distort RigidAffine "<control-points>" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "RigidAffine",
+  controlPoints
+);
+```
+
+---
+
+### BilinearForward, BilinearReverse
+
+ImageMagick:
+
+```shell
+magick "<input-image>" -distort BilinearForward "<control-points>" "<output-image>"
+magick "<input-image>" -distort BilinearReverse "<control-points>" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "BilinearForward", // or "BilinearReverse"
+  controlPoints
+);
+```
+
+ImageMagick has no best fit for these, so `+distort` and `viewport: "bestFit"` give an image of the source size.
+
+---
+
+### Barrel, BarrelInverse
+
+ImageMagick:
+
+```shell
+magick "<input-image>" -distort Barrel "A B C [D] [X Y]" "<output-image>"
+magick "<input-image>" -distort Barrel "Ax Bx Cx Dx Ay By Cy Dy [X Y]" "<output-image>"
+magick "<input-image>" -distort BarrelInverse "<same arguments>" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "Barrel", // or "BarrelInverse"
+  [A, B, C] // or [A, B, C, D], [A, B, C, X, Y], [A, B, C, D, X, Y], 8 or 10 arguments
+);
+```
+
+ImageMagick has no best fit for these, so `+distort` and `viewport: "bestFit"` give an image of the source size.
+
+---
+
+### Polar, DePolar
+
+ImageMagick:
+
+```shell
+magick "<input-image>" +distort Polar "Rmax [Rmin [X,Y [StartAngle [EndAngle]]]]" "<output-image>"
+magick "<input-image>" +distort DePolar "Rmax [Rmin [X,Y [StartAngle [EndAngle]]]]" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "Polar", // or "DePolar"
+  [Rmax, Rmin, X, Y, StartAngle, EndAngle], // all optional, X and Y together
+  { viewport: "bestFit" } // +distort; omit for -distort
+);
+```
+
+`Rmax` `0` is the distance to the closest image edge, `-1` the distance to the furthest corner.
+
+---
+
+### Cylinder2Plane, Plane2Cylinder
+
+ImageMagick:
+
+```shell
+magick "<input-image>" +distort Cylinder2Plane "fov_angle" "<output-image>"
+magick "<input-image>" +distort Plane2Cylinder "fov_angle" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "Cylinder2Plane", // or "Plane2Cylinder"
+  [fovAngle], // degrees across the image width, (0, 160]
+  { viewport: "bestFit" } // +distort; omit for -distort
+);
+```
+
+---
+
+### Shepards
+
+ImageMagick:
+
+```shell
+magick "<input-image>" -distort Shepards "u0,v0 x0,y0 ... un,vn xn,yn" "<output-image>"
+magick "<input-image>" -define shepards:power=3 -distort Shepards "u0,v0 x0,y0 ... un,vn xn,yn" "<output-image>"
+```
+
+Lens:
+
+```ts
+const { image: outputImage } = await distort(
+  inputImage,
+  "Shepards",
+  [u0, v0, x0, y0, /* ... */ un, vn, xn, yn] // power 2
+);
+
+// With -define shepards:power=3: pass the mapper instead of the name
+const { image: outputImage } = await distort(
+  inputImage,
+  new Shepards([u0, v0, x0, y0, /* ... */ un, vn, xn, yn], 3)
 );
 ```
 
@@ -120,9 +311,9 @@ const { image: outputImage } = await distort(
 
 ### EWA
 
-## EWA resampling is used by default in ImageMagick and Lens.
+EWA resampling is the default in both ImageMagick and Lens.
 
-### Interpolated Color Lookup
+### Interpolated color lookup
 
 ImageMagick:
 
@@ -165,8 +356,11 @@ distort(image, distortion, args, {
 ## Resample filter
 
 ::: tip
-See list of [supported filters](/guide/supported-imagemagick-features.md#resample-filters).
+See the list of [supported filters](/guide/supported-imagemagick-features#resample-filters).
 :::
+
+The default filter is `RobidouxSharp` in Lens and `Robidoux` in ImageMagick. Pass `filter: "Robidoux"` to match
+ImageMagick without `-filter`.
 
 ImageMagick:
 
@@ -184,13 +378,34 @@ distort(image, distortion, args, {
 });
 ```
 
+### Filter blur and window support
+
+ImageMagick:
+
+```shell {2-3}
+magick "<input-image>" \
+-filter Lanczos -define filter:blur=1.2 \
+-define filter:win-support=4 \
+-distort ...
+```
+
+Lens:
+
+```ts {3-4}
+distort(image, distortion, args, {
+  filter: FilterName.LANCZOS,
+  filterBlur: 1.2,
+  filterWindowSupport: 4,
+});
+```
+
 ---
 
-## Virtual Pixel Method
+## Virtual pixel method
 
 ::: tip
-In following example "transparent" virtual pixel method is used for clarity. You can use any of supported methods.
-See list of [supported virtual pixel methods](/guide/supported-imagemagick-features.md#virtual-pixel-methods).
+The example uses the `transparent` method (the Lens default; ImageMagick's default is `edge`); any
+[supported virtual pixel method](/guide/supported-imagemagick-features#virtual-pixel-methods) works the same way.
 :::
 
 ImageMagick:
@@ -213,12 +428,26 @@ distort(image, distortion, args, {
 
 ---
 
-## Interpolation Method
+## Interpolation method
 
 ::: tip
-In following example "integer" virtual pixel method is used for clarity. You can use any of supported methods.
-See list of [supported interpolation methods](/guide/supported-imagemagick-features.md#interpolation-methods).
+The example uses the `integer` method; any of the methods in the table works the same way. Both default to
+`Bilinear`.
 :::
+
+| ImageMagick `-interpolate` | Lens `InterpolationMethod` |
+| -------------------------- | -------------------------- |
+| `Average`                  | `AVERAGE`                  |
+| `Average9`                 | `AVERAGE_9`                |
+| `Average16`                | `AVERAGE_16`               |
+| `Background`               | `BACKGROUND`               |
+| `Bilinear`                 | `BILINEAR`                 |
+| `Blend`                    | `BLEND`                    |
+| `Catrom`                   | `CATROM`                   |
+| `Integer`                  | `INTEGER`                  |
+| `Mesh`                     | `MESH`                     |
+| `Nearest`                  | `NEAREST`                  |
+| `Spline`                   | `SPLINE`                   |
 
 ImageMagick:
 
@@ -244,8 +473,7 @@ distort(image, distortion, args, {
 
 ### Best-fit output viewport
 
-ImageMagick:
-(using `+distort` instead `-distort`)
+ImageMagick (`+distort` instead of `-distort`):
 
 ```shell
 magick "<input-image>" +distort ...
@@ -277,7 +505,7 @@ magick "<input-image>" \
 
 Lens:
 
-```ts {6-11]
+```ts {6-11}
 distort(image, distortion, args, {
   viewport: { width: width, height: height, x: offsetX, y: offsetY },
 });
@@ -362,7 +590,31 @@ distort(inputImage, distortion, args, {
 
 ---
 
-### Image Background Color
+### Source image offset
+
+ImageMagick:
+
+```shell {2}
+magick "<input-image>" \
+-repage +<offset-x>+<offset-y> \
+-distort ...
+```
+
+Lens:
+
+```ts {2}
+distort(inputImage, distortion, args, {
+  imageViewportOffset: [offsetX, offsetY],
+});
+```
+
+As in ImageMagick, the offset moves offset-dependent defaults such as the default centre, but moves the image only
+with a best fit (`+distort`, `viewport: "bestFit"`). See
+[Source image offset](/guide/basic-concepts/virtual-viewport#source-image-offset).
+
+---
+
+### Image background color
 
 ImageMagick:
 
@@ -372,17 +624,7 @@ magick "<input-image>" \
 -distort ...
 ```
 
-Lens:
-::: info
-Lens supports color options in following formats:
-
-- HEX (`"#ffffff"`, `"#fff"`)
-- HEXA (`"#ffffffff"`)
-- RGB (`"rgb(255, 255, 255)"`, `"rgb(100%, 100%, 100%)"`)
-- RGBA (`"rgba(255, 255, 255, 0.5)"`, `"rgba(100%, 100%, 100%, 1)"`)
-- Array: `[255, 255, 255, 255]`
-- Special string constant for transparent color: `"transparent"`
-  :::
+Lens (see the [supported color formats](/api/distortion-api#imagebackgroundcolor)):
 
 ```ts {2}
 distort(inputImage, distortion, args, {
@@ -392,7 +634,7 @@ distort(inputImage, distortion, args, {
 
 ---
 
-### Matte Color
+### Matte color
 
 ImageMagick:
 
@@ -402,22 +644,10 @@ magick "<input-image>" \
 -distort ...
 ```
 
-Lens:
-::: info
-Lens supports color options in following formats:
-
-- HEX (`"#ffffff"`, `"#fff"`)
-- HEXA (`"#ffffffff"`)
-- RGB (`"rgb(255, 255, 255)"`, `"rgb(100%, 100%, 100%)"`)
-- RGBA (`"rgba(255, 255, 255, 0.5)"`, `"rgba(100%, 100%, 100%, 1)"`)
-- Array: `[255, 255, 255, 255]`
-- Special string constant for transparent color: `"transparent"`
-  :::
+Lens (see the [supported color formats](/api/distortion-api#imagebackgroundcolor)):
 
 ```ts {2}
 distort(inputImage, distortion, args, {
   matteColor: color,
 });
 ```
-
----

@@ -51,7 +51,10 @@ class OffsetReversePixelMapper implements EwaReversePixelMapper {
  * Resample filter with the same weight everywhere.
  */
 class ConstantWeightFilter extends FakeResampleFilter {
-  constructor(support: number, private readonly weight: number) {
+  constructor(
+    support: number,
+    private readonly weight: number
+  ) {
     super(support);
   }
 

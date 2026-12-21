@@ -75,6 +75,7 @@ describe("VerticalTileEdgeVirtualPixel class", () => {
       [-20, 10, 0, 3],
       [12, -8, 9, 6],
       [100, 19, 9, 5],
+      [-1, -7, 0, 0],
       [10, 14, 9, 0],
     ])(
       "clamps x, tiles y: (%i, %i) reads (%i, %i)",

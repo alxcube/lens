@@ -61,7 +61,10 @@ export class FakeImage {
     this._src = src;
     this.doLoad();
   }
-  constructor(public width: number = 0, public height: number = 0) {}
+  constructor(
+    public width: number = 0,
+    public height: number = 0
+  ) {}
 
   setLoadingDuration(duration: number) {
     this.loadingDuration = duration;

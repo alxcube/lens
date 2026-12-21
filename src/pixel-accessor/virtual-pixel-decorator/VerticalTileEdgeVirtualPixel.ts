@@ -3,6 +3,7 @@ import type { HasAverageColor } from "../HasAverageColor";
 import type { HasBackgroundColor } from "../HasBackgroundColor";
 import type { VirtualViewportPixelAccessor } from "../VirtualViewportPixelAccessor";
 import { AbstractVirtualPixelDecorator } from "./AbstractVirtualPixelDecorator";
+import { virtualPixelModulo } from "./virtualPixelModulo";
 
 /**
  * VerticalTileEdge virtual pixel decorator: tile vertically, closest edge
@@ -11,7 +12,7 @@ import { AbstractVirtualPixelDecorator } from "./AbstractVirtualPixelDecorator";
 export class VerticalTileEdgeVirtualPixel<
   DecoratedType extends VirtualViewportPixelAccessor &
     HasAverageColor &
-    HasBackgroundColor
+    HasBackgroundColor,
 > extends AbstractVirtualPixelDecorator<DecoratedType> {
   /**
    * Tiles vertically (y modulo height) and clamps x to the closest edge
@@ -21,11 +22,9 @@ export class VerticalTileEdgeVirtualPixel<
    * @inheritDoc
    */
   getVirtualPixelColor(x: number, y: number): Color {
-    const ry = y % this.height;
-
     return this.decorated.getPixelColor(
       Math.max(0, Math.min(this.width - 1, x)),
-      ry < 0 ? this.height + ry : ry
+      virtualPixelModulo(y, this.height).remainder
     );
   }
 }

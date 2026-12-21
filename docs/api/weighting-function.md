@@ -1,6 +1,8 @@
 # Filter Weighting Functions API
 
-Weighting functions are responsive for pixel color weights, depending on how far pixels are from EWA ellipse center.
+Weighting functions give the weight of a pixel by its distance from the EWA ellipse centre. A
+[resample filter preset](/api/resample-filter#resamplefilterpreset-interface) combines two of them: a filter function
+and a window function.
 
 ## WeightingFunction interface
 
@@ -12,7 +14,7 @@ interface WeightingFunction {
 
 ## WeightingFunctionFactory interface
 
-`WeightingFunctionFactory` interface creates weighting functions.
+Creates weighting functions.
 
 ```ts
 interface WeightingFunctionFactory<FactoryArgs extends number[] = number[]> {
@@ -20,54 +22,44 @@ interface WeightingFunctionFactory<FactoryArgs extends number[] = number[]> {
 }
 ```
 
-The `create()` method of weighting function factory may accept arguments which may be used to calculate weighting
-function arguments.
+`create()` takes the factory arguments of the preset (`filterFunctionFactoryArgs` or `windowFunctionFactoryArgs`) and
+returns the function.
 
-Example from lens source - `CubicBC()` function factory:
+Weighting functions are called with `x >= 0` (the distance from the ellipse centre, divided by blur), the filter
+`support` and the `windowSupport`. Most functions ignore the last two; `Lagrange` and `CubicSpline` use them.
+
+Weighting functions fill the EWA weight lookup table once per distortion, so they aren't evaluated per pixel.
+
+The `Gaussian` factory from the Lens source:
 
 ```ts
-export class CubicBCFactory
-  implements WeightingFunctionFactory<[number, number]>
-{
-  /**
-   * Creates cubicBC() function.
-   *
-   * @param b B value.
-   * @param c C value.
-   */
-  create(b: number, c: number): WeightingFunction {
-    const p0 = (6 - 2 * b) / 6;
-    // const p1 = 0;
-    const p2 = (-18 + 12 * b + 6 * c) / 6;
-    const p3 = (12 - 9 * b - 6 * c) / 6;
-    const q0 = (8 * b + 24 * c) / 6;
-    const q1 = (-12 * b - 48 * c) / 6;
-    const q2 = (6 * b + 30 * c) / 6;
-    const q3 = (-1 * b - 6 * c) / 6;
-
-    return function cubicBC(x?: number): number {
-      if (typeof x === "number") {
-        if (x < 1) {
-          return p0 + x * (x * (p2 + x * p3));
-        } else if (x < 2) {
-          return q0 + x * (q1 + x * (q2 + x * q3));
-        }
-      }
-      return 0;
+export class GaussianFactory implements WeightingFunctionFactory<[number]> {
+  create(sigma: number): WeightingFunction {
+    const coefficient1 = perceptibleReciprocal(2.0 * sigma * sigma);
+    return function gaussian(x: number): number {
+      return Math.exp(-coefficient1 * x * x);
     };
   }
 }
 ```
 
-## WeightingFunctionFactoryPool type
+Built-in factories: `BoxFactory`, `CubicBCFactory` (args `[b, c]`), `TriangleFactory`, `HannFactory`,
+`HammingFactory`, `BlackmanFactory`, `GaussianFactory` (args `[sigma]`), `QuadraticFactory`, `JincFactory`,
+`SincFactory`, `SincFastFactory`, `KaiserFactory` (args `[beta]`), `WelchFactory`, `BohmanFactory`,
+`LagrangeFactory`, `CosineFactory`, `CubicSplineFactory`. See [WeightingFunctionName](/api/weighting-function-name)
+for the formulas.
 
-[Pool](/api/pool) of `WeightingFunctionFactory` implementations, which keys are [WeightingFunctionName](/api/weighting-function-name)
-enum values.
+## WeightingFunctionFactoriesPool type
+
+[Pool](/api/pool) of `WeightingFunctionFactory` implementations. Its keys are the
+[WeightingFunctionName](/api/weighting-function-name) values.
 
 ```ts
 interface WeightingFunctionFactoriesPoolKeyMap {
   [WeightingFunctionName.BOX]: BoxFactory;
   [WeightingFunctionName.CUBIC_BC]: CubicBCFactory;
+  [WeightingFunctionName.TRIANGLE]: TriangleFactory;
+  // ... one entry per WeightingFunctionName
   [key: string]: WeightingFunctionFactory;
 }
 

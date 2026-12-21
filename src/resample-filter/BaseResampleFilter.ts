@@ -32,7 +32,9 @@ export class BaseResampleFilter implements ResampleFilter {
    * @param filterFunction Filtering function.
    * @param windowingFunction Windowing function.
    * @param support Filter region of support - the filter support limit.
-   * @param scale Dimension scaling to fit window support (usually 1.0).
+   * @param scale Window scale: the window is evaluated at `x * scale`. As IM's
+   * `ResizeFilter.scale`, this is the window function's first zero crossing
+   * divided by the window support.
    * @param [blur=1] X-scale (blur-sharpen). As in ImageMagick, values below
    * `1e-12` (MagickEpsilon), including zero, negative values and NaN, are raised
    * to `1e-12`.

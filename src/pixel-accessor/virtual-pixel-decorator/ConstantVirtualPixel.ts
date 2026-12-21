@@ -10,9 +10,12 @@ import { AbstractVirtualPixelDecorator } from "./AbstractVirtualPixelDecorator";
 export class ConstantVirtualPixel<
   DecoratedType extends VirtualViewportPixelAccessor &
     HasAverageColor &
-    HasBackgroundColor
+    HasBackgroundColor,
 > extends AbstractVirtualPixelDecorator<DecoratedType> {
-  constructor(decorated: DecoratedType, protected color: Color) {
+  constructor(
+    decorated: DecoratedType,
+    protected color: Color
+  ) {
     super(decorated);
   }
 

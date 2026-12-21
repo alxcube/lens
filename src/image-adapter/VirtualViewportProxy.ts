@@ -5,9 +5,9 @@ import type { ImageAdapter } from "./ImageAdapter";
 /**
  * Adds virtual viewport offset support to ImageAdapter.
  */
-export class VirtualViewportProxy<ResourceType>
-  implements ImageAdapter<ResourceType>
-{
+export class VirtualViewportProxy<
+  ResourceType,
+> implements ImageAdapter<ResourceType> {
   /**
    * @inheritDoc
    */

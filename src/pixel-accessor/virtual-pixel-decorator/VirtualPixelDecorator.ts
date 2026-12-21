@@ -9,10 +9,9 @@ import type { VirtualViewportPixelAccessor } from "../VirtualViewportPixelAccess
 export interface VirtualPixelDecorator<
   DecoratedType extends VirtualViewportPixelAccessor &
     HasAverageColor &
-    HasBackgroundColor
-> extends VirtualViewportPixelAccessor,
-    HasAverageColor,
-    HasBackgroundColor {
+    HasBackgroundColor,
+>
+  extends VirtualViewportPixelAccessor, HasAverageColor, HasBackgroundColor {
   /**
    * Returns virtual pixel color.
    *

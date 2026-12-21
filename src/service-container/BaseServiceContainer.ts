@@ -4,9 +4,9 @@ import type { TypesMap } from "./TypesMap";
 /**
  * Base ServiceContainer interface implementation.
  */
-export class BaseServiceContainer<M extends TypesMap = TypesMap>
-  implements ServiceContainer<M>
-{
+export class BaseServiceContainer<
+  M extends TypesMap = TypesMap,
+> implements ServiceContainer<M> {
   /**
    * Parent container.
    *

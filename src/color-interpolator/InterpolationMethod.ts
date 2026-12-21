@@ -22,38 +22,45 @@ export enum InterpolationMethod {
    */
   BACKGROUND = 4,
 
-  // /**
-  //  * Triangular filter interpolation. (Not implemented, will throw NotImplemented exception)
-  //  */
-  // BILINEAR = 5, // TODO: implement
-  //
-  // /**
-  //  * Blend of nearest 1, 2 or 4 pixels. (Not implemented, will throw NotImplemented exception)
-  //  */
-  // BLEND = 6, // TODO: implement
-  //
-  // /**
-  //  * Catmull-Rom interpolation. (Not implemented, will throw NotImplemented exception)
-  //  */
-  // CATROM = 7, // TODO: implement
+  /**
+   * Bilinear (triangular filter) interpolation of the 2x2 neighbourhood,
+   * alpha-weighted. ImageMagick: `-interpolate Bilinear` (its default).
+   */
+  BILINEAR = 5,
+
+  /**
+   * Blend of the nearest 1, 2 or 4 pixels of the 2x2 neighbourhood,
+   * alpha-weighted. ImageMagick: `-interpolate Blend`.
+   */
+  BLEND = 6,
+
+  /**
+   * Catmull-Rom (bicubic) interpolation of the 4x4 neighbourhood,
+   * alpha-weighted. ImageMagick: `-interpolate Catrom`.
+   */
+  CATROM = 7,
 
   /**
    * Integer (floor) interpolation.
    */
   INTEGER = 8,
 
-  // /**
-  //  * Triangular Mesh interpolation. (Not implemented, will throw NotImplemented exception)
-  //  */
-  // MESH = 9, // TODO: implement
-  //
-  // /**
-  //  * Nearest Neighbour Only. (Not implemented, will throw NotImplemented exception)
-  //  */
-  // NEAREST = 10, // TODO: implement
-  //
-  // /**
-  //  * Cubic Spline (blurred) interpolation. (Not implemented, will throw NotImplemented exception)
-  //  */
-  // SPLINE = 11, // TODO: implement
+  /**
+   * Triangular mesh interpolation of the 2x2 neighbourhood, alpha-weighted.
+   * ImageMagick: `-interpolate Mesh`.
+   */
+  MESH = 9,
+
+  /**
+   * Nearest neighbour: the pixel whose center is closest (rounds the
+   * coordinates, while INTEGER floors them). ImageMagick:
+   * `-interpolate Nearest`.
+   */
+  NEAREST = 10,
+
+  /**
+   * Cubic B-spline (blurred) interpolation of the 4x4 neighbourhood,
+   * alpha-weighted. ImageMagick: `-interpolate Spline`.
+   */
+  SPLINE = 11,
 }

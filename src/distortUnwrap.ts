@@ -17,7 +17,7 @@ import type { ImageAdapter } from "./image-adapter";
  */
 export function distortUnwrap<
   ResourceType,
-  K extends keyof ReversePixelMapperFactoriesPoolKeyMap
+  K extends keyof ReversePixelMapperFactoriesPoolKeyMap,
 >(
   image: ResourceType | ImageAdapter<ResourceType>,
   distortion: K,
@@ -49,9 +49,7 @@ export function distortUnwrap<ResourceType>(
 export async function distortUnwrap<ResourceType>(
   image: ResourceType | ImageAdapter<ResourceType>,
   distortionOrMapper:
-    | keyof ReversePixelMapperFactoriesPoolKeyMap
-    | string
-    | ReversePixelMapper,
+    keyof ReversePixelMapperFactoriesPoolKeyMap | string | ReversePixelMapper,
   argsOrOptions: number[] | DistortionServiceOptions | undefined,
   mayBeOptions?: DistortionServiceOptions
 ): Promise<ResourceType> {

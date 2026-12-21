@@ -30,6 +30,13 @@ export class Arc implements EwaReversePixelMapper, BestFitReversePixelMapper {
   readonly forceBestFit = true;
 
   /**
+   * As in ImageMagick, the source offset is never subtracted from Arc's
+   * source coordinates: Arc adds the source offset to them, so with an offset
+   * source the lookup is shifted by it, exactly as IM does.
+   */
+  readonly skipSourceOffsetCorrection = true;
+
+  /**
    * Angle for center of source image.
    */
   readonly c0: number;

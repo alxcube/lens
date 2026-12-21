@@ -2,39 +2,34 @@
 
 [[toc]]
 
-The virtual viewport represents how the 'real' part of an image, (the part that actually
-contains color pixel data), fits in a larger context of a 'canvas'.
+The virtual viewport describes where the 'real' part of an image (the part that holds pixel data) lies on a larger,
+virtual 'canvas'. It is ImageMagick's virtual canvas and page offset.
 
-[`Viewport`](/api/viewport) class is used in Lens to represent image virtual viewport and provides some convenient helper methods for
-common viewport operations.
+Lens represents it with the [`Viewport`](/api/viewport) class, which also has helper methods for common viewport
+operations. A viewport is defined by two points:
 
-Virtual viewport is defined by two points:
+- `(x1, y1)`: the coordinates of the top-left pixel on the canvas. You can also think of it as the offset of the
+  image origin.
+- `(x2, y2)`: the coordinates of the bottom-right pixel on the canvas.
 
-- `(x1, y1)` — coords of top-left pixel in 'canvas' coordinate space.
-  You also can think of it as of image's origin offset in that space.
-- `(x2, y2)` — coords of bottom-left pixel in 'canvas' coordinate space.
+For a new image, these points are `(0, 0)` and `(imageWidth - 1, imageHeight - 1)`.
 
-In a fresh, not distorted image these points are `(0, 0)` and
-`(imageWidth - 1, imageHeight - 1)`.
+Distortions work with viewport coordinates, not image pixel coordinates. Usually they are the same.
 
-Distortion functions are taking in account virtual viewport and operate with viewport
-coords, not the image coords. However, in general case these coords are same.
+## Resolving output image viewport
 
-## Resolving Output Image Viewport
+Lens first creates a blank output image, then loops through its viewport coordinates and maps each to the source
+image to look up its color.
 
-Under the hood Lens first makes new blank image and then loops through it's viewport
-coords, mapping the source image `viewport` coords to take color from.
-
-There are three ways of how we get the new image viewport coords (and thus it's size).
+There are three ways to choose the output viewport (and so the output size), set with the
+[`viewport`](/api/distortion-api#viewport) option.
 
 ### Using source image's viewport
 
-The most common way is just to take source image's viewport. It is used as default
-method and is supported by about all distortions. However, it doesn't guarantee that
-result image will contain the whole distortion result. In fact, there may be situations
-when it will be completely empty.
+The default is to use the source image viewport (ImageMagick's `-distort`). It works with every distortion, but the
+result may not contain the whole distorted image. It can even be completely empty.
 
-Have a look at this code:
+Look at this code:
 
 ```ts
 import { distort, Canvas } from "@alxcube/lens";
@@ -57,21 +52,18 @@ canvas.getContext("2d").drawImage(image.getResource(), 0, 0);
 document.body.appendChild(canvas);
 ```
 
-The distorted image will be empty since we moved all the pixels out of viewport
-bounds.
+The distorted image is empty, since all the pixels moved out of the viewport.
 
 ### Calculating 'best-fit' viewport
 
-If you set `viewport` option to `true` or `"bestFit"`, Lens
-will calculate the 'best-fit' viewport, which will contain whole distorted image.
+With the `viewport` option set to `true` or `"bestFit"` (ImageMagick's `+distort`), Lens calculates the 'best-fit'
+viewport, which holds the whole distorted image.
 
-Unfortunately, not all distortions supports this. If selected distortion doesn't
-support best fit viewport calculation, this option will be ignored, and source image
-viewport will be used instead.
+Not every distortion supports it: Bilinear, Barrel, Polynomial and Shepards don't, as in ImageMagick. For them the
+option is ignored, and the source image viewport is used. `Arc` always uses its best fit, whatever the `viewport`
+option, unless you provide a viewport.
 
-Also, some distortions may force best fit calculation regardless of `viewport` option value.
-
-Let's modify the code above to see how 'best-fit' calculation works:
+Let's change the code above to use the best fit:
 
 <!-- prettier-ignore-start -->
 ```ts
@@ -100,23 +92,16 @@ document.body.appendChild(canvas);
 ```
 <!-- prettier-ignore-end -->
 
-Now if we'll look at distorted image, it will look the same as original image (well,
-almost the same, since it will be resampled).
-But if you look at viewport — you'll see that it is different.
-
-Knowing that viewport offset, you can properly compose distorted image with other
-images.
+Now the distorted image looks the same as the original (almost: it is resampled), but its viewport is different.
+With this viewport offset, you can compose the distorted image with other images in the right place.
 
 ### Using user-provided viewport
 
-At last, you can set `viewport` option to specified viewport
-which will be used as viewport of output image. You can use it e.g. for cropping result or for
-enlarging output image to make sure they contain whole image for distortions that
-can't calculate best fit.
+Finally, you can set the `viewport` option to the exact output viewport you want (ImageMagick's
+`-define distort:viewport`). Use it to crop the result, or to enlarge the output so that it holds the whole image for
+distortions without a best fit.
 
-You can set specified viewport with one of the following ways:
-
-By providing Viewport class instance:
+Provide it as a `Viewport` instance:
 
 ```ts {6}
 import { distort, Viewport } from "@alxcube/lens";
@@ -128,7 +113,7 @@ const result = await distort(img, distortionName, args, {
 });
 ```
 
-By providing viewport literal object:
+Or as a viewport literal:
 
 ```ts {2-7,13-18}
 distort(image, distortionName, args, {
@@ -152,7 +137,7 @@ distort(image, distortionName, args, {
 });
 ```
 
-Let's modify our code to see how it works:
+Let's change our code to use it:
 
 <!-- prettier-ignore-start -->
 ```ts
@@ -182,14 +167,45 @@ document.body.appendChild(canvas);
 ```
 <!-- prettier-ignore-end -->
 
-Now the distorted image will have size of 200x100 px and will contain empty area in
-it's left half, and translated image in it's right half.
+Now the distorted image is 200x100 px, with an empty left half and the moved image in its right half.
+
+## Source image offset
+
+The source image can also have an offset on the virtual canvas: ImageMagick's page offset (`-page` / `-repage`). In Lens
+it is the [`imageViewportOffset`](/api/distortion-api#imageviewportoffset) option, or an offset set on the source
+adapter's viewport. Lens handles it exactly as ImageMagick's `DistortImage()` does:
+
+- Distortion arguments are in virtual canvas coordinates, and the defaults that depend on the image position (e.g. the
+  default centre of `ScaleRotateTranslate`, `Barrel`, `Polar` or `Cylinder2Plane`) include the offset.
+- **With a best fit** (`viewport: "bestFit"` or `true`, ImageMagick's `+distort`, for a distortion that supports it),
+  the mapped source coordinates are virtual canvas coordinates: the offset is subtracted before the source pixels are
+  read, so the image moves with its offset.
+- **Without a best fit** (the source viewport, a user-provided viewport, or a distortion that has no best fit), the
+  offset is not subtracted: it only moves the offset-dependent defaults, not the image. Without a `viewport` option the
+  result has the source size at `(0, 0)`, like ImageMagick's `-distort` output.
+- **Arc** always computes a best fit, but ImageMagick never subtracts the offset for it, so with an offset source the
+  lookup is shifted by the offset. Lens does the same.
+- **DePolar** ignores the output viewport offset in its mapping: a user-provided viewport offset only moves the result.
+
+```ts
+// IM: magick image.png -repage +10+5 -distort SRT 30 result.png
+const result = await distort(image, "SRT", [30], {
+  imageViewportOffset: [10, 5], // rotates around the offset centre
+});
+result.image.getViewport(); // starts at (0, 0), source size
+
+// IM: magick image.png -repage +10+5 +distort SRT 30 result.png
+const bestFit = await distort(image, "SRT", [30], {
+  imageViewportOffset: [10, 5],
+  viewport: "bestFit", // the image moves with its offset
+});
+```
 
 ---
 
 ## Links
 
-- [Viewport section](https://www.imagemagick.org/Usage/distorts/#distort_viewport) at
+- [Viewport section](https://usage.imagemagick.org/distorts/#distort_viewport) at
   ImageMagick distortions page.
-- [Virtual Canvas](https://www.imagemagick.org/Usage/basics/#virtual_canvas) at
+- [Virtual Canvas](https://usage.imagemagick.org/basics/#virtual_canvas) at
   ImageMagick docs.

@@ -22,7 +22,7 @@ export interface ColorResamplerFactoryOptions {
 
   /**
    * Interpolation method.
-   * @default InterpolationMethod.AVERAGE
+   * @default InterpolationMethod.BILINEAR (ImageMagick default)
    */
   interpolationMethod?: InterpolationMethod;
 

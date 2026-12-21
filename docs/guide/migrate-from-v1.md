@@ -1,25 +1,28 @@
-# Migration from v1 guide
+# Migrating from v1 to v2
+
+This page lists the changes from Lens 1.x to 2.0. To go on to 2.1, see [Upgrade to v2.1](/guide/upgrade-to-v2.1)
+afterwards.
 
 ::: warning
-Legacy browser support has been stopped in v2.
-See [supported browsers list](https://vitejs.dev/guide/build#browser-compatibility) at Vite docs.
+Lens 2 doesn't support legacy browsers. See [Browser support](/guide/getting-started#browser-support).
 :::
 
 [[toc]]
 
 ## Import
 
-If you have loaded Lens script by url, change file name from `lens.js` or `lens.min.js` to `lens.umd.cjs`.
+If you load the Lens script by URL, change the file name from `lens.js` or `lens.min.js` to `lens.umd.cjs`.
 
-`lens.js` is now ES module and can be used for native imports.
+`lens.js` is now an ES module and can be used for native imports.
 
 ## `distort()` function changes
 
 ### `image` argument type changed
 
-`HTMLImageElement`, `ImageBitmap`, `Blob`, `Promise<ImageAdapter>` and other types are not supported as input arguments.
-Only `ImageAdapter` implementations or underlying resource types (`HTMLCanvasElement`, `OffscreenCanvas` in browser,
-`Jimp` in Node.js) are supported.
+`HTMLImageElement`, `ImageBitmap`, `Blob`, `Promise<ImageAdapter>` and other types are no longer accepted as the
+image. Pass an `ImageAdapter`, or a resource that an adapter handles: `HTMLCanvasElement` or `OffscreenCanvas` in
+browsers, and from 2.1 raw RGBA data (`ImageData`, `{ width, height, data }`) anywhere. (Lens 2.0 took Jimp images in
+Node.js through `@alxcube/lens-jimp`; see [Image adapters](/guide/upgrade-to-v2.1#image-adapters) for 2.1.)
 
 ```ts
 let adapterPromise: Promise<ImageAdapter>;
@@ -60,8 +63,8 @@ const result = await distort(
 
 ### `resampler` option changed
 
-`resampler` option was renamed to `preferredResampler` and only supports `"ewa" | "point"` type. `"ewa"` is still used
-as default value.
+The `resampler` option was renamed to `preferredResampler` and takes `"ewa"` or `"point"`. `"ewa"` is still the
+default.
 
 ```ts
 const result = await distort(image, distortion, args, {
@@ -74,7 +77,7 @@ const result = await distort(image, distortion, args, {
 
 ### `imageVirtualPixelMethod` option renamed
 
-Renamed to `virtualPixelMethod`
+Renamed to `virtualPixelMethod`.
 
 ```ts
 const result = await distort(image, distortion, args, {
@@ -87,7 +90,7 @@ const result = await distort(image, distortion, args, {
 
 ### `imageInterpolationMethod` option renamed
 
-Renamed to `interpolationMethod`
+Renamed to `interpolationMethod`.
 
 ```ts
 const result = await distort(image, distortion, args, {
@@ -98,23 +101,22 @@ const result = await distort(image, distortion, args, {
 
 ---
 
-### `repage` option behavior changed
+### `repage` option behaviour changed
 
-In Lens v1.x when `repage` option was set to `[number, number]` (`Point`) value, it was ADDING given offset to image
-virtual viewport offset. This was incorrect behavior. In v2, given offset SETS image virtual viewport offset to
-given value.
+In Lens 1.x, a `repage` option set to a `[number, number]` (`Point`) value _added_ the offset to the image viewport
+offset. This was wrong: in v2 it _sets_ the viewport offset to the given value.
 
 ## `ImageAdapter` changes
 
 ### Removed `getVirtualPixelMethod()` method
 
-Method was removed and has no alternatives.
+Removed, with no alternative.
 
 ---
 
 ### Removed `setVirtualPixelMethod()` method
 
-Method was removed. `virtualPixelMethod` option can be used instead:
+Removed. Use the `virtualPixelMethod` option instead:
 
 ```ts
 import { distort, VirtualPixelMethod } from "@alxcube/lens";
@@ -130,13 +132,13 @@ const result = distort(image, distortion, args, {
 
 ### Removed `getInterpolationMethod()` method
 
-Method was removed and has no alternatives.
+Removed, with no alternative.
 
 ---
 
 ### Removed `setInterpolationMethod()` method
 
-Method was removed. `interpolationMethod` option can be used instead:
+Removed. Use the `interpolationMethod` option instead:
 
 ```ts
 import { distort, InterpolationMethod } from "@alxcube/lens";
@@ -150,15 +152,15 @@ const result = distort(image, distortion, args, {
 
 ---
 
-### Removed `getInterpolatedPixelColor()` method.
+### Removed `getInterpolatedPixelColor()` method
 
 Color interpolation was reworked and decoupled from `ImageAdapter`.
 
 ---
 
-### `getResource()` method is made synchronous
+### `getResource()` is now synchronous
 
-Replace async usages to sync:
+Replace async calls with sync ones:
 
 ```ts
 const resource = await adapter.getResource(); // [!code --]
@@ -172,29 +174,29 @@ handleResource(adapter.getResource()); // [!code ++]
 
 ---
 
-### `scale()` method is made synchronous
+### `scale()` is now synchronous
 
-If you have used this method, replace async usage to sync usage.
-
----
-
-### `getBlank()` method is made synchronous
-
-If you have used this method (which is unlikely), replace async usage to sync usage.
+If you used this method, call it synchronously.
 
 ---
 
-### `commit()` method is made synchronous
+### `getBlank()` is now synchronous
 
-Method is made synchronous and now returns `void`. It is very unlikely that you have used this method, but worth noting.
+If you used this method (which is unlikely), call it synchronously.
+
+---
+
+### `commit()` is now synchronous
+
+It now returns `void`. You are unlikely to have used it.
 
 ## `Canvas` class changes
 
 All changes to the `ImageAdapter` interface apply to the `Canvas` class in particular.
 
-All public methods, not related to `ImageAdapter` interface was removed.
+All public methods not in the `ImageAdapter` interface were removed.
 
-The following are some alternatives:
+Some alternatives:
 
 ### Removed `getCanvasElement()` method
 
@@ -209,7 +211,7 @@ document.body.appendChild(toHTMLCanvasElement(adapter.getResource())); // [!code
 
 ### Removed `getOffscreenCanvas()` method
 
-You may write tiny helper function to be sure you have `OffscreenCanvas`:
+A tiny helper makes sure you have an `OffscreenCanvas`:
 
 ```ts
 function toOffscreen(
@@ -224,7 +226,7 @@ function toOffscreen(
 }
 ```
 
-...and use it with `getResource()` method:
+Use it with `getResource()`:
 
 ```ts
 const offscreen = await adapter.getOffscreenCanvas(); // [!code --]
@@ -233,7 +235,7 @@ const offscreen = toOffscreen(adapter.getResource()); // [!code ++]
 
 ---
 
-### Removed `getImageElement` method
+### Removed `getImageElement()` method
 
 <!-- prettier-ignore-start -->
 ```ts
@@ -250,7 +252,7 @@ const image = await preloadHtmlImage( // [!code ++]
 
 ### Removed `getBlob()` method
 
-You can use `toOffscreen()` function from above [example](#removed-getoffscreencanvas-method):
+Use the `toOffscreen()` helper from the [example above](#removed-getoffscreencanvas-method):
 
 ```ts
 const blob = await adapter.getBlob(); // [!code --]

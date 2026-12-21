@@ -18,7 +18,10 @@ export class FakeImageAdapter
 {
   private readonly averageColor: Color;
 
-  constructor(private image: FakeImage, options: FakeImageAdapterOptions = {}) {
+  constructor(
+    private image: FakeImage,
+    options: FakeImageAdapterOptions = {}
+  ) {
     super(image.width, image.height);
     const { averageColor = [0, 0, 0, 0] } = options;
     this.averageColor = averageColor;

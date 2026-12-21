@@ -35,9 +35,7 @@ export type ArcDistortionArgs =
  * @see https://imagemagick.org/api/MagickCore/distort_8c_source.html#l01095 Generating coefficients for arc
  * distortion at ImageMagick source.
  */
-export class ArcFactory
-  implements ReversePixelMapperFactory<ArcDistortionArgs>
-{
+export class ArcFactory implements ReversePixelMapperFactory<ArcDistortionArgs> {
   /**
    * Creates Arc instance.
    *

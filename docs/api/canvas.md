@@ -1,15 +1,15 @@
 # Canvas class
 
-Implementation of [ImageAdapter](/api/image-adapter) interface for `OffscreenCanvas` and `HTMLCanvasElement`.
+[ImageAdapter](/api/image-adapter) implementation for `OffscreenCanvas` and `HTMLCanvasElement`, for browsers.
 
 ::: info
-This page describes only static helper methods and constructor.
-Other public methods and props description can be found on [ImageAdapter](/api/image-adapter) page.
+This page describes only the constructor and static methods. The other methods and properties are described on the
+[ImageAdapter](/api/image-adapter) page.
 :::
 
 ::: tip
-You can pass `OffscreenCanvas` and `HTMLCanvasElement` directly to `distort()` and `distortUnwrap()` functions --
-they will be wrapped in `Canvas` adapter internally.
+You can pass `OffscreenCanvas` and `HTMLCanvasElement` directly to `distort()` and `distortUnwrap()`: they are
+wrapped in a `Canvas` adapter internally. The result resource has the same type as the source.
 :::
 
 ## Constructor
@@ -27,19 +27,20 @@ const adapter = new Canvas(canvas);
 
 ### createFromImage()
 
-- Param: `image: Exclude<CanvasImageSource, SVGImageElement | VideoFrame>| OffscreenCanvas`
+- Param: `image: CanvasImageSource & { width: number; height: number }`
 - Returns: `Canvas`
 
-Creates canvas instance from wide variety of canvas image sources.
+Creates a `Canvas` with a new `OffscreenCanvas` and draws the image on it: an `HTMLImageElement`, an `ImageBitmap`,
+another canvas, etc.
 
 ---
 
 ### createFromUrl()
 
-- Param: `url :string`
+- Param: `url: string`
 - Returns: `Promise<Canvas>`
 
-Asynchronously creates Canvas instance from image url.
+Loads an image from a URL and creates a `Canvas` from it.
 
 ---
 
@@ -48,4 +49,4 @@ Asynchronously creates Canvas instance from image url.
 - Param: `blob: Blob`
 - Returns: `Promise<Canvas>`
 
-Asynchronously creates Canvas instance from given image `Blob` or `File`.
+Decodes an image `Blob` or `File` and creates a `Canvas` from it.

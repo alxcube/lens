@@ -8,7 +8,7 @@ import { FakeResampleFilter } from "./FakeResampleFilter";
 export class FakeResampleFilterFactory implements ResampleFilterFactory {
   create<
     F extends keyof WeightingFunctionFactoriesPoolKeyMap | string,
-    W extends keyof WeightingFunctionFactoriesPoolKeyMap | string
+    W extends keyof WeightingFunctionFactoriesPoolKeyMap | string,
   >(
     filterFunctionName: F,
     filterFunctionFactoryArgs: GetWeightingFunctionFactoryArgs<F>,

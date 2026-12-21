@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [master, v2.1]
+  pull_request:
+    branches: [master, v2.1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run per branch or PR. A new push to a PR cancels the run it replaces;
+# pushes to master / v2.1 are queued, so every commit there gets a status.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Typecheck, lint, test, build, compare, docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      # Same Node as the docs deploy (deploy.yml).
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc
+      - name: Lint (check only)
+        run: npm run lint:check
+      # Browser tests use the Google Chrome preinstalled on the runner
+      # (channel "chrome" in vitest.config.browser.ts).
+      - name: Unit and browser tests
+        run: npm test
+      - name: Build (includes ES2020 syntax check)
+        run: npm run build
+      # prebuild regenerates src/version.ts from package.json: a version bump
+      # without the regenerated file shows up here.
+      - name: Check generated files are committed
+        run: git diff --exit-code
+      # Compares Lens against the committed ImageMagick references; doesn't
+      # need ImageMagick installed.
+      - name: Compare with ImageMagick references
+        run: npm run compare
+      - name: Upload compare report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: compare-report
+          path: compare/report/
+          if-no-files-found: ignore
+      - name: Build docs
+        run: npm run docs:build
+
+  # The dev toolchain (vite, vitest, eslint) needs Node >= 22.12: run the Node
+  # unit tests on the other supported majors too. (The built library is
+  # ES2020 and runs on older Node versions.)
+  node-versions:
+    name: Unit tests on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Unit tests
+        run: npx vitest --run
