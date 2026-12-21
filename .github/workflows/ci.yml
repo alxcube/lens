@@ -39,8 +39,10 @@ jobs:
         run: npx tsc
       - name: Lint (check only)
         run: npm run lint:check
-      # Browser tests run in the Google Chrome preinstalled on the runner,
-      # headless because CI is set (spec/webdriverioHeadlessProvider.ts).
+      # Browser tests run in Playwright's bundled headless Chromium
+      # (vitest.config.browser.ts). vitest 0.34 can't use the runner's Chrome.
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
       - name: Unit and browser tests
         run: npm test
       - name: Build

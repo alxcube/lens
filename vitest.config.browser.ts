@@ -10,13 +10,14 @@ export default mergeConfig(
       include: ["**/*.browser.spec.*"],
       exclude: [...configDefaults.exclude],
       root: fileURLToPath(new URL("./", import.meta.url)),
+      // Playwright's bundled Chromium (`npx playwright install chromium`).
+      // vitest 0.34's Playwright provider can't pick a channel, so it can't use
+      // an installed Google Chrome.
       browser: {
         enabled: true,
-        name: "chrome",
-        // Headless Chrome when process.env.CI is set (see the provider).
-        provider: fileURLToPath(
-          new URL("./spec/webdriverioHeadlessProvider.ts", import.meta.url)
-        ),
+        name: "chromium",
+        provider: "playwright",
+        headless: true,
       },
     },
   })
