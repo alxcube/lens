@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (2.0.5)
+## v2.0.5
+
+Bug-fix release.
 
 - Fixed: `gaussJordanElimination()` follows ImageMagick 7.1.2's `GaussJordanElimination()`. It divides by the pivot as
   is: pivots below `1e-12` were clamped to `MAGICK_EPSILON`, which gave wrong solutions. Of equal pivot candidates it
