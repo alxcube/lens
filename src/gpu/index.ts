@@ -5,8 +5,11 @@
  */
 export * from "./acquireDevice";
 export * from "./composeShader";
+export * from "./dispatchBudget";
 export * from "./GpuDistortionProcessor";
+export * from "./GpuRun";
 export * from "./pipelineCache";
 export * from "./registerGpuBackend";
 export * from "./snippets";
+export * from "./tiling";
 export * from "./WebGpuBackend";

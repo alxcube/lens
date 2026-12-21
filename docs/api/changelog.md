@@ -2,7 +2,7 @@
 
 ## Unreleased (2.2)
 
-- Experimental WebGPU backend: new `backend` (`"cpu"` default, `"gpu"`, `"auto"`, for now the same as `"cpu"`) and
+- Experimental WebGPU backend: new `backend` (`"cpu"` default, `"gpu"`, `"auto"`) and
   `gpu` options, and `DistortionResult.backend` / `fallbackReason`. The GPU backend ships in the `@alxcube/lens/gpu`
   subpath (`registerGpuBackend()`), so CPU-only bundles don't carry it. So far it runs Affine-family distortions with the
   point resampler, Nearest or Bilinear interpolation and Edge virtual pixels; anything else runs on CPU and reports why.
@@ -25,6 +25,26 @@
   (ImageMagick's ClampUpAxes), the 'too large ellipse' shortcuts, the alpha-weighted average and the matte follow the
   CPU. `"unsupported-resampler"` now only comes with a custom color resampler. Results differ from the CPU's by at most
   one level as composited; see the [GPU support tables](/api/distortion-api#backend-1).
+- GPU backend: output scaling (supersampling) and fractional output viewport origins run on the GPU, with the CPU's
+  pixels (the scaled-up output is scaled down by the image adapter, as on CPU). `"unsupported-option"` now only comes
+  with an output viewport whose size isn't a whole number of pixels.
+- GPU backend: images of any size. The output is computed and read back in tiles of at most 64 MiB; a source beyond the
+  device's buffer limit is uploaded per tile, only the region the tile reads. Every pass is split into dispatches of
+  about 100 ms, sized by the device's measured throughput (watchdog: 2 s on Windows), and the abort signal is checked
+  between them. EWA pixels whose ellipse covers more than 8192 source pixels are computed cooperatively by a
+  workgroup: a 1024 × 1024 Perspective horizon with Edge virtual pixels takes 32 ms on a laptop RTX 4070 (14 s on CPU),
+  where it used to run on CPU with `"ewa-too-heavy"`, which now only comes with ellipses of more than 2³¹ source
+  pixels. `"image-too-large"` only comes when the source region of a single tile exceeds the buffer limit. Shepards
+  with more than about a million control points runs on CPU (`"mapper-too-large"`). See
+  [large images](/api/distortion-api#large-images-and-the-gpu-watchdog).
+- GPU backend: a lost device (or one out of memory) no longer fails the distortion: Lens drops the device and its
+  shaders and retries once on a new device (or with smaller tiles), then runs on CPU with the new fallback reasons
+  `"device-lost"`, `"out-of-memory"` or `"gpu-error"` (a validation error). The result is written only after a
+  successful run, never partially. See [device loss](/api/distortion-api#device-loss-and-errors).
+- `backend: "auto"`: the GPU for outputs of at least 256 × 256 pixels when the device and shader are ready, otherwise
+  from 1024 × 1024 (768 × 768 with EWA); smaller outputs run on CPU with the new fallback reason
+  `"below-auto-threshold"`, without requesting a device. Without `registerGpuBackend()`, "auto" reports
+  `"gpu-not-registered"`, as "gpu" does. See [backend](/api/distortion-api#backend-1).
 - New optional `BulkRgbaAccessor` image adapter capability (`readRgba()` / `writeRgba()`, `isBulkRgbaAccessor()`),
   implemented by `ImageDataAdapter` and `Canvas`.
 

@@ -10,7 +10,7 @@ cases on SRT x0.6 rotated by 30° (virtual pixels around the source in view):
 `mesh-mirror`. EWA cases (default filter RobidouxSharp, Edge): `ewa-affine-down` (SRT x0.25 about the origin,
 output size/4), `ewa-lanczos-down` (the same with Lanczos), `ewa-affine` (SRT 30°), `ewa-perspective`,
 `ewa-polynomial`, `ewa-arc` (Arc 360°, best fit) and `ewa-perspective-horizon` (horizon in view, the worst case;
-beyond 512² it runs on CPU with `"ewa-too-heavy"`, so the bench throws there). Not part of `npm test` or CI.
+heavy pixels are computed cooperatively). Not part of `npm test` or CI.
 
 ```bash
 npx tsx bench/node.ts [sizes...]                    # Node.js, Dawn (webgpu package), default adapter
@@ -400,8 +400,110 @@ combination and device (cached); it shows in **GPU first call** above.
   pixels, an ellipse covers up to 16 × the source area, and one invocation scans it alone (about 11 M samples/s on
   the NVIDIA, 22 M/s on lavapipe). Unguarded, the 1024² horizon took 1.7 s in one dispatch on the NVIDIA (the CPU
   11 s), near the 2 s Windows watchdog; splitting the output into row bands made it slower (5.2 s), as the heavy
-  pixels then run one band after another. Hence the guard: an ellipse of more than 2²² samples runs on CPU
-  (`"ewa-too-heavy"`), estimated before the distortion. At 512² the horizon still runs on GPU, with the longest
-  dispatches measured: 0.53 s (NVIDIA), 1.2 s (lavapipe), 2.6 s (SwiftShader, slower than the CPU there).
+  pixels then run one band after another. Session 3 guarded it (an ellipse of more than 2²² samples ran on CPU);
+  session 4 replaced the guard with the cooperative scan, see below.
 - Software adapters are throughput-bound: a single 4096² EWA dispatch takes 0.1–0.4 s on lavapipe and 1–5 s on
   SwiftShader (Arc 5.2 s). Chrome didn't abort them, but tiled dispatches (session 4) should cap a dispatch's time.
+
+## Results (2026-12-21): tiles, split dispatches, cooperative EWA (session 4)
+
+`bench/split.ts` (Node.js) and `bench/split.bench-browser.ts` (headless Chrome), groups `horizon`,
+`heavy-threshold`, `horizon-single`, `tiles`, `split` (`bench/gpuSplit.ts`):
+
+```bash
+npx tsx bench/split.ts [groups...]
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json npx tsx bench/split.ts horizon tiles split
+BENCH_GROUPS=horizon,split npx vitest --run --config bench/vitest.config.bench.ts bench/split.bench-browser.ts
+```
+
+Same machine. Columns: **GPU warm** (ms, best of 2 after a warm-up run that also measures the device's throughput),
+the run's **tiles**, **dispatches**, **longest dispatch** (ms, from its submission or the previous dispatch's end to its
+completion), the **heavy pixels** computed cooperatively (and their slices), and the **throughput** in estimated
+samples per ms of dispatch time. Run limits are lowered per variant through the internal `registerGpuBackend()`
+option `limits` (as the specs do).
+
+### Heavy EWA pixels: Perspective horizon, Edge (RobidouxSharp)
+
+Before: one invocation per pixel, ellipses of up to 16 × the source area. The 1024² case ran on CPU
+(`"ewa-too-heavy"`); unguarded it was one 2 s dispatch on the NVIDIA (`horizon-single`: 0.68 s at 512², 1.97 s at
+1024²; lavapipe 1.2 s and 5.6 s). Now pixels reading more than 8192 samples are computed by a workgroup of 64
+invocations per 32768-sample slice.
+
+| adapter     | size  | CPU   | GPU warm | dispatches | longest dispatch | heavy pixels (slices) | speed-up |
+| ----------- | ----- | ----- | -------- | ---------- | ---------------- | --------------------- | -------- |
+| RTX 4070    | 256²  | 477   | 7.49     | 5          | 3.14             | 254 (743)             | 64×      |
+| RTX 4070    | 512²  | 3275  | 15       | 5          | 5.76             | 831 (5083)            | 218×     |
+| RTX 4070    | 1024² | 14093 | 32–67    | 5          | 17–45            | 3100 (23348)          | 210–440× |
+| RTX 4070    | 2048² | –     | 104–126  | 10         | 19               | 11831 (159965)        |          |
+| lavapipe    | 256²  | 471   | 27       | 5          | 13               | 254 (743)             | 17×      |
+| lavapipe    | 512²  | 3225  | 137      | 6          | 61               | 831 (5083)            | 24×      |
+| lavapipe    | 1024² | 13715 | 619      | 10         | 134              | 3100 (23348)          | 22×      |
+| lavapipe    | 2048² | –     | 3909     | 43         | 142              | 11831 (159965)        |          |
+| SwiftShader | 256²  | 360   | 209      | 6          | 129              | 254 (743)             | 1.7×     |
+| SwiftShader | 512²  | 2383  | 1030     | 13         | 173              | 831 (5083)            | 2.3×     |
+| SwiftShader | 1024² | 10636 | 4499     | 48         | 172              | 3100 (23348)          | 2.4×     |
+| SwiftShader | 2048² | –     | 30120    | 302        | 209              | 11831 (159965)        |          |
+
+The 1024² RTX 4070 time varies between runs (32 ms in the `heavy-threshold` run, 67 ms in the `horizon` run).
+
+Heavy threshold (`heavy-threshold`, GPU warm in ms; light pixels next to the horizon diverge within a workgroup,
+which takes as long as its slowest pixel, so a lower threshold also helps the main pass):
+
+| threshold (samples) | RTX 4070 1024² | RTX 4070 2048² | lavapipe 1024² | lavapipe 2048² |
+| ------------------- | -------------- | -------------- | -------------- | -------------- |
+| 2048                | 33             | 118            | 674            | 3919           |
+| 8192 (chosen)       | 32             | 104            | 608            | 3747           |
+| 32768               | 32             | 117            | 629            | 3748           |
+| 65536               | 33             | 127            | 705            | 4519           |
+
+### Tiles and source regions
+
+The default tile is 64 MiB (4096²). Arc 360° with best fit is larger than 4096², hence 2 tiles. "32 MiB buffer
+limit" makes the 64 MiB source too large for one buffer: each tile then runs the footprint pass and uploads the source
+region it reads. Tiled output equals untiled output exactly (specs).
+
+| variant                                     | RTX 4070 | tiles | dispatches | lavapipe | tiles | dispatches |
+| ------------------------------------------- | -------- | ----- | ---------- | -------- | ----- | ---------- |
+| Affine 4096², one tile                      | 88       | 1     | 1          | 114      | 1     | 1          |
+| Affine 4096², 16 MiB tiles                  | 105      | 4     | 4          | 126      | 4     | 4          |
+| Affine 4096², 4 MiB tiles                   | 102      | 16    | 16         | 117      | 16    | 16         |
+| Affine 4096², 32 MiB buffer limit (regions) | 161      | 4     | 10         | 285      | 4     | 10         |
+| EWA Arc 4096²                               | 180      | 2     | 8          | 653      | 2     | 11         |
+| EWA Arc 4096², 32 MiB buffer limit          | 254      | 8     | 40         | 974      | 8     | 41         |
+
+Tiles cost 15–20 % at 4096² on the RTX 4070 (the readbacks don't overlap the next tile's work, and the tiles are
+copied into one result), 3–10 % on lavapipe. Session 3 ran Arc 4096² in one tile in 142 ms (NVIDIA).
+
+### Dispatches split by cost
+
+Each pass is split into dispatches of about 100 ms (`TARGET_DISPATCH_MS`) by the device's measured throughput;
+"one dispatch" disables the split (internal limit `dispatchCost`).
+
+| variant                      | adapter     | split: GPU warm | longest dispatch | one dispatch: GPU warm | longest dispatch |
+| ---------------------------- | ----------- | --------------- | ---------------- | ---------------------- | ---------------- |
+| EWA Arc 4096²                | RTX 4070    | 186             | 18               | 185                    | 19               |
+| EWA Arc 4096²                | lavapipe    | 660             | 108              | 648                    | 272              |
+| EWA Arc 4096²                | SwiftShader | 6511            | 157              | 5915                   | 3065             |
+| EWA Perspective 4096²        | RTX 4070    | 103             | 19               | 103                    | 17               |
+| EWA Perspective 4096²        | lavapipe    | 419             | 119              | 413                    | 279              |
+| EWA Perspective 4096²        | SwiftShader | 4129            | 158              | 3743                   | 3393             |
+| Shepards, 1024 points, 2048² | RTX 4070    | 61              | 12               | 38                     | 23               |
+| Shepards, 1024 points, 2048² | lavapipe    | 1603            | 116              | 1329                   | 1311             |
+| Shepards, 1024 points, 2048² | SwiftShader | 6872            | 131              | 6315                   | 6293             |
+
+CPU: Shepards, 1024 points, 2048² 10.4 s (Node.js), 10.8 s (Chrome).
+
+Measured throughput (samples per ms): RTX 4070 30–60 million, lavapipe 1.5–3 million, SwiftShader 200 000–250 000
+(EWA; Shepards points count as samples and run ~3× faster there). A device not measured yet starts at
+`INITIAL_SAMPLES_PER_MS` = 100 000 (half of SwiftShader), and the dispatch size grows at most 4× per dispatch, so
+the first dispatches on any device are short.
+
+### Reading
+
+- The cooperative scan removes the `"ewa-too-heavy"` fallback in practice (only ellipses of more than 2³¹ samples
+  remain, a horizon of a source above ~11000²): the 1024² horizon is 30–60× faster than one invocation per pixel on
+  the RTX 4070, 9× on lavapipe, and 210–440× faster than the CPU.
+- Splitting by cost keeps every dispatch near the target on every adapter (100–210 ms on the software adapters, which
+  ran the same work in 0.3–6.3 s dispatches), for 0–20 % more total time (more submissions, and less overlap on the
+  RTX 4070 for the Shepards case, whose kernel is short).
+- Tiles bound device memory and readback at 2 × 64 MiB plus the source; regions bound the source too.

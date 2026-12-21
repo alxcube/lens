@@ -27,6 +27,15 @@ export interface GpuPipeline {
    * them (ResamplerProgram.costEntryPoints).
    */
   cost?: { pixels: GPUComputePipeline; rows: GPUComputePipeline };
+
+  /**
+   * Returns the pipeline (automatic layout) of another entry point of the
+   * shader, compiled on first use: the footprint pass (`lens_footprint`)
+   * and the cooperative EWA passes.
+   *
+   * @param entryPoint
+   */
+  entryPoint(entryPoint: string): Promise<GPUComputePipeline>;
 }
 
 /**
@@ -102,7 +111,24 @@ async function createPipeline(
         )
       : []),
   ]);
-  return { pipeline, layout, ...(pixels ? { cost: { pixels, rows } } : {}) };
+  const lazy = new Map<string, Promise<GPUComputePipeline>>();
+  return {
+    pipeline,
+    layout,
+    ...(pixels ? { cost: { pixels, rows } } : {}),
+    entryPoint(entryPoint) {
+      let entry = lazy.get(entryPoint);
+      if (!entry) {
+        entry = device.createComputePipelineAsync({
+          layout: "auto",
+          compute: { module, entryPoint },
+        });
+        lazy.set(entryPoint, entry);
+        entry.catch(() => lazy.delete(entryPoint));
+      }
+      return entry;
+    },
+  };
 }
 
 /**
@@ -131,4 +157,29 @@ export function getPipeline(
     pipeline.catch(() => devicePipelines.delete(key));
   }
   return pipeline;
+}
+
+/**
+ * Returns true if the pipeline for given components is compiled (or being
+ * compiled) on given device.
+ *
+ * @internal
+ * @param device
+ * @param components
+ */
+export function hasPipeline(
+  device: GPUDevice,
+  components: ShaderComponents
+): boolean {
+  return pipelines.get(device)?.has(getShaderKey(components)) ?? false;
+}
+
+/**
+ * Drops the pipelines of given device (lost, or replaced after an error).
+ *
+ * @internal
+ * @param device
+ */
+export function forgetPipelines(device: GPUDevice): void {
+  pipelines.delete(device);
 }

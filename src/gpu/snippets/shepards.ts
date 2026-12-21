@@ -13,7 +13,8 @@ import {
  * undefined for 0 in WGSL.
  *
  * One invocation loops over every control point, so the cost grows with
- * output pixels × points.
+ * output pixels × points: the cost of a pixel is its number of points (see
+ * MapperProgram.pixelCost()), and dispatches are split by it.
  * @internal
  */
 export const shepardsSnippet = defineFixedLayoutSnippet(
@@ -49,5 +50,6 @@ ${IDENTITY_DERIVATIVES}${ALWAYS_VALID}`,
       coefficients.push(x, y, points[k] - x, points[k + 1] - y);
     }
     return coefficients;
-  }
+  },
+  (coefficients) => coefficients[0]
 );

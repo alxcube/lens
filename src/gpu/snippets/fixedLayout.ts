@@ -32,13 +32,15 @@ fn lens_partial_derivatives(p: vec2f) -> vec4f {
  * @param key Program key.
  * @param code WGSL code.
  * @param coefficients Returns the coefficients of an instance.
+ * @param pixelCost MapperProgram.pixelCost(), if the work varies.
  */
 export function defineFixedLayoutSnippet<T extends ReversePixelMapper>(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   mapperClass: abstract new (...args: any[]) => T,
   key: string,
   code: string,
-  coefficients: (mapper: T, context: MapperCoefficientsContext) => number[]
+  coefficients: (mapper: T, context: MapperCoefficientsContext) => number[],
+  pixelCost?: (coefficients: ArrayLike<number>) => number
 ): MapperSnippet {
   return {
     name: mapperClass.name,
@@ -47,6 +49,7 @@ export function defineFixedLayoutSnippet<T extends ReversePixelMapper>(
       key,
       code,
       coefficients: (context) => coefficients(mapper as T, context),
+      ...(pixelCost ? { pixelCost } : {}),
     }),
   };
 }

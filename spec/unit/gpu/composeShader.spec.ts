@@ -42,6 +42,8 @@ describe("composeShader() function", () => {
       "lens_virtual_pixel",
       "lens_interpolate",
       "lens_pixel",
+      "lens_resample_footprint",
+      "lens_output_point",
     ]) {
       expect(code.split(`fn ${name}(`)).toHaveLength(2);
     }
@@ -81,6 +83,52 @@ describe("encodeParams() function", () => {
     expect(f32[16]).toBe(0.5);
     expect(u32[17]).toBe(0xdeadbeef);
     expect(Array.from(u32.slice(18, 20))).toEqual([8, 120]);
+  });
+
+  it("should write the tile, region, loop shift, heavy pixel and column fields", () => {
+    const buffer = encodeParams({
+      matte: [0, 0, 0, 0],
+      background: [0, 0, 0, 0],
+      outOrigin: [0, 0],
+      srcOffset: [0, 0],
+      outSize: [640, 480],
+      srcSize: [320, 240],
+      scaling: 1,
+      tile: { origin: [64, 32], size: [128, 16] },
+      region: { origin: [-1, 5], size: [100, 50] },
+      loopShift: 641,
+      heavyThreshold: 8192,
+      heavyStart: 3,
+      heavyCount: 7,
+      heavyBase: 11,
+      cols: [16, 96],
+    });
+    const f32 = new Float32Array(buffer);
+    const u32 = new Uint32Array(buffer);
+    const i32 = new Int32Array(buffer);
+    expect(Array.from(u32.slice(18, 24))).toEqual([0, 16, 64, 32, 128, 16]);
+    expect(Array.from(i32.slice(24, 26))).toEqual([-1, 5]);
+    expect(Array.from(u32.slice(26, 29))).toEqual([100, 50, 641]);
+    expect(f32[29]).toBe(8192);
+    expect(Array.from(u32.slice(30, 36))).toEqual([1, 3, 7, 16, 96, 11]);
+  });
+
+  it("should default the tile to the target, the region to the source and the cost pass to off", () => {
+    const u32 = new Uint32Array(
+      encodeParams({
+        matte: [0, 0, 0, 0],
+        background: [0, 0, 0, 0],
+        outOrigin: [0, 0],
+        srcOffset: [0, 0],
+        outSize: [640, 480],
+        srcSize: [320, 240],
+        scaling: 1,
+      })
+    );
+    expect(Array.from(u32.slice(18, 28))).toEqual([
+      0, 480, 0, 0, 640, 480, 0, 0, 320, 240,
+    ]);
+    expect(Array.from(u32.slice(28, 36))).toEqual([0, 0, 0, 0, 0, 0, 640, 0]);
   });
 
   it("should default the seed to 0 and the rows to all", () => {
