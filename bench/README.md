@@ -7,7 +7,10 @@ virtual pixels, output the size of the source (square). Cases
 points), `shepards` (25 control points), and interpolation × virtual pixel
 cases on SRT x0.6 rotated by 30° (virtual pixels around the source in view):
 `catrom-tile`, `catrom-mirror`, `spline-tile`, `spline-mirror`, `mesh-tile`,
-`mesh-mirror`. Not part of `npm test` or CI.
+`mesh-mirror`. EWA cases (default filter RobidouxSharp, Edge): `ewa-affine-down` (SRT x0.25 about the origin,
+output size/4), `ewa-lanczos-down` (the same with Lanczos), `ewa-affine` (SRT 30°), `ewa-perspective`,
+`ewa-polynomial`, `ewa-arc` (Arc 360°, best fit) and `ewa-perspective-horizon` (horizon in view, the worst case;
+beyond 512² it runs on CPU with `"ewa-too-heavy"`, so the bench throws there). Not part of `npm test` or CI.
 
 ```bash
 npx tsx bench/node.ts [sizes...]                    # Node.js, Dawn (webgpu package), default adapter
@@ -28,7 +31,13 @@ combination:
 
 ```bash
 npx tsx bench/measureGpuSampling.ts [name filter]
-npx tsx bench/pipelineCompile.ts
+npx tsx bench/pipelineCompile.ts [point|ewa]
+```
+
+GPU vs CPU differences of the EWA comparison cases (every mapper, every filter of the matrix, virtual pixels):
+
+```bash
+npx tsx bench/measureGpuEwa.ts [name filter]
 ```
 
 Columns (ms; best of 3 except the first call):
@@ -325,3 +334,74 @@ numbers there.
 | -------- | --- | ------ | --- | ---- |
 | RTX 4070 | 2.7 | 4.3    | 36  | 5.0  |
 | lavapipe | 3.1 | 7.5    | 46  | 8.0  |
+
+## Results (2026-12-21): EWA
+
+Same machine. `BENCH_CASES=ewa-affine-down,ewa-perspective,ewa-polynomial,ewa-arc` (and `ewa-affine`,
+`ewa-lanczos-down` on the NVIDIA), sizes 1024 (best of 3) and 4096 (one run); the horizon case at 256 and 512.
+**GPU warm** includes the cost estimate pass of mappers whose partial derivatives vary (Perspective, Polynomial,
+Arc, horizon: two small dispatches and a readback of 8 bytes per output row, ~3 ms on the NVIDIA); **kernel** is the
+main dispatch alone, i.e. the time of one dispatch.
+
+| case (NVIDIA RTX 4070, Dawn)     | size  | CPU   | GPU first call | GPU warm | kernel | transfer | speed-up (warm) |
+| -------------------------------- | ----- | ----- | -------------- | -------- | ------ | -------- | --------------- |
+| Affine scale-down x0.25          | 1024² | 181   | 121            | 5.19     | 0.66   | 0.54     | 34.8×           |
+| Affine scale-down x0.25          | 4096² | 2942  | 226            | 51       | 9.15   | 43       | 57.3×           |
+| Affine scale-down x0.25, Lanczos | 1024² | 577   | 128            | 5.42     | 0.49   | 0.60     | 106.5×          |
+| Affine scale-down x0.25, Lanczos | 4096² | 9295  | 155            | 45       | 6.84   | 38       | 205.4×          |
+| Affine (SRT 30°)                 | 1024² | 392   | 103            | 8.64     | 0.48   | 0.94     | 45.3×           |
+| Affine (SRT 30°)                 | 4096² | 6294  | 209            | 86       | 3.55   | 45       | 73.3×           |
+| Perspective                      | 1024² | 546   | 136            | 9.41     | 0.33   | 1.09     | 58.0×           |
+| Perspective                      | 4096² | 8650  | 190            | 102      | 5.38   | 43       | 84.5×           |
+| Polynomial order 3               | 1024² | 653   | 114            | 7.71     | 0.34   | 1.10     | 84.6×           |
+| Polynomial order 3               | 4096² | 10129 | 194            | 96       | 5.33   | 45       | 105.2×          |
+| Arc 360°                         | 1024² | 934   | 123            | 13       | 0.88   | 1.28     | 74.3×           |
+| Arc 360°                         | 4096² | 15154 | 247            | 142      | 7.34   | 46       | 106.6×          |
+| Perspective, horizon (Edge)      | 256²  | 431   | 221            | 92       | 91     | 0.48     | 4.7×            |
+| Perspective, horizon (Edge)      | 512²  | 3080  | 663            | 535      | 532    | 0.25     | 5.8×            |
+
+| case (lavapipe, Dawn)       | size  | CPU   | GPU first call | GPU warm | kernel | transfer | speed-up (warm) |
+| --------------------------- | ----- | ----- | -------------- | -------- | ------ | -------- | --------------- |
+| Affine scale-down x0.25     | 1024² | 179   | 226            | 11       | 8.61   | 0.25     | 15.6×           |
+| Affine scale-down x0.25     | 4096² | 2887  | 265            | 211      | 129    | 7.63     | 13.7×           |
+| Perspective                 | 1024² | 546   | 81             | 26       | 17     | 0.52     | 20.9×           |
+| Perspective                 | 4096² | 8624  | 444            | 368      | 244    | 80       | 23.4×           |
+| Polynomial order 3          | 1024² | 642   | 246            | 25       | 19     | 0.59     | 26.0×           |
+| Polynomial order 3          | 4096² | 10145 | 425            | 415      | 263    | 55       | 24.5×           |
+| Arc 360°                    | 1024² | 938   | 259            | 37       | 23     | 1.02     | 25.7×           |
+| Arc 360°                    | 4096² | 15047 | 692            | 614      | 393    | 57       | 24.5×           |
+| Perspective, horizon (Edge) | 256²  | 462   | 186            | 131      | 127    | 0.51     | 3.5×            |
+| Perspective, horizon (Edge) | 512²  | 3250  | 1142           | 1108     | 1166   | 22       | 2.9×            |
+
+| case (headless Chrome 159, SwiftShader) | size  | CPU   | GPU first call | GPU warm | kernel | transfer | speed-up (warm) |
+| --------------------------------------- | ----- | ----- | -------------- | -------- | ------ | -------- | --------------- |
+| Affine scale-down x0.25                 | 1024² | 161   | 242            | 76       | 67     | 3.30     | 2.1×            |
+| Affine scale-down x0.25                 | 4096² | 2786  | 1224           | 1042     | 1009   | 11       | 2.7×            |
+| Perspective                             | 1024² | 525   | 362            | 190      | 164    | 3.30     | 2.8×            |
+| Perspective                             | 4096² | 8362  | 3021           | 2758     | 2425   | 21       | 3.0×            |
+| Polynomial order 3                      | 1024² | 606   | 396            | 195      | 166    | 4.00     | 3.1×            |
+| Polynomial order 3                      | 4096² | 9594  | 2876           | 2660     | 2323   | 20       | 3.6×            |
+| Arc 360°                                | 1024² | 966   | 560            | 366      | 326    | 4.40     | 2.6×            |
+| Arc 360°                                | 4096² | 15420 | 5948           | 5731     | 5176   | 23       | 2.7×            |
+| Perspective, horizon (Edge)             | 256²  | 358   | 624            | 421      | 414    | 0.60     | 0.9×            |
+| Perspective, horizon (Edge)             | 512²  | 2346  | 2784           | 2631     | 2615   | 3.40     | 0.9×            |
+
+Pipeline compilation of an EWA combination (`npx tsx bench/pipelineCompile.ts ewa`) compiles three entry points
+(the distortion and the two cost passes): median 70 ms, max 133 ms over the 143 interpolation × virtual
+pixel combinations on the NVIDIA (point: median 4.3 ms), median 21 ms, max 53 ms on lavapipe. It is paid once per
+combination and device (cached); it shows in **GPU first call** above.
+
+### Reading
+
+- EWA widens the gap, as expected: on the NVIDIA 35–107× at 1024² and 57–205× at 4096² (point resampler: 27–44×).
+  Every 4096² EWA kernel is under 10 ms there; the warm time is mostly the 64 MiB transfer. lavapipe: 14–26×.
+  SwiftShader: 2–4×.
+- Worst cases are not about throughput but about one invocation: next to a Perspective horizon with Edge virtual
+  pixels, an ellipse covers up to 16 × the source area, and one invocation scans it alone (about 11 M samples/s on
+  the NVIDIA, 22 M/s on lavapipe). Unguarded, the 1024² horizon took 1.7 s in one dispatch on the NVIDIA (the CPU
+  11 s), near the 2 s Windows watchdog; splitting the output into row bands made it slower (5.2 s), as the heavy
+  pixels then run one band after another. Hence the guard: an ellipse of more than 2²² samples runs on CPU
+  (`"ewa-too-heavy"`), estimated before the distortion. At 512² the horizon still runs on GPU, with the longest
+  dispatches measured: 0.53 s (NVIDIA), 1.2 s (lavapipe), 2.6 s (SwiftShader, slower than the CPU there).
+- Software adapters are throughput-bound: a single 4096² EWA dispatch takes 0.1–0.4 s on lavapipe and 1–5 s on
+  SwiftShader (Arc 5.2 s). Chrome didn't abort them, but tiled dispatches (session 4) should cap a dispatch's time.

@@ -27,7 +27,8 @@ export type DistortionBackend = "cpu" | "gpu" | "auto";
  * * `"no-adapter"`: no WebGPU adapter, or the device request failed.
  * * `"unsupported-mapper"`: the reverse pixel mapper has no GPU implementation
  *   (custom mappers and subclasses of built-in ones).
- * * `"unsupported-resampler"`: the color resampler isn't supported (EWA).
+ * * `"unsupported-resampler"`: the color resampler isn't supported (a custom
+ *   resampler; both built-in ones, point and EWA, are).
  * * `"unsupported-interpolation"`: the interpolation method isn't supported
  *   (every built-in method is: a value outside InterpolationMethod).
  * * `"unsupported-virtual-pixel-method"`: the virtual pixel method isn't
@@ -41,6 +42,10 @@ export type DistortionBackend = "cpu" | "gpu" | "auto";
  *   dispatch limits.
  * * `"mapper-too-large"`: the mapper's coefficients exceed the device's buffer
  *   limit (Shepards with millions of control points).
+ * * `"ewa-too-heavy"`: an EWA ellipse covers more source pixels than one GPU
+ *   invocation scans safely before the device watchdog (about 4 million;
+ *   next to a Perspective horizon of a large source with Edge or tiled
+ *   virtual pixels, whose ellipses cover up to 16 times the source area).
  */
 export type GpuFallbackReason =
   | "gpu-not-registered"
@@ -53,7 +58,8 @@ export type GpuFallbackReason =
   | "unsupported-option"
   | "unsupported-image"
   | "image-too-large"
-  | "mapper-too-large";
+  | "mapper-too-large"
+  | "ewa-too-heavy";
 
 /**
  * WebGPU entry point accepted by the `gpu` option: a `GPU` object

@@ -25,6 +25,20 @@ fn lens_reverse_map(p: vec2f) -> vec2f {
   ) / r;
 }
 
+// Perspective.getPartialDerivatives().
+fn lens_partial_derivatives(p: vec2f) -> vec4f {
+  let P = lens_coeffs[0] * p.x + lens_coeffs[1] * p.y + lens_coeffs[2];
+  let Q = lens_coeffs[3] * p.x + lens_coeffs[4] * p.y + lens_coeffs[5];
+  let r = lens_perspective_r(p);
+  let scale = 1.0 / (r * r);
+  return vec4f(
+    r * lens_coeffs[0] - P * lens_coeffs[6],
+    r * lens_coeffs[1] - P * lens_coeffs[7],
+    r * lens_coeffs[3] - Q * lens_coeffs[6],
+    r * lens_coeffs[4] - Q * lens_coeffs[7]
+  ) * scale;
+}
+
 fn lens_validity(p: vec2f, scaling: f32) -> f32 {
   let r = lens_perspective_r(p);
   let denominator = lens_coeffs[8];

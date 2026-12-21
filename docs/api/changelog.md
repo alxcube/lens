@@ -19,6 +19,12 @@
   shader computes colors in 0–255 units, as the CPU does, so Average sums, Blend halves and Gray's 127.5 round the same
   way. `Random` virtual pixels use a hash-based generator seeded per run on the GPU: uniformly random source pixels, but
   not the ones `Math.random()` picks on CPU. See the [GPU support tables](/api/distortion-api#backend-1).
+- GPU backend: EWA resampling (the default resampler) runs on the GPU for every built-in distortion and every resample
+  filter: built-in filters, presets and custom `ResampleFilter` objects alike, since the GPU gets the same 1024-entry
+  weight lookup table the CPU builds. Every built-in mapper's partial derivatives are ported to WGSL; the ellipse setup
+  (ImageMagick's ClampUpAxes), the 'too large ellipse' shortcuts, the alpha-weighted average and the matte follow the
+  CPU. `"unsupported-resampler"` now only comes with a custom color resampler. Results differ from the CPU's by at most
+  one level as composited; see the [GPU support tables](/api/distortion-api#backend-1).
 - New optional `BulkRgbaAccessor` image adapter capability (`readRgba()` / `writeRgba()`, `isBulkRgbaAccessor()`),
   implemented by `ImageDataAdapter` and `Canvas`.
 

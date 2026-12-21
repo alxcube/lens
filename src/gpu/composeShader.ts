@@ -19,6 +19,11 @@ export interface ShaderComponents {
    * Interpolation method: `lens_interpolate()`.
    */
   interpolation: WgslSnippet;
+
+  /**
+   * Color resampler: `lens_resample()`.
+   */
+  resampler: WgslSnippet;
 }
 
 /**
@@ -49,6 +54,10 @@ export function encodeParams(params: {
   srcSize: [number, number];
   scaling: number;
   seed?: number;
+  /**
+   * Output rows of this dispatch, [first, end); default all.
+   */
+  rows?: [number, number];
 }): ArrayBuffer {
   const buffer = new ArrayBuffer(PARAMS_SIZE);
   const f32 = new Float32Array(buffer);
@@ -67,6 +76,8 @@ export function encodeParams(params: {
   u32[15] = params.srcSize[1];
   f32[16] = params.scaling;
   u32[17] = params.seed ?? 0;
+  u32[18] = params.rows ? params.rows[0] : 0;
+  u32[19] = params.rows ? params.rows[1] : params.outSize[1];
   return buffer;
 }
 
@@ -89,12 +100,17 @@ struct LensParams {
   scaling: f32,
   // Random virtual pixels: per-dispatch seed.
   seed: u32,
+  // Output rows of this dispatch: [rowStart, rowEnd) (banded dispatches).
+  rowStart: u32,
+  rowEnd: u32,
 }
 
 @group(0) @binding(0) var<uniform> lens_params: LensParams;
 @group(0) @binding(1) var<storage, read> lens_src: array<u32>;
 @group(0) @binding(2) var<storage, read> lens_coeffs: array<f32>;
 @group(0) @binding(3) var<storage, read_write> lens_dst: array<u32>;
+// Resampler data (EWA: weight lookup table and ellipse limits).
+@group(0) @binding(4) var<storage, read> lens_resampler: array<f32>;
 
 const LENS_MAGICK_EPSILON: f32 = 1.0e-12;
 
@@ -240,22 +256,23 @@ fn lens_pack(c: vec4f) -> u32 {
 `;
 
 /**
- * Entry point: the PointResampler loop for one output pixel.
+ * Entry point: the resampler loop (PointResampler / EwaResampler
+ * getResampledColor()) for one output pixel.
  */
 const MAIN = /* wgsl */ `
 @compute @workgroup_size(${WORKGROUP_SIZE}, ${WORKGROUP_SIZE})
-fn main(@builtin(global_invocation_id) id: vec3u) {
-  if (id.x >= lens_params.outSize.x || id.y >= lens_params.outSize.y) {
+fn main(@builtin(global_invocation_id) global_id: vec3u) {
+  let id = vec2u(global_id.x, global_id.y + lens_params.rowStart);
+  if (id.x >= lens_params.outSize.x || id.y >= lens_params.rowEnd) {
     return;
   }
-  lens_invocation = id.xy;
+  lens_invocation = id;
   let scaling = lens_params.scaling;
-  let p = (lens_params.outOrigin + vec2f(id.xy) + 0.5) * scaling;
+  let p = (lens_params.outOrigin + vec2f(id) + 0.5) * scaling;
   let validity = lens_validity(p, scaling);
   var color = lens_params.matte;
   if (validity > 0.0) {
-    let uv = lens_reverse_map(p);
-    color = lens_interpolate(uv.x - 0.5, uv.y - 0.5);
+    color = lens_resample(p, lens_reverse_map(p));
     if (validity < 1.0) {
       color = lens_composite_blend(color, validity, lens_params.matte, 1.0 - validity);
     }
@@ -271,7 +288,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
  * @param components
  */
 export function getShaderKey(components: ShaderComponents): string {
-  return `${components.mapper.key}|${components.virtualPixel.key}|${components.interpolation.key}`;
+  return `${components.mapper.key}|${components.virtualPixel.key}|${components.interpolation.key}|${components.resampler.key}`;
 }
 
 /**
@@ -279,14 +296,18 @@ export function getShaderKey(components: ShaderComponents): string {
  *
  * Fixed signatures:
  * * mapper: `fn lens_reverse_map(p: vec2f) -> vec2f` (output pixel centre to
- *   source coordinates) and `fn lens_validity(p: vec2f, scaling: f32) -> f32`
- *   (0 invalid, 1 valid, in between blended with the matte), reading
- *   `lens_coeffs`; helpers `lens_sincos()`, `lens_atan()`, `lens_atan2()`
+ *   source coordinates), `fn lens_validity(p: vec2f, scaling: f32) -> f32`
+ *   (0 invalid, 1 valid, in between blended with the matte) and
+ *   `fn lens_partial_derivatives(p: vec2f) -> vec4f` (dux, duy, dvx, dvy, as
+ *   getPartialDerivatives(); used by EWA), reading `lens_coeffs`; helpers `lens_sincos()`, `lens_atan()`, `lens_atan2()`
  *   give device-independent trigonometry;
  * * virtual pixels: `fn lens_virtual_pixel(x: i32, y: i32) -> vec4f`, for
  *   image indices outside the source;
  * * interpolation: `fn lens_interpolate(x: f32, y: f32) -> vec4f`, reading
- *   pixels with `lens_pixel(x, y)` at integer-valued viewport coordinates.
+ *   pixels with `lens_pixel(x, y)` at integer-valued viewport coordinates;
+ * * resampler: `fn lens_resample(p: vec2f, uv: vec2f) -> vec4f` (color of
+ *   output pixel centre `p` mapped to source point `uv`; point: the
+ *   interpolation at `uv - 0.5`), reading `lens_resampler`.
  *
  * Colors are in quantum units (0..255, `lens_params.matte` and
  * `.background` included). Interpolators round their result with
@@ -302,6 +323,7 @@ export function composeShader(components: ShaderComponents): string {
     components.virtualPixel.code,
     components.mapper.code,
     components.interpolation.code,
+    components.resampler.code,
     MAIN,
   ].join("\n");
 }

@@ -9,6 +9,7 @@ export * from "./mapper";
 export * from "./perspective";
 export * from "./polar";
 export * from "./polynomial";
+export * from "./resampler";
 export * from "./shepards";
 export * from "./virtualPixel";
 export * from "./WgslSnippet";

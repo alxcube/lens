@@ -87,7 +87,7 @@ export function normalisePolynomial(
 /**
  * Returns the WGSL code for given number of terms: the terms unrolled,
  * summed from the highest degree down, so the (largest) constant term comes
- * last.
+ * last; the partial derivatives likewise.
  *
  * @param n
  */
@@ -104,6 +104,30 @@ function polynomialCode(n: number): string {
       `  v += lens_coeffs[${3 + n + k}]${basis};`
     );
   }
+  // Partial derivatives: d(x'^i·y'^j)/dx' = i·x'^(i-1)·y'^j, and
+  // dx'/dx = 1 / s.
+  const derivativeLines: string[] = [];
+  for (let k = n - 1; k >= 0; k--) {
+    const [i, j] = POLYNOMIAL_TERMS[k];
+    const derivative = (factor: number, a: number, b: number) =>
+      [factor === 1 ? "" : `${factor}.0`, power("x", a), power("y", b)]
+        .filter(Boolean)
+        .join(" * ") || "1.0";
+    if (i > 0) {
+      const dx = derivative(i, i - 1, j);
+      derivativeLines.push(
+        `  d.x += lens_coeffs[${3 + k}] * ${dx};`,
+        `  d.z += lens_coeffs[${3 + n + k}] * ${dx};`
+      );
+    }
+    if (j > 0) {
+      const dy = derivative(j, i, j - 1);
+      derivativeLines.push(
+        `  d.y += lens_coeffs[${3 + k}] * ${dy};`,
+        `  d.w += lens_coeffs[${3 + n + k}] * ${dy};`
+      );
+    }
+  }
   return /* wgsl */ `
 fn lens_reverse_map(p: vec2f) -> vec2f {
   let x = (p.x - lens_coeffs[0]) * lens_coeffs[2];
@@ -112,6 +136,15 @@ fn lens_reverse_map(p: vec2f) -> vec2f {
   var v = 0.0;
 ${lines.join("\n")}
   return vec2f(u, v);
+}
+
+// Polynomial.getPartialDerivatives(), for the normalised coordinates.
+fn lens_partial_derivatives(p: vec2f) -> vec4f {
+  let x = (p.x - lens_coeffs[0]) * lens_coeffs[2];
+  let y = (p.y - lens_coeffs[1]) * lens_coeffs[2];
+  var d = vec4f(0.0);
+${derivativeLines.join("\n")}
+  return d * lens_coeffs[2];
 }
 ${ALWAYS_VALID}`;
 }

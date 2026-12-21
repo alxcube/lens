@@ -20,6 +20,15 @@ fn lens_reverse_map(p: vec2f) -> vec2f {
     (p.y - lens_coeffs[3]) * cx + lens_coeffs[4]
   );
 }
+
+// Cylinder2Plane.getPartialDerivatives().
+fn lens_partial_derivatives(p: vec2f) -> vec4f {
+  let dx = (p.x - lens_coeffs[0]) / lens_coeffs[1];
+  let cx2 = 1.0 / (1.0 + dx * dx);
+  let cx = sqrt(cx2);
+  let sy = (p.y - lens_coeffs[3]) * cx;
+  return vec4f(cx2, 0.0, (-dx * sy * cx2) / lens_coeffs[1], cx);
+}
 ${ALWAYS_VALID}`,
   (mapper) => [mapper.c4, mapper.c1, mapper.c2, mapper.c5, mapper.c3]
 );
@@ -42,6 +51,13 @@ fn lens_reverse_map(p: vec2f) -> vec2f {
     lens_coeffs[1] * sc.x * cx + lens_coeffs[2],
     (p.y - lens_coeffs[3]) * cx + lens_coeffs[4]
   );
+}
+
+// Plane2Cylinder.getPartialDerivatives().
+fn lens_partial_derivatives(p: vec2f) -> vec4f {
+  let cx = lens_perceptible_reciprocal(lens_sincos((p.x - lens_coeffs[0]) / lens_coeffs[1]).y);
+  let sy = (p.y - lens_coeffs[3]) * cx;
+  return vec4f(cx * cx, 0.0, (sy * cx) / lens_coeffs[1], cx);
 }
 
 fn lens_validity(p: vec2f, scaling: f32) -> f32 {

@@ -124,11 +124,13 @@ The backend the distortion ran on.
 
 Why a distortion with [`backend: "gpu"`](#backend-1) ran on CPU: `"gpu-not-registered"`, `"webgpu-unavailable"`,
 `"no-adapter"`, `"unsupported-mapper"`, `"unsupported-resampler"`, `"unsupported-interpolation"`,
-`"unsupported-virtual-pixel-method"`, `"unsupported-option"`, `"unsupported-image"`, `"image-too-large"` or
+`"unsupported-virtual-pixel-method"`, `"unsupported-option"`, `"unsupported-image"`, `"image-too-large"`,
 `"mapper-too-large"` (the mapper's coefficients exceed the device's buffer limit: Shepards with millions of control
-points). Every built-in interpolation and virtual pixel method runs on GPU: `"unsupported-interpolation"` and
-`"unsupported-virtual-pixel-method"` only come with a value outside `InterpolationMethod` / `VirtualPixelMethod`. Not
-set when it ran on GPU or another backend was asked for.
+points) or `"ewa-too-heavy"` (an EWA ellipse covers too many source pixels to scan safely on the GPU, see
+[backend](#backend-1)). Every built-in interpolation and virtual pixel method runs on GPU: `"unsupported-interpolation"` and
+`"unsupported-virtual-pixel-method"` only come with a value outside `InterpolationMethod` / `VirtualPixelMethod`.
+Both built-in resamplers (point and EWA, with any filter) run on GPU: `"unsupported-resampler"` only comes with a
+custom color resampler. Not set when it ran on GPU or another backend was asked for.
 
 ## DistortionServiceOptions type
 
@@ -383,17 +385,16 @@ import { distort, VirtualPixelMethod } from "@alxcube/lens";
 import { registerGpuBackend } from "@alxcube/lens/gpu";
 
 registerGpuBackend();
-const result = await distort(image, "SRT", [30], {
+const result = await distort(image, "SRT", [0.5, 30], {
   backend: "gpu",
-  preferredResampler: "point",
   virtualPixelMethod: VirtualPixelMethod.EDGE,
 });
 result.backend; // "gpu", or "cpu" with result.fallbackReason
 ```
 
 ::: warning Experimental (2.2 development)
-For now the GPU backend supports the point resampler, with every interpolation and virtual pixel method, at output
-scaling 1. EWA resampling and custom resamplers run on CPU (`"unsupported-resampler"`), as does anything else the GPU
+For now the GPU backend supports EWA resampling and the point resampler, with every interpolation and virtual pixel
+method, at output scaling 1. Custom resamplers run on CPU (`"unsupported-resampler"`), as does anything else the GPU
 doesn't support; the result says why ([`fallbackReason`](#fallbackreason)).
 :::
 
@@ -413,8 +414,27 @@ The GPU runs the mappers of every built-in distortion:
 A custom [reverse pixel mapper](/api/reverse-pixel-mapper), or a subclass of a built-in one, runs on CPU
 (`fallbackReason: "unsupported-mapper"`): the GPU has no code for it.
 
-With the point resampler, every [interpolation method](/api/interpolation-method) and every
-[virtual pixel method](/api/virtual-pixel-method) runs on the GPU, in any combination:
+Both built-in [resamplers](#preferredresampler) run on the GPU:
+
+| Resampler                  | GPU | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| EWA (`"ewa"`, the default) | yes | Every [filter](#filter): built-in, a preset or a custom `ResampleFilter`. The GPU uses the same 1024-entry weight lookup table as the CPU (the [`weightLookupTable`](#weightlookuptable) of the result), so a custom filter's `getWeight()` is called on CPU only. The 'too large ellipse' shortcuts (average color, interpolation) and the matte are as on CPU. Every mapper runs EWA on the GPU, with its partial derivatives in WGSL. |
+| Point (`"point"`)          | yes | With every interpolation and virtual pixel method, see below.                                                                                                                                                                                                                                                                                                                                                                            |
+| A custom `ColorResampler`  | no  | Runs on CPU (`"unsupported-resampler"`).                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+With EWA, one output pixel reads every source pixel under its ellipse: a strong scale-down, or the pixels next to a
+Perspective horizon (whose ellipses span up to 16 times the source area), cost much more per pixel than the point
+resampler, on CPU as on GPU. The GPU scans each ellipse in one invocation, so the most expensive pixel sets the
+shortest time a distortion can take. When an ellipse would cover more than about 4 million source pixels (about 0.4 s
+on a laptop RTX 4070, beyond which the GPU watchdog, 2 s on Windows, is within reach), the distortion runs on CPU with
+`fallbackReason: "ewa-too-heavy"`. This happens next to a Perspective horizon of a source larger than about 512×512
+pixels, with virtual pixel methods that make the sky expensive (Edge, Tile, Mirror and their variants; with
+Transparent, Background or a color, the ellipses beyond the source are skipped). The GPU estimates this before running
+the distortion.
+
+Every [interpolation method](/api/interpolation-method) and every
+[virtual pixel method](/api/virtual-pixel-method) runs on the GPU, in any combination, with either resampler (EWA uses
+the interpolation method where it falls back to direct lookup):
 
 | Interpolation method                           | GPU | Notes                                                                                                                   |
 | ---------------------------------------------- | --- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -431,12 +451,18 @@ With the point resampler, every [interpolation method](/api/interpolation-method
 
 The GPU computes in 32-bit floats, the CPU in 64-bit ones. With Bilinear interpolation results differ by at most one
 level per channel; with Nearest, a mapped coordinate within about 1e-5 of a pixel edge may pick the neighbouring pixel
-(see the tables above for the other methods). Colors are computed in 0–255 units as on CPU, so sums of pixel values and
-halves round the same way.
+(see the tables above for the other methods). With EWA, results differ by at most one level per channel as composited
+(color scaled by alpha): the color of a nearly transparent result pixel (alpha below about 40) is a quotient of small
+sums and can differ by several levels, invisibly. A pixel can also differ more where a threshold decides between two
+results on either backend's rounding: the Box filter's edge, and the switch from the weighted average to direct
+interpolation where the weights of opaque pixels cancel out next to transparent areas (one pixel in tens of thousands).
+Colors are computed in 0–255 units as on CPU, so sums of pixel values and halves round the same way.
 Lens prepares the coefficients so that 32 bits are enough: Polynomial coefficients are rewritten for coordinates centred
 on the output, the BilinearForward root is computed in a form that doesn't cancel, and sine, cosine and arctangent are
 computed by Lens itself (WGSL's built-ins may be off by a fraction of a pixel on some devices). A pixel right on a
 validity boundary (where BilinearForward has exactly one solution) can be matte on one backend and not on the other.
+Next to a Perspective horizon, where source coordinates reach 10⁴ and more, a few pixels in the horizon band differ more
+(about 0.01 % of the output).
 `"auto"` is reserved for picking the backend by image size; for now it is the same as `"cpu"`.
 
 ### gpu

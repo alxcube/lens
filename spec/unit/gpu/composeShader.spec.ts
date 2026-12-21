@@ -9,6 +9,7 @@ import {
   getShaderKey,
   nearestSnippet,
   PARAMS_SIZE,
+  pointResamplerProgram,
 } from "../../../src/gpu";
 
 const mapper = affineSnippet.compile(new Affine([1, 0, 0, 0, 1, 0]));
@@ -17,6 +18,7 @@ const components = {
   mapper,
   virtualPixel: edgeSnippet,
   interpolation: bilinearSnippet,
+  resampler: pointResamplerProgram,
 };
 
 describe("composeShader() function", () => {
@@ -26,6 +28,7 @@ describe("composeShader() function", () => {
     expect(code).toContain(mapper.code);
     expect(code).toContain(edgeSnippet.code);
     expect(code).toContain(bilinearSnippet.code);
+    expect(code).toContain(pointResamplerProgram.code);
     expect(code).toContain("fn main(");
   });
 
@@ -34,6 +37,8 @@ describe("composeShader() function", () => {
     for (const name of [
       "lens_reverse_map",
       "lens_validity",
+      "lens_partial_derivatives",
+      "lens_resample",
       "lens_virtual_pixel",
       "lens_interpolate",
       "lens_pixel",
@@ -45,9 +50,9 @@ describe("composeShader() function", () => {
 
 describe("getShaderKey() function", () => {
   it("should differ per combination", () => {
-    expect(getShaderKey(components)).toBe("affine|edge|bilinear");
+    expect(getShaderKey(components)).toBe("affine|edge|bilinear|point");
     expect(getShaderKey({ ...components, interpolation: nearestSnippet })).toBe(
-      "affine|edge|nearest"
+      "affine|edge|nearest|point"
     );
   });
 });
@@ -63,6 +68,7 @@ describe("encodeParams() function", () => {
       srcSize: [320, 240],
       scaling: 0.5,
       seed: 0xdeadbeef,
+      rows: [8, 120],
     });
     expect(buffer.byteLength).toBe(PARAMS_SIZE);
     const f32 = new Float32Array(buffer);
@@ -74,9 +80,10 @@ describe("encodeParams() function", () => {
     expect(Array.from(u32.slice(12, 16))).toEqual([640, 480, 320, 240]);
     expect(f32[16]).toBe(0.5);
     expect(u32[17]).toBe(0xdeadbeef);
+    expect(Array.from(u32.slice(18, 20))).toEqual([8, 120]);
   });
 
-  it("should default the seed to 0", () => {
+  it("should default the seed to 0 and the rows to all", () => {
     const buffer = encodeParams({
       matte: [0, 0, 0, 0],
       background: [0, 0, 0, 0],
@@ -87,5 +94,6 @@ describe("encodeParams() function", () => {
       scaling: 1,
     });
     expect(new Uint32Array(buffer)[17]).toBe(0);
+    expect(Array.from(new Uint32Array(buffer).slice(18, 20))).toEqual([0, 1]);
   });
 });

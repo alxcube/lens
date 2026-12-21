@@ -658,8 +658,8 @@ distort(inputImage, distortion, args, {
 
 ImageMagick: no equivalent option.
 
-Lens (needs WebGPU; for now every built-in distortion with the point resampler, any interpolation and virtual pixel
-method, see [backend](/api/distortion-api#backend-1)):
+Lens (needs WebGPU; for now every built-in distortion with EWA (any filter) or the point resampler, any
+interpolation and virtual pixel method, see [backend](/api/distortion-api#backend-1)):
 
 ```ts {1,3,5}
 import { registerGpuBackend } from "@alxcube/lens/gpu";
@@ -667,7 +667,6 @@ import { registerGpuBackend } from "@alxcube/lens/gpu";
 registerGpuBackend();
 distort(inputImage, distortion, args, {
   backend: "gpu",
-  preferredResampler: "point",
   virtualPixelMethod: VirtualPixelMethod.EDGE,
 });
 ```

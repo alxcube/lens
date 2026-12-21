@@ -12,10 +12,15 @@ import { acquireDevice } from "./acquireDevice";
 import type { ShaderComponents } from "./composeShader";
 import { GpuDistortionProcessor } from "./GpuDistortionProcessor";
 import { getPipeline } from "./pipelineCache";
+import { isEwaReversePixelMapper } from "../pixel-mapper";
 import {
+  compileEwaResampler,
   findMapperSnippet,
   interpolationSnippets,
+  isBuiltInEwaResampler,
   type MapperProgram,
+  pointResamplerProgram,
+  type ResamplerProgram,
   virtualPixelSnippets,
 } from "./snippets";
 
@@ -28,13 +33,27 @@ import {
  */
 export function resolveShaderComponents(
   job: GpuDistortionJob
-): (ShaderComponents & { mapper: MapperProgram }) | GpuFallbackReason {
+):
+  | (ShaderComponents & { mapper: MapperProgram; resampler: ResamplerProgram })
+  | GpuFallbackReason {
   const mapperSnippet = findMapperSnippet(job.mapper);
   if (!mapperSnippet) {
     return "unsupported-mapper";
   }
-  // Exact class: EWA and custom resamplers aren't ported.
-  if (job.resampler.constructor !== PointResampler) {
+  // Exact classes: custom resamplers (and subclasses) aren't ported.
+  let resampler: ResamplerProgram;
+  if (job.resampler.constructor === PointResampler) {
+    resampler = pointResamplerProgram;
+  } else if (
+    isBuiltInEwaResampler(job.resampler) &&
+    isEwaReversePixelMapper(job.mapper)
+  ) {
+    resampler = compileEwaResampler(
+      job.resampler,
+      job.mapper,
+      job.virtualPixelMethod
+    );
+  } else {
     return "unsupported-resampler";
   }
   const interpolation = interpolationSnippets.get(job.interpolationMethod);
@@ -55,15 +74,16 @@ export function resolveShaderComponents(
     mapper: mapperSnippet.compile(job.mapper),
     interpolation,
     virtualPixel,
+    resampler,
   };
 }
 
 /**
  * WebGPU distortion backend. Supports every built-in reverse pixel mapper
- * (see mapperSnippets), the point resampler with every built-in
- * interpolation method (interpolationSnippets) and every built-in virtual
- * pixel method (virtualPixelSnippets). Anything else (EWA, custom mappers
- * and resamplers) runs on CPU.
+ * (see mapperSnippets), the point and EWA resamplers (EWA with any resample
+ * filter), every built-in interpolation method (interpolationSnippets) and
+ * every built-in virtual pixel method (virtualPixelSnippets). Custom mappers
+ * and resamplers run on CPU.
  */
 export class WebGpuBackend implements GpuBackend {
   /**
@@ -90,6 +110,7 @@ export class WebGpuBackend implements GpuBackend {
           device,
           pipeline,
           components.mapper,
+          components.resampler,
           job,
           new ReversePixelMappingProcessor(asyncTimeout, abortSignal),
           (reason) => {

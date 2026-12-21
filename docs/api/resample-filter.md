@@ -29,6 +29,10 @@ Returns the filter's working support: the radius beyond which weights are zero (
 
 Returns the weight at the given distance from the ellipse centre.
 
+EWA resampling doesn't call it per pixel: it builds a lookup table of 1024 weights first (as ImageMagick does) and
+looks weights up by the squared distance. So any filter, a custom one included, also runs on the
+[GPU backend](/api/distortion-api#backend-1), which gets the table.
+
 ### Type guard
 
 `isResampleFilter()` checks if a value is a `ResampleFilter`, and can be used as a type guard.
