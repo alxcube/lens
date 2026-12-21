@@ -1,5 +1,6 @@
 import { AbstractImageAdapter } from "./AbstractImageAdapter";
 import type { ImageAdapter } from "./ImageAdapter";
+import type { BulkRgbaAccessor } from "./BulkRgbaAccessor";
 import type { Color } from "../types";
 
 /**
@@ -100,7 +101,7 @@ function createBlankImageData(
  */
 export class ImageDataAdapter
   extends AbstractImageAdapter<ImageDataLike>
-  implements ImageAdapter<ImageDataLike>
+  implements ImageAdapter<ImageDataLike>, BulkRgbaAccessor
 {
   /**
    * Image data resource.
@@ -182,6 +183,28 @@ export class ImageDataAdapter
         data[offset + i] = byte[0];
       }
     }
+  }
+
+  /**
+   * Returns the resource's own `data` array (no copy).
+   */
+  readRgba(): Uint8Array | Uint8ClampedArray {
+    return this.data;
+  }
+
+  /**
+   * Copies given RGBA bytes into the resource's `data` array.
+   *
+   * @param rgba
+   * @throws RangeError if `rgba` is not `width * height * 4` bytes long.
+   */
+  writeRgba(rgba: Uint8Array | Uint8ClampedArray): void {
+    if (rgba.length !== this.data.length) {
+      throw new RangeError(
+        `Expected ${this.data.length} bytes of RGBA data, got ${rgba.length}`
+      );
+    }
+    this.data.set(rgba);
   }
 
   /**

@@ -1,6 +1,7 @@
 import { preloadHtmlImage, makeCanvas } from "../utils";
 import { AbstractImageAdapter } from "./AbstractImageAdapter";
 import type { ImageAdapter } from "./ImageAdapter";
+import type { BulkRgbaAccessor } from "./BulkRgbaAccessor";
 import type { Color } from "../types";
 
 /**
@@ -32,7 +33,7 @@ function getCanvasContext(canvas: BrowserCanvas): BrowserCanvasContext2d {
  */
 export class Canvas
   extends AbstractImageAdapter<BrowserCanvas>
-  implements ImageAdapter<BrowserCanvas>
+  implements ImageAdapter<BrowserCanvas>, BulkRgbaAccessor
 {
   /**
    * Browser canvas (HTMLCanvasElement or OffscreenCanvas) with image resource.
@@ -121,6 +122,30 @@ export class Canvas
     this.data[offset + 1] = color[1];
     this.data[offset + 2] = color[2];
     this.data[offset + 3] = color[3];
+  }
+
+  /**
+   * Returns the adapter's pixel buffer (the canvas `ImageData` read at
+   * construction, with any pixels written since), with no copy.
+   */
+  readRgba(): Uint8ClampedArray {
+    return this.data;
+  }
+
+  /**
+   * Copies given RGBA bytes into the adapter's pixel buffer. Like
+   * `setPixelColor()`, it reaches the canvas on `commit()`.
+   *
+   * @param rgba
+   * @throws RangeError if `rgba` is not `width * height * 4` bytes long.
+   */
+  writeRgba(rgba: Uint8Array | Uint8ClampedArray): void {
+    if (rgba.length !== this.data.length) {
+      throw new RangeError(
+        `Expected ${this.data.length} bytes of RGBA data, got ${rgba.length}`
+      );
+    }
+    this.data.set(rgba);
   }
 
   /**

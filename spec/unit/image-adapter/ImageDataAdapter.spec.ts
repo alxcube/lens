@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  isBulkRgbaAccessor,
   distort,
   ImageDataAdapter,
   type ImageDataLike,
@@ -118,6 +119,29 @@ describe("ImageDataAdapter class", () => {
       const uint8Adapter = new ImageDataAdapter(data);
       uint8Adapter.setPixelColor(0, 0, [-5, 300, 10.6, 2.5]);
       expect(Array.from(data.data)).toEqual([0, 255, 11, 2]);
+    });
+  });
+
+  describe("readRgba() method", () => {
+    it("should implement BulkRgbaAccessor", () => {
+      expect(isBulkRgbaAccessor(adapter)).toBe(true);
+    });
+
+    it("should return the resource's own data array", () => {
+      expect(adapter.readRgba()).toBe(imageData.data);
+    });
+  });
+
+  describe("writeRgba() method", () => {
+    it("should copy given bytes into the resource's data", () => {
+      const rgba = new Uint8Array(16).map((_, i) => i * 10);
+      adapter.writeRgba(rgba);
+      expect(Array.from(imageData.data)).toEqual(Array.from(rgba));
+      expect(imageData.data).not.toBe(rgba);
+    });
+
+    it("should throw RangeError when given wrong number of bytes", () => {
+      expect(() => adapter.writeRgba(new Uint8Array(12))).toThrow(RangeError);
     });
   });
 

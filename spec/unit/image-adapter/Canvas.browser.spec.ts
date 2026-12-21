@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { Canvas, makeCanvas, preloadHtmlImage, Viewport } from "../../../src";
+import {
+  Canvas,
+  isBulkRgbaAccessor,
+  makeCanvas,
+  preloadHtmlImage,
+  Viewport,
+} from "../../../src";
 import { createCheckerBoardImage } from "../../helper/createCheckerBoardImage";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -51,6 +57,38 @@ describe("Canvas class", () => {
       const color = [255, 127, 63, 127] as const;
       canvas.setPixelColor(0, 0, color);
       expect(canvas.getPixelColor(0, 0)).toEqual(color);
+    });
+  });
+
+  describe("readRgba() method", () => {
+    it("should implement BulkRgbaAccessor", () => {
+      expect(isBulkRgbaAccessor(canvas)).toBe(true);
+    });
+
+    it("should return canvas pixels as RGBA bytes", () => {
+      const rgba = canvas.readRgba();
+      expect(rgba.length).toBe(image.width * image.height * 4);
+      expect(Array.from(rgba.slice(0, 4))).toEqual([0, 0, 0, 255]);
+      expect(Array.from(rgba.slice(40, 44))).toEqual([255, 255, 255, 255]);
+    });
+  });
+
+  describe("writeRgba() method", () => {
+    it("should replace pixels, written to the canvas on commit()", () => {
+      const rgba = new Uint8ClampedArray(image.width * image.height * 4);
+      for (let i = 0; i < rgba.length; i += 4) {
+        rgba.set([255, 127, 63, 255], i);
+      }
+      canvas.writeRgba(rgba);
+      expect(canvas.getPixelColor(3, 3)).toEqual([255, 127, 63, 255]);
+      canvas.commit();
+      expect(new Canvas(image).getPixelColor(3, 3)).toEqual([
+        255, 127, 63, 255,
+      ]);
+    });
+
+    it("should throw RangeError when given wrong number of bytes", () => {
+      expect(() => canvas.writeRgba(new Uint8Array(4))).toThrow(RangeError);
     });
   });
 

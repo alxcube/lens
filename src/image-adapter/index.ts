@@ -1,5 +1,6 @@
 export * from "./AbstractImageAdapter";
 export * from "./BaseImageAdapterResolver";
+export * from "./BulkRgbaAccessor";
 export * from "./Canvas";
 export * from "./CanvasFactory";
 export * from "./ImageAdapter";
