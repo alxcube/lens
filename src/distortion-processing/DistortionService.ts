@@ -8,6 +8,7 @@ import {
 } from "../pixel-accessor";
 import { isReversePixelMapper, isSourceOffsetCorrected } from "../pixel-mapper";
 import { isColor } from "../types";
+import { InvalidArgument } from "../exception";
 import type {
   DistortionController,
   DistortionControllerOptions,
@@ -25,6 +26,18 @@ import type {
   ColorResampler,
 } from "../color-resampler";
 import type { Color, Point } from "../types";
+import type {
+  DistortionBackend,
+  GpuBackend,
+  GpuFallbackReason,
+  GpuOption,
+  GpuPreparation,
+} from "./GpuBackend";
+
+/**
+ * Valid `backend` option values.
+ */
+const BACKENDS: readonly DistortionBackend[] = ["cpu", "gpu", "auto"];
 
 /**
  * Distortion service options.
@@ -57,6 +70,23 @@ export type DistortionServiceOptions = DistortionControllerOptions &
      * `(0, 0)` unless given.
      */
     imageViewportOffset?: Point;
+
+    /**
+     * Distortion backend: `"cpu"`, `"gpu"` or `"auto"` (for now the same as
+     * `"cpu"`). `"gpu"` needs `registerGpuBackend()` from `@alxcube/lens/gpu`
+     * and runs on CPU when the GPU can't do the distortion; the result tells
+     * which backend ran and why (`backend`, `fallbackReason`).
+     *
+     * @default "cpu"
+     */
+    backend?: DistortionBackend;
+
+    /**
+     * WebGPU entry point for `backend: "gpu"`: a `GPU` object or a
+     * `GPUDevice`. Defaults to `navigator.gpu`. In Node.js, pass `create()`
+     * of the `webgpu` package.
+     */
+    gpu?: GpuOption;
   };
 
 /**
@@ -92,6 +122,17 @@ export interface DistortionResult<ResourceType> {
    * Color weight lookup table used in EWA resampler.
    */
   weightLookupTable?: number[];
+
+  /**
+   * Backend the distortion ran on.
+   */
+  backend: "cpu" | "gpu";
+
+  /**
+   * Why a distortion with `backend: "gpu"` ran on CPU. Undefined when it ran
+   * on GPU, or when another backend was asked for.
+   */
+  fallbackReason?: GpuFallbackReason;
 }
 
 /**
@@ -107,6 +148,7 @@ export class DistortionService {
    * @param imageAdapterResolver
    * @param colorStringParser
    * @param virtualPixelDecoratorApplicator
+   * @param gpuBackendLocator Returns the registered GPU backend, if any.
    */
   constructor(
     private readonly reversePixelMapperResolver: ReversePixelMapperResolver,
@@ -114,7 +156,9 @@ export class DistortionService {
     private readonly distortionController: DistortionController,
     private readonly imageAdapterResolver: ImageAdapterResolver,
     private readonly colorStringParser: ColorStringParser,
-    private readonly virtualPixelDecoratorApplicator: VirtualPixelDecoratorApplicator
+    private readonly virtualPixelDecoratorApplicator: VirtualPixelDecoratorApplicator,
+    private readonly gpuBackendLocator: () => GpuBackend | undefined = () =>
+      undefined
   ) {}
 
   /**
@@ -182,6 +226,12 @@ export class DistortionService {
       argsOrOptions,
       mayBeOptions
     );
+    const { backend = "cpu" } = options;
+    if (!BACKENDS.includes(backend)) {
+      throw new InvalidArgument(
+        `Unknown backend "${String(backend)}", expected "cpu", "gpu" or "auto"`
+      );
+    }
 
     // As in ImageMagick, the source offset (page) is subtracted from the
     // source lookups only in a best-fit distortion other than Arc. Otherwise
@@ -203,20 +253,57 @@ export class DistortionService {
     let colorResampler: ColorResampler;
     let distortedImage: ImageAdapter<ResourceType>;
     let startTimestamp: number;
+    let gpuPreparation: GpuPreparation | undefined;
+    let fallbackReason: GpuFallbackReason | undefined;
     try {
+      const { matteColor, interpolationMethod, virtualPixelMethod } =
+        this.resolveResamplingOptions(imageAdapter, options);
       colorResampler = this.getColorResampler(
         imageAdapter,
         reversePixelMapper,
-        options
+        options,
+        matteColor,
+        interpolationMethod,
+        virtualPixelMethod
       );
 
       startTimestamp = Date.now();
+      if (backend === "gpu") {
+        const gpuBackend = this.gpuBackendLocator();
+        if (!gpuBackend) {
+          fallbackReason = "gpu-not-registered";
+        } else {
+          const prepared = await gpuBackend.prepare(
+            {
+              source: imageAdapter,
+              mapper: reversePixelMapper,
+              resampler: colorResampler,
+              interpolationMethod,
+              virtualPixelMethod,
+              matteColor,
+              outputScaling: options.outputScaling ?? 1,
+              abortSignal: options.abortSignal,
+            },
+            options.gpu
+          );
+          if ("fallbackReason" in prepared) {
+            fallbackReason = prepared.fallbackReason;
+          } else {
+            gpuPreparation = prepared;
+          }
+        }
+      }
+
       distortedImage = await this.distortionController.distort(
         imageAdapter,
         reversePixelMapper,
         colorResampler,
-        options
+        options,
+        gpuPreparation?.processorFactory
       );
+      if (gpuPreparation) {
+        fallbackReason = gpuPreparation.getFallbackReason();
+      }
     } finally {
       if (removeOffset) {
         sourceViewport.offset(removedX, removedY);
@@ -235,6 +322,8 @@ export class DistortionService {
       endTimestamp,
       duration: endTimestamp - startTimestamp,
       weightLookupTable,
+      backend: gpuPreparation && !fallbackReason ? "gpu" : "cpu",
+      fallbackReason,
     };
   }
 
@@ -318,30 +407,53 @@ export class DistortionService {
   }
 
   /**
+   * Resolves resampling options shared by CPU and GPU backends, defaults
+   * applied.
+   *
+   * @param image
+   * @param options
+   * @private
+   */
+  private resolveResamplingOptions<T>(
+    image: ImageAdapter<T>,
+    options: DistortionServiceOptions
+  ): {
+    matteColor: Color;
+    interpolationMethod: InterpolationMethod;
+    virtualPixelMethod: VirtualPixelMethod;
+  } {
+    const {
+      matteColor,
+      virtualPixelMethod = VirtualPixelMethod.TRANSPARENT,
+      interpolationMethod = InterpolationMethod.BILINEAR,
+    } = options;
+    return {
+      matteColor: this.resolveColor(matteColor, image.getQuantumRange()),
+      interpolationMethod,
+      virtualPixelMethod,
+    };
+  }
+
+  /**
    * Returns color resampler for image distortion.
    *
    * @param image
    * @param reversePixelMapper
    * @param options
+   * @param realMatteColor
+   * @param interpolationMethod
+   * @param virtualPixelMethod
    * @private
    */
   private getColorResampler<T>(
     image: ImageAdapter<T>,
     reversePixelMapper: ReversePixelMapper,
-    options: DistortionServiceOptions
+    options: DistortionServiceOptions,
+    realMatteColor: Color,
+    interpolationMethod: InterpolationMethod,
+    virtualPixelMethod: VirtualPixelMethod
   ): ColorResampler {
-    const {
-      matteColor,
-      filter = "RobidouxSharp",
-      preferredResampler,
-      virtualPixelMethod = VirtualPixelMethod.TRANSPARENT,
-      interpolationMethod = InterpolationMethod.BILINEAR,
-    } = options;
-
-    const realMatteColor = this.resolveColor(
-      matteColor,
-      image.getQuantumRange()
-    );
+    const { filter = "RobidouxSharp", preferredResampler } = options;
 
     // Apply virtual pixel decorator
     const virtualPixelDecoratedImage =

@@ -7,6 +7,7 @@ import type {
   DistortionProcessorFactory,
   DistortionController,
   DistortionService,
+  GpuBackend,
 } from "../distortion-processing";
 import type {
   OutputViewportResolver,
@@ -39,6 +40,7 @@ export interface TypesMap {
   DistortionProcessorFactory: DistortionProcessorFactory;
   DistortionController: DistortionController;
   DistortionService: DistortionService;
+  GpuBackend: GpuBackend | undefined;
   OutputViewportResolver: OutputViewportResolver;
   OutputViewportStrategiesPool: OutputViewportStrategiesPool;
   ReversePixelMapperFactoriesPool: ReversePixelMapperFactoriesPool;

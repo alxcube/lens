@@ -18,6 +18,10 @@ export const distortionProcessingProvider: ServiceProvider = {
       () => new BaseDistortionProcessorFactory()
     );
 
+    // No GPU backend until registerGpuBackend() of @alxcube/lens/gpu
+    // replaces this.
+    container.register("GpuBackend", () => undefined);
+
     container.register("DistortionController", (c) => {
       return new DistortionController(
         c.resolve("OutputViewportResolver"),
@@ -32,7 +36,8 @@ export const distortionProcessingProvider: ServiceProvider = {
         c.resolve("DistortionController"),
         c.resolve("ImageAdapterResolver"),
         c.resolve("ColorStringParser"),
-        c.resolve("VirtualPixelDecoratorApplicator")
+        c.resolve("VirtualPixelDecoratorApplicator"),
+        () => c.resolve("GpuBackend")
       );
     });
   },

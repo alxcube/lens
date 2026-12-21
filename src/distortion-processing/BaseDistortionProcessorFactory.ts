@@ -14,6 +14,21 @@ import { RepageProxy } from "./RepageProxy";
  */
 export class BaseDistortionProcessorFactory implements DistortionProcessorFactory {
   /**
+   * BaseDistortionProcessorFactory constructor.
+   *
+   * @param createProcessor Creates the processor that the output scaling and
+   *   repage proxies wrap. Defaults to ReversePixelMappingProcessor; the GPU
+   *   backend passes its own.
+   */
+  constructor(
+    private readonly createProcessor: (
+      asyncTimeout: number,
+      abortSignal?: AbortSignal
+    ) => DistortionProcessor = (asyncTimeout, abortSignal) =>
+      new ReversePixelMappingProcessor(asyncTimeout, abortSignal)
+  ) {}
+
+  /**
    * @inheritDoc
    */
   create(options: DistortionProcessorFactoryOptions = {}): DistortionProcessor {
@@ -23,7 +38,7 @@ export class BaseDistortionProcessorFactory implements DistortionProcessorFactor
       repage = false,
       abortSignal,
     } = options;
-    let processor: DistortionProcessor = new ReversePixelMappingProcessor(
+    let processor: DistortionProcessor = this.createProcessor(
       asyncTimeout,
       abortSignal
     );

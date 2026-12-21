@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  BaseDistortionProcessorFactory,
   type ColorResampler,
   DistortionController,
   isImageAdapter,
+  ReversePixelMappingProcessor,
   Viewport,
 } from "../../../src";
 import { createFakeImage } from "../../mock/FakeImage";
@@ -33,6 +35,24 @@ describe("DistortionController class", () => {
       expect(
         isImageAdapter(await controller.distort(sourceImage, mapper, resampler))
       ).toBe(true);
+    });
+
+    it("should use given processor factory instead of the registered one", async () => {
+      const created: unknown[] = [];
+      const factory = new BaseDistortionProcessorFactory((asyncTimeout) => {
+        const processor = new ReversePixelMappingProcessor(asyncTimeout);
+        created.push(processor);
+        return processor;
+      });
+      const result = await controller.distort(
+        sourceImage,
+        mapper,
+        resampler,
+        {},
+        factory
+      );
+      expect(isImageAdapter(result)).toBe(true);
+      expect(created).toHaveLength(1);
     });
 
     it("should return image with specified viewport", async () => {

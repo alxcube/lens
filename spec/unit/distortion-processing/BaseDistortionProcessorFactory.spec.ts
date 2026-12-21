@@ -34,6 +34,21 @@ describe("BaseDistortionProcessorFactory", () => {
       );
     });
 
+    it("should create the inner processor with given function, passing asyncTimeout and abortSignal", () => {
+      const inner = new ReversePixelMappingProcessor(1);
+      const calls: unknown[][] = [];
+      const custom = new BaseDistortionProcessorFactory((...args) => {
+        calls.push(args);
+        return inner;
+      });
+      const signal = new AbortController().signal;
+      expect(custom.create({ asyncTimeout: 7, abortSignal: signal })).toBe(
+        inner
+      );
+      expect(calls).toEqual([[7, signal]]);
+      expect(custom.create({ repage: true })).toBeInstanceOf(RepageProxy);
+    });
+
     it("should not use SuperSamplingProxy if 'outputScaling' option is set to 1", () => {
       expect(factory.create({ outputScaling: 1 })).toBeInstanceOf(
         ReversePixelMappingProcessor

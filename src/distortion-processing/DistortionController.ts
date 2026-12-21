@@ -47,12 +47,16 @@ export class DistortionController {
    * @param reversePixelMapper
    * @param resampler
    * @param options
+   * @param processorFactory Processor factory to use instead of the
+   *   registered one (the GPU backend passes its own).
    */
   async distort<ResourceType>(
     image: ImageAdapter<ResourceType>,
     reversePixelMapper: ReversePixelMapper,
     resampler: ColorResampler,
-    options: DistortionControllerOptions = {}
+    options: DistortionControllerOptions = {},
+    processorFactory: DistortionProcessorFactory = this
+      .distortionProcessorFactory
   ): Promise<ImageAdapter<ResourceType>> {
     const {
       viewport = false,
@@ -72,7 +76,7 @@ export class DistortionController {
     // Wrap target image adapter into virtual viewport proxy to support virtual viewport offset.
     const virtualViewportProxy = new VirtualViewportProxy(targetImage);
 
-    const distortionProcessor = this.distortionProcessorFactory.create({
+    const distortionProcessor = processorFactory.create({
       outputScaling,
       repage,
       asyncTimeout,
