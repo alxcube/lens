@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (2.0.5)
+
+- Fixed: `gaussJordanElimination()` follows ImageMagick 7.1.2's `GaussJordanElimination()`. It divides by the pivot as
+  is: pivots below `1e-12` were clamped to `MAGICK_EPSILON`, which gave wrong solutions. Of equal pivot candidates it
+  takes the first, as ImageMagick does, and it swaps rows without the add/subtract trick that lost the smaller of two
+  values of different magnitude. Direct `gaussJordanElimination()` calls are affected, mostly with tiny pivots or
+  non-symmetric matrices. Distortions (`Affine`, `Perspective`, `Polynomial`) are practically unaffected.
+  Also released in 2.1.0.
+
 ## v2.0.4
 
 Bug-fix release.
