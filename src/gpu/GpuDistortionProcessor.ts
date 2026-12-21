@@ -23,7 +23,7 @@ import {
 } from "./GpuRun";
 import type { GpuPipeline } from "./pipelineCache";
 import type { MapperProgram, ResamplerProgram } from "./snippets";
-import { type OutputGeometry, outputGeometry } from "./tiling";
+import { outputGeometry } from "./tiling";
 
 /**
  * `backend: "auto"`: smallest output (pixels) run on GPU when the device and
@@ -228,7 +228,6 @@ export class GpuDistortionProcessor implements DistortionProcessor {
           stats,
         }).run((rgba) => {
           throwIfAborted(this.job.abortSignal);
-          keepUnwrittenPixels(rgba, target, geometry);
           writeRgba(target, rgba);
         });
         if (reason) {
@@ -269,27 +268,5 @@ export class GpuDistortionProcessor implements DistortionProcessor {
     return this.resamplerProgram.costEntryPoints
       ? AUTO_MIN_PIXELS_COLD_EWA
       : AUTO_MIN_PIXELS_COLD;
-  }
-}
-
-/**
- * Copies the target pixels the CPU loop never writes (the last
- * `loopShift` ones, see outputGeometry()) into the result.
- *
- * @param rgba Result.
- * @param target
- * @param geometry
- */
-function keepUnwrittenPixels(
-  rgba: Uint8Array,
-  target: ImageAdapter<unknown>,
-  geometry: OutputGeometry
-): void {
-  const { width, height, loopShift } = geometry;
-  for (let i = width * height - loopShift; i < width * height; i++) {
-    const color = target.getPixelColor(i % width, Math.floor(i / width));
-    for (let c = 0; c < 4; c++) {
-      rgba[i * 4 + c] = color[c];
-    }
   }
 }

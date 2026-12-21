@@ -85,7 +85,7 @@ describe("encodeParams() function", () => {
     expect(Array.from(u32.slice(18, 20))).toEqual([8, 120]);
   });
 
-  it("should write the tile, region, loop shift, heavy pixel and column fields", () => {
+  it("should write the tile, region, heavy pixel and column fields", () => {
     const buffer = encodeParams({
       matte: [0, 0, 0, 0],
       background: [0, 0, 0, 0],
@@ -96,7 +96,6 @@ describe("encodeParams() function", () => {
       scaling: 1,
       tile: { origin: [64, 32], size: [128, 16] },
       region: { origin: [-1, 5], size: [100, 50] },
-      loopShift: 641,
       heavyThreshold: 8192,
       heavyStart: 3,
       heavyCount: 7,
@@ -108,7 +107,8 @@ describe("encodeParams() function", () => {
     const i32 = new Int32Array(buffer);
     expect(Array.from(u32.slice(18, 24))).toEqual([0, 16, 64, 32, 128, 16]);
     expect(Array.from(i32.slice(24, 26))).toEqual([-1, 5]);
-    expect(Array.from(u32.slice(26, 29))).toEqual([100, 50, 641]);
+    // u32[28] is reserved (0).
+    expect(Array.from(u32.slice(26, 29))).toEqual([100, 50, 0]);
     expect(f32[29]).toBe(8192);
     expect(Array.from(u32.slice(30, 36))).toEqual([1, 3, 7, 16, 96, 11]);
   });

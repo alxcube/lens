@@ -41,9 +41,6 @@ export type DistortionBackend = "cpu" | "gpu" | "auto";
  * * `"unsupported-virtual-pixel-method"`: the virtual pixel method isn't
  *   supported (every built-in method is: a value outside
  *   VirtualPixelMethod).
- * * `"unsupported-option"`: another option isn't supported: an output
- *   viewport whose size isn't a whole number of pixels (a fractional output
- *   scaling of an odd-sized viewport).
  * * `"unsupported-image"`: the image isn't 8-bit (quantum range other than
  *   255).
  * * `"image-too-large"`: even one tile can't run on the device. Outputs
@@ -74,7 +71,6 @@ export type GpuFallbackReason =
   | "unsupported-resampler"
   | "unsupported-interpolation"
   | "unsupported-virtual-pixel-method"
-  | "unsupported-option"
   | "unsupported-image"
   | "image-too-large"
   | "mapper-too-large"

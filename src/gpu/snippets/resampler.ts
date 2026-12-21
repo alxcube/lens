@@ -509,12 +509,8 @@ fn lens_ewa_cost_pixels(@builtin(global_invocation_id) id: vec3u) {
   }
   let index = t.y * lens_params.tileSize.x + t.x;
   let g = lens_params.tileOrigin + t;
-  let p = lens_output_point(g);
-  var c = LensEwaCost(0.0, 0u);
-  if (p.z != 0.0) {
-    lens_invocation = g;
-    c = lens_ewa_cost(p.xy);
-  }
+  lens_invocation = g;
+  let c = lens_ewa_cost(lens_output_point(g));
   lens_dst[index] = bitcast<u32>(c.cost);
   if (c.cost > lens_params.heavyThreshold) {
     let entry = atomicAdd(&lens_ewa_heavy[0], 1u);
@@ -559,7 +555,7 @@ fn lens_ewa_heavy_pixel(entry: u32) -> LensEwaHeavyPixel {
   h.index = atomicLoad(&lens_ewa_heavy[2u * (lens_params.heavyBase + entry) + 1u]);
   let width = lens_params.tileSize.x;
   h.g = lens_params.tileOrigin + vec2u(h.index % width, h.index / width);
-  h.p = lens_output_point(h.g).xy;
+  h.p = lens_output_point(h.g);
   h.uv = lens_reverse_map(h.p) - 0.5;
   return h;
 }

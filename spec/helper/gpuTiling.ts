@@ -227,6 +227,15 @@ export const SCALING_CASES: GpuCase[] = [
     options: { viewport: { x1: 0.5, y1: 0.25, x2: 40.5, y2: 30.25 } },
   },
   {
+    name: "fractional output size (output scaling 1.5 of 41 pixels)",
+    distortion: "SRT",
+    args: [0.9, 20],
+    options: {
+      outputScaling: 1.5,
+      viewport: { x1: 0, y1: 0, x2: 40, y2: 30 },
+    },
+  },
+  {
     name: "fractional x origin, output scaling 3",
     distortion: "SRT",
     args: [0.9, 20],
@@ -297,57 +306,6 @@ export function describeGpuTiling(
 
       it("should match CPU with EWA and output scaling 2", async () => {
         await expectEwaMatch(withEwa(SCALING_CASES[0]), gpuObject);
-      });
-
-      it("should keep the pixels the CPU loop never writes (fractional origin)", async () => {
-        const testCase = SCALING_CASES[2];
-        const cpu = await runGpuCase(
-          testCase,
-          InterpolationMethod.NEAREST,
-          "cpu"
-        );
-        const result = await runGpuCase(
-          testCase,
-          InterpolationMethod.NEAREST,
-          "gpu",
-          gpuObject
-        );
-        expect(result.backend).toBe("gpu");
-        const a = cpu.image.getResource().data;
-        const b = result.image.getResource().data;
-        // loopShift = 1 + width: the last row and one pixel.
-        const unwritten = (41 + 1) * 4;
-        expect(Array.from(b.subarray(b.length - unwritten))).toEqual(
-          Array.from(a.subarray(a.length - unwritten))
-        );
-        // And the pixel before them, written from the wrapped loop position.
-        expect(b[b.length - unwritten - 1]).toBe(a[a.length - unwritten - 1]);
-      });
-
-      it('should run on CPU with "unsupported-option" for a fractional output size', async () => {
-        const testCase: GpuCase = {
-          name: "fractional size",
-          distortion: "SRT",
-          args: [0.9, 20],
-          options: {
-            outputScaling: 1.5,
-            viewport: { x1: 0, y1: 0, x2: 40, y2: 30 },
-          },
-        };
-        const cpu = await runGpuCase(
-          testCase,
-          InterpolationMethod.BILINEAR,
-          "cpu"
-        );
-        const result = await runGpuCase(
-          testCase,
-          InterpolationMethod.BILINEAR,
-          "gpu",
-          gpuObject
-        );
-        expect(result.backend).toBe("cpu");
-        expect(result.fallbackReason).toBe("unsupported-option");
-        expect(result.image.getResource()).toEqual(cpu.image.getResource());
       });
     });
 

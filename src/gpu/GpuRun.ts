@@ -864,7 +864,6 @@ export class GpuRun {
             },
           }
         : {}),
-      loopShift: geometry.loopShift,
     };
   }
 

@@ -24,69 +24,30 @@ function target(x1: number, y1: number, x2: number, y2: number) {
 }
 
 describe("outputGeometry() function", () => {
-  it("should start the loop at the origin of an integer viewport, with no shift", () => {
+  it("should give the viewport origin and the target size", () => {
     expect(outputGeometry(target(-3, 4, 12, 9))).toEqual({
       origin: [-3, 4],
       width: 16,
       height: 6,
-      loopShift: 0,
     });
   });
 
-  it("should shift by one pixel for a fractional x origin and one row for a fractional y origin", () => {
-    expect(outputGeometry(target(0.5, 2, 10.5, 7))).toMatchObject({
-      origin: [0, 2],
-      loopShift: 1,
-    });
-    expect(outputGeometry(target(1, -2.25, 11, 2.75))).toMatchObject({
-      origin: [1, -3],
-      loopShift: 11,
-    });
-    expect(outputGeometry(target(0.5, 0.5, 10.5, 5.5))).toMatchObject({
-      loopShift: 12,
+  it("should keep a fractional origin (pixel (i, j) is at (x1 + i, y1 + j), as on CPU)", () => {
+    expect(outputGeometry(target(0.5, -2.25, 10.5, 2.75))).toEqual({
+      origin: [0.5, -2.25],
+      width: 11,
+      height: 6,
     });
   });
 
-  it("should match the CPU loop's writes (ReversePixelMappingProcessor with VirtualViewportProxy)", () => {
-    // Simulate the CPU loop: x from floor(x1) to floor(x2), written at
-    // row-major index floor(y - y1) * width + floor(x - x1).
-    for (const [x1, y1] of [
-      [0.5, 0],
-      [0, 0.75],
-      [-2.5, 3.25],
-    ]) {
-      const width = 7;
-      const height = 4;
-      const geometry = outputGeometry(
-        target(x1, y1, x1 + width - 1, y1 + height - 1)
-      );
-      if (typeof geometry === "string") {
-        throw new Error(geometry);
-      }
-      const written = new Map<number, number>();
-      let k = 0;
-      for (let y = Math.floor(y1); y <= Math.floor(y1 + height - 1); y++) {
-        for (let x = Math.floor(x1); x <= Math.floor(x1 + width - 1); x++) {
-          const index = Math.floor(y - y1) * width + Math.floor(x - x1);
-          if (index >= 0 && index < width * height) {
-            written.set(index, k);
-          }
-          k++;
-        }
-      }
-      for (let index = 0; index < width * height; index++) {
-        const position = index + geometry.loopShift;
-        expect(written.get(index)).toBe(
-          position < width * height ? position : undefined
-        );
-      }
-    }
-  });
-
-  it("should return \"unsupported-option\" when the loop doesn't have the target's size", () => {
+  it("should use the target size for a viewport whose size isn't a whole number", () => {
     const image = ImageDataAdapter.createBlank(10, 10);
     image.setViewport(new Viewport(0, 0, 10.5, 9));
-    expect(outputGeometry(image)).toBe("unsupported-option");
+    expect(outputGeometry(image)).toEqual({
+      origin: [0, 0],
+      width: 10,
+      height: 10,
+    });
   });
 });
 

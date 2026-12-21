@@ -126,24 +126,23 @@ distortion fell back to the CPU (see [`fallbackReason`](#fallbackreason)), `"gpu
 Why a distortion with [`backend: "gpu"` or `"auto"`](#backend-1) ran on CPU. Not set when it ran on GPU, or with
 `backend: "cpu"`.
 
-| Reason                               | When                                                                                                                                                                                                                        |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `"gpu-not-registered"`               | `registerGpuBackend()` from `@alxcube/lens/gpu` wasn't called (with `"auto"` too).                                                                                                                                          |
-| `"below-auto-threshold"`             | `backend: "auto"` chose the CPU: the output is too small for the GPU to pay off (see [the rule](#backend-1)).                                                                                                               |
-| `"webgpu-unavailable"`               | No [`gpu`](#gpu) option and no `navigator.gpu`.                                                                                                                                                                             |
-| `"no-adapter"`                       | No WebGPU adapter, or the device request failed.                                                                                                                                                                            |
-| `"unsupported-mapper"`               | A custom reverse pixel mapper, or a subclass of a built-in one.                                                                                                                                                             |
-| `"unsupported-resampler"`            | A custom color resampler (both built-in ones, point and EWA with any filter, run on GPU).                                                                                                                                   |
-| `"unsupported-interpolation"`        | A value outside `InterpolationMethod` (every built-in method runs on GPU).                                                                                                                                                  |
-| `"unsupported-virtual-pixel-method"` | A value outside `VirtualPixelMethod` (every built-in method runs on GPU).                                                                                                                                                   |
-| `"unsupported-option"`               | An output viewport whose size isn't a whole number of pixels: a fractional [`outputScaling`](#outputscaling) of a viewport it doesn't divide (1.5 × 41 pixels). Output scaling and a fractional viewport origin run on GPU. |
-| `"unsupported-image"`                | An image that isn't 8-bit (quantum range other than 255).                                                                                                                                                                   |
-| `"image-too-large"`                  | Even one tile can't run: the source exceeds the device's buffer limit and the source region one output pixel reads still does (see [large images](#large-images-and-the-gpu-watchdog)).                                     |
-| `"mapper-too-large"`                 | The mapper's coefficients exceed the device's buffer limit, or one pixel would loop over more than about a million Shepards control points.                                                                                 |
-| `"ewa-too-heavy"`                    | An EWA ellipse covers more than 2³¹ source pixels: only next to a Perspective horizon of a source larger than about 11000 × 11000 pixels.                                                                                   |
-| `"device-lost"`                      | The device was lost during the run and no new one could take over: a device passed in the `gpu` option can't be replaced, or the retry on a new device failed too (see [device loss](#device-loss-and-errors)).             |
-| `"out-of-memory"`                    | The device ran out of memory, and again when retried with smaller tiles.                                                                                                                                                    |
-| `"gpu-error"`                        | A WebGPU validation or internal error: a Lens bug, please [report it](https://github.com/alxcube/lens/issues).                                                                                                              |
+| Reason                               | When                                                                                                                                                                                                            |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"gpu-not-registered"`               | `registerGpuBackend()` from `@alxcube/lens/gpu` wasn't called (with `"auto"` too).                                                                                                                              |
+| `"below-auto-threshold"`             | `backend: "auto"` chose the CPU: the output is too small for the GPU to pay off (see [the rule](#backend-1)).                                                                                                   |
+| `"webgpu-unavailable"`               | No [`gpu`](#gpu) option and no `navigator.gpu`.                                                                                                                                                                 |
+| `"no-adapter"`                       | No WebGPU adapter, or the device request failed.                                                                                                                                                                |
+| `"unsupported-mapper"`               | A custom reverse pixel mapper, or a subclass of a built-in one.                                                                                                                                                 |
+| `"unsupported-resampler"`            | A custom color resampler (both built-in ones, point and EWA with any filter, run on GPU).                                                                                                                       |
+| `"unsupported-interpolation"`        | A value outside `InterpolationMethod` (every built-in method runs on GPU).                                                                                                                                      |
+| `"unsupported-virtual-pixel-method"` | A value outside `VirtualPixelMethod` (every built-in method runs on GPU).                                                                                                                                       |
+| `"unsupported-image"`                | An image that isn't 8-bit (quantum range other than 255).                                                                                                                                                       |
+| `"image-too-large"`                  | Even one tile can't run: the source exceeds the device's buffer limit and the source region one output pixel reads still does (see [large images](#large-images-and-the-gpu-watchdog)).                         |
+| `"mapper-too-large"`                 | The mapper's coefficients exceed the device's buffer limit, or one pixel would loop over more than about a million Shepards control points.                                                                     |
+| `"ewa-too-heavy"`                    | An EWA ellipse covers more than 2³¹ source pixels: only next to a Perspective horizon of a source larger than about 11000 × 11000 pixels.                                                                       |
+| `"device-lost"`                      | The device was lost during the run and no new one could take over: a device passed in the `gpu` option can't be replaced, or the retry on a new device failed too (see [device loss](#device-loss-and-errors)). |
+| `"out-of-memory"`                    | The device ran out of memory, and again when retried with smaller tiles.                                                                                                                                        |
+| `"gpu-error"`                        | A WebGPU validation or internal error: a Lens bug, please [report it](https://github.com/alxcube/lens/issues).                                                                                                  |
 
 ## DistortionServiceOptions type
 
@@ -491,9 +490,8 @@ computed by Lens itself (WGSL's built-ins may be off by a fraction of a pixel on
 validity boundary (where BilinearForward has exactly one solution) can be matte on one backend and not on the other.
 Next to a Perspective horizon, where source coordinates reach 10⁴ and more, a few pixels in the horizon band differ more
 (about 0.01 % of the output). Output scaling and a fractional output viewport origin give the CPU's pixels: the GPU
-renders the scaled-up output, which the image adapter scales down as on CPU, and with a fractional origin it writes
-each result pixel where the CPU loop does (one pixel before its position in row order, the last ones left as they
-were).
+renders the scaled-up output, which the image adapter scales down as on CPU, and resamples result pixel `(i, j)` at
+viewport position `(x1 + i, y1 + j)`, as the CPU does.
 
 #### Large images and the GPU watchdog
 

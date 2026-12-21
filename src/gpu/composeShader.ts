@@ -81,12 +81,6 @@ export interface LensParamsValues {
    */
   region?: { origin: [number, number]; size: [number, number] };
   /**
-   * Loop positions between the CPU loop's first position and the one that
-   * writes target pixel (0, 0): 0, or 1 and/or the target width for a
-   * fractional output origin (see outputGeometry()).
-   */
-  loopShift?: number;
-  /**
    * EWA: the destination holds the pixel costs of the cost pass; pixels
    * costing more than this are left to the cooperative pass. Undefined: no
    * cost pass ran.
@@ -142,7 +136,7 @@ export function encodeParams(params: LensParamsValues): ArrayBuffer {
   i32[25] = region.origin[1];
   u32[26] = region.size[0];
   u32[27] = region.size[1];
-  u32[28] = params.loopShift ?? 0;
+  u32[28] = 0; // reserved
   f32[29] = params.heavyThreshold ?? 0;
   u32[30] = params.heavyThreshold === undefined ? 0 : 1;
   u32[31] = params.heavyStart ?? 0;
@@ -181,8 +175,8 @@ struct LensParams {
   // Source region held by lens_src (source image indices).
   regionOrigin: vec2i,
   regionSize: vec2u,
-  // Fractional output origin: see lens_output_point().
-  loopShift: u32,
+  // Unused (keeps the layout).
+  reserved: u32,
   // EWA: lens_dst holds the cost pass's pixel costs (costPass = 1); pixels
   // costing more than heavyThreshold are left to the cooperative pass.
   heavyThreshold: f32,
@@ -349,23 +343,11 @@ fn lens_pack(c: vec4f) -> u32 {
   return q.x | (q.y << 8u) | (q.z << 16u) | (q.w << 24u);
 }
 
-// Shader point of target pixel g ((x + 0.5) * scaling of the CPU loop
-// position that writes it) in xy; z is 0 if no loop position writes g.
-// The CPU loop runs x from floor(x1) and writes floor(x - x1): with a
-// fractional origin every write lands loopShift pixels (in row-major
-// order) before its loop position, wrapping into the previous row, and the
-// last loopShift pixels are never written.
-fn lens_output_point(g: vec2u) -> vec3f {
-  var position = vec2f(g);
-  if (lens_params.loopShift != 0u) {
-    let w = lens_params.outSize.x;
-    let k = g.y * w + g.x + lens_params.loopShift;
-    if (k >= w * lens_params.outSize.y) {
-      return vec3f(0.0);
-    }
-    position = vec2f(f32(k % w), f32(k / w));
-  }
-  return vec3f((lens_params.outOrigin + position + 0.5) * lens_params.scaling, 1.0);
+// Shader point of target pixel g: (x1 + g + 0.5) * scaling, as the CPU
+// loop (ReversePixelMappingProcessor) resamples pixel g at viewport
+// position (x1 + g.x, y1 + g.y), also for a fractional origin.
+fn lens_output_point(g: vec2u) -> vec2f {
+  return (lens_params.outOrigin + vec2f(g) + 0.5) * lens_params.scaling;
 }
 
 // Color of target pixel g: the resampler loop (PointResampler /
@@ -419,11 +401,8 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   }
   let g = lens_params.tileOrigin + t;
   let p = lens_output_point(g);
-  if (p.z == 0.0) {
-    return;
-  }
   lens_invocation = g;
-  lens_dst[index] = lens_pack(lens_output_color(p.xy));
+  lens_dst[index] = lens_pack(lens_output_color(p));
 }
 
 // Bounding box of the source pixels the tile reads (see
@@ -446,8 +425,8 @@ fn lens_footprint(
   var t: vec2u;
   if (lens_tile_pixel(id, &t)) {
     let p = lens_output_point(lens_params.tileOrigin + t);
-    if (p.z != 0.0 && lens_validity(p.xy, lens_params.scaling) > 0.0) {
-      let box = lens_resample_footprint(p.xy, lens_reverse_map(p.xy));
+    if (lens_validity(p, lens_params.scaling) > 0.0) {
+      let box = lens_resample_footprint(p, lens_reverse_map(p));
       if (box.x <= box.z) {
         let offset = lens_params.srcOffset;
         atomicMin(&lens_footprint_group[0], lens_footprint_index(box.x, offset.x));

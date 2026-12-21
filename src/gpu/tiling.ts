@@ -29,13 +29,13 @@ export const MAX_TILE_BYTES = 64 * 1024 * 1024;
 export const MAX_TILE_ROWS = 16384;
 
 /**
- * Where the CPU loop puts the output pixels (ReversePixelMappingProcessor
- * with VirtualViewportProxy), as the shader reproduces it.
+ * Output pixel grid: target pixel (i, j) is at viewport position
+ * (origin + (i, j)), as in the CPU loop (ReversePixelMappingProcessor).
  * @internal
  */
 export interface OutputGeometry {
   /**
-   * First loop position: floor() of the viewport origin.
+   * Viewport origin (x1, y1), may be fractional.
    */
   origin: [number, number];
 
@@ -44,27 +44,10 @@ export interface OutputGeometry {
    */
   width: number;
   height: number;
-
-  /**
-   * Loop positions between the first one and the one that writes target
-   * pixel (0, 0) (see lens_output_point()).
-   */
-  loopShift: number;
 }
 
 /**
- * Returns where the CPU loop writes the output pixels, or the reason the
- * GPU can't reproduce it.
- *
- * The CPU loop runs x from floor(x1) to floor(x2) (and y likewise) and
- * writes pixel (x, y) at target index floor(x - x1), floor(y - y1). For an
- * integer origin that is x - x1. For a fractional one the first column
- * lands at index -1, which (row-major, `(y * width + x) * 4`) is the last
- * pixel of the row above: every write moves one pixel back in row-major
- * order (a fractional y origin moves them one row back), and the last
- * pixels are never written. The GPU writes the same pixels; this holds
- * when the loop has as many columns as the target (the viewport width is a
- * whole number). Otherwise: "unsupported-option".
+ * Returns the output pixel grid, or the reason the GPU can't render it.
  *
  * @internal
  * @param target
@@ -74,22 +57,11 @@ export function outputGeometry(
 ): OutputGeometry | GpuFallbackReason {
   const viewport = target.getViewport();
   const { width, height } = target;
-  const originX = Math.floor(viewport.x1);
-  const originY = Math.floor(viewport.y1);
-  if (
-    Math.floor(viewport.x2) - originX + 1 !== width ||
-    Math.floor(viewport.y2) - originY + 1 !== height
-  ) {
-    return "unsupported-option";
-  }
-  const shiftX = Number.isInteger(viewport.x1) ? 0 : 1;
-  const shiftY = Number.isInteger(viewport.y1) ? 0 : 1;
-  const loopShift = shiftX + shiftY * width;
-  // Loop indices (u32 in the shader).
-  if (width * height + loopShift >= 2 ** 32) {
+  // Pixel indices (u32 in the shader).
+  if (width * height >= 2 ** 32) {
     return "image-too-large";
   }
-  return { origin: [originX, originY], width, height, loopShift };
+  return { origin: [viewport.x1, viewport.y1], width, height };
 }
 
 /**
