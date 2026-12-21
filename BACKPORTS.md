@@ -52,7 +52,7 @@ How to use:
 
 | ID | Bug (2.0.x behaviour) | User-visible effect | Fix on `v2.1` | Status |
 | --- | --- | --- | --- | --- |
-| BP-20 | `gaussJordanElimination()` follows the older IM routine, not IM 7.1.2: it divides by `perceptibleReciprocal(pivot)` (clamped below `MagickEpsilon`) instead of `1 / pivot`, takes the last of equal pivot candidates (`>=`) instead of the first, and swaps values by add/subtract, which loses the smaller value when magnitudes differ. | Systems with pivots below 1e-12 get wrong solutions; direct calls with non-symmetric matrices can fail or lose precision on row swaps; ties change the last bits. Least-squares distortions (Affine, Perspective, Bilinear, Polynomial) are rarely affected, as their normal matrices keep the largest value on the diagonal. | "BP-20: Match IM 7.1.2 GaussJordanElimination()" (`src/utils/gaussJordanElimination.ts`) | pending |
+| BP-20 | `gaussJordanElimination()` follows the older IM routine, not IM 7.1.2: it divides by `perceptibleReciprocal(pivot)` (clamped below `MagickEpsilon`) instead of `1 / pivot`, takes the last of equal pivot candidates (`>=`) instead of the first, and swaps values by add/subtract, which loses the smaller value when magnitudes differ. | Systems with pivots below 1e-12 get wrong solutions; direct calls with non-symmetric matrices can fail or lose precision on row swaps; ties change the last bits. Least-squares distortions (Affine, Perspective, Bilinear, Polynomial) are rarely affected, as their normal matrices keep the largest value on the diagonal. | "BP-20: Match IM 7.1.2 GaussJordanElimination()" (`src/utils/gaussJordanElimination.ts`) | on `v2.0` (`06b832a`), for 2.0.5 |
 
 Not backported on purpose:
 
