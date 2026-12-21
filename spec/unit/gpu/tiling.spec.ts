@@ -7,7 +7,7 @@ import {
   planTiles,
   sourceRegion,
   splitTile,
-} from "../../../src/gpu";
+} from "../../../src/gpu/internal";
 
 /**
  * Target of given viewport, as DistortionController creates it.

@@ -2,51 +2,56 @@
 
 ## Unreleased (2.2)
 
-- Experimental WebGPU backend: new `backend` (`"cpu"` default, `"gpu"`, `"auto"`) and
-  `gpu` options, and `DistortionResult.backend` / `fallbackReason`. The GPU backend ships in the `@alxcube/lens/gpu`
-  subpath (`registerGpuBackend()`), so CPU-only bundles don't carry it. So far it runs Affine-family distortions with the
-  point resampler, Nearest or Bilinear interpolation and Edge virtual pixels; anything else runs on CPU and reports why.
-  See [backend](/api/distortion-api#backend-1).
-- GPU backend: the mappers of every built-in distortion run on the GPU (Perspective, BilinearForward, BilinearReverse,
-  Polynomial, Arc, Polar, DePolar, Cylinder2Plane, Plane2Cylinder, Barrel, BarrelInverse, Shepards, besides the Affine
-  family), including the matte color outside the mapping's validity. Custom mappers run on CPU
-  (`"unsupported-mapper"`). New fallback reason `"mapper-too-large"`, for coefficients beyond the device's buffer limit
-  (Shepards with millions of control points). See the [supported mappers](/api/distortion-api#backend-1).
-- GPU backend: every interpolation method (Average, Average9, Average16, Background, Bilinear, Blend, Catrom, Integer,
-  Mesh, Nearest, Spline) and every virtual pixel method (Background, Edge, Mirror, Random, Tile, Transparent, Black,
-  Gray, White, HorizontalTile, VerticalTile, HorizontalTileEdge, VerticalTileEdge) run on the GPU with the point
-  resampler, in any combination. Only EWA and custom resamplers still run on CPU (`"unsupported-resampler"`). The
-  shader computes colors in 0–255 units, as the CPU does, so Average sums, Blend halves and Gray's 127.5 round the same
-  way. `Random` virtual pixels use a hash-based generator seeded per run on the GPU: uniformly random source pixels, but
-  not the ones `Math.random()` picks on CPU. See the [GPU support tables](/api/distortion-api#backend-1).
-- GPU backend: EWA resampling (the default resampler) runs on the GPU for every built-in distortion and every resample
-  filter: built-in filters, presets and custom `ResampleFilter` objects alike, since the GPU gets the same 1024-entry
-  weight lookup table the CPU builds. Every built-in mapper's partial derivatives are ported to WGSL; the ellipse setup
-  (ImageMagick's ClampUpAxes), the 'too large ellipse' shortcuts, the alpha-weighted average and the matte follow the
-  CPU. `"unsupported-resampler"` now only comes with a custom color resampler. Results differ from the CPU's by at most
-  one level as composited; see the [GPU support tables](/api/distortion-api#backend-1).
-- GPU backend: output scaling (supersampling) and fractional output viewport origins run on the GPU, with the CPU's
-  pixels (the scaled-up output is scaled down by the image adapter, as on CPU). `"unsupported-option"` now only comes
-  with an output viewport whose size isn't a whole number of pixels.
-- GPU backend: images of any size. The output is computed and read back in tiles of at most 64 MiB; a source beyond the
-  device's buffer limit is uploaded per tile, only the region the tile reads. Every pass is split into dispatches of
-  about 100 ms, sized by the device's measured throughput (watchdog: 2 s on Windows), and the abort signal is checked
-  between them. EWA pixels whose ellipse covers more than 8192 source pixels are computed cooperatively by a
-  workgroup: a 1024 × 1024 Perspective horizon with Edge virtual pixels takes 32 ms on a laptop RTX 4070 (14 s on CPU),
-  where it used to run on CPU with `"ewa-too-heavy"`, which now only comes with ellipses of more than 2³¹ source
-  pixels. `"image-too-large"` only comes when the source region of a single tile exceeds the buffer limit. Shepards
-  with more than about a million control points runs on CPU (`"mapper-too-large"`). See
+Lens 2.2 adds a WebGPU backend. The CPU pipeline stays the default, and nothing changes for code that doesn't ask for
+the GPU. See the [GPU backend guide](/guide/gpu).
+
+- **GPU backend.** New [`backend`](/api/distortion-api#backend-1) option: `"cpu"` (default), `"gpu"` or `"auto"`, and
+  a [`gpu`](/api/distortion-api#gpu) option for the WebGPU entry point (a `GPU` or a `GPUDevice`; defaults to
+  `navigator.gpu`, in Node.js pass `create([])` of the [`webgpu`](https://www.npmjs.com/package/webgpu) package).
+  The backend ships in the new `@alxcube/lens/gpu` subpath, whose only export is
+  [`registerGpuBackend()`](/api/distortion-api#registergpubackend), so CPU-only bundles don't carry it. Warm, it is
+  10–40 times faster than the CPU with the point resampler and 35–200 times with EWA on a laptop GPU (Mesa's
+  lavapipe, a software Vulkan driver, 10–30 times; Chrome's SwiftShader 2–9 times); see the
+  [numbers](/guide/gpu#when-it-pays-off).
+- **What runs on the GPU:** the mappers of every built-in distortion (the Affine family, Perspective, Bilinear,
+  Polynomial, Arc, Polar, DePolar, Cylinder2Plane, Plane2Cylinder, Barrel, BarrelInverse, Shepards), both built-in
+  resamplers (EWA with any resample filter, built-in, preset or custom `ResampleFilter`, through the same 1024-entry
+  weight lookup table as on CPU; and the point resampler), every interpolation method, every virtual pixel method,
+  the matte color, output scaling (supersampling) and any output viewport. Custom reverse pixel mappers and color
+  resamplers run on CPU. See the [support tables](/api/distortion-api#backend-1).
+- **Visible fallback.** A distortion never fails because of the GPU: what the GPU can't do runs on CPU, and the
+  [`DistortionResult`](/api/distortion-api#distortionresult-interface) says so in its new `backend` (`"cpu"` /
+  `"gpu"`) and `fallbackReason` fields. The reasons (new `GpuFallbackReason` type) are listed in the
+  [fallbackReason table](/api/distortion-api#fallbackreason): the backend not registered, no WebGPU or adapter,
+  unsupported custom code, images or coefficients beyond the device's limits, device loss, out of memory, a GPU error,
+  and `"auto"` choosing the CPU.
+- **`backend: "auto"`** uses the GPU for outputs of at least 256 × 256 pixels when the device and shader are ready,
+  otherwise from 1024 × 1024 (768 × 768 with EWA), which pay for requesting the device and compiling the shader.
+  Smaller outputs run on CPU with `"below-auto-threshold"`, without requesting a device.
+- **Precision.** The GPU computes in 32-bit floats; Lens prepares coefficients for it (Polynomial re-centred, a stable
+  BilinearForward root, its own sine, cosine and arctangent) and computes colors in 0–255 units with the CPU's
+  rounding. Results are within one level per channel of the CPU's, apart from documented edge cases (Nearest at exact
+  pixel edges, thresholds tipped by rounding, Perspective horizons). `Random` virtual pixels come from a hash-based
+  generator on the GPU: uniformly random, but not the pixels `Math.random()` picks. See
+  [precision](/guide/gpu#precision).
+- **Large images.** The output is computed in tiles of at most 64 MiB, a source beyond the device's buffer limit is
+  uploaded per tile (only the region the tile reads), and work is split into dispatches of about 100 ms sized by the
+  device's measured speed, so the GPU watchdog (2 s on Windows) never resets the device; the abort signal is checked
+  between dispatches. EWA pixels reading more than 8192 source pixels are computed by a whole workgroup: a 1024 × 1024
+  Perspective horizon with Edge virtual pixels takes 32 ms on a laptop RTX 4070 (14 s on CPU). See
   [large images](/api/distortion-api#large-images-and-the-gpu-watchdog).
-- GPU backend: a lost device (or one out of memory) no longer fails the distortion: Lens drops the device and its
-  shaders and retries once on a new device (or with smaller tiles), then runs on CPU with the new fallback reasons
-  `"device-lost"`, `"out-of-memory"` or `"gpu-error"` (a validation error). The result is written only after a
-  successful run, never partially. See [device loss](/api/distortion-api#device-loss-and-errors).
-- `backend: "auto"`: the GPU for outputs of at least 256 × 256 pixels when the device and shader are ready, otherwise
-  from 1024 × 1024 (768 × 768 with EWA); smaller outputs run on CPU with the new fallback reason
-  `"below-auto-threshold"`, without requesting a device. Without `registerGpuBackend()`, "auto" reports
-  `"gpu-not-registered"`, as "gpu" does. See [backend](/api/distortion-api#backend-1).
+- **Device loss.** A lost device (or one out of memory) doesn't fail the distortion: Lens retries once on a new device
+  (or with smaller tiles), then runs on CPU. The result is written only after a successful run, never partially. See
+  [device loss](/api/distortion-api#device-loss-and-errors).
 - New optional `BulkRgbaAccessor` image adapter capability (`readRgba()` / `writeRgba()`, `isBulkRgbaAccessor()`),
-  implemented by `ImageDataAdapter` and `Canvas`.
+  implemented by `ImageDataAdapter` and `Canvas`: the GPU backend moves whole images through it. Custom adapters
+  without it still work on the GPU, through `getPixelColor()` / `setPixelColor()`.
+- New exported types: `DistortionBackend`, `GpuOption`, `GpuFallbackReason`; `DistortionServiceOptions` gains `backend`
+  and `gpu`, `DistortionResult` gains `backend` and `fallbackReason`.
+- TypeScript in Node.js: the `webgpu` package's own WebGPU types clash with TypeScript's DOM library; set
+  `skipLibCheck` (see [TypeScript in Node.js](/guide/gpu#typescript-in-node-js)).
+- The ImageMagick comparison also runs on the GPU backend (`npm run compare -- --backend gpu`, in CI on Mesa's
+  lavapipe): every case runs on the GPU and passes; GPU-only deviations are documented with measured numbers.
 
 ## v2.1.1
 

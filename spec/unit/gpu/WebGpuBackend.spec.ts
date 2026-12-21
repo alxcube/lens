@@ -20,7 +20,7 @@ import {
   pointResamplerProgram,
   resolveShaderComponents,
   WebGpuBackend,
-} from "../../../src/gpu";
+} from "../../../src/gpu/internal";
 
 const source = ImageDataAdapter.createBlank(4, 4);
 const affine = new Affine([1, 0, 0, 0, 1, 0]);

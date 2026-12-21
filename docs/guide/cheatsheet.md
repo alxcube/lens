@@ -654,13 +654,14 @@ distort(inputImage, distortion, args, {
 
 ---
 
-### GPU backend (experimental)
+### GPU backend
 
-ImageMagick: no equivalent option.
+ImageMagick: no equivalent option (its OpenCL acceleration is switched on by the build, not per command).
 
 Lens (needs WebGPU; every built-in distortion with EWA (any filter) or the point resampler, any interpolation and
 virtual pixel method, output scaling, images of any size; `"auto"` uses the GPU only for outputs large enough to pay
-off, see [backend](/api/distortion-api#backend-1)):
+off; anything else runs on CPU, and `result.fallbackReason` says why; in Node.js pass `gpu: create([])` of the
+`webgpu` package; see the [GPU backend guide](/guide/gpu)):
 
 ```ts {1,3,5}
 import { registerGpuBackend } from "@alxcube/lens/gpu";

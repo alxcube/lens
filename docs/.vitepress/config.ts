@@ -96,6 +96,7 @@ export default defineConfig({
         {
           text: "Other",
           items: [
+            { text: "GPU Backend", link: "/guide/gpu" },
             {
               text: "Supported ImageMagick Features",
               link: "/guide/supported-imagemagick-features",

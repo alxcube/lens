@@ -1,7 +1,12 @@
 import { join } from "node:path";
 import { distort } from "../../src";
-import { type CompareCase, caseTolerance } from "../cases";
-import type { ImageDataLike } from "../../src";
+import { type CompareCase, caseKnownDeviations, caseTolerance } from "../cases";
+import type {
+  DistortionResult,
+  DistortionServiceOptions,
+  ImageDataLike,
+} from "../../src";
+import { compareBackend, getCompareGpu } from "./backend";
 import { buildMagickArgs } from "./imagemagick";
 import { parsePage, type ManifestEntry } from "./manifest";
 import { compareImages } from "./metrics";
@@ -15,9 +20,33 @@ function offset(x: number, y: number): string {
 }
 
 /**
- * Runs Lens for a case, compares the result with the ImageMagick reference,
- * writes report images and returns the result. Never throws for Lens errors:
- * they become an "error" result.
+ * Runs the Lens side of a case with given extra options.
+ *
+ * @param compareCase
+ * @param source
+ * @param extraOptions
+ */
+function runLens(
+  compareCase: CompareCase,
+  source: ImageDataLike,
+  extraOptions: DistortionServiceOptions = {}
+): Promise<DistortionResult<ImageDataLike>> {
+  const lens = compareCase.lens;
+  const options = { ...lens.options, ...extraOptions };
+  // Raw RGBA data goes to Lens's built-in ImageDataAdapter.
+  return "mapper" in lens
+    ? distort(source, lens.mapper(), options)
+    : distort(source, lens.distortion, lens.args, options);
+}
+
+/**
+ * Runs Lens for a case on the run's backend (compareBackend), compares the
+ * result with the ImageMagick reference, writes report images and returns
+ * the result. Never throws for Lens errors: they become an "error" result.
+ *
+ * On GPU, it also runs the case on CPU and records the GPU vs CPU metrics
+ * (f32 vs f64), and fails the case if it ran on CPU unless the case expects
+ * that fallback (`gpu.expectedFallback`).
  *
  * @param compareCase
  * @param entry Manifest entry of the reference.
@@ -28,7 +57,8 @@ export async function runCase(
   entry: ManifestEntry | undefined,
   strict = false
 ): Promise<CaseResult> {
-  const tolerance = caseTolerance(compareCase, strict);
+  const backend = compareBackend;
+  const tolerance = caseTolerance(compareCase, strict, backend);
   const reference = readPng(referencePath(compareCase.id));
   const page = entry
     ? parsePage(entry.page)
@@ -39,9 +69,10 @@ export async function runCase(
     status: "pass",
     failures: [],
     tolerance,
+    backend: { requested: backend },
     knownDeviations: strict
       ? []
-      : (compareCase.knownDeviations ?? []).map(({ id, reason }) => ({
+      : caseKnownDeviations(compareCase, backend).map(({ id, reason }) => ({
           id,
           reason,
         })),
@@ -60,14 +91,22 @@ export async function runCase(
   };
 
   let lensImage: ImageDataLike;
+  let cpuImage: ImageDataLike | undefined;
   try {
     const source = readPng(sourceFiles[compareCase.source]);
-    const lens = compareCase.lens;
-    // Raw RGBA data goes to Lens's built-in ImageDataAdapter.
-    const distorted =
-      "mapper" in lens
-        ? await distort(source, lens.mapper(), lens.options)
-        : await distort(source, lens.distortion, lens.args, lens.options);
+    let distorted: DistortionResult<ImageDataLike>;
+    if (backend === "gpu") {
+      const { gpu, adapter } = await getCompareGpu();
+      result.backend.adapter = adapter;
+      distorted = await runLens(compareCase, source, { backend: "gpu", gpu });
+      result.backend.ran = distorted.backend;
+      result.backend.fallbackReason = distorted.fallbackReason;
+      result.backend.expectedFallback = compareCase.gpu?.expectedFallback;
+      cpuImage = (await runLens(compareCase, source)).image.getResource();
+    } else {
+      distorted = await runLens(compareCase, source);
+      result.backend.ran = distorted.backend;
+    }
     lensImage = distorted.image.getResource();
     const viewport = distorted.image.getViewport();
     result.lens = {
@@ -79,6 +118,42 @@ export async function runCase(
     result.status = "error";
     result.failures.push(`Lens threw: ${e instanceof Error ? e.message : e}`);
     return result;
+  }
+
+  if (backend === "gpu") {
+    const expected = compareCase.gpu?.expectedFallback;
+    const reason = result.backend.fallbackReason;
+    if (expected) {
+      if (reason !== expected.reason) {
+        result.failures.push(
+          `expected CPU fallback "${expected.reason}", got ${reason ? `"${reason}"` : "a GPU result"}`
+        );
+      }
+    } else if (result.backend.ran !== "gpu") {
+      result.failures.push(`ran on CPU, fallback reason "${reason ?? "none"}"`);
+    }
+    if (
+      cpuImage &&
+      cpuImage.width === lensImage.width &&
+      cpuImage.height === lensImage.height
+    ) {
+      result.gpuVsCpu = compareImages(
+        {
+          width: cpuImage.width,
+          height: cpuImage.height,
+          data: new Uint8ClampedArray(cpuImage.data),
+        },
+        {
+          width: lensImage.width,
+          height: lensImage.height,
+          data: new Uint8ClampedArray(lensImage.data),
+        }
+      ).metrics;
+    } else if (cpuImage) {
+      result.failures.push(
+        `GPU size ${lensImage.width}x${lensImage.height} != CPU size ${cpuImage.width}x${cpuImage.height}`
+      );
+    }
   }
 
   const lensPath = join(reportImagesDir, `${compareCase.id}-lens.png`);

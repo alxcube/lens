@@ -12,7 +12,8 @@ import {
   type GpuRunLimits,
   type GpuRunStats,
   registerGpuBackend,
-} from "../src/gpu";
+  registerGpuBackendWithOptions,
+} from "../src/gpu/internal";
 import { BENCH_CASES, type BenchCase, image, options, warp } from "./gpuBench";
 
 /**
@@ -177,7 +178,7 @@ export async function runSplitBench(
     log(`\n${group}\n\n${SPLIT_HEADER}`);
     for (const variant of variants) {
       let stats: GpuRunStats | undefined;
-      registerGpuBackend(serviceContainer, {
+      registerGpuBackendWithOptions(serviceContainer, {
         limits: variant.limits,
         onRunStats: (s) => {
           stats = s;

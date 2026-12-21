@@ -6,7 +6,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, relative } from "node:path";
-import type { CompareTolerance } from "../cases";
+import type { GpuFallbackReason } from "../../src";
+import type { CompareGpuSettings, CompareTolerance } from "../cases";
 import type { CompareMetrics } from "./metrics";
 import { reportDir } from "./paths";
 
@@ -32,6 +33,24 @@ export interface CaseResult {
    */
   failures: string[];
   tolerance: CompareTolerance;
+  /**
+   * Backend asked for (the run's), the one Lens ran on and why it fell back
+   * to CPU, if it did.
+   */
+  backend: {
+    requested: "cpu" | "gpu";
+    ran?: "cpu" | "gpu";
+    fallbackReason?: GpuFallbackReason;
+    expectedFallback?: CompareGpuSettings["expectedFallback"];
+    /**
+     * WebGPU adapter (GPU runs).
+     */
+    adapter?: string;
+  };
+  /**
+   * GPU runs: the GPU result compared with the CPU result of the same case.
+   */
+  gpuVsCpu?: CompareMetrics;
   /**
    * Known deviations that loosened the tolerance.
    */
@@ -142,11 +161,26 @@ export function formatMetricsRow(result: CaseResult): string {
   return [
     result.id,
     result.status,
+    backendLabel(result),
     formatPercent(m.mismatchRatio),
     m.maxChannelDiff.join("/"),
     m.rmse.toFixed(3),
     formatPsnr(m.psnr),
   ].join("  ");
+}
+
+/**
+ * Backend the case ran on, with the fallback reason if it ran on CPU after
+ * asking for the GPU: "gpu", "cpu", "cpu (fallback: reason)".
+ *
+ * @param result
+ */
+function backendLabel(result: CaseResult): string {
+  const { requested, ran, fallbackReason } = result.backend;
+  if (!ran) {
+    return requested;
+  }
+  return fallbackReason ? `${ran} (fallback: ${fallbackReason})` : ran;
 }
 
 function image(path: string | undefined, label: string): string {
@@ -167,6 +201,23 @@ export function writeReport(): { html: string; markdown: string } | undefined {
   }
   const counts = { pass: 0, fail: 0, error: 0 };
   results.forEach((r) => counts[r.status]++);
+  const backend = results[0].backend.requested;
+  const adapter = results.find((r) => r.backend.adapter)?.backend.adapter;
+  const fallbacks = results.filter((r) => r.backend.fallbackReason);
+  const title =
+    backend === "gpu"
+      ? "Lens (GPU backend) vs ImageMagick"
+      : "Lens vs ImageMagick";
+  const backendSummary =
+    backend === "gpu"
+      ? `<div class="summary">Backend: <b>GPU</b>${adapter ? ` (${escapeHtml(adapter)})` : ""}. ${
+          results.length - fallbacks.length
+        } cases ran on GPU, ${fallbacks.length} fell back to CPU${
+          fallbacks.length
+            ? `: ${fallbacks.map((r) => `${escapeHtml(r.id)} (${escapeHtml(r.backend.fallbackReason ?? "")})`).join(", ")}`
+            : ""
+        }. Tolerances are the CPU ones plus the GPU deviations listed below.</div>`
+      : `<div class="summary">Backend: <b>CPU</b>.</div>`;
 
   const rows = results
     .map((r) => {
@@ -186,7 +237,22 @@ export function writeReport(): { html: string; markdown: string } | undefined {
       const known = r.knownDeviations.length
         ? `<ul class="known">${r.knownDeviations.map((k) => `<li title="${escapeHtml(k.reason)}">known: ${escapeHtml(k.id)}</li>`).join("")}</ul>`
         : "";
+      const fallback = r.backend.fallbackReason
+        ? `<div class="fallback">ran on CPU: ${escapeHtml(r.backend.fallbackReason)}${
+            r.backend.expectedFallback
+              ? ` (expected: ${escapeHtml(r.backend.expectedFallback.why)})`
+              : ""
+          }</div>`
+        : "";
+      const gpuVsCpu = r.gpuVsCpu
+        ? `<table class="metrics"><caption>GPU vs CPU Lens</caption>
+            <tr><th>mismatch</th><td>${formatPercent(r.gpuVsCpu.mismatchRatio)} (${r.gpuVsCpu.mismatchedPixels} px)</td></tr>
+            <tr><th>max diff r/g/b/a</th><td>${r.gpuVsCpu.maxChannelDiff.join(" / ")}</td></tr>
+            <tr><th>PSNR</th><td>${formatPsnr(r.gpuVsCpu.psnr)}</td></tr>
+          </table>`
+        : "";
       const sizes =
+        `backend: <b>${escapeHtml(backendLabel(r))}</b><br>` +
         `IM ${escapeHtml(r.imageMagick.size)} @ ${escapeHtml(r.imageMagick.offset)}` +
         (r.lens
           ? `<br>Lens ${escapeHtml(r.lens.size)} @ ${escapeHtml(r.lens.offset)}, ${r.lens.durationMs} ms`
@@ -201,7 +267,7 @@ export function writeReport(): { html: string; markdown: string } | undefined {
         <td class="case"><div class="id">${escapeHtml(r.id)}</div>
           <div class="status">${statusText}</div>
           <div class="desc">${escapeHtml(r.description)}</div>
-          <div class="sizes">${sizes}</div>
+          <div class="sizes">${sizes}</div>${fallback}
           <details><summary>magick command</summary><code>${escapeHtml(r.magickCommand.join(" "))}</code></details>
         </td>
         ${image(r.images.source, "source")}
@@ -209,7 +275,7 @@ export function writeReport(): { html: string; markdown: string } | undefined {
         ${image(r.images.lens, "Lens")}
         ${image(r.images.diff, "pixelmatch diff")}
         ${image(r.images.absDiff, "abs diff x8")}
-        <td>${metrics}${failures}${known}</td>
+        <td>${metrics}${gpuVsCpu}${failures}${known}</td>
       </tr>`;
     })
     .join("\n");
@@ -232,7 +298,7 @@ export function writeReport(): { html: string; markdown: string } | undefined {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lens vs ImageMagick</title>
+<title>${title}</title>
 <style>
   body { font: 13px/1.4 system-ui, sans-serif; margin: 16px; color: #222; }
   h1 { font-size: 20px; margin: 0 0 4px; }
@@ -257,6 +323,8 @@ export function writeReport(): { html: string; markdown: string } | undefined {
   .metrics th { text-align: left; font-weight: normal; color: #555; padding-right: 8px; }
   .metrics td { font-family: ui-monospace, monospace; padding-right: 8px; white-space: nowrap; }
   .metrics .tol { color: #888; }
+  .fallback { color: #d33; font-weight: 600; max-width: 260px; }
+  .metrics caption { text-align: left; color: #555; padding-top: 6px; }
   .failures { color: #d33; padding-left: 16px; max-width: 280px; }
   .known { color: #a60; padding-left: 16px; }
   .known li { cursor: help; }
@@ -265,7 +333,8 @@ export function writeReport(): { html: string; markdown: string } | undefined {
 </style>
 </head>
 <body>
-<h1>Lens vs ImageMagick</h1>
+<h1>${title}</h1>
+${backendSummary}
 <div class="summary">${results.length} cases: ${counts.pass} pass (${results.filter((r) => r.status === "pass" && r.knownDeviations.length).length} of them only with known deviations), ${counts.fail} fail, ${counts.error} error. Sorted worst first. Images are scaled to 192 px wide; click to open.</div>
 ${deviations}
 <table class="cases">
@@ -278,14 +347,21 @@ ${rows}
 </html>
 `;
   const markdown =
-    "| case | status | mismatch | max diff r/g/b/a | RMSE | PSNR | known deviations |\n" +
-    "|---|---|---|---|---|---|---|\n" +
+    `Backend: ${backend}${adapter ? ` (${adapter})` : ""}\n\n` +
+    "| case | status | backend | mismatch | max diff r/g/b/a | RMSE | PSNR | known deviations |" +
+    (backend === "gpu" ? " GPU vs CPU max diff |\n" : "\n") +
+    "|---|---|---|---|---|---|---|---|" +
+    (backend === "gpu" ? "---|\n" : "\n") +
     results
       .map((r) => {
         const m = r.metrics;
         return m
-          ? `| ${r.id} | ${r.status} | ${formatPercent(m.mismatchRatio)} | ${m.maxChannelDiff.join("/")} | ${m.rmse.toFixed(3)} | ${formatPsnr(m.psnr)} | ${r.knownDeviations.map((k) => k.id).join(", ")} |`
-          : `| ${r.id} | ${r.status} | ${r.failures.join("; ").replace(/\|/g, "\\|")} | | | | |`;
+          ? `| ${r.id} | ${r.status} | ${backendLabel(r)} | ${formatPercent(m.mismatchRatio)} | ${m.maxChannelDiff.join("/")} | ${m.rmse.toFixed(3)} | ${formatPsnr(m.psnr)} | ${r.knownDeviations.map((k) => k.id).join(", ")} |` +
+              (backend === "gpu"
+                ? ` ${r.gpuVsCpu?.maxChannelDiff.join("/") ?? ""} |`
+                : "")
+          : `| ${r.id} | ${r.status} | ${backendLabel(r)} | ${r.failures.join("; ").replace(/\|/g, "\\|")} | | | | |` +
+              (backend === "gpu" ? " |" : "");
       })
       .join("\n") +
     "\n";

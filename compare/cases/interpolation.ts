@@ -1,5 +1,10 @@
 import { Distortion, InterpolationMethod, VirtualPixelMethod } from "../../src";
-import { INTERPOLATION_NAMES, imDistort, resampling } from "./helpers";
+import {
+  INTERPOLATION_NAMES,
+  KNOWN_DEVIATIONS,
+  imDistort,
+  resampling,
+} from "./helpers";
 import type { CompareCase } from "./types";
 
 // Mild keystone (same as the perspective cases).
@@ -75,6 +80,12 @@ export const interpolationCases: CompareCase[] = methods.flatMap(
           options: transparent.lens,
         },
         knownDeviations: transparent.knownDeviations,
+        // Lattice hits: the zoom puts source pixel edges exactly on output
+        // pixel centres.
+        gpu:
+          interpolate === InterpolationMethod.NEAREST
+            ? { knownDeviations: [KNOWN_DEVIATIONS.gpuNearestFlip] }
+            : undefined,
         magick: [...transparent.magick, ...imDistort("Affine", zoomArgs)],
       },
     ];

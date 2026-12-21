@@ -23,7 +23,7 @@ import {
   interpolationSnippets,
   pointResamplerProgram,
   virtualPixelSnippets,
-} from "../src/gpu";
+} from "../src/gpu/internal";
 
 const gpu = create([]);
 const adapter = await gpu.requestAdapter();

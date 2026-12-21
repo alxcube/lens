@@ -144,8 +144,8 @@ Default: `Bilinear`, as in ImageMagick.
 - The colors of the `Random` virtual pixel method are random, so they never match ImageMagick's.
 - The built-in image adapters are 8-bit RGBA: ImageMagick's other color spaces, channel depths and `-channel` settings
   don't apply.
-- Lens can run distortions on the GPU (`backend: "gpu"`, or `"auto"` to use it only where it pays off; WebGPU,
-  experimental, see [backend](/api/distortion-api#backend-1)); ImageMagick's own GPU acceleration (OpenCL) has no
-  option here. On GPU,
-  Lens computes in 32-bit floats and may differ from its CPU output by one level per channel. On GPU, `Random` virtual
+- Lens can run distortions on the GPU (`backend: "gpu"`, or `"auto"` to use it only where it pays off; WebGPU, see
+  the [GPU backend guide](/guide/gpu)); ImageMagick's own GPU acceleration (OpenCL) has no option here. On GPU,
+  Lens computes in 32-bit floats and may differ from its CPU output by one level per channel (more in a few
+  documented edge cases: Nearest picks at exact pixel edges, the windowless Sinc filters, Perspective horizons). On GPU, `Random` virtual
   pixels come from a hash-based generator instead of `Math.random()`: still uniformly random, different pixels.

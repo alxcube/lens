@@ -14,6 +14,7 @@ npx vitest --run spec/unit/pixel-mapper/distortions/arc/Arc.spec.ts   # single f
 npm run lint              # eslint (flat config: eslint.config.js) + prettier --write (it rewrites files)
 npm run lint:check        # eslint + prettier --check, no writes (what CI runs)
 npm run compare           # Lens vs ImageMagick pixel comparison (compare/), report in compare/report/index.html
+npm run compare -- --backend gpu  # the same on the WebGPU backend (Dawn in Node; lavapipe without a GPU), report in compare/report-gpu/
 npm run compare:generate -- <id-filter>  # regenerate ImageMagick references (needs IM 7.1.2-38 `magick`; see compare/README.md)
 npm run docs:dev          # local docs site
 ```
@@ -33,7 +34,7 @@ Browser tests launch the installed Google Chrome (`channel: "chrome"` in `vitest
 - `spec/` holds tests. `spec/unit/**` mirrors `src/**`, `spec/mock/` holds fakes (each fake has its own spec), `spec/fixtures/` holds test data, and `spec/testServiceContainer.ts` is a child container with fakes registered.
 - `compare/` is the Lens vs ImageMagick fidelity tool: case definitions, sources, committed IM references, and the vitest runner (see `compare/README.md`).
 - `docs/` is the VitePress site (`guide/`, `api/`, `examples/`, `api/changelog.md`). It's deployed to GitHub Pages by `.github/workflows/deploy.yml` on push to `master`.
-- `.github/workflows/ci.yml` is CI for pushes and PRs to `master` / `v2.2`: on Node 26 (the same as `deploy.yml`; keep them in step) it runs `npm ci`, `npx tsc`, `npm run lint:check`, `npm test` (browser tests use the runner's Google Chrome; if an image drops it, add `npx playwright install --with-deps chromium` and `PLAYWRIGHT_CHANNEL: ""`), `npm run build`, `git diff --exit-code` (catches a stale generated `src/version.ts`), `npm run compare` (the report is uploaded as the `compare-report` artifact) and `npm run docs:build`; Node unit tests also run on Node 22 and 24. Keep it in step with the pre-PR checklist below.
+- `.github/workflows/ci.yml` is CI for pushes and PRs to `master` / `v2.2`: on Node 26 (the same as `deploy.yml`; keep them in step) it runs `npm ci`, `npx tsc`, `npm run lint:check`, `npm test` (browser tests use the runner's Google Chrome; if an image drops it, add `npx playwright install --with-deps chromium` and `PLAYWRIGHT_CHANNEL: ""`), `npm run build`, `git diff --exit-code` (catches a stale generated `src/version.ts`), `npm run compare` (the report is uploaded as the `compare-report` artifact), `npm run compare -- --backend gpu` (`compare-report-gpu`) and `npm run docs:build`. GPU specs and the GPU compare run on Dawn over Mesa lavapipe (`mesa-vulkan-drivers`, `VK_ICD_FILENAMES`), browser GPU specs on Chrome's SwiftShader; `LENS_GPU_TESTS=require` makes a missing adapter fail instead of skipping. Node unit tests also run on Node 22 and 24 (GPU specs off there). Keep it in step with the pre-PR checklist below.
 
 ## Architecture
 
@@ -99,7 +100,7 @@ Code that runs per output pixel or per source pixel (reverse mappers' `reverseMa
   - a `docs/api/changelog.md` entry;
   - removal of the corresponding commented-out `// TODO: implement` stub in the enums (`InterpolationMethod`, `FilterName`, etc.).
   - for every new distortion, interpolation method or resample filter: compare cases in `compare/cases/` and their regenerated references (`npm run compare:generate -- <id>`, pinned IM version). Lens vs IM differences go into `KNOWN_DEVIATIONS` with a reason; don't hide them behind loose tolerances. See `compare/README.md`.
-- Before opening a PR, `npm run build`, `npm run lint`, `npx tsc`, `npm test`, `npm run compare` and `npm run docs:build` must pass. A fix that removes a known deviation also removes it from the affected cases in `compare/cases/`.
+- Before opening a PR, `npm run build`, `npm run lint`, `npx tsc`, `npm test`, `npm run compare`, `npm run compare -- --backend gpu` and `npm run docs:build` must pass. A fix that removes a known deviation also removes it from the affected cases in `compare/cases/`.
 - Docs follow behaviour, not just features. A bug fix or default change that alters documented behaviour (a value, a default, how an option works) updates the affected docs pages in the same PR, not only the changelog. Search `docs/` for the changed option or value.
 - Behaviour changes for users upgrading from 2.0.x (changed defaults, different output for the same call, e.g. Bilinear becoming the default interpolation) get a note with the way to restore the old behaviour in the 2.0 → 2.1 upgrade guide `docs/guide/upgrade-to-v2.1.md` (create it, plus a sidebar link, with the first such change), and are marked as behaviour changes in the changelog.
 - The public API is everything exported from `src/index.ts`. Treat changes to it as semver-relevant and call them out in the PR.
@@ -110,7 +111,7 @@ Code that runs per output pixel or per source pixel (reverse mappers' `reverseMa
      - `"gpu"` runs on CPU when WebGPU or an adapter is missing, and for custom mappers without WGSL (`fallbackReason: "unsupported-mapper"`). `"auto"` (picks by image size) only after the spike gives numbers.
      - WebGPU compute only (WebGL2 maybe later), exported from the subpath `@alxcube/lens/gpu` so CPU-only bundles don't carry it.
      - `GpuDistortionProcessor` replaces `DistortionProcessor`; viewport, best fit, offsets and output scaling stay on CPU and shared. Each built-in mapper, virtual pixel method, interpolator and EWA filter (weight LUT, as IM's WLUT) gets a WGSL snippet with a fixed signature; shaders are composed per combination and pipelines cached. Manual texel fetch, no hardware sampler (its bilinear fraction is ~8 bits). Adapters get an optional bulk RGBA read/write capability; the others go through the pixel accessor. Tiled dispatches (buffer limits, watchdog on heavy EWA).
-     - f32 on GPU vs f64 on CPU: GPU output is compared to IM with a tolerance; `npm run compare -- --backend gpu` runs in headless Chrome, CI uses SwiftShader.
+     - f32 on GPU vs f64 on CPU: GPU output is compared to IM with a tolerance; `npm run compare -- --backend gpu` runs in Node.js on Dawn (CI: lavapipe); GPU-only differences are `gpu-*` entries in `KNOWN_DEVIATIONS`, set per case in `gpu.knownDeviations`.
      - Phases: 0. spike (Affine, point, bilinear, Edge; measure including upload and readback); 1. all mappers, interpolators, virtual pixel methods; 2. EWA and filters; 3. output scaling, compare/CI, docs.
 
 ## Notes

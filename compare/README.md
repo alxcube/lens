@@ -6,6 +6,8 @@ images are committed.
 
 ```bash
 npm run compare                    # compare all cases that have a reference
+npm run compare -- --backend gpu   # the same cases on the WebGPU backend (Dawn in Node.js)
+npm run compare -- -t perspective  # other arguments go to vitest (here: only matching cases)
 COMPARE_STRICT=1 npm run compare   # ignore known deviations, hold every case to the default tolerance
 npm run compare:generate           # regenerate all references (needs ImageMagick 7)
 npm run compare:generate -- arc perspective-checker   # only cases whose id contains any of these
@@ -15,6 +17,43 @@ npm run compare:generate -- arc perspective-checker   # only cases whose id cont
 one row per case (source | ImageMagick | Lens | pixelmatch diff | |diff| ×8 |
 metrics), sorted worst first, plus `compare/report/metrics.md` with the same
 numbers as a Markdown table.
+
+## GPU backend (`--backend gpu`)
+
+`npm run compare -- --backend gpu` runs every case with `backend: "gpu"` on the
+WebGPU backend (`registerGpuBackend()` from `src/gpu`) and compares it with the
+same ImageMagick references. It runs in Node.js with Dawn (the `webgpu`
+devDependency); the report goes to `compare/report-gpu/`, next to the CPU
+report. (The backend can also be set with `COMPARE_BACKEND=gpu` when running
+vitest with `vitest.config.compare.ts` directly.)
+
+- **Needs a WebGPU adapter.** Dawn uses Vulkan on Linux. Without a GPU, install
+  Mesa's lavapipe (`mesa-vulkan-drivers`) and select it with
+  `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` (what CI does). Without
+  an adapter every case errors: a GPU run never passes on CPU.
+- **Fallbacks fail.** The report shows the backend each case ran on. A case that
+  runs on CPU (`result.backend === "cpu"`) fails with its `fallbackReason`,
+  unless the case expects exactly that fallback (`gpu.expectedFallback`, with
+  why). No built-in case falls back today.
+- **GPU vs CPU.** Each case also runs on CPU; the report shows the GPU vs CPU
+  metrics next to GPU vs IM, which tells an f32 difference (the CPU matches IM)
+  from a difference both backends share.
+- **Tolerances.** The CPU tolerance of a case (default plus its known
+  deviations) applies, loosened only by the case's GPU-only settings:
+  `gpu.knownDeviations` (entries in `KNOWN_DEVIATIONS` whose id starts with
+  `gpu-`, each with what differs, why, and the measured numbers) and, rarely,
+  `gpu.tolerance` (with a comment that gives the numbers). They never change the
+  CPU run. Before adding one, check the GPU vs CPU metrics: a difference beyond
+  f32 rounding of an otherwise matching case is a GPU bug, not a deviation.
+
+Current GPU deviations (f32 on the GPU vs f64 on the CPU; the same on an NVIDIA
+GPU and on lavapipe):
+
+| deviation | cases | measured (GPU vs IM) |
+|---|---|---|
+| `gpu-f32-nearest-flip` | `interpolate-nearest-affine-gradient-zoom-transparent`, `shepards-checker-4points-power8-point-viewport` | coordinates within f32 rounding of a pixel edge pick the neighbouring pixel: 2 px / max 2 levels; Shepards 34 px along a checker edge (max 208, per-case tolerance) |
+| `gpu-sinc-small-divisor` | `filter-sinc*-perspective-checker`, `filter-sinc*-affineprojection-gradient-minify` | windowless Sinc EWA divisors ~100x smaller than Lanczos amplify f32 error: 9-13 px, max 101 / 7 levels |
+| `gpu-f32-horizon` | `perspective-checker-horizon-band-supersample-4` | pixels on the horizon line only: max 17 levels, PSNR 49.4 dB |
 
 ## Layout
 
@@ -27,6 +66,8 @@ numbers as a Markdown table.
   exact command and output page geometry per case). Committed.
 - `lib/`: PNG I/O, metrics, report, and ImageMagick runner.
 - `*.compare.ts`: vitest files, run by `vitest.config.compare.ts`.
+- `scripts/compare.ts`: `npm run compare`; takes `--backend cpu|gpu` and passes the
+  other arguments to vitest.
 
 ## How a case runs
 
@@ -63,6 +104,8 @@ numbers as a Markdown table.
 4. Run `npm run compare:generate -- <id>`, then `npm run compare`, and look at the report.
 5. If Lens differs from IM, don't hide it: add or reuse an entry in
    `KNOWN_DEVIATIONS` with what differs and why, and reference it from the case.
+6. Run `npm run compare -- --backend gpu` too. A GPU-only (f32) difference goes
+   into `gpu.knownDeviations` of the case, never into its CPU tolerance.
 
 ## Regenerating references
 

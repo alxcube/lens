@@ -15,8 +15,18 @@ import { scaleRotateTranslateCases } from "./scaleRotateTranslate";
 import { shepardsCases } from "./shepards";
 import type { CompareCase } from "./types";
 
-export type { CompareCase, CompareTolerance, KnownDeviation } from "./types";
-export { DEFAULT_TOLERANCE, KNOWN_DEVIATIONS, caseTolerance } from "./helpers";
+export type {
+  CompareCase,
+  CompareGpuSettings,
+  CompareTolerance,
+  KnownDeviation,
+} from "./types";
+export {
+  DEFAULT_TOLERANCE,
+  KNOWN_DEVIATIONS,
+  caseKnownDeviations,
+  caseTolerance,
+} from "./helpers";
 
 /**
  * All compare cases.

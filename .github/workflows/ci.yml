@@ -20,6 +20,16 @@ jobs:
   check:
     name: Typecheck, lint, test, build, compare, docs
     runs-on: ubuntu-latest
+    # A hung browser or GPU run must not hold the runner for the 6 h default.
+    timeout-minutes: 45
+    env:
+      # GPU specs and `compare --backend gpu` in Node.js run on Dawn (the
+      # `webgpu` package) over Mesa's lavapipe, a software Vulkan driver:
+      # the runner has no GPU. Browser GPU specs use Chrome's SwiftShader
+      # (--enable-unsafe-webgpu, vitest.config.browser.ts).
+      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.json
+      # Fail instead of skipping the GPU specs when no WebGPU adapter is found.
+      LENS_GPU_TESTS: require
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -31,14 +41,19 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Install lavapipe (software Vulkan for WebGPU in Node.js)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1
       - name: Typecheck
         run: npx tsc
       - name: Lint (check only)
         run: npm run lint:check
       # Browser tests use the Google Chrome preinstalled on the runner
       # (channel "chrome" in vitest.config.browser.ts).
-      - name: Unit and browser tests
+      - name: Unit and browser tests (GPU specs on lavapipe and SwiftShader)
         run: npm test
+        timeout-minutes: 20
       - name: Build (includes ES2020 syntax check)
         run: npm run build
       # prebuild regenerates src/version.ts from package.json: a version bump
@@ -49,12 +64,25 @@ jobs:
       # need ImageMagick installed.
       - name: Compare with ImageMagick references
         run: npm run compare
+        timeout-minutes: 10
       - name: Upload compare report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: compare-report
           path: compare/report/
+          if-no-files-found: ignore
+      # The same cases on the WebGPU backend (Dawn on lavapipe). A case that
+      # falls back to CPU fails, with its reason in the report.
+      - name: Compare with ImageMagick references, GPU backend
+        run: npm run compare -- --backend gpu
+        timeout-minutes: 10
+      - name: Upload GPU compare report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: compare-report-gpu
+          path: compare/report-gpu/
           if-no-files-found: ignore
       - name: Build docs
         run: npm run docs:build
@@ -65,6 +93,7 @@ jobs:
   node-versions:
     name: Unit tests on Node ${{ matrix.node }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -79,5 +108,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      # GPU specs run in the check job (lavapipe isn't installed here).
       - name: Unit tests
         run: npx vitest --run
+        env:
+          LENS_GPU_TESTS: "0"

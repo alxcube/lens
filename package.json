@@ -27,7 +27,7 @@
     "test": "vitest --run && vitest --run --config vitest.config.browser.ts",
     "test:node": "vitest",
     "test:browser": "vitest --config vitest.config.browser.ts",
-    "compare": "vitest --run --config vitest.config.compare.ts",
+    "compare": "tsx compare/scripts/compare.ts",
     "compare:generate": "tsx compare/scripts/generate.ts",
     "lint": "eslint ./src ./spec ./compare && npm run prettier",
     "prettier": "prettier --write 'src/**/*.ts' 'spec/**/*.ts' 'compare/**/*.ts'",

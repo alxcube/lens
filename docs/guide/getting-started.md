@@ -229,6 +229,8 @@ these fields:
 - `startTimestamp`, `endTimestamp`: when the distortion processing started and ended.
 - `duration`: the processing time in milliseconds.
 - `weightLookupTable`: the filter weights, only with EWA resampling. You will rarely need it.
+- `backend`, `fallbackReason`: whether the distortion ran on the CPU or the GPU, and why a distortion that asked for
+  the GPU ran on CPU (see below).
 
 The `ImageAdapter` holds the image's [virtual viewport](/guide/basic-concepts/virtual-viewport), which you need to
 compose several distorted images correctly. If you don't need it, use `distortUnwrap()`: it takes the same arguments
@@ -248,3 +250,22 @@ const resultOffscreenCanvas = await distortUnwrap(image, "Arc", [180]);
 // const { image: resultImage } = await distort(image, "Arc", [180]);
 // const resultOffscreenCanvas = resultImage.getResource();
 ```
+
+### Running on the GPU
+
+Lens can also run distortions on the GPU with WebGPU, in the browser and in Node.js: many times faster for large
+images and EWA resampling. Register the GPU backend from the `@alxcube/lens/gpu` subpath once, and ask for it per
+distortion:
+
+```ts
+import { distort } from "@alxcube/lens";
+import { registerGpuBackend } from "@alxcube/lens/gpu";
+
+registerGpuBackend();
+const result = await distort(image, "Arc", [120], { backend: "auto" });
+result.backend; // "gpu", or "cpu" with result.fallbackReason
+```
+
+`"auto"` uses the GPU only for outputs large enough to pay off; whatever the GPU can't do runs on CPU. In Node.js,
+pass a `GPU` object of the [`webgpu`](https://www.npmjs.com/package/webgpu) package in the `gpu` option. See the
+[GPU backend guide](/guide/gpu).

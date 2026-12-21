@@ -7,7 +7,7 @@
 // share), the mean channel difference and the matte mismatches.
 import { create } from "webgpu";
 import { InterpolationMethod } from "../src";
-import { registerGpuBackend } from "../src/gpu";
+import { registerGpuBackend } from "../src/gpu/internal";
 import {
   GPU_CASES,
   type GpuCase,

@@ -12,7 +12,7 @@ import {
   Shepards,
   VirtualPixelMethod,
 } from "../../src";
-import { registerGpuBackend } from "../../src/gpu";
+import { registerGpuBackend } from "../../src/gpu/internal";
 
 /**
  * GPU vs CPU tolerance. Bilinear: f32 coordinates and weights on GPU against

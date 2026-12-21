@@ -1,5 +1,6 @@
 import type {
   DistortionServiceOptions,
+  GpuFallbackReason,
   ReversePixelMapper,
   ReversePixelMapperFactoriesPoolKeyMap,
 } from "../../src";
@@ -107,4 +108,42 @@ export interface CompareCase {
    * comment that says why. Defaults to DEFAULT_TOLERANCE.
    */
   tolerance?: Partial<CompareTolerance>;
+
+  /**
+   * GPU run (`npm run compare -- --backend gpu`) only: deviations and
+   * tolerances on top of the CPU ones, and an expected CPU fallback. The CPU
+   * run ignores them.
+   */
+  gpu?: CompareGpuSettings;
+}
+
+/**
+ * GPU-only settings of a compare case.
+ */
+export interface CompareGpuSettings {
+  /**
+   * GPU vs ImageMagick deviations beyond the CPU ones (f32 precision on the
+   * GPU vs f64 on the CPU). Applied after the CPU known deviations, the same
+   * way: the loosest value of each metric wins.
+   */
+  knownDeviations?: KnownDeviation[];
+
+  /**
+   * GPU tolerance override, applied last. Use only with a comment that says
+   * why, with the measured numbers.
+   */
+  tolerance?: Partial<CompareTolerance>;
+
+  /**
+   * The case is expected to run on CPU with this fallback reason (and must:
+   * a GPU result or another reason fails). Any other case that falls back
+   * fails, so a fallback never passes as a GPU result.
+   */
+  expectedFallback?: {
+    reason: GpuFallbackReason;
+    /**
+     * Why the case can't run on GPU.
+     */
+    why: string;
+  };
 }

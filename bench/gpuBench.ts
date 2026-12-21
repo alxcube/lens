@@ -23,7 +23,7 @@ import {
   registerGpuBackend,
   resolveShaderComponents,
   WORKGROUP_SIZE,
-} from "../src/gpu";
+} from "../src/gpu/internal";
 import { createGpuTestImage } from "../spec/helper/gpuCpuComparison";
 
 const OPTIONS = {
