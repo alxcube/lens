@@ -1,0 +1,189 @@
+import type { MapperSnippet, WgslSnippet } from "./snippets";
+
+/**
+ * Pipeline components of one shader.
+ * @internal
+ */
+export interface ShaderComponents {
+  /**
+   * Reverse pixel mapper: `lens_reverse_map()`, `lens_validity()`.
+   */
+  mapper: MapperSnippet;
+
+  /**
+   * Virtual pixel method: `lens_virtual_pixel()`.
+   */
+  virtualPixel: WgslSnippet;
+
+  /**
+   * Interpolation method: `lens_interpolate()`.
+   */
+  interpolation: WgslSnippet;
+}
+
+/**
+ * Compute workgroup size (both dimensions).
+ * @internal
+ */
+export const WORKGROUP_SIZE = 8;
+
+/**
+ * Size of the `LensParams` uniform buffer, in bytes.
+ * @internal
+ */
+export const PARAMS_SIZE = 80;
+
+/**
+ * Writes `LensParams` (see the shader prelude for the layout) into a new
+ * buffer.
+ *
+ * @internal
+ * @param params
+ */
+export function encodeParams(params: {
+  matte: ArrayLike<number>;
+  background: ArrayLike<number>;
+  outOrigin: [number, number];
+  srcOffset: [number, number];
+  outSize: [number, number];
+  srcSize: [number, number];
+  scaling: number;
+}): ArrayBuffer {
+  const buffer = new ArrayBuffer(PARAMS_SIZE);
+  const f32 = new Float32Array(buffer);
+  const u32 = new Uint32Array(buffer);
+  for (let i = 0; i < 4; i++) {
+    f32[i] = params.matte[i];
+    f32[4 + i] = params.background[i];
+  }
+  f32[8] = params.outOrigin[0];
+  f32[9] = params.outOrigin[1];
+  f32[10] = params.srcOffset[0];
+  f32[11] = params.srcOffset[1];
+  u32[12] = params.outSize[0];
+  u32[13] = params.outSize[1];
+  u32[14] = params.srcSize[0];
+  u32[15] = params.srcSize[1];
+  f32[16] = params.scaling;
+  return buffer;
+}
+
+/**
+ * Shared declarations and helpers. Colors are straight RGBA in 0..1; images
+ * are packed RGBA8 (`unpack4x8unorm` / `pack4x8unorm`), no texture sampler,
+ * so interpolation is exactly the CPU algorithm.
+ */
+const PRELUDE = /* wgsl */ `
+struct LensParams {
+  matte: vec4f,
+  background: vec4f,
+  outOrigin: vec2f,
+  srcOffset: vec2f,
+  outSize: vec2u,
+  srcSize: vec2u,
+  scaling: f32,
+}
+
+@group(0) @binding(0) var<uniform> lens_params: LensParams;
+@group(0) @binding(1) var<storage, read> lens_src: array<u32>;
+@group(0) @binding(2) var<storage, read> lens_coeffs: array<f32>;
+@group(0) @binding(3) var<storage, read_write> lens_dst: array<u32>;
+
+const LENS_MAGICK_EPSILON: f32 = 1.0e-12;
+
+// ImageMagick PerceptibleReciprocal() (perceptibleReciprocal()).
+fn lens_perceptible_reciprocal(x: f32) -> f32 {
+  let s = select(1.0, -1.0, x < 0.0);
+  if (s * x >= LENS_MAGICK_EPSILON) {
+    return 1.0 / x;
+  }
+  return s / LENS_MAGICK_EPSILON;
+}
+
+// Source pixel by image index, in range.
+fn lens_source(x: i32, y: i32) -> vec4f {
+  return unpack4x8unorm(lens_src[u32(y) * lens_params.srcSize.x + u32(x)]);
+}
+
+// Source pixel at integer viewport coordinates, virtual pixels outside
+// (AbstractVirtualPixelDecorator.getPixelColor()).
+fn lens_pixel(x: f32, y: f32) -> vec4f {
+  let xi = i32(floor(x - lens_params.srcOffset.x));
+  let yi = i32(floor(y - lens_params.srcOffset.y));
+  let size = vec2i(lens_params.srcSize);
+  if (xi >= 0 && xi < size.x && yi >= 0 && yi < size.y) {
+    return lens_source(xi, yi);
+  }
+  return lens_virtual_pixel(xi, yi);
+}
+
+// 'Plus' blend of the color with the matte by validity (compositeBlend()).
+fn lens_composite_blend(p: vec4f, alpha: f32, q: vec4f, beta: f32) -> vec4f {
+  let sa = alpha * p.a;
+  let da = beta * q.a;
+  let g = clamp(sa + da, 0.0, 1.0);
+  let r = lens_perceptible_reciprocal(g);
+  return vec4f(r * (sa * p.rgb + da * q.rgb), g);
+}
+`;
+
+/**
+ * Entry point: the PointResampler loop for one output pixel.
+ */
+const MAIN = /* wgsl */ `
+@compute @workgroup_size(${WORKGROUP_SIZE}, ${WORKGROUP_SIZE})
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= lens_params.outSize.x || id.y >= lens_params.outSize.y) {
+    return;
+  }
+  let scaling = lens_params.scaling;
+  let p = (lens_params.outOrigin + vec2f(id.xy) + 0.5) * scaling;
+  let validity = lens_validity(p, scaling);
+  var color = lens_params.matte;
+  if (validity > 0.0) {
+    let uv = lens_reverse_map(p);
+    color = lens_interpolate(uv.x - 0.5, uv.y - 0.5);
+    if (validity < 1.0) {
+      color = lens_composite_blend(color, validity, lens_params.matte, 1.0 - validity);
+    }
+  }
+  lens_dst[id.y * lens_params.outSize.x + id.x] = pack4x8unorm(color);
+}
+`;
+
+/**
+ * Returns the pipeline cache key of given components.
+ *
+ * @internal
+ * @param components
+ */
+export function getShaderKey(components: ShaderComponents): string {
+  return `${components.mapper.key}|${components.virtualPixel.key}|${components.interpolation.key}`;
+}
+
+/**
+ * Composes the compute shader from its components' snippets.
+ *
+ * Fixed signatures:
+ * * mapper: `fn lens_reverse_map(p: vec2f) -> vec2f` (output pixel centre to
+ *   source coordinates) and `fn lens_validity(p: vec2f, scaling: f32) -> f32`
+ *   (0 invalid, 1 valid, in between blended with the matte), reading
+ *   `lens_coeffs`;
+ * * virtual pixels: `fn lens_virtual_pixel(x: i32, y: i32) -> vec4f`, for
+ *   image indices outside the source;
+ * * interpolation: `fn lens_interpolate(x: f32, y: f32) -> vec4f`, reading
+ *   pixels with `lens_pixel(x, y)` at integer-valued viewport coordinates.
+ *
+ * @internal
+ * @param components
+ */
+export function composeShader(components: ShaderComponents): string {
+  // Module-scope WGSL declarations may come in any order.
+  return [
+    PRELUDE,
+    components.virtualPixel.code,
+    components.mapper.code,
+    components.interpolation.code,
+    MAIN,
+  ].join("\n");
+}
