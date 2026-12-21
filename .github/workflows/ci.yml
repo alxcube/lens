@@ -22,6 +22,8 @@ jobs:
   check:
     name: Typecheck, lint, test, build, docs
     runs-on: ubuntu-latest
+    # A browser that can't start makes the browser tests hang, not fail.
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -37,8 +39,8 @@ jobs:
         run: npx tsc
       - name: Lint (check only)
         run: npm run lint:check
-      # Browser tests run in the Google Chrome preinstalled on the runner
-      # (webdriverio, browser name "chrome" in vitest.config.browser.ts).
+      # Browser tests run in the Google Chrome preinstalled on the runner,
+      # headless because CI is set (spec/webdriverioHeadlessProvider.ts).
       - name: Unit and browser tests
         run: npm test
       - name: Build
@@ -55,6 +57,7 @@ jobs:
   node-versions:
     name: Unit tests on Node ${{ matrix.node }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
