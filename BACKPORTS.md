@@ -42,11 +42,16 @@ How to use:
 | --- | --- | --- | --- | --- |
 | BP-21 | `colorResamplerProvider` registers `ColorResamplerFactoriesPool` lazily, inside the `ColorResamplerResolver` factory, behind a closure flag. `restore()` drops the pool binding (it wasn't in the backup), but the flag stays set, so the pool is never registered again. | `serviceContainer.backup()`, then a distortion (or a resolve of `ColorResamplerResolver`), then `restore()`: every later `distort()` throws `Service "ColorResamplerFactoriesPool" was not found`. Resolving the pool before the resolver throws the same error, and a pool registered by the user is replaced. | "BP-21: Register ColorResamplerFactoriesPool eagerly" (`src/color-resampler/colorResamplerProvider.ts`) | 2.0.3 (`e5ab0ba`) |
 
+## Released in 2.0.4
+
+| ID | Bug (2.0.x behaviour) | User-visible effect | Fix on `master` | Status |
+| --- | --- | --- | --- | --- |
+| BP-22 | `ReversePixelMappingProcessor` loops from `Math.floor(vp.x1)` to `Math.floor(vp.x2)` (and the same for y), while `VirtualViewportProxy` writes at `Math.floor(x - x1)`. With a fractional `x1` (or `y1`) every write lands one pixel (row) early. | A `viewport` with a fractional `x` / `y`, or `outputScaling` that makes the scaled origin fractional (e.g. `x` 1 with `outputScaling: 1.5`): the first pixel of each row is written at the end of the row above (wrapping for `ImageData`), the last column (row) stays transparent. | "BP-22: Fix fractional output viewport origin" (`src/distortion-processing/ReversePixelMappingProcessor.ts`, `src/image-adapter/VirtualViewportProxy.ts`) | 2.0.4 (`2704fbb`) |
+
 ## Pending
 
 | ID | Bug (2.0.x behaviour) | User-visible effect | Fix on `v2.1` | Status |
 | --- | --- | --- | --- | --- |
-| BP-22 | `ReversePixelMappingProcessor` loops from `Math.floor(vp.x1)` to `Math.floor(vp.x2)` (and the same for y), while `VirtualViewportProxy` writes at `Math.floor(x - x1)`. With a fractional `x1` (or `y1`) every write lands one pixel (row) early. | A `viewport` with a fractional `x` / `y`, or `outputScaling` that makes the scaled origin fractional (e.g. `x` 1 with `outputScaling: 1.5`): the first pixel of each row is written at the end of the row above (wrapping for `ImageData`), the last column (row) stays transparent. | "BP-22: Fix fractional output viewport origin" (`src/distortion-processing/ReversePixelMappingProcessor.ts`, `src/image-adapter/VirtualViewportProxy.ts`) | on `v2.0` (`2704fbb`), for 2.0.4 |
 | BP-20 | `gaussJordanElimination()` follows the older IM routine, not IM 7.1.2: it divides by `perceptibleReciprocal(pivot)` (clamped below `MagickEpsilon`) instead of `1 / pivot`, takes the last of equal pivot candidates (`>=`) instead of the first, and swaps values by add/subtract, which loses the smaller value when magnitudes differ. | Systems with pivots below 1e-12 get wrong solutions; direct calls with non-symmetric matrices can fail or lose precision on row swaps; ties change the last bits. Least-squares distortions (Affine, Perspective, Bilinear, Polynomial) are rarely affected, as their normal matrices keep the largest value on the diagonal. | "BP-20: Match IM 7.1.2 GaussJordanElimination()" (`src/utils/gaussJordanElimination.ts`) | pending |
 
 Not backported on purpose:
