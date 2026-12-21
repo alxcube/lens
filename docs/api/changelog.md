@@ -131,11 +131,15 @@ Bug fixes also released in [v2.0.2](#v2-0-2) are listed here too, for users upgr
   takes the first, as ImageMagick does, and it swaps rows without the add/subtract trick that lost the smaller of two
   values of different magnitude. Direct `gaussJordanElimination()` calls are affected, mostly with tiny pivots or
   non-symmetric matrices. Distortions (`Affine`, `Perspective`, `Bilinear*`, `Polynomial`, `RigidAffine`) are
-  practically unaffected.
+  practically unaffected. Also released in [v2.0.5](#v2-0-5).
 - Docs: reworked for 2.1. Every distortion page has the same structure (arguments with their ImageMagick form, output
   viewport, resampling, differences from ImageMagick), the API reference matches the code, and
   [Supported ImageMagick Features](/guide/supported-imagemagick-features#differences-from-imagemagick) sums up where
   Lens differs from ImageMagick, including its defaults (`RobidouxSharp` filter, `TRANSPARENT` virtual pixels).
+
+## v2.0.5
+
+Bug-fix release: the `gaussJordanElimination()` fix from [v2.1.0](#v2-1-0) (BP-20, matching ImageMagick 7.1.2).
 
 ## v2.0.4
 

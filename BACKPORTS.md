@@ -48,11 +48,15 @@ How to use:
 | --- | --- | --- | --- | --- |
 | BP-22 | `ReversePixelMappingProcessor` loops from `Math.floor(vp.x1)` to `Math.floor(vp.x2)` (and the same for y), while `VirtualViewportProxy` writes at `Math.floor(x - x1)`. With a fractional `x1` (or `y1`) every write lands one pixel (row) early. | A `viewport` with a fractional `x` / `y`, or `outputScaling` that makes the scaled origin fractional (e.g. `x` 1 with `outputScaling: 1.5`): the first pixel of each row is written at the end of the row above (wrapping for `ImageData`), the last column (row) stays transparent. | "BP-22: Fix fractional output viewport origin" (`src/distortion-processing/ReversePixelMappingProcessor.ts`, `src/image-adapter/VirtualViewportProxy.ts`) | 2.0.4 (`2704fbb`) |
 
-## Pending
+## Released in 2.0.5
 
 | ID | Bug (2.0.x behaviour) | User-visible effect | Fix on `v2.1` | Status |
 | --- | --- | --- | --- | --- |
-| BP-20 | `gaussJordanElimination()` follows the older IM routine, not IM 7.1.2: it divides by `perceptibleReciprocal(pivot)` (clamped below `MagickEpsilon`) instead of `1 / pivot`, takes the last of equal pivot candidates (`>=`) instead of the first, and swaps values by add/subtract, which loses the smaller value when magnitudes differ. | Systems with pivots below 1e-12 get wrong solutions; direct calls with non-symmetric matrices can fail or lose precision on row swaps; ties change the last bits. Least-squares distortions (Affine, Perspective, Bilinear, Polynomial) are rarely affected, as their normal matrices keep the largest value on the diagonal. | "BP-20: Match IM 7.1.2 GaussJordanElimination()" (`src/utils/gaussJordanElimination.ts`) | on `v2.0` (`06b832a`), for 2.0.5 |
+| BP-20 | `gaussJordanElimination()` follows the older IM routine, not IM 7.1.2: it divides by `perceptibleReciprocal(pivot)` (clamped below `MagickEpsilon`) instead of `1 / pivot`, takes the last of equal pivot candidates (`>=`) instead of the first, and swaps values by add/subtract, which loses the smaller value when magnitudes differ. | Systems with pivots below 1e-12 get wrong solutions; direct calls with non-symmetric matrices can fail or lose precision on row swaps; ties change the last bits. Least-squares distortions (Affine, Perspective, Bilinear, Polynomial) are rarely affected, as their normal matrices keep the largest value on the diagonal. | "BP-20: Match IM 7.1.2 GaussJordanElimination()" (`src/utils/gaussJordanElimination.ts`) | 2.0.5 (`06b832a`) |
+
+## Pending
+
+None.
 
 Not backported on purpose:
 
