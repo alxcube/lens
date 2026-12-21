@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (2.1.2)
+
+- **(output change)** Fixed output viewports with a fractional origin: a [`viewport`](/api/distortion-api#viewport)
+  like `{ x: 0.5, … }`, or an [`outputScaling`](/api/distortion-api#outputscaling) that makes the scaled origin
+  fractional (`viewport.x` 1 with `outputScaling: 1.5`). Every pixel was written one column (and with a fractional `y`,
+  one row) too early: the first pixel of each row landed at the end of the row above, and the last column (or row) was
+  left transparent. Output pixel `(i, j)` now gets the color at viewport position `(x1 + i, y1 + j)`. Integer origins
+  give the same output as before. Also to be released in 2.0.4.
+
 ## v2.1.1
 
 - Fixed `serviceContainer.restore()` leaving the container without `ColorResamplerFactoriesPool` when the pool was
