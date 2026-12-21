@@ -8,7 +8,11 @@ import {
   serviceContainer,
   VirtualPixelMethod,
 } from "../../../src";
-import { GpuDistortionProcessor, type GpuPipeline } from "../../../src/gpu";
+import {
+  GpuDistortionProcessor,
+  type GpuPipeline,
+  pointResamplerProgram,
+} from "../../../src/gpu";
 
 describe("GpuDistortionProcessor class", () => {
   describe("process() method", () => {
@@ -43,6 +47,7 @@ describe("GpuDistortionProcessor class", () => {
             return new Array(257).fill(0);
           },
         },
+        pointResamplerProgram,
         {
           source,
           mapper,

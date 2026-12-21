@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   Affine,
   Barrel,
+  type EwaResampler,
   type GpuDistortionJob,
   ImageDataAdapter,
   InterpolationMethod,
@@ -14,7 +15,9 @@ import {
   barrelSnippet,
   bilinearSnippet,
   edgeSnippet,
+  EWA_DATA,
   findMapperSnippet,
+  pointResamplerProgram,
   resolveShaderComponents,
   WebGpuBackend,
 } from "../../../src/gpu";
@@ -86,6 +89,38 @@ describe("resolveShaderComponents() function", () => {
     });
   });
 
+  it("should give the EWA resampler a program per virtual pixel method, with its own weight lookup table", () => {
+    const resampler = serviceContainer
+      .resolve("ColorResamplerResolver")
+      .resolve(source, affine, { filter: "Lanczos" });
+    const components = resolveShaderComponents(
+      createJob({ resampler, virtualPixelMethod: VirtualPixelMethod.TILE })
+    );
+    expect(typeof components).toBe("object");
+    if (typeof components !== "object") {
+      return;
+    }
+    expect(components.resampler.key).toBe(`ewa-${VirtualPixelMethod.TILE}`);
+    expect(components.resampler.code).toContain("fn lens_resample(");
+    const data = components.resampler.data(context);
+    const lut = (resampler as EwaResampler).getWeightLookupTable();
+    expect(data[EWA_DATA.lutSize]).toBe(lut.length);
+    expect(data.slice(EWA_DATA.lut)).toEqual(lut);
+    expect(data[EWA_DATA.areaLimit]).toBe(4 * 16);
+    expect(data.slice(EWA_DATA.viewport, EWA_DATA.viewport + 4)).toEqual([
+      0, 0, 3, 3,
+    ]);
+    // Affine: constant partial derivatives, the ellipse is set up on CPU.
+    expect(data[EWA_DATA.constantEllipse]).toBe(1);
+  });
+
+  it("should give the point resampler program to the point resampler", () => {
+    const components = resolveShaderComponents(createJob());
+    expect(typeof components === "object" && components.resampler).toBe(
+      pointResamplerProgram
+    );
+  });
+
   it("should support every built-in interpolation and virtual pixel method", () => {
     const methods = <T>(enumObject: object) =>
       Object.values(enumObject).filter(
@@ -127,9 +162,31 @@ describe("resolveShaderComponents() function", () => {
     expect(
       resolveShaderComponents(
         createJob({
-          resampler: serviceContainer
-            .resolve("ColorResamplerResolver")
-            .resolve(source, affine, { filter: "Robidoux" }),
+          resampler: {
+            getResampledColor: () => [0, 0, 0, 0],
+            getScaling: () => 1,
+            setScaling() {
+              return this;
+            },
+          },
+        })
+      )
+    ).toBe("unsupported-resampler");
+    const ewa = createJob({
+      resampler: serviceContainer
+        .resolve("ColorResamplerResolver")
+        .resolve(source, affine, { filter: "Robidoux" }),
+    }).resampler;
+    class CustomEwaResampler extends (ewa.constructor as new (
+      ...args: unknown[]
+    ) => object) {}
+    expect(
+      resolveShaderComponents(
+        createJob({
+          resampler: Object.setPrototypeOf(
+            ewa,
+            CustomEwaResampler.prototype
+          ) as typeof ewa,
         })
       )
     ).toBe("unsupported-resampler");

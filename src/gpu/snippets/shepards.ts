@@ -1,5 +1,9 @@
 import { Shepards } from "../../pixel-mapper";
-import { ALWAYS_VALID, defineFixedLayoutSnippet } from "./fixedLayout";
+import {
+  ALWAYS_VALID,
+  defineFixedLayoutSnippet,
+  IDENTITY_DERIVATIVES,
+} from "./fixedLayout";
 
 /**
  * Shepards mapper: [count, power / 2, then per control point its
@@ -35,7 +39,7 @@ fn lens_reverse_map(p: vec2f) -> vec2f {
   // make it a relative displacement
   return s / denominator + p;
 }
-${ALWAYS_VALID}`,
+${IDENTITY_DERIVATIVES}${ALWAYS_VALID}`,
   (mapper) => {
     const points = mapper.controlPoints;
     const coefficients = [points.length / 4, mapper.power / 2];

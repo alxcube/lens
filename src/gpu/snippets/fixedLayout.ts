@@ -12,6 +12,18 @@ fn lens_validity(p: vec2f, scaling: f32) -> f32 {
 `;
 
 /**
+ * Partial derivatives of mappers whose EWA ellipse is the unit circle
+ * (`getPartialDerivatives()` returns `[1, 0, 0, 1]`: DePolar,
+ * BilinearForward, Shepards).
+ * @internal
+ */
+export const IDENTITY_DERIVATIVES = /* wgsl */ `
+fn lens_partial_derivatives(p: vec2f) -> vec4f {
+  return vec4f(1.0, 0.0, 0.0, 1.0);
+}
+`;
+
+/**
  * Defines the snippet of a mapper class whose code doesn't depend on its
  * coefficients: one program, and one pipeline, for every instance.
  *

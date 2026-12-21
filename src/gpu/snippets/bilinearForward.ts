@@ -1,5 +1,5 @@
 import { BilinearForward } from "../../pixel-mapper";
-import { defineFixedLayoutSnippet } from "./fixedLayout";
+import { defineFixedLayoutSnippet, IDENTITY_DERIVATIVES } from "./fixedLayout";
 
 /**
  * BilinearForward mapper: coefficients c0..c9 (c8, c9 precomputed in f64)
@@ -48,6 +48,7 @@ fn lens_bilinear_solve(p: vec2f) -> vec3f {
   return vec3f(s, 1.0);
 }
 
+${IDENTITY_DERIVATIVES}
 fn lens_reverse_map(p: vec2f) -> vec2f {
   return lens_bilinear_solve(p).xy;
 }

@@ -57,11 +57,24 @@ fn lens_interpolate(x: f32, y: f32) -> vec4f {
  * @param start WGSL expression of the first column / row index, of `x` / `y`.
  */
 function averageSnippet(n: 2 | 3 | 4, start: string): WgslSnippet {
-  const count = n * n;
   return {
-    key: `average${count}`,
-    code: /* wgsl */ `
-fn lens_interpolate(x: f32, y: f32) -> vec4f {
+    key: `average${n * n}`,
+    code: averageCode("lens_interpolate", n, start),
+  };
+}
+
+/**
+ * WGSL function averaging the n × n neighbourhood (see averageSnippet()).
+ *
+ * @internal
+ * @param name Function name.
+ * @param n Neighbours per dimension.
+ * @param start WGSL expression of the first column / row index, of `x` / `y`.
+ */
+export function averageCode(name: string, n: 2 | 3 | 4, start: string): string {
+  const count = n * n;
+  return /* wgsl */ `
+fn ${name}(x: f32, y: f32) -> vec4f {
   let x0 = ${start.replace(/\$/g, "x")};
   let y0 = ${start.replace(/\$/g, "y")};
   var sum = vec4i(0);
@@ -73,8 +86,7 @@ fn lens_interpolate(x: f32, y: f32) -> vec4f {
   // Math.round(sum / count) = floor((2 * sum + count) / (2 * count)).
   return vec4f((sum + ${count}) / ${2 * count});
 }
-`,
-  };
+`;
 }
 
 /**

@@ -3,6 +3,7 @@ import {
   getShaderKey,
   type ShaderComponents,
 } from "./composeShader";
+import type { ResamplerProgram } from "./snippets";
 import { SHADER_STAGE_COMPUTE } from "./webgpuConstants";
 
 /**
@@ -16,9 +17,16 @@ export interface GpuPipeline {
   pipeline: GPUComputePipeline;
 
   /**
-   * Bind group layout: params, source, coefficients, destination.
+   * Bind group layout: params, source, coefficients, destination,
+   * resampler data.
    */
   layout: GPUBindGroupLayout;
+
+  /**
+   * Cost estimate pipelines (automatic layouts), for resamplers that have
+   * them (ResamplerProgram.costEntryPoints).
+   */
+  cost?: { pixels: GPUComputePipeline; rows: GPUComputePipeline };
 }
 
 /**
@@ -55,6 +63,11 @@ function createLayout(device: GPUDevice): GPUBindGroupLayout {
         visibility: SHADER_STAGE_COMPUTE,
         buffer: { type: "storage" },
       },
+      {
+        binding: 4,
+        visibility: SHADER_STAGE_COMPUTE,
+        buffer: { type: "read-only-storage" },
+      },
     ],
   });
 }
@@ -73,11 +86,23 @@ async function createPipeline(
   const module = device.createShaderModule({
     code: composeShader(components),
   });
-  const pipeline = await device.createComputePipelineAsync({
-    layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
-    compute: { module, entryPoint: "main" },
-  });
-  return { pipeline, layout };
+  const costEntryPoints = (components.resampler as Partial<ResamplerProgram>)
+    .costEntryPoints;
+  const [pipeline, pixels, rows] = await Promise.all([
+    device.createComputePipelineAsync({
+      layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
+      compute: { module, entryPoint: "main" },
+    }),
+    ...(costEntryPoints
+      ? [costEntryPoints.pixels, costEntryPoints.rows].map((entryPoint) =>
+          device.createComputePipelineAsync({
+            layout: "auto",
+            compute: { module, entryPoint },
+          })
+        )
+      : []),
+  ]);
+  return { pipeline, layout, ...(pixels ? { cost: { pixels, rows } } : {}) };
 }
 
 /**
