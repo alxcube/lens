@@ -1,11 +1,11 @@
 # Changelog
 
-## v2.1.1 (unreleased)
+## v2.1.1
 
 - Fixed `serviceContainer.restore()` leaving the container without `ColorResamplerFactoriesPool` when the pool was
   first created after `backup()`: every later distortion threw `Service "ColorResamplerFactoriesPool" was not found`.
   The pool is now registered with the other services, so it can also be resolved before `ColorResamplerResolver`, and
-  a pool registered by the user is no longer replaced on first use. Also affects 2.0.x.
+  a pool registered by the user is no longer replaced on first use. Also released in [v2.0.3](#v2-0-3).
 
 ## v2.1.0
 
@@ -127,6 +127,11 @@ Bug fixes also released in [v2.0.2](#v2-0-2) are listed here too, for users upgr
   viewport, resampling, differences from ImageMagick), the API reference matches the code, and
   [Supported ImageMagick Features](/guide/supported-imagemagick-features#differences-from-imagemagick) sums up where
   Lens differs from ImageMagick, including its defaults (`RobidouxSharp` filter, `TRANSPARENT` virtual pixels).
+
+## v2.0.3
+
+Bug-fix release: the `serviceContainer.restore()` fix from [v2.1.1](#v2-1-1) (`ColorResamplerFactoriesPool` lost after
+`restore()`).
 
 ## v2.0.2
 
