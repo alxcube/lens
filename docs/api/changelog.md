@@ -1,6 +1,6 @@
 # Changelog
 
-## v2.1.0 (unreleased)
+## v2.1.0
 
 Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviour changes.
 Bug fixes also released in [v2.0.2](#v2-0-2) are listed here too, for users upgrading from 2.0.0 or 2.0.1.
