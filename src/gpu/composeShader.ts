@@ -48,6 +48,7 @@ export function encodeParams(params: {
   outSize: [number, number];
   srcSize: [number, number];
   scaling: number;
+  seed?: number;
 }): ArrayBuffer {
   const buffer = new ArrayBuffer(PARAMS_SIZE);
   const f32 = new Float32Array(buffer);
@@ -65,12 +66,16 @@ export function encodeParams(params: {
   u32[14] = params.srcSize[0];
   u32[15] = params.srcSize[1];
   f32[16] = params.scaling;
+  u32[17] = params.seed ?? 0;
   return buffer;
 }
 
 /**
- * Shared declarations and helpers. Colors are straight RGBA in 0..1; images
- * are packed RGBA8 (`unpack4x8unorm` / `pack4x8unorm`), no texture sampler,
+ * Shared declarations and helpers. Colors are straight RGBA in quantum units
+ * (0..255), as on CPU: source pixels are exact integers, so sums of them,
+ * halves (Average, Blend, Gray virtual pixels) and the rounding of the
+ * result match the CPU exactly where f32 can represent the values. Images
+ * are packed RGBA8 read and written with bit operations, no texture sampler,
  * so interpolation is exactly the CPU algorithm.
  */
 const PRELUDE = /* wgsl */ `
@@ -82,6 +87,8 @@ struct LensParams {
   outSize: vec2u,
   srcSize: vec2u,
   scaling: f32,
+  // Random virtual pixels: per-dispatch seed.
+  seed: u32,
 }
 
 @group(0) @binding(0) var<uniform> lens_params: LensParams;
@@ -90,6 +97,9 @@ struct LensParams {
 @group(0) @binding(3) var<storage, read_write> lens_dst: array<u32>;
 
 const LENS_MAGICK_EPSILON: f32 = 1.0e-12;
+
+// Output pixel of this invocation (set by main()).
+var<private> lens_invocation: vec2u;
 
 // ImageMagick PerceptibleReciprocal() (perceptibleReciprocal()).
 fn lens_perceptible_reciprocal(x: f32) -> f32 {
@@ -164,9 +174,39 @@ fn lens_atan2(y: f32, x: f32) -> f32 {
   return a;
 }
 
-// Source pixel by image index, in range.
+// Source pixel by image index, in range, in quantum units.
 fn lens_source(x: i32, y: i32) -> vec4f {
-  return unpack4x8unorm(lens_src[u32(y) * lens_params.srcSize.x + u32(x)]);
+  let v = lens_src[u32(y) * lens_params.srcSize.x + u32(x)];
+  return vec4f(
+    f32(v & 0xffu),
+    f32((v >> 8u) & 0xffu),
+    f32((v >> 16u) & 0xffu),
+    f32(v >> 24u)
+  );
+}
+
+// Alpha weight (0..1) of a pixel, as quantumScale * alpha in
+// readAlphaWeighted(); exactly 1 for opaque pixels.
+fn lens_alpha_weight(p: vec4f) -> f32 {
+  return select(p.a / 255.0, 1.0, p.a == 255.0);
+}
+
+// Rounds to quantum and clamps (toQuantum(): Math.round(), halves up).
+fn lens_to_quantum(c: vec4f) -> vec4f {
+  return clamp(floor(c + 0.5), vec4f(0.0), vec4f(255.0));
+}
+
+// Floored division of an image index by an extent, as IM
+// VirtualPixelModulo() (virtualPixelModulo()): (quotient, remainder), the
+// remainder in [0, extent - 1].
+fn lens_virtual_pixel_modulo(offset: i32, extent: i32) -> vec2i {
+  var q = offset / extent;
+  var r = offset - q * extent;
+  if (r < 0) {
+    q -= 1;
+    r += extent;
+  }
+  return vec2i(q, r);
 }
 
 // Source pixel at integer viewport coordinates, virtual pixels outside
@@ -183,11 +223,19 @@ fn lens_pixel(x: f32, y: f32) -> vec4f {
 
 // 'Plus' blend of the color with the matte by validity (compositeBlend()).
 fn lens_composite_blend(p: vec4f, alpha: f32, q: vec4f, beta: f32) -> vec4f {
-  let sa = alpha * p.a;
-  let da = beta * q.a;
+  let sa = alpha * p.a / 255.0;
+  let da = beta * q.a / 255.0;
   let g = clamp(sa + da, 0.0, 1.0);
   let r = lens_perceptible_reciprocal(g);
-  return vec4f(r * (sa * p.rgb + da * q.rgb), g);
+  return floor(vec4f(r * (sa * p.rgb + da * q.rgb), 255.0 * g) + 0.5);
+}
+
+// Packs a quantum color as RGBA8. Rounds half to even and clamps, as
+// Uint8ClampedArray does with the color the CPU writes (fractional only for
+// Gray virtual pixels and the colors given in options).
+fn lens_pack(c: vec4f) -> u32 {
+  let q = vec4u(clamp(round(c), vec4f(0.0), vec4f(255.0)));
+  return q.x | (q.y << 8u) | (q.z << 16u) | (q.w << 24u);
 }
 `;
 
@@ -200,6 +248,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= lens_params.outSize.x || id.y >= lens_params.outSize.y) {
     return;
   }
+  lens_invocation = id.xy;
   let scaling = lens_params.scaling;
   let p = (lens_params.outOrigin + vec2f(id.xy) + 0.5) * scaling;
   let validity = lens_validity(p, scaling);
@@ -211,7 +260,7 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
       color = lens_composite_blend(color, validity, lens_params.matte, 1.0 - validity);
     }
   }
-  lens_dst[id.y * lens_params.outSize.x + id.x] = pack4x8unorm(color);
+  lens_dst[id.y * lens_params.outSize.x + id.x] = lens_pack(color);
 }
 `;
 
@@ -238,6 +287,10 @@ export function getShaderKey(components: ShaderComponents): string {
  *   image indices outside the source;
  * * interpolation: `fn lens_interpolate(x: f32, y: f32) -> vec4f`, reading
  *   pixels with `lens_pixel(x, y)` at integer-valued viewport coordinates.
+ *
+ * Colors are in quantum units (0..255, `lens_params.matte` and
+ * `.background` included). Interpolators round their result with
+ * `lens_to_quantum()` where the CPU interpolator rounds (toQuantum()).
  *
  * @internal
  * @param components

@@ -146,4 +146,5 @@ Default: `Bilinear`, as in ImageMagick.
   don't apply.
 - Lens can run distortions on the GPU (`backend: "gpu"`, WebGPU, experimental, see
   [backend](/api/distortion-api#backend-1)); ImageMagick's own GPU acceleration (OpenCL) has no option here. On GPU,
-  Lens computes in 32-bit floats and may differ from its CPU output by one level per channel.
+  Lens computes in 32-bit floats and may differ from its CPU output by one level per channel. On GPU, `Random` virtual
+  pixels come from a hash-based generator instead of `Math.random()`: still uniformly random, different pixels.

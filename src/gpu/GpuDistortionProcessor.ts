@@ -135,18 +135,17 @@ export class GpuDistortionProcessor implements DistortionProcessor {
         : targetImage;
     const source = this.job.source;
     const sourceViewport = source.getViewport();
-    const quantumScale = 1 / source.getQuantumRange();
-    const matte = this.job.matteColor.map((c) => c * quantumScale);
-    const background = source.getBackgroundColor().map((c) => c * quantumScale);
-
     const params = encodeParams({
-      matte,
-      background,
+      // Quantum units, as the shader computes (8-bit images only).
+      matte: this.job.matteColor,
+      background: source.getBackgroundColor(),
       outOrigin: [viewport.x1, viewport.y1],
       srcOffset: [sourceViewport.x1, sourceViewport.y1],
       outSize: [target.width, target.height],
       srcSize: [source.width, source.height],
       scaling,
+      // Random virtual pixels: a new sequence per run, as on CPU.
+      seed: Math.floor(Math.random() * 0x100000000),
     });
     await this.run(
       params,

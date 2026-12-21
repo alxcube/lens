@@ -31,12 +31,14 @@ function createJob(
   return {
     source,
     mapper,
-    resampler: serviceContainer
-      .resolve("ColorResamplerResolver")
-      .resolve(source, mapper, {
-        preferredResampler: "point",
-        interpolationMethod,
-      }),
+    resampler:
+      overrides.resampler ??
+      serviceContainer
+        .resolve("ColorResamplerResolver")
+        .resolve(source, mapper, {
+          preferredResampler: "point",
+          interpolationMethod,
+        }),
     interpolationMethod,
     virtualPixelMethod: VirtualPixelMethod.EDGE,
     matteColor: [0, 0, 0, 0],
@@ -84,6 +86,33 @@ describe("resolveShaderComponents() function", () => {
     });
   });
 
+  it("should support every built-in interpolation and virtual pixel method", () => {
+    const methods = <T>(enumObject: object) =>
+      Object.values(enumObject).filter(
+        (value) => typeof value === "number"
+      ) as T[];
+    const keys = new Set<string>();
+    for (const interpolationMethod of methods<InterpolationMethod>(
+      InterpolationMethod
+    )) {
+      for (const virtualPixelMethod of methods<VirtualPixelMethod>(
+        VirtualPixelMethod
+      )) {
+        const components = resolveShaderComponents(
+          createJob({ interpolationMethod, virtualPixelMethod })
+        );
+        expect(typeof components).toBe("object");
+        if (typeof components === "object") {
+          keys.add(
+            `${components.interpolation.key}|${components.virtualPixel.key}`
+          );
+        }
+      }
+    }
+    // One distinct program per combination.
+    expect(keys.size).toBe(11 * 13);
+  });
+
   it("should return the fallback reason of an unsupported job", () => {
     expect(
       resolveShaderComponents(
@@ -106,12 +135,15 @@ describe("resolveShaderComponents() function", () => {
     ).toBe("unsupported-resampler");
     expect(
       resolveShaderComponents(
-        createJob({ interpolationMethod: InterpolationMethod.MESH })
+        createJob({
+          interpolationMethod: 99 as InterpolationMethod,
+          resampler: createJob().resampler,
+        })
       )
     ).toBe("unsupported-interpolation");
     expect(
       resolveShaderComponents(
-        createJob({ virtualPixelMethod: VirtualPixelMethod.TRANSPARENT })
+        createJob({ virtualPixelMethod: 99 as VirtualPixelMethod })
       )
     ).toBe("unsupported-virtual-pixel-method");
     expect(resolveShaderComponents(createJob({ outputScaling: 2 }))).toBe(
@@ -131,11 +163,8 @@ describe("WebGpuBackend class", () => {
         },
       } as unknown as GPU;
       expect(
-        await new WebGpuBackend().prepare(
-          createJob({ interpolationMethod: InterpolationMethod.MESH }),
-          gpu
-        )
-      ).toEqual({ fallbackReason: "unsupported-interpolation" });
+        await new WebGpuBackend().prepare(createJob({ outputScaling: 2 }), gpu)
+      ).toEqual({ fallbackReason: "unsupported-option" });
       expect(requested).toBe(false);
     });
 

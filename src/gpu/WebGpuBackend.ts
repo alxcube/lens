@@ -60,8 +60,10 @@ export function resolveShaderComponents(
 
 /**
  * WebGPU distortion backend. Supports every built-in reverse pixel mapper
- * (see mapperSnippets), the point resampler with Nearest and Bilinear
- * interpolation, and Edge virtual pixels. Anything else runs on CPU.
+ * (see mapperSnippets), the point resampler with every built-in
+ * interpolation method (interpolationSnippets) and every built-in virtual
+ * pixel method (virtualPixelSnippets). Anything else (EWA, custom mappers
+ * and resamplers) runs on CPU.
  */
 export class WebGpuBackend implements GpuBackend {
   /**

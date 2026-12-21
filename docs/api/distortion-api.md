@@ -126,7 +126,9 @@ Why a distortion with [`backend: "gpu"`](#backend-1) ran on CPU: `"gpu-not-regis
 `"no-adapter"`, `"unsupported-mapper"`, `"unsupported-resampler"`, `"unsupported-interpolation"`,
 `"unsupported-virtual-pixel-method"`, `"unsupported-option"`, `"unsupported-image"`, `"image-too-large"` or
 `"mapper-too-large"` (the mapper's coefficients exceed the device's buffer limit: Shepards with millions of control
-points). Not set when it ran on GPU or another backend was asked for.
+points). Every built-in interpolation and virtual pixel method runs on GPU: `"unsupported-interpolation"` and
+`"unsupported-virtual-pixel-method"` only come with a value outside `InterpolationMethod` / `VirtualPixelMethod`. Not
+set when it ran on GPU or another backend was asked for.
 
 ## DistortionServiceOptions type
 
@@ -390,8 +392,9 @@ result.backend; // "gpu", or "cpu" with result.fallbackReason
 ```
 
 ::: warning Experimental (2.2 development)
-For now the GPU backend supports the point resampler with Nearest and Bilinear interpolation and Edge virtual pixels, at
-output scaling 1. Anything else runs on CPU and the result says why ([`fallbackReason`](#fallbackreason)).
+For now the GPU backend supports the point resampler, with every interpolation and virtual pixel method, at output
+scaling 1. EWA resampling and custom resamplers run on CPU (`"unsupported-resampler"`), as does anything else the GPU
+doesn't support; the result says why ([`fallbackReason`](#fallbackreason)).
 :::
 
 The GPU runs the mappers of every built-in distortion:
@@ -410,8 +413,26 @@ The GPU runs the mappers of every built-in distortion:
 A custom [reverse pixel mapper](/api/reverse-pixel-mapper), or a subclass of a built-in one, runs on CPU
 (`fallbackReason: "unsupported-mapper"`): the GPU has no code for it.
 
+With the point resampler, every [interpolation method](/api/interpolation-method) and every
+[virtual pixel method](/api/virtual-pixel-method) runs on the GPU, in any combination:
+
+| Interpolation method                           | GPU | Notes                                                                                                                   |
+| ---------------------------------------------- | --- | ----------------------------------------------------------------------------------------------------------------------- |
+| Bilinear, Catrom, Spline, Mesh                 | yes | At most one level per channel from the CPU result. Mesh compares luma exactly (in integers) to pick its triangle.       |
+| Nearest, Integer, Average, Average9, Average16 | yes | Same pixels as on CPU, but for a mapped coordinate within about 1e-5 of a pixel edge. Average rounds exactly as on CPU. |
+| Blend                                          | yes | As Nearest at pixel edges and at the 0.25 / 0.75 steps; elsewhere at most one level from the CPU result.                |
+| Background                                     | yes | Exact.                                                                                                                  |
+
+| Virtual pixel method                                                                   | GPU | Notes                                                                                                                                                             |
+| -------------------------------------------------------------------------------------- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Edge, Tile, Mirror, HorizontalTile, VerticalTile, HorizontalTileEdge, VerticalTileEdge | yes | Exact for a given pixel index. Near a Perspective horizon, where source coordinates reach 10⁴ and more, 32-bit coordinates can wrap to another tile pixel.        |
+| Background, Transparent, Black, Gray, White                                            | yes | Exact. Gray is 127.5, as on CPU: interpolating a block of gray virtual pixels gives 127.5, which either backend may round to 127 or 128.                          |
+| Random                                                                                 | yes | Uniformly random source pixels, as on CPU, from a hash-based generator seeded per run. The pixels picked differ from the CPU's (as from one CPU run to the next). |
+
 The GPU computes in 32-bit floats, the CPU in 64-bit ones. With Bilinear interpolation results differ by at most one
-level per channel; with Nearest, a mapped coordinate within about 1e-4 of a pixel edge may pick the neighbouring pixel.
+level per channel; with Nearest, a mapped coordinate within about 1e-5 of a pixel edge may pick the neighbouring pixel
+(see the tables above for the other methods). Colors are computed in 0–255 units as on CPU, so sums of pixel values and
+halves round the same way.
 Lens prepares the coefficients so that 32 bits are enough: Polynomial coefficients are rewritten for coordinates centred
 on the output, the BilinearForward root is computed in a form that doesn't cancel, and sine, cosine and arctangent are
 computed by Lens itself (WGSL's built-ins may be off by a fraction of a pixel on some devices). A pixel right on a

@@ -62,6 +62,7 @@ describe("encodeParams() function", () => {
       outSize: [640, 480],
       srcSize: [320, 240],
       scaling: 0.5,
+      seed: 0xdeadbeef,
     });
     expect(buffer.byteLength).toBe(PARAMS_SIZE);
     const f32 = new Float32Array(buffer);
@@ -72,5 +73,19 @@ describe("encodeParams() function", () => {
     expect(Array.from(f32.slice(4, 12))).toEqual([1, 0, 0.5, 1, -3, 4, 5, -6]);
     expect(Array.from(u32.slice(12, 16))).toEqual([640, 480, 320, 240]);
     expect(f32[16]).toBe(0.5);
+    expect(u32[17]).toBe(0xdeadbeef);
+  });
+
+  it("should default the seed to 0", () => {
+    const buffer = encodeParams({
+      matte: [0, 0, 0, 0],
+      background: [0, 0, 0, 0],
+      outOrigin: [0, 0],
+      srcOffset: [0, 0],
+      outSize: [1, 1],
+      srcSize: [1, 1],
+      scaling: 1,
+    });
+    expect(new Uint32Array(buffer)[17]).toBe(0);
   });
 });

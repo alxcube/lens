@@ -4,7 +4,10 @@ A distortion with the point resampler, Bilinear interpolation and Edge
 virtual pixels, output the size of the source (square). Cases
 (`BENCH_CASES`, comma-separated, default `affine`): `affine` (SRT rotation by
 30°), `perspective` (control points), `polynomial` (order 3, 20 control
-points), `shepards` (25 control points). Not part of `npm test` or CI.
+points), `shepards` (25 control points), and interpolation × virtual pixel
+cases on SRT x0.6 rotated by 30° (virtual pixels around the source in view):
+`catrom-tile`, `catrom-mirror`, `spline-tile`, `spline-mirror`, `mesh-tile`,
+`mesh-mirror`. Not part of `npm test` or CI.
 
 ```bash
 npx tsx bench/node.ts [sizes...]                    # Node.js, Dawn (webgpu package), default adapter
@@ -17,6 +20,15 @@ GPU vs CPU differences of the comparison spec cases (every built-in mapper):
 
 ```bash
 npx tsx bench/measureGpuCases.ts [name filter]
+```
+
+GPU vs CPU differences of every interpolation × virtual pixel comparison case,
+and the pipeline compilation time of every interpolation × virtual pixel
+combination:
+
+```bash
+npx tsx bench/measureGpuSampling.ts [name filter]
+npx tsx bench/pipelineCompile.ts
 ```
 
 Columns (ms; best of 3 except the first call):
@@ -90,75 +102,226 @@ Laptop GPU (driver 580.196.07), Mesa 25.2.8, Node.js 24.21, Chrome 159.
 
 ## Results (2026-12-21): heavier mappers
 
-Same machine. `BENCH_CASES=perspective,polynomial,shepards`, sizes 1024 and
-4096. The kernel grows with the mapper's work (Shepards loops over its control
+Same machine. `BENCH_CASES=perspective,polynomial,shepards`, sizes 1024 and 4096. The kernel grows with the mapper's work (Shepards loops over its control
 points per pixel); on a hardware GPU it stays far below the transfer time.
 
 ### Node.js, Dawn: NVIDIA GeForce RTX 4070 Laptop GPU (Vulkan)
 
 NVIDIA — Perspective
 
-| size | CPU | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
-|---|---|---|---|---|---|---|---|---|
-| 1024² | 193 | 121 | 97 | 8.01 | 9.98 | 0.16 | 2.78 | 19.3× |
-| 4096² | 3038 | 241 | 92 | 32 | 99 | 0.99 | 60 | 30.8× |
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 193  | 121            | 97     | 8.01     | 9.98     | 0.16   | 2.78     | 19.3×           |
+| 4096² | 3038 | 241            | 92     | 32       | 99       | 0.99   | 60       | 30.8×           |
 
 NVIDIA — Polynomial order 3
 
-| size | CPU | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
-|---|---|---|---|---|---|---|---|---|
-| 1024² | 271 | 106 | 90 | 8.82 | 9.60 | 0.16 | 2.00 | 28.2× |
-| 4096² | 4385 | 214 | 112 | 32 | 101 | 0.77 | 59 | 43.6× |
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 271  | 106            | 90     | 8.82     | 9.60     | 0.16   | 2.00     | 28.2×           |
+| 4096² | 4385 | 214            | 112    | 32       | 101      | 0.77   | 59       | 43.6×           |
 
 NVIDIA — Shepards, 25 points
 
-| size | CPU | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
-|---|---|---|---|---|---|---|---|---|
-| 1024² | 273 | 129 | 96 | 5.65 | 9.95 | 0.31 | 3.41 | 27.5× |
-| 4096² | 4419 | 222 | 93 | 34 | 99 | 2.56 | 59 | 44.8× |
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 273  | 129            | 96     | 5.65     | 9.95     | 0.31   | 3.41     | 27.5×           |
+| 4096² | 4419 | 222            | 93     | 34       | 99       | 2.56   | 59       | 44.8×           |
 
 ### Node.js, Dawn: lavapipe
 
 lavapipe — Perspective
 
-| size | CPU | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
-|---|---|---|---|---|---|---|---|---|
-| 1024² | 187 | 37 | 11 | 13 | 8.93 | 2.30 | 0.73 | 21.0× |
-| 4096² | 3053 | 184 | 12 | 36 | 113 | 30 | 7.92 | 26.9× |
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 187  | 37             | 11     | 13       | 8.93     | 2.30   | 0.73     | 21.0×           |
+| 4096² | 3053 | 184            | 12     | 36       | 113      | 30     | 7.92     | 26.9×           |
 
 lavapipe — Polynomial order 3
 
-| size | CPU | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
-|---|---|---|---|---|---|---|---|---|
-| 1024² | 272 | 40 | 12 | 10 | 8.75 | 2.60 | 0.71 | 31.1× |
-| 4096² | 4485 | 186 | 9.92 | 36 | 108 | 36 | 10 | 41.5× |
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 272  | 40             | 12     | 10       | 8.75     | 2.60   | 0.71     | 31.1×           |
+| 4096² | 4485 | 186            | 9.92   | 36       | 108      | 36     | 10       | 41.5×           |
 
 lavapipe — Shepards, 25 points
 
-| size | CPU | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
-|---|---|---|---|---|---|---|---|---|
-| 1024² | 273 | 40 | 11 | 11 | 17 | 14 | 0.78 | 16.0× |
-| 4096² | 4450 | 359 | 12 | 45 | 258 | 179 | 8.23 | 17.2× |
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 273  | 40             | 11     | 11       | 17       | 14     | 0.78     | 16.0×           |
+| 4096² | 4450 | 359            | 12     | 45       | 258      | 179    | 8.23     | 17.2×           |
 
 ### Headless Chrome 159: SwiftShader
 
 SwiftShader — Perspective
 
-| size | CPU | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
-|---|---|---|---|---|---|---|---|---|
-| 1024² | 188 | 94 | 1.60 | 40 | 36 | 18 | 4.10 | 5.3× |
-| 4096² | 3191 | 473 | 2.10 | 61 | 378 | 260 | 17 | 8.4× |
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 188  | 94             | 1.60   | 40       | 36       | 18     | 4.10     | 5.3×            |
+| 4096² | 3191 | 473            | 2.10   | 61       | 378      | 260    | 17       | 8.4×            |
 
 SwiftShader — Polynomial order 3
 
-| size | CPU | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
-|---|---|---|---|---|---|---|---|---|
-| 1024² | 235 | 75 | 1.80 | 41 | 28 | 18 | 3.40 | 8.5× |
-| 4096² | 4034 | 454 | 1.40 | 65 | 388 | 275 | 17 | 10.4× |
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 235  | 75             | 1.80   | 41       | 28       | 18     | 3.40     | 8.5×            |
+| 4096² | 4034 | 454            | 1.40   | 65       | 388      | 275    | 17       | 10.4×           |
 
 SwiftShader — Shepards, 25 points
 
-| size | CPU | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
-|---|---|---|---|---|---|---|---|---|
-| 1024² | 259 | 108 | 1.80 | 36 | 66 | 58 | 4.40 | 3.9× |
-| 4096² | 4440 | 1035 | 2.40 | 60 | 962 | 841 | 22 | 4.6× |
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 259  | 108            | 1.80   | 36       | 66       | 58     | 4.40     | 3.9×            |
+| 4096² | 4440 | 1035           | 2.40   | 60       | 962      | 841    | 22       | 4.6×            |
+
+## Results (2026-12-21): interpolation and virtual pixels
+
+Same machine. `BENCH_CASES=catrom-tile,catrom-mirror,spline-tile,spline-mirror,mesh-tile,mesh-mirror`, sizes 1024
+and 4096. The 4x4 bicubic methods read 16 pixels per output pixel, so in Node.js the CPU takes ~2.7× the Affine +
+Bilinear time and the GPU kernel grows too; on the RTX 4070 the warm GPU time is still mostly the transfer, so the
+speed-up is three to four times the Affine + Bilinear one. Chrome's CPU path runs Mesh about 2.8× faster than Node.js
+does (same code), hence the lower Mesh speed-up on SwiftShader.
+
+### Node.js, Dawn: NVIDIA GeForce RTX 4070 Laptop GPU (Vulkan)
+
+NVIDIA — Catrom + Tile
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 551  | 126            | 116    | 7.94     | 7.11     | 0.41   | 1.48     | 77.5×           |
+| 4096² | 9039 | 233            | 101    | 32       | 105      | 4.67   | 58       | 86.4×           |
+
+NVIDIA — Catrom + Mirror
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 553  | 111            | 95     | 8.12     | 6.24     | 0.89   | 2.47     | 88.6×           |
+| 4096² | 9284 | 251            | 99     | 33       | 101      | 3.34   | 41       | 91.9×           |
+
+NVIDIA — Spline + Tile
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 520  | 100            | 84     | 13       | 8.52     | 0.30   | 0.99     | 61.1×           |
+| 4096² | 9054 | 203            | 89     | 33       | 81       | 4.02   | 39       | 111.8×          |
+
+NVIDIA — Spline + Mirror
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 565  | 106            | 85     | 9.55     | 5.98     | 0.25   | 0.99     | 94.5×           |
+| 4096² | 9204 | 201            | 86     | 33       | 84       | 3.61   | 43       | 109.2×          |
+
+NVIDIA — Mesh + Tile
+
+| size  | CPU   | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ----- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 668   | 120            | 93     | 8.43     | 7.32     | 0.13   | 1.01     | 91.2×           |
+| 4096² | 10979 | 217            | 101    | 34       | 85       | 2.12   | 39       | 129.6×          |
+
+NVIDIA — Mesh + Mirror
+
+| size  | CPU   | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ----- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 684   | 105            | 92     | 11       | 7.97     | 0.20   | 1.02     | 85.8×           |
+| 4096² | 11084 | 218            | 91     | 34       | 94       | 2.06   | 49       | 117.3×          |
+
+### Node.js, Dawn: lavapipe
+
+lavapipe — Catrom + Tile
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 529  | 45             | 12     | 10       | 17       | 9.52   | 0.59     | 32.0×           |
+| 4096² | 8584 | 295            | 11     | 36       | 246      | 151    | 8.11     | 35.0×           |
+
+lavapipe — Catrom + Mirror
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 561  | 44             | 9.83   | 13       | 17       | 12     | 0.60     | 33.8×           |
+| 4096² | 8956 | 310            | 10     | 37       | 220      | 150    | 11       | 40.7×           |
+
+lavapipe — Spline + Tile
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 550  | 39             | 9.77   | 13       | 17       | 11     | 0.54     | 33.0×           |
+| 4096² | 8966 | 279            | 8.25   | 45       | 221      | 152    | 11       | 40.6×           |
+
+lavapipe — Spline + Mirror
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 558  | 43             | 9.59   | 13       | 15       | 11     | 0.53     | 36.2×           |
+| 4096² | 9367 | 291            | 8.86   | 38       | 228      | 156    | 11       | 41.1×           |
+
+lavapipe — Mesh + Tile
+
+| size  | CPU   | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ----- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 815   | 45             | 9.55   | 14       | 11       | 4.69   | 0.60     | 71.7×           |
+| 4096² | 13299 | 245            | 11     | 46       | 148      | 69     | 10       | 89.8×           |
+
+lavapipe — Mesh + Mirror
+
+| size  | CPU   | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ----- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 688   | 36             | 10     | 15       | 12       | 4.65   | 0.73     | 58.9×           |
+| 4096² | 11193 | 261            | 9.22   | 47       | 153      | 68     | 11       | 73.0×           |
+
+### Headless Chrome 159: SwiftShader
+
+SwiftShader — Catrom + Tile
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 526  | 140            | 1.90   | 29       | 86       | 78     | 3.40     | 6.1×            |
+| 4096² | 8916 | 1327           | 2.30   | 53       | 1220     | 1088   | 18       | 7.3×            |
+
+SwiftShader — Catrom + Mirror
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 551  | 132            | 1.40   | 30       | 99       | 86     | 3.40     | 5.6×            |
+| 4096² | 9301 | 1422           | 2.00   | 53       | 1347     | 1219   | 18       | 6.9×            |
+
+SwiftShader — Spline + Tile
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 546  | 127            | 2.00   | 29       | 87       | 80     | 4.50     | 6.3×            |
+| 4096² | 8847 | 1313           | 2.20   | 54       | 1195     | 1143   | 18       | 7.4×            |
+
+SwiftShader — Spline + Mirror
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 545  | 136            | 1.90   | 30       | 97       | 87     | 3.20     | 5.6×            |
+| 4096² | 9272 | 1413           | 1.90   | 56       | 1341     | 1222   | 17       | 6.9×            |
+
+SwiftShader — Mesh + Tile
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 242  | 108            | 2.10   | 64       | 42       | 26     | 3.50     | 5.8×            |
+| 4096² | 4314 | 628            | 2.00   | 85       | 530      | 409    | 18       | 8.1×            |
+
+SwiftShader — Mesh + Mirror
+
+| size  | CPU  | GPU first call | device | pipeline | GPU warm | kernel | transfer | speed-up (warm) |
+| ----- | ---- | -------------- | ------ | -------- | -------- | ------ | -------- | --------------- |
+| 1024² | 239  | 109            | 2.20   | 65       | 41       | 28     | 4.50     | 5.8×            |
+| 4096² | 4292 | 674            | 2.00   | 89       | 573      | 445    | 17       | 7.5×            |
+
+### Pipeline compilation
+
+`bench/pipelineCompile.ts`: each of the 143 interpolation × virtual pixel combinations (Affine mapper) compiled once
+on one device (ms). Pipelines are compiled on first use of a combination and cached per device, so an application
+pays this once per combination it uses. NVIDIA's driver also keeps an on-disk shader cache; these are warm-cache
+numbers there.
+
+| adapter  | min | median | max | mean |
+| -------- | --- | ------ | --- | ---- |
+| RTX 4070 | 2.7 | 4.3    | 36  | 5.0  |
+| lavapipe | 3.1 | 7.5    | 46  | 8.0  |
