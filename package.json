@@ -1,6 +1,6 @@
 {
   "name": "@alxcube/lens",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "type": "module",
   "description": "Pure javascript library for high quality image transforms like affine, perspective, arc using algorithms from ImageMagick and incorporates reverse pixel mapping technique and elliptical weighted average resampling.",
   "main": "./dist/lens.umd.cjs",
