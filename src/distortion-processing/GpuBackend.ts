@@ -28,9 +28,11 @@ export type DistortionBackend = "cpu" | "gpu" | "auto";
  * * `"unsupported-mapper"`: the reverse pixel mapper has no GPU implementation
  *   (custom mappers and subclasses of built-in ones).
  * * `"unsupported-resampler"`: the color resampler isn't supported (EWA).
- * * `"unsupported-interpolation"`: the interpolation method isn't supported.
+ * * `"unsupported-interpolation"`: the interpolation method isn't supported
+ *   (every built-in method is: a value outside InterpolationMethod).
  * * `"unsupported-virtual-pixel-method"`: the virtual pixel method isn't
- *   supported.
+ *   supported (every built-in method is: a value outside
+ *   VirtualPixelMethod).
  * * `"unsupported-option"`: another option isn't supported (output scaling,
  *   fractional output viewport origin).
  * * `"unsupported-image"`: the image isn't 8-bit (quantum range other than

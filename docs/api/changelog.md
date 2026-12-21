@@ -12,6 +12,13 @@
   family), including the matte color outside the mapping's validity. Custom mappers run on CPU
   (`"unsupported-mapper"`). New fallback reason `"mapper-too-large"`, for coefficients beyond the device's buffer limit
   (Shepards with millions of control points). See the [supported mappers](/api/distortion-api#backend-1).
+- GPU backend: every interpolation method (Average, Average9, Average16, Background, Bilinear, Blend, Catrom, Integer,
+  Mesh, Nearest, Spline) and every virtual pixel method (Background, Edge, Mirror, Random, Tile, Transparent, Black,
+  Gray, White, HorizontalTile, VerticalTile, HorizontalTileEdge, VerticalTileEdge) run on the GPU with the point
+  resampler, in any combination. Only EWA and custom resamplers still run on CPU (`"unsupported-resampler"`). The
+  shader computes colors in 0–255 units, as the CPU does, so Average sums, Blend halves and Gray's 127.5 round the same
+  way. `Random` virtual pixels use a hash-based generator seeded per run on the GPU: uniformly random source pixels, but
+  not the ones `Math.random()` picks on CPU. See the [GPU support tables](/api/distortion-api#backend-1).
 - New optional `BulkRgbaAccessor` image adapter capability (`readRgba()` / `writeRgba()`, `isBulkRgbaAccessor()`),
   implemented by `ImageDataAdapter` and `Canvas`.
 

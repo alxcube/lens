@@ -1,5 +1,6 @@
 // CPU vs GPU benchmark core: a distortion per case (Affine rotation,
-// Perspective, Polynomial, Shepards), point resampler, Bilinear, Edge,
+// Perspective, Polynomial, Shepards; interpolation × virtual pixel cases),
+// point resampler, Bilinear and Edge unless the case says otherwise,
 // output = source size. Shared by the Node.js (Dawn) and browser runners;
 // see bench/README.md.
 import {
@@ -12,14 +13,15 @@ import {
 } from "../src";
 import {
   acquireDevice,
-  bilinearSnippet,
-  edgeSnippet,
   encodeParams,
   findMapperSnippet,
   getPipeline,
+  interpolationSnippets,
   type MapperProgram,
   PARAMS_SIZE,
   registerGpuBackend,
+  type ShaderComponents,
+  virtualPixelSnippets,
   WORKGROUP_SIZE,
 } from "../src/gpu";
 import { createGpuTestImage } from "../spec/helper/gpuCpuComparison";
@@ -37,6 +39,60 @@ export interface BenchCase {
   name: string;
   distortion: keyof ReversePixelMapperFactoriesPoolKeyMap;
   args: (size: number) => number[];
+  /** Default Bilinear. */
+  interpolationMethod?: InterpolationMethod;
+  /** Default Edge. */
+  virtualPixelMethod?: VirtualPixelMethod;
+}
+
+/**
+ * Interpolation × virtual pixel case: SRT scale-down x0.6, rotated 30°, so
+ * the virtual pixels around the source are in view.
+ *
+ * @param interpolationMethod
+ * @param virtualPixelMethod
+ */
+function samplingCase(
+  interpolationMethod: InterpolationMethod,
+  virtualPixelMethod: VirtualPixelMethod
+): BenchCase {
+  return {
+    name: `${InterpolationMethod[interpolationMethod]} + ${VirtualPixelMethod[virtualPixelMethod]} (SRT x0.6, 30°)`,
+    distortion: "SRT",
+    args: () => [0.6, 30],
+    interpolationMethod,
+    virtualPixelMethod,
+  };
+}
+
+/**
+ * Distortion options of a case.
+ *
+ * @param benchCase
+ */
+function options(benchCase: BenchCase) {
+  return {
+    ...OPTIONS,
+    interpolationMethod:
+      benchCase.interpolationMethod ?? OPTIONS.interpolationMethod,
+    virtualPixelMethod:
+      benchCase.virtualPixelMethod ?? OPTIONS.virtualPixelMethod,
+  };
+}
+
+/**
+ * Shader components of a case.
+ *
+ * @param benchCase
+ * @param size
+ */
+function components(benchCase: BenchCase, size: number): ShaderComponents {
+  const { interpolationMethod, virtualPixelMethod } = options(benchCase);
+  return {
+    mapper: mapperProgram(benchCase, size),
+    interpolation: interpolationSnippets.get(interpolationMethod)!,
+    virtualPixel: virtualPixelSnippets.get(virtualPixelMethod)!,
+  };
 }
 
 /**
@@ -88,6 +144,27 @@ export const BENCH_CASES: Record<string, BenchCase> = {
     distortion: "Shepards",
     args: (s) => warp(s, 5, 5),
   },
+  "catrom-tile": samplingCase(
+    InterpolationMethod.CATROM,
+    VirtualPixelMethod.TILE
+  ),
+  "catrom-mirror": samplingCase(
+    InterpolationMethod.CATROM,
+    VirtualPixelMethod.MIRROR
+  ),
+  "spline-tile": samplingCase(
+    InterpolationMethod.SPLINE,
+    VirtualPixelMethod.TILE
+  ),
+  "spline-mirror": samplingCase(
+    InterpolationMethod.SPLINE,
+    VirtualPixelMethod.MIRROR
+  ),
+  "mesh-tile": samplingCase(InterpolationMethod.MESH, VirtualPixelMethod.TILE),
+  "mesh-mirror": samplingCase(
+    InterpolationMethod.MESH,
+    VirtualPixelMethod.MIRROR
+  ),
 };
 
 /**
@@ -175,12 +252,9 @@ async function measureDevice(
   size: number,
   runs: number
 ): Promise<{ kernel: number; transfer: number }> {
-  const program = mapperProgram(benchCase, size);
-  const { pipeline, layout } = await getPipeline(device, {
-    mapper: program,
-    virtualPixel: edgeSnippet,
-    interpolation: bilinearSnippet,
-  });
+  const shader = components(benchCase, size);
+  const program = shader.mapper as MapperProgram;
+  const { pipeline, layout } = await getPipeline(device, shader);
   const coefficients = new Float32Array(
     program.coefficients({ viewport: image(size).getViewport(), scaling: 1 })
   );
@@ -259,6 +333,7 @@ export async function runGpuBench(
   registerGpuBackend();
   const rows: BenchRow[] = [];
   const { distortion } = benchCase;
+  const OPTIONS = options(benchCase);
   for (const size of sizes) {
     const ARGS = benchCase.args(size) as never;
     const cpu = await best(
@@ -290,11 +365,7 @@ export async function runGpuBench(
     }
     const deviceTime = now() - t;
     t = now();
-    await getPipeline(device, {
-      mapper: mapperProgram(benchCase, size),
-      virtualPixel: edgeSnippet,
-      interpolation: bilinearSnippet,
-    });
+    await getPipeline(device, components(benchCase, size));
     const pipelineTime = now() - t;
 
     const warm = await best(
