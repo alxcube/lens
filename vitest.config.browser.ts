@@ -19,6 +19,19 @@ export default mergeConfig(
         provider: playwright({
           launchOptions: {
             channel: process.env.PLAYWRIGHT_CHANNEL ?? "chrome",
+            // WebGPU in headless Chrome: SwiftShader (software, the same on
+            // every machine and in CI). LENS_BROWSER_GPU=hardware uses the
+            // machine's GPU through Vulkan instead.
+            args:
+              process.env.LENS_BROWSER_GPU === "hardware"
+                ? [
+                    "--enable-unsafe-webgpu",
+                    "--ignore-gpu-blocklist",
+                    "--enable-features=Vulkan",
+                    "--use-gl=angle",
+                    "--use-angle=vulkan",
+                  ]
+                : ["--enable-unsafe-webgpu"],
           },
         }),
         instances: [{ browser: "chromium" }],
