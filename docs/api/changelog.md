@@ -7,6 +7,11 @@
   subpath (`registerGpuBackend()`), so CPU-only bundles don't carry it. So far it runs Affine-family distortions with the
   point resampler, Nearest or Bilinear interpolation and Edge virtual pixels; anything else runs on CPU and reports why.
   See [backend](/api/distortion-api#backend-1).
+- GPU backend: the mappers of every built-in distortion run on the GPU (Perspective, BilinearForward, BilinearReverse,
+  Polynomial, Arc, Polar, DePolar, Cylinder2Plane, Plane2Cylinder, Barrel, BarrelInverse, Shepards, besides the Affine
+  family), including the matte color outside the mapping's validity. Custom mappers run on CPU
+  (`"unsupported-mapper"`). New fallback reason `"mapper-too-large"`, for coefficients beyond the device's buffer limit
+  (Shepards with millions of control points). See the [supported mappers](/api/distortion-api#backend-1).
 - New optional `BulkRgbaAccessor` image adapter capability (`readRgba()` / `writeRgba()`, `isBulkRgbaAccessor()`),
   implemented by `ImageDataAdapter` and `Canvas`.
 

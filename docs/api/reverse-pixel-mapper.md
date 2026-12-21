@@ -8,6 +8,10 @@ implements it (`Affine`, `Arc`, `Perspective`, `Polynomial`, `BilinearForward`, 
 `Cylinder2Plane`, `Plane2Cylinder`, `Shepards`). Implement it to write your own distortion, and pass the instance to
 [distort()](/api/distortion-api#distort).
 
+With [`backend: "gpu"`](/api/distortion-api#backend-1), the built-in classes run on the GPU. Your own mapper, or a
+subclass of a built-in one, runs on CPU (`fallbackReason: "unsupported-mapper"`): the GPU only has code for the
+built-in classes.
+
 ```ts
 interface ReversePixelMapper {
   reverseMap(x: number, y: number): Point;

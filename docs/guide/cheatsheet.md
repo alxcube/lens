@@ -658,8 +658,8 @@ distort(inputImage, distortion, args, {
 
 ImageMagick: no equivalent option.
 
-Lens (needs WebGPU; for now Affine-family distortions with the point resampler, Nearest or Bilinear interpolation and
-Edge virtual pixels, see [backend](/api/distortion-api#backend-1)):
+Lens (needs WebGPU; for now every built-in distortion with the point resampler, Nearest or Bilinear interpolation
+and Edge virtual pixels, see [backend](/api/distortion-api#backend-1)):
 
 ```ts {1,3,5}
 import { registerGpuBackend } from "@alxcube/lens/gpu";

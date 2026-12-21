@@ -15,6 +15,7 @@ import { getPipeline } from "./pipelineCache";
 import {
   findMapperSnippet,
   interpolationSnippets,
+  type MapperProgram,
   virtualPixelSnippets,
 } from "./snippets";
 
@@ -27,9 +28,9 @@ import {
  */
 export function resolveShaderComponents(
   job: GpuDistortionJob
-): ShaderComponents | GpuFallbackReason {
-  const mapper = findMapperSnippet(job.mapper);
-  if (!mapper) {
+): (ShaderComponents & { mapper: MapperProgram }) | GpuFallbackReason {
+  const mapperSnippet = findMapperSnippet(job.mapper);
+  if (!mapperSnippet) {
     return "unsupported-mapper";
   }
   // Exact class: EWA and custom resamplers aren't ported.
@@ -50,14 +51,17 @@ export function resolveShaderComponents(
   if (job.source.getQuantumRange() !== 255) {
     return "unsupported-image";
   }
-  return { mapper, interpolation, virtualPixel };
+  return {
+    mapper: mapperSnippet.compile(job.mapper),
+    interpolation,
+    virtualPixel,
+  };
 }
 
 /**
- * WebGPU distortion backend. Supports the Affine mapper (also from the
- * AffineProjection, ScaleRotateTranslate and RigidAffine factories), the point
- * resampler with Nearest and Bilinear interpolation, and Edge virtual pixels.
- * Anything else runs on CPU.
+ * WebGPU distortion backend. Supports every built-in reverse pixel mapper
+ * (see mapperSnippets), the point resampler with Nearest and Bilinear
+ * interpolation, and Edge virtual pixels. Anything else runs on CPU.
  */
 export class WebGpuBackend implements GpuBackend {
   /**
@@ -76,7 +80,6 @@ export class WebGpuBackend implements GpuBackend {
       return { fallbackReason: device };
     }
     const pipeline = await getPipeline(device, components);
-    const coefficients = components.mapper.coefficients(job.mapper);
 
     let fallbackReason: GpuFallbackReason | undefined;
     const processorFactory = new BaseDistortionProcessorFactory(
@@ -84,7 +87,7 @@ export class WebGpuBackend implements GpuBackend {
         new GpuDistortionProcessor(
           device,
           pipeline,
-          coefficients,
+          components.mapper,
           job,
           new ReversePixelMappingProcessor(asyncTimeout, abortSignal),
           (reason) => {

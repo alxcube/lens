@@ -7,9 +7,11 @@ import {
   InterpolationMethod,
   serviceContainer,
   VirtualPixelMethod,
+  Viewport,
 } from "../../../src";
 import {
   affineSnippet,
+  barrelSnippet,
   bilinearSnippet,
   edgeSnippet,
   findMapperSnippet,
@@ -43,28 +45,40 @@ function createJob(
   };
 }
 
+const context = { viewport: new Viewport(0, 0, 3, 3), scaling: 1 };
+
 describe("findMapperSnippet() function", () => {
-  it("should find the Affine snippet for Affine only, not for subclasses", () => {
+  it("should find the snippet of the exact class only, not of subclasses", () => {
     class CustomAffine extends Affine {}
+    class CustomBarrel extends Barrel {}
     expect(findMapperSnippet(affine)).toBe(affineSnippet);
     expect(findMapperSnippet(new CustomAffine([1, 0, 0, 0, 1, 0]))).toBe(
       undefined
     );
     expect(findMapperSnippet(new Barrel([0, 0, 0, 1, 0, 0, 0, 1, 2, 2]))).toBe(
-      undefined
+      barrelSnippet
     );
+    expect(
+      findMapperSnippet(new CustomBarrel([0, 0, 0, 1, 0, 0, 0, 1, 2, 2]))
+    ).toBe(undefined);
   });
 
-  it("should give the reverse matrix as coefficients", () => {
+  it("should give the reverse matrix as Affine coefficients", () => {
     const mapper = new Affine([1, 2, 3, 4, 5, 6]);
-    expect(affineSnippet.coefficients(mapper)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(affineSnippet.compile(mapper).coefficients(context)).toEqual([
+      1, 2, 3, 4, 5, 6,
+    ]);
   });
 });
 
 describe("resolveShaderComponents() function", () => {
   it("should return the components of a supported job", () => {
-    expect(resolveShaderComponents(createJob())).toEqual({
-      mapper: affineSnippet,
+    const components = resolveShaderComponents(createJob());
+    expect(components).toMatchObject({
+      mapper: {
+        key: "affine",
+        code: expect.stringContaining("lens_reverse_map"),
+      },
       interpolation: bilinearSnippet,
       virtualPixel: edgeSnippet,
     });
@@ -73,7 +87,12 @@ describe("resolveShaderComponents() function", () => {
   it("should return the fallback reason of an unsupported job", () => {
     expect(
       resolveShaderComponents(
-        createJob({ mapper: new Barrel([0, 0, 0, 1, 0, 0, 0, 1, 2, 2]) })
+        createJob({
+          mapper: {
+            reverseMap: (x: number, y: number) => [x, y],
+            getValidity: () => 1,
+          },
+        })
       )
     ).toBe("unsupported-mapper");
     expect(

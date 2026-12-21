@@ -1,3 +1,4 @@
+import type { Viewport } from "../../pixel-accessor";
 import type { ReversePixelMapper } from "../../pixel-mapper";
 
 /**
@@ -20,25 +21,64 @@ export interface WgslSnippet {
 }
 
 /**
- * WGSL implementation of a reverse pixel mapper. Defines
- * `fn lens_reverse_map(p: vec2f) -> vec2f` and
- * `fn lens_validity(p: vec2f, scaling: f32) -> f32`, which read the mapper's
- * coefficients from `lens_coeffs: array<f32>`.
+ * Mapper state the coefficients are read from when processing: by then best
+ * fit and the output viewport have been applied to the mapper.
  * @internal
  */
-export interface MapperSnippet extends WgslSnippet {
+export interface MapperCoefficientsContext {
   /**
-   * Returns true if this snippet implements given mapper exactly.
+   * Output viewport, in output (pre-scaling) pixel coordinates.
+   */
+  readonly viewport: Viewport;
+
+  /**
+   * Output scaling: shader coordinates are viewport coordinates times this.
+   */
+  readonly scaling: number;
+}
+
+/**
+ * GPU program of one mapper instance: WGSL code defining
+ * `fn lens_reverse_map(p: vec2f) -> vec2f` and
+ * `fn lens_validity(p: vec2f, scaling: f32) -> f32`, which read the
+ * coefficients from `lens_coeffs: array<f32>`. The key identifies the code:
+ * mappers whose coefficient layout changes the code (polynomial order) get
+ * one key, and one pipeline, per layout.
+ * @internal
+ */
+export interface MapperProgram extends WgslSnippet {
+  /**
+   * Returns the coefficients in the order the code reads them. Computed in
+   * f64 on CPU (rescaled or recentred where f32 needs it). At least one
+   * value.
+   *
+   * @param context
+   */
+  coefficients(context: MapperCoefficientsContext): number[];
+}
+
+/**
+ * GPU implementation of a reverse pixel mapper class.
+ * @internal
+ */
+export interface MapperSnippet {
+  /**
+   * Name of the implemented mapper class.
+   */
+  readonly name: string;
+
+  /**
+   * Returns true if this snippet implements given mapper exactly. Checks the
+   * exact class: a subclass may override reverseMap().
    *
    * @param mapper
    */
   supports(mapper: ReversePixelMapper): boolean;
 
   /**
-   * Returns the mapper's coefficients, in the order the WGSL code reads them
-   * from `lens_coeffs`. At least one value.
+   * Returns the program for given supported mapper.
    *
    * @param mapper
    */
-  coefficients(mapper: ReversePixelMapper): number[];
+  compile(mapper: ReversePixelMapper): MapperProgram;
 }

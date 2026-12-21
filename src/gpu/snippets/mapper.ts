@@ -1,13 +1,34 @@
 import type { ReversePixelMapper } from "../../pixel-mapper";
 import { affineSnippet } from "./affine";
+import { arcSnippet } from "./arc";
+import { barrelSnippet } from "./barrel";
+import { bilinearForwardSnippet } from "./bilinearForward";
+import { cylinder2PlaneSnippet, plane2CylinderSnippet } from "./cylinder";
+import { perspectiveSnippet } from "./perspective";
+import { dePolarSnippet, polarSnippet } from "./polar";
+import { polynomialSnippet } from "./polynomial";
+import { shepardsSnippet } from "./shepards";
 import type { MapperSnippet } from "./WgslSnippet";
 
 /**
- * Mapper snippets, checked in order. Mappers none of them supports run on CPU
+ * Mapper snippets: every built-in mapper class. Mappers none of them
+ * supports (custom mappers, subclasses) run on CPU
  * (`fallbackReason: "unsupported-mapper"`).
  * @internal
  */
-export const mapperSnippets: readonly MapperSnippet[] = [affineSnippet];
+export const mapperSnippets: readonly MapperSnippet[] = [
+  affineSnippet,
+  perspectiveSnippet,
+  polynomialSnippet,
+  bilinearForwardSnippet,
+  arcSnippet,
+  polarSnippet,
+  dePolarSnippet,
+  cylinder2PlaneSnippet,
+  plane2CylinderSnippet,
+  barrelSnippet,
+  shepardsSnippet,
+];
 
 /**
  * Returns the snippet implementing given mapper, if any.
