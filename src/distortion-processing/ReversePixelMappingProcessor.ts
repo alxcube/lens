@@ -25,29 +25,36 @@ export interface ProcessScope<ResourceType> {
   resampler: ColorResampler;
 
   /**
-   * Current X position, remembered between partial image pixels loops.
+   * Current column (0-based pixel index), remembered between partial image
+   * pixels loops.
    */
-  currentX: number;
+  column: number;
 
   /**
-   * Current Y position, remembered between partial image pixels loops.
+   * Current row (0-based pixel index), remembered between partial image pixels
+   * loops.
    */
-  currentY: number;
+  row: number;
 
   /**
-   * Start X position, remembered between partial image pixels loops.
+   * Viewport X coordinate of the first column (viewport `x1`).
    */
-  startX: number;
+  originX: number;
 
   /**
-   * End X position, remembered between partial image pixels loops.
+   * Viewport Y coordinate of the first row (viewport `y1`).
    */
-  endX: number;
+  originY: number;
 
   /**
-   * End Y position, remembered between partial image pixels loops.
+   * Number of columns (target image width in pixels).
    */
-  endY: number;
+  columns: number;
+
+  /**
+   * Number of rows (target image height in pixels).
+   */
+  rows: number;
 }
 
 /**
@@ -93,20 +100,18 @@ export class ReversePixelMappingProcessor implements DistortionProcessor {
     resampler: ColorResampler
   ): ProcessScope<ResourceType> {
     const vp = image.getViewport();
-    const startX = Math.floor(vp.x1);
-    const endX = Math.floor(vp.x2);
-    const endY = Math.floor(vp.y2);
-    const currentX = startX;
-    const currentY = Math.floor(vp.y1);
+    // Pixel (column, row) is at viewport position (x1 + column, y1 + row),
+    // also when the origin is fractional (e.g. after output scaling).
     return {
       deferred: createDeferred(),
       image,
       resampler,
-      startX,
-      endX,
-      endY,
-      currentX,
-      currentY,
+      column: 0,
+      row: 0,
+      originX: vp.x1,
+      originY: vp.y1,
+      columns: image.width,
+      rows: image.height,
     };
   }
 
@@ -130,23 +135,25 @@ export class ReversePixelMappingProcessor implements DistortionProcessor {
       return;
     }
     const startTime = Date.now();
-    const { image, resampler, startX, endX, endY } = scope;
-    let { currentX: x, currentY: y } = scope;
+    const { image, resampler, originX, originY, columns, rows } = scope;
+    let { column, row } = scope;
 
-    while (y <= endY) {
-      while (x <= endX) {
+    while (row < rows) {
+      const y = originY + row;
+      while (column < columns) {
+        const x = originX + column;
         image.setPixelColor(x, y, resampler.getResampledColor(x, y));
-        x++;
+        column++;
 
         if (Date.now() - startTime >= asyncTimeout) {
-          scope.currentX = x;
-          scope.currentY = y;
+          scope.column = column;
+          scope.row = row;
           setTimeout(this.doProcess.bind(this, scope, asyncTimeout), 0);
           return;
         }
       }
-      y++;
-      x = startX;
+      row++;
+      column = 0;
     }
 
     scope.deferred.resolve();
