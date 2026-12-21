@@ -1,14 +1,14 @@
 # Backport registry
 
 Bugs found during 2.1 development that also affect the released 2.0.x line. Each one is fixed on `v2.1` and is to be
-backported to a patch release from `master` (tag `v2.0.1`).
+backported to a 2.0.x patch release from the `v2.0` branch (cut from `master` at tag `v2.0.2`).
 
 How to use:
 
 - When a fix on `v2.1` corrects behaviour that already exists in 2.0.x, add a row here in the same PR.
 - New features, tooling changes and fixes for code that only exists on `v2.1` (e.g. `ImageDataAdapter`, the compare
   tool) don't go here.
-- Fix commits on `v2.1` sit on top of the Prettier 3 reformat (`8a0ef28`), so cherry-picks onto `master` will conflict
+- Fix commits on `v2.1` sit on top of the Prettier 3 reformat (`8a0ef28`), so cherry-picks onto `v2.0` will conflict
   on formatting. Port the change by hand, keep 2.0.x formatting, and add the spec from the fix commit.
 - Some fix commits bundle several bugs. Backport per bug and keep the IDs below in the commit messages.
 - When a bug is backported, set **Status** to the release and commit, e.g. `2.0.2 (abc1234)`.

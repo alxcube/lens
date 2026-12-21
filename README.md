@@ -1,6 +1,6 @@
 # Lens
 
-[![CI](https://github.com/alxcube/lens/actions/workflows/ci.yml/badge.svg?branch=v2.1)](https://github.com/alxcube/lens/actions/workflows/ci.yml)
+[![CI](https://github.com/alxcube/lens/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/alxcube/lens/actions/workflows/ci.yml)
 
 Lens is pure javascript library for image distortions using algorithms from [ImageMagick](https://imagemagick.org).
 
