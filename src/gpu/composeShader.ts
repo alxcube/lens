@@ -36,7 +36,73 @@ export const WORKGROUP_SIZE = 8;
  * Size of the `LensParams` uniform buffer, in bytes.
  * @internal
  */
-export const PARAMS_SIZE = 80;
+export const PARAMS_SIZE = 144;
+
+/**
+ * `LensParams` values (see the shader prelude for the layout). Output pixel
+ * coordinates are target image indices; "tile" coordinates are relative to
+ * the tile's origin.
+ * @internal
+ */
+export interface LensParamsValues {
+  matte: ArrayLike<number>;
+  background: ArrayLike<number>;
+  /**
+   * First position of the CPU loop: floor() of the output viewport origin.
+   */
+  outOrigin: [number, number];
+  srcOffset: [number, number];
+  /**
+   * Target image size.
+   */
+  outSize: [number, number];
+  /**
+   * Source image size.
+   */
+  srcSize: [number, number];
+  scaling: number;
+  seed?: number;
+  /**
+   * Tile rows of this dispatch, [first, end); default all.
+   */
+  rows?: [number, number];
+  /**
+   * Tile columns of this dispatch, [first, end); default all.
+   */
+  cols?: [number, number];
+  /**
+   * Tile origin and size in the target image (the destination buffer holds
+   * the tile); default the whole target.
+   */
+  tile?: { origin: [number, number]; size: [number, number] };
+  /**
+   * Source region in the source buffer: origin (source image indices) and
+   * size; default the whole source.
+   */
+  region?: { origin: [number, number]; size: [number, number] };
+  /**
+   * Loop positions between the CPU loop's first position and the one that
+   * writes target pixel (0, 0): 0, or 1 and/or the target width for a
+   * fractional output origin (see outputGeometry()).
+   */
+  loopShift?: number;
+  /**
+   * EWA: the destination holds the pixel costs of the cost pass; pixels
+   * costing more than this are left to the cooperative pass. Undefined: no
+   * cost pass ran.
+   */
+  heavyThreshold?: number;
+  /**
+   * Cooperative EWA passes: first slice (or entry) of this dispatch, and the
+   * number of heavy entries of the batch.
+   */
+  heavyStart?: number;
+  heavyCount?: number;
+  /**
+   * Cooperative EWA passes: the batch's first entry in the heavy list.
+   */
+  heavyBase?: number;
+}
 
 /**
  * Writes `LensParams` (see the shader prelude for the layout) into a new
@@ -45,27 +111,17 @@ export const PARAMS_SIZE = 80;
  * @internal
  * @param params
  */
-export function encodeParams(params: {
-  matte: ArrayLike<number>;
-  background: ArrayLike<number>;
-  outOrigin: [number, number];
-  srcOffset: [number, number];
-  outSize: [number, number];
-  srcSize: [number, number];
-  scaling: number;
-  seed?: number;
-  /**
-   * Output rows of this dispatch, [first, end); default all.
-   */
-  rows?: [number, number];
-}): ArrayBuffer {
+export function encodeParams(params: LensParamsValues): ArrayBuffer {
   const buffer = new ArrayBuffer(PARAMS_SIZE);
   const f32 = new Float32Array(buffer);
   const u32 = new Uint32Array(buffer);
+  const i32 = new Int32Array(buffer);
   for (let i = 0; i < 4; i++) {
     f32[i] = params.matte[i];
     f32[4 + i] = params.background[i];
   }
+  const tile = params.tile ?? { origin: [0, 0], size: params.outSize };
+  const region = params.region ?? { origin: [0, 0], size: params.srcSize };
   f32[8] = params.outOrigin[0];
   f32[9] = params.outOrigin[1];
   f32[10] = params.srcOffset[0];
@@ -77,7 +133,23 @@ export function encodeParams(params: {
   f32[16] = params.scaling;
   u32[17] = params.seed ?? 0;
   u32[18] = params.rows ? params.rows[0] : 0;
-  u32[19] = params.rows ? params.rows[1] : params.outSize[1];
+  u32[19] = params.rows ? params.rows[1] : tile.size[1];
+  u32[20] = tile.origin[0];
+  u32[21] = tile.origin[1];
+  u32[22] = tile.size[0];
+  u32[23] = tile.size[1];
+  i32[24] = region.origin[0];
+  i32[25] = region.origin[1];
+  u32[26] = region.size[0];
+  u32[27] = region.size[1];
+  u32[28] = params.loopShift ?? 0;
+  f32[29] = params.heavyThreshold ?? 0;
+  u32[30] = params.heavyThreshold === undefined ? 0 : 1;
+  u32[31] = params.heavyStart ?? 0;
+  u32[32] = params.heavyCount ?? 0;
+  u32[33] = params.cols ? params.cols[0] : 0;
+  u32[34] = params.cols ? params.cols[1] : tile.size[0];
+  u32[35] = params.heavyBase ?? 0;
   return buffer;
 }
 
@@ -98,11 +170,32 @@ struct LensParams {
   outSize: vec2u,
   srcSize: vec2u,
   scaling: f32,
-  // Random virtual pixels: per-dispatch seed.
+  // Random virtual pixels: per-run seed.
   seed: u32,
-  // Output rows of this dispatch: [rowStart, rowEnd) (banded dispatches).
+  // Tile rows of this dispatch: [rowStart, rowEnd) (banded dispatches).
   rowStart: u32,
   rowEnd: u32,
+  // Tile in the target image; lens_dst holds the tile.
+  tileOrigin: vec2u,
+  tileSize: vec2u,
+  // Source region held by lens_src (source image indices).
+  regionOrigin: vec2i,
+  regionSize: vec2u,
+  // Fractional output origin: see lens_output_point().
+  loopShift: u32,
+  // EWA: lens_dst holds the cost pass's pixel costs (costPass = 1); pixels
+  // costing more than heavyThreshold are left to the cooperative pass.
+  heavyThreshold: f32,
+  costPass: u32,
+  // Cooperative EWA passes: first slice / entry of the dispatch, entries of
+  // the batch.
+  heavyStart: u32,
+  heavyCount: u32,
+  // Tile columns of this dispatch: [colStart, colEnd).
+  colStart: u32,
+  colEnd: u32,
+  // Cooperative EWA passes: the batch's first entry in the heavy list.
+  heavyBase: u32,
 }
 
 @group(0) @binding(0) var<uniform> lens_params: LensParams;
@@ -190,9 +283,11 @@ fn lens_atan2(y: f32, x: f32) -> f32 {
   return a;
 }
 
-// Source pixel by image index, in range, in quantum units.
+// Source pixel by image index, in range, in quantum units. lens_src holds
+// the source region the tile reads (the whole source if it fits).
 fn lens_source(x: i32, y: i32) -> vec4f {
-  let v = lens_src[u32(y) * lens_params.srcSize.x + u32(x)];
+  let r = vec2i(x, y) - lens_params.regionOrigin;
+  let v = lens_src[u32(r.y) * lens_params.regionSize.x + u32(r.x)];
   return vec4f(
     f32(v & 0xffu),
     f32((v >> 8u) & 0xffu),
@@ -253,22 +348,30 @@ fn lens_pack(c: vec4f) -> u32 {
   let q = vec4u(clamp(round(c), vec4f(0.0), vec4f(255.0)));
   return q.x | (q.y << 8u) | (q.z << 16u) | (q.w << 24u);
 }
-`;
 
-/**
- * Entry point: the resampler loop (PointResampler / EwaResampler
- * getResampledColor()) for one output pixel.
- */
-const MAIN = /* wgsl */ `
-@compute @workgroup_size(${WORKGROUP_SIZE}, ${WORKGROUP_SIZE})
-fn main(@builtin(global_invocation_id) global_id: vec3u) {
-  let id = vec2u(global_id.x, global_id.y + lens_params.rowStart);
-  if (id.x >= lens_params.outSize.x || id.y >= lens_params.rowEnd) {
-    return;
+// Shader point of target pixel g ((x + 0.5) * scaling of the CPU loop
+// position that writes it) in xy; z is 0 if no loop position writes g.
+// The CPU loop runs x from floor(x1) and writes floor(x - x1): with a
+// fractional origin every write lands loopShift pixels (in row-major
+// order) before its loop position, wrapping into the previous row, and the
+// last loopShift pixels are never written.
+fn lens_output_point(g: vec2u) -> vec3f {
+  var position = vec2f(g);
+  if (lens_params.loopShift != 0u) {
+    let w = lens_params.outSize.x;
+    let k = g.y * w + g.x + lens_params.loopShift;
+    if (k >= w * lens_params.outSize.y) {
+      return vec3f(0.0);
+    }
+    position = vec2f(f32(k % w), f32(k / w));
   }
-  lens_invocation = id;
+  return vec3f((lens_params.outOrigin + position + 0.5) * lens_params.scaling, 1.0);
+}
+
+// Color of target pixel g: the resampler loop (PointResampler /
+// EwaResampler getResampledColor()), as the matte, resampled or blended.
+fn lens_output_color(p: vec2f) -> vec4f {
   let scaling = lens_params.scaling;
-  let p = (lens_params.outOrigin + vec2f(id) + 0.5) * scaling;
   let validity = lens_validity(p, scaling);
   var color = lens_params.matte;
   if (validity > 0.0) {
@@ -277,7 +380,90 @@ fn main(@builtin(global_invocation_id) global_id: vec3u) {
       color = lens_composite_blend(color, validity, lens_params.matte, 1.0 - validity);
     }
   }
-  lens_dst[id.y * lens_params.outSize.x + id.x] = lens_pack(color);
+  return color;
+}
+
+// Tile pixel of a dispatch invocation, or false past the dispatch's rows
+// and columns.
+fn lens_tile_pixel(id: vec3u, t: ptr<function, vec2u>) -> bool {
+  *t = vec2u(id.x + lens_params.colStart, id.y + lens_params.rowStart);
+  return (*t).x < lens_params.colEnd && (*t).y < lens_params.rowEnd;
+}
+
+// Footprint pass: the bounding box of the source image indices the tile
+// reads (min x, min y, max x, max y), by atomics; set to (max, max, min,
+// min) before the pass.
+@group(0) @binding(9) var<storage, read_write> lens_footprint_box: array<atomic<i32>, 4>;
+
+// Source image index of a viewport coordinate, clamped to i32.
+fn lens_footprint_index(c: f32, offset: f32) -> i32 {
+  return i32(clamp(floor(c - offset), -1.0e9, 1.0e9));
+}
+`;
+
+/**
+ * Entry point: the resampler loop (PointResampler / EwaResampler
+ * getResampledColor()) for one output pixel.
+ */
+const MAIN = /* wgsl */ `
+@compute @workgroup_size(${WORKGROUP_SIZE}, ${WORKGROUP_SIZE})
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  var t: vec2u;
+  if (!lens_tile_pixel(id, &t)) {
+    return;
+  }
+  let index = t.y * lens_params.tileSize.x + t.x;
+  // Heavy EWA pixel: the cooperative pass computes it.
+  if (lens_params.costPass != 0u && bitcast<f32>(lens_dst[index]) > lens_params.heavyThreshold) {
+    return;
+  }
+  let g = lens_params.tileOrigin + t;
+  let p = lens_output_point(g);
+  if (p.z == 0.0) {
+    return;
+  }
+  lens_invocation = g;
+  lens_dst[index] = lens_pack(lens_output_color(p.xy));
+}
+
+// Bounding box of the source pixels the tile reads (see
+// lens_footprint_box): reduced in the workgroup first (one global atomic
+// per workgroup, not per pixel: software adapters serialise atomics).
+var<workgroup> lens_footprint_group: array<atomic<i32>, 4>;
+
+@compute @workgroup_size(${WORKGROUP_SIZE}, ${WORKGROUP_SIZE})
+fn lens_footprint(
+  @builtin(global_invocation_id) id: vec3u,
+  @builtin(local_invocation_index) local: u32
+) {
+  if (local == 0u) {
+    atomicStore(&lens_footprint_group[0], 0x7fffffff);
+    atomicStore(&lens_footprint_group[1], 0x7fffffff);
+    atomicStore(&lens_footprint_group[2], -0x7fffffff - 1);
+    atomicStore(&lens_footprint_group[3], -0x7fffffff - 1);
+  }
+  workgroupBarrier();
+  var t: vec2u;
+  if (lens_tile_pixel(id, &t)) {
+    let p = lens_output_point(lens_params.tileOrigin + t);
+    if (p.z != 0.0 && lens_validity(p.xy, lens_params.scaling) > 0.0) {
+      let box = lens_resample_footprint(p.xy, lens_reverse_map(p.xy));
+      if (box.x <= box.z) {
+        let offset = lens_params.srcOffset;
+        atomicMin(&lens_footprint_group[0], lens_footprint_index(box.x, offset.x));
+        atomicMin(&lens_footprint_group[1], lens_footprint_index(box.y, offset.y));
+        atomicMax(&lens_footprint_group[2], lens_footprint_index(box.z, offset.x));
+        atomicMax(&lens_footprint_group[3], lens_footprint_index(box.w, offset.y));
+      }
+    }
+  }
+  workgroupBarrier();
+  if (local == 0u) {
+    atomicMin(&lens_footprint_box[0], atomicLoad(&lens_footprint_group[0]));
+    atomicMin(&lens_footprint_box[1], atomicLoad(&lens_footprint_group[1]));
+    atomicMax(&lens_footprint_box[2], atomicLoad(&lens_footprint_group[2]));
+    atomicMax(&lens_footprint_box[3], atomicLoad(&lens_footprint_group[3]));
+  }
 }
 `;
 
@@ -307,7 +493,12 @@ export function getShaderKey(components: ShaderComponents): string {
  *   pixels with `lens_pixel(x, y)` at integer-valued viewport coordinates;
  * * resampler: `fn lens_resample(p: vec2f, uv: vec2f) -> vec4f` (color of
  *   output pixel centre `p` mapped to source point `uv`; point: the
- *   interpolation at `uv - 0.5`), reading `lens_resampler`.
+ *   interpolation at `uv - 0.5`), reading `lens_resampler`, and
+ *   `fn lens_resample_footprint(p: vec2f, uv: vec2f) -> vec4f`, the
+ *   bounding box (min x, min y, max x, max y, in source viewport
+ *   coordinates; empty if min > max) of the source pixels `lens_resample()`
+ *   reads, virtual pixels included (their reads are bounded by the source
+ *   region, see sourceRegion()).
  *
  * Colors are in quantum units (0..255, `lens_params.matte` and
  * `.background` included). Interpolators round their result with

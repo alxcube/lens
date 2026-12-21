@@ -52,9 +52,13 @@ describe("DistortionService backend option", () => {
     expect(result.fallbackReason).toBeUndefined();
   });
 
-  it('should treat "auto" as "cpu" for now', async () => {
+  it('should pass "auto" to the GPU backend, which decides', async () => {
+    let job: GpuDistortionJob | undefined;
     const backend: GpuBackend = {
-      prepare: () => Promise.reject(new Error("must not be called")),
+      prepare: async (j) => {
+        job = j;
+        return { fallbackReason: "below-auto-threshold" };
+      },
     };
     const result = await createService(backend).distort(
       createImage(),
@@ -62,8 +66,17 @@ describe("DistortionService backend option", () => {
       [30],
       { backend: "auto" }
     );
+    expect(job?.backend).toBe("auto");
     expect(result.backend).toBe("cpu");
-    expect(result.fallbackReason).toBeUndefined();
+    expect(result.fallbackReason).toBe("below-auto-threshold");
+  });
+
+  it('should fall back to CPU with "gpu-not-registered" for "auto" without a GPU backend', async () => {
+    const result = await createService().distort(createImage(), "SRT", [30], {
+      backend: "auto",
+    });
+    expect(result.backend).toBe("cpu");
+    expect(result.fallbackReason).toBe("gpu-not-registered");
   });
 
   it("should throw InvalidArgument for an unknown backend", async () => {
@@ -143,6 +156,7 @@ describe("DistortionService backend option", () => {
       virtualPixelMethod: VirtualPixelMethod.EDGE,
       matteColor: [255, 0, 0, 255],
       outputScaling: 1,
+      backend: "gpu",
     });
   });
 

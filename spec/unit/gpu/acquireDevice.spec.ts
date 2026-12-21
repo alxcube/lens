@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { acquireDevice, isGpuDevice } from "../../../src/gpu";
+import {
+  acquireDevice,
+  forgetDevice,
+  forgetPipelines,
+  getReadyDevice,
+  hasPipeline,
+  isGpuDevice,
+} from "../../../src/gpu";
 
 /**
  * Fake GPUDevice: enough for isGpuDevice() and the lost promise.
@@ -101,5 +108,60 @@ describe("acquireDevice() function", () => {
     adapter = fakeAdapter(device);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(await acquireDevice(gpu)).toBe(device);
+  });
+});
+
+describe("getReadyDevice() function", () => {
+  it("should return a device passed in, and a GPU's device once it is ready", async () => {
+    const device = fakeDevice();
+    expect(getReadyDevice(device)).toBe(device);
+    const gpu = fakeGpu(async () => fakeAdapter(device));
+    expect(getReadyDevice(gpu)).toBeUndefined();
+    const acquiring = acquireDevice(gpu);
+    expect(getReadyDevice(gpu)).toBeUndefined();
+    await acquiring;
+    expect(getReadyDevice(gpu)).toBe(device);
+    expect(getReadyDevice()).toBeUndefined();
+  });
+
+  it("should forget a lost device", async () => {
+    const device = fakeDevice();
+    const gpu = fakeGpu(async () => fakeAdapter(device));
+    await acquireDevice(gpu);
+    device.lose();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(getReadyDevice(gpu)).toBeUndefined();
+  });
+});
+
+describe("forgetDevice() function", () => {
+  it("should drop the cached device, so the next acquisition requests a new one", async () => {
+    const first = fakeDevice();
+    const second = fakeDevice();
+    const devices = [first, second];
+    const gpu = fakeGpu(async () => fakeAdapter(devices.shift()!));
+    expect(await acquireDevice(gpu)).toBe(first);
+    // Another device: nothing happens.
+    forgetDevice(gpu, second);
+    expect(await acquireDevice(gpu)).toBe(first);
+    forgetDevice(gpu, first);
+    expect(getReadyDevice(gpu)).toBeUndefined();
+    expect(await acquireDevice(gpu)).toBe(second);
+    expect(gpu.requests).toBe(2);
+  });
+});
+
+describe("hasPipeline() and forgetPipelines() functions", () => {
+  it("should tell an unknown device has no pipeline, and forget without one", () => {
+    const device = fakeDevice();
+    const components = {
+      mapper: { key: "m", code: "" },
+      virtualPixel: { key: "v", code: "" },
+      interpolation: { key: "i", code: "" },
+      resampler: { key: "r", code: "" },
+    };
+    expect(hasPipeline(device, components)).toBe(false);
+    forgetPipelines(device);
+    expect(hasPipeline(device, components)).toBe(false);
   });
 });

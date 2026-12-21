@@ -46,6 +46,7 @@ function createJob(
     virtualPixelMethod: VirtualPixelMethod.EDGE,
     matteColor: [0, 0, 0, 0],
     outputScaling: 1,
+    backend: "gpu",
     ...overrides,
   };
 }
@@ -203,15 +204,18 @@ describe("resolveShaderComponents() function", () => {
         createJob({ virtualPixelMethod: 99 as VirtualPixelMethod })
       )
     ).toBe("unsupported-virtual-pixel-method");
-    expect(resolveShaderComponents(createJob({ outputScaling: 2 }))).toBe(
-      "unsupported-option"
-    );
+  });
+
+  it("should support output scaling", () => {
+    expect(
+      typeof resolveShaderComponents(createJob({ outputScaling: 2 }))
+    ).toBe("object");
   });
 });
 
 describe("WebGpuBackend class", () => {
   describe("prepare() method", () => {
-    it("should resolve with the fallback reason before requesting a device", async () => {
+    it("should resolve with the fallback reason without requesting a device", async () => {
       let requested = false;
       const gpu = {
         requestAdapter: async () => {
@@ -220,21 +224,37 @@ describe("WebGpuBackend class", () => {
         },
       } as unknown as GPU;
       expect(
-        await new WebGpuBackend().prepare(createJob({ outputScaling: 2 }), gpu)
-      ).toEqual({ fallbackReason: "unsupported-option" });
+        await new WebGpuBackend().prepare(
+          createJob({
+            mapper: {
+              reverseMap: (x: number, y: number) => [x, y],
+              getValidity: () => 1,
+            },
+          }),
+          gpu
+        )
+      ).toEqual({ fallbackReason: "unsupported-mapper" });
       expect(requested).toBe(false);
     });
 
-    it('should resolve with "webgpu-unavailable" and "no-adapter"', async () => {
-      const backend = new WebGpuBackend();
-      expect(await backend.prepare(createJob())).toEqual({
-        fallbackReason: "webgpu-unavailable",
-      });
-      expect(
-        await backend.prepare(createJob(), {
-          requestAdapter: async () => null,
-        } as unknown as GPU)
-      ).toEqual({ fallbackReason: "no-adapter" });
+    it("should request the device only when processing, and report its absence then", async () => {
+      let requested = false;
+      const gpu = {
+        requestAdapter: async () => {
+          requested = true;
+          return null;
+        },
+      } as unknown as GPU;
+      const prepared = await new WebGpuBackend().prepare(createJob(), gpu);
+      expect(requested).toBe(false);
+      if ("fallbackReason" in prepared) {
+        throw new Error("unexpected fallback");
+      }
+      const target = ImageDataAdapter.createBlank(4, 4);
+      const job = createJob();
+      await prepared.processorFactory.create().process(target, job.resampler);
+      expect(requested).toBe(true);
+      expect(prepared.getFallbackReason()).toBe("no-adapter");
     });
   });
 });

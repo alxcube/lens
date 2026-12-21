@@ -72,10 +72,11 @@ export type DistortionServiceOptions = DistortionControllerOptions &
     imageViewportOffset?: Point;
 
     /**
-     * Distortion backend: `"cpu"`, `"gpu"` or `"auto"` (for now the same as
-     * `"cpu"`). `"gpu"` needs `registerGpuBackend()` from `@alxcube/lens/gpu`
-     * and runs on CPU when the GPU can't do the distortion; the result tells
-     * which backend ran and why (`backend`, `fallbackReason`).
+     * Distortion backend: `"cpu"`, `"gpu"` or `"auto"` (the GPU for outputs
+     * large enough to pay off, see DistortionBackend). `"gpu"` and `"auto"`
+     * need `registerGpuBackend()` from `@alxcube/lens/gpu` and run on CPU
+     * when the GPU can't do the distortion; the result tells which backend
+     * ran and why (`backend`, `fallbackReason`).
      *
      * @default "cpu"
      */
@@ -129,8 +130,8 @@ export interface DistortionResult<ResourceType> {
   backend: "cpu" | "gpu";
 
   /**
-   * Why a distortion with `backend: "gpu"` ran on CPU. Undefined when it ran
-   * on GPU, or when another backend was asked for.
+   * Why a distortion with `backend: "gpu"` or `"auto"` ran on CPU. Undefined
+   * when it ran on GPU, or with `backend: "cpu"`.
    */
   fallbackReason?: GpuFallbackReason;
 }
@@ -268,7 +269,7 @@ export class DistortionService {
       );
 
       startTimestamp = Date.now();
-      if (backend === "gpu") {
+      if (backend !== "cpu") {
         const gpuBackend = this.gpuBackendLocator();
         if (!gpuBackend) {
           fallbackReason = "gpu-not-registered";
@@ -283,6 +284,7 @@ export class DistortionService {
               matteColor,
               outputScaling: options.outputScaling ?? 1,
               abortSignal: options.abortSignal,
+              backend,
             },
             options.gpu
           );

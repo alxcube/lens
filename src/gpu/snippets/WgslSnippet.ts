@@ -55,6 +55,16 @@ export interface MapperProgram extends WgslSnippet {
    * @param context
    */
   coefficients(context: MapperCoefficientsContext): number[];
+
+  /**
+   * Returns the work of one `lens_reverse_map()` call in samples (as a source
+   * pixel read by a resampler), for mappers whose work grows with their
+   * coefficients (Shepards: one per control point); undefined for the
+   * others, whose work is a small constant.
+   *
+   * @param coefficients The coefficients() values.
+   */
+  pixelCost?(coefficients: ArrayLike<number>): number;
 }
 
 /**

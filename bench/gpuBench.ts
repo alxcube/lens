@@ -79,7 +79,7 @@ function samplingCase(
  *
  * @param benchCase
  */
-function options(benchCase: BenchCase, size: number) {
+export function options(benchCase: BenchCase, size: number) {
   return {
     ...OPTIONS,
     interpolationMethod:
@@ -142,7 +142,7 @@ function components(
  * @param columns
  * @param rows
  */
-function warp(size: number, columns: number, rows: number): number[] {
+export function warp(size: number, columns: number, rows: number): number[] {
   const points: number[] = [];
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < columns; i++) {
@@ -230,7 +230,7 @@ export const BENCH_CASES: Record<string, BenchCase> = {
     ewaFilter: "RobidouxSharp",
   },
   "ewa-perspective-horizon": {
-    name: 'EWA: Perspective, horizon in view, Edge (worst case; beyond 512² it runs on CPU, "ewa-too-heavy")',
+    name: "EWA: Perspective, horizon in view, Edge (worst case: heavy pixels, cooperative scan)",
     distortion: "Perspective",
     args: (s) =>
       [0, 0, 0.41, 0.31, 1, 0, 0.59, 0.31, 0, 1, 0, 1, 1, 1, 1, 1].map(
@@ -308,7 +308,7 @@ const images = new Map<number, ReturnType<typeof createGpuTestImage>>();
  *
  * @param size
  */
-function image(size: number): ImageDataAdapter {
+export function image(size: number): ImageDataAdapter {
   let source = images.get(size);
   if (!source) {
     source = createGpuTestImage(size, size);

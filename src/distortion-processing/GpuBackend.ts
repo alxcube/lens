@@ -14,15 +14,22 @@ import type { DistortionProcessorFactory } from "./DistortionProcessorFactory";
  *   `DistortionResult.fallbackReason`, when the GPU backend isn't registered,
  *   WebGPU or an adapter is missing, or the distortion uses something the GPU
  *   backend doesn't support yet.
- * * `"auto"`: reserved for picking a backend by image size. For now it is the
- *   same as `"cpu"`.
+ * * `"auto"`: the GPU where it pays off, otherwise the CPU. Like `"gpu"` (and
+ *   with the same fallbacks), but the GPU runs only for outputs of at least
+ *   256 × 256 pixels when the device and the shader are ready from an
+ *   earlier distortion, and otherwise from 1024 × 1024 pixels (768 × 768
+ *   with the EWA resampler), which pay for requesting the device and
+ *   compiling the shader. Smaller outputs run on CPU with
+ *   `fallbackReason: "below-auto-threshold"`.
  */
 export type DistortionBackend = "cpu" | "gpu" | "auto";
 
 /**
- * Why a distortion with `backend: "gpu"` ran on CPU.
+ * Why a distortion with `backend: "gpu"` or `"auto"` ran on CPU.
  * * `"gpu-not-registered"`: `registerGpuBackend()` from `@alxcube/lens/gpu`
  *   wasn't called.
+ * * `"below-auto-threshold"`: `backend: "auto"` chose the CPU, the output is
+ *   too small for the GPU to pay off (see DistortionBackend).
  * * `"webgpu-unavailable"`: no `gpu` option and no `navigator.gpu`.
  * * `"no-adapter"`: no WebGPU adapter, or the device request failed.
  * * `"unsupported-mapper"`: the reverse pixel mapper has no GPU implementation
@@ -34,18 +41,30 @@ export type DistortionBackend = "cpu" | "gpu" | "auto";
  * * `"unsupported-virtual-pixel-method"`: the virtual pixel method isn't
  *   supported (every built-in method is: a value outside
  *   VirtualPixelMethod).
- * * `"unsupported-option"`: another option isn't supported (output scaling,
- *   fractional output viewport origin).
+ * * `"unsupported-option"`: another option isn't supported: an output
+ *   viewport whose size isn't a whole number of pixels (a fractional output
+ *   scaling of an odd-sized viewport).
  * * `"unsupported-image"`: the image isn't 8-bit (quantum range other than
  *   255).
- * * `"image-too-large"`: the source or result exceeds the device's buffer or
- *   dispatch limits.
+ * * `"image-too-large"`: even one tile can't run on the device. Outputs
+ *   beyond the device's buffer limits run in tiles, and a source beyond them
+ *   is uploaded per tile, only the region the tile reads; that region
+ *   (the whole source with a tiled or random virtual pixel method once a
+ *   tile reads outside the source) still exceeds the buffer limit.
  * * `"mapper-too-large"`: the mapper's coefficients exceed the device's buffer
- *   limit (Shepards with millions of control points).
- * * `"ewa-too-heavy"`: an EWA ellipse covers more source pixels than one GPU
- *   invocation scans safely before the device watchdog (about 4 million;
- *   next to a Perspective horizon of a large source with Edge or tiled
- *   virtual pixels, whose ellipses cover up to 16 times the source area).
+ *   limit, or one pixel would loop over more control points than one GPU
+ *   invocation does safely before the device watchdog (Shepards with
+ *   millions of control points).
+ * * `"ewa-too-heavy"`: an EWA ellipse covers more than 2^31 source pixels
+ *   (only next to a Perspective horizon of a source above ~11000 × 11000
+ *   pixels).
+ * * `"device-lost"`: the GPU device was lost during the run and no new one
+ *   could take over (a device passed in the `gpu` option can't be
+ *   replaced, or the retry on a new device failed too).
+ * * `"out-of-memory"`: the device ran out of memory, also when retried with
+ *   smaller tiles.
+ * * `"gpu-error"`: a WebGPU validation or internal error (a Lens bug:
+ *   please report it).
  */
 export type GpuFallbackReason =
   | "gpu-not-registered"
@@ -59,7 +78,11 @@ export type GpuFallbackReason =
   | "unsupported-image"
   | "image-too-large"
   | "mapper-too-large"
-  | "ewa-too-heavy";
+  | "ewa-too-heavy"
+  | "below-auto-threshold"
+  | "device-lost"
+  | "out-of-memory"
+  | "gpu-error";
 
 /**
  * WebGPU entry point accepted by the `gpu` option: a `GPU` object
@@ -113,6 +136,12 @@ export interface GpuDistortionJob {
    * Abort signal.
    */
   abortSignal?: AbortSignal;
+
+  /**
+   * Backend asked for: `"gpu"`, or `"auto"` (the GPU only for outputs large
+   * enough to pay off).
+   */
+  backend: "gpu" | "auto";
 }
 
 /**
@@ -139,8 +168,9 @@ export interface GpuPreparation {
  */
 export interface GpuBackend {
   /**
-   * Checks support for the job, acquires a device and compiles the pipeline.
-   * Resolves with a preparation, or with the reason to run on CPU.
+   * Checks support for the job. Resolves with a preparation, whose
+   * processor acquires a device and compiles the pipeline once the output
+   * size is known, or with the reason to run on CPU.
    *
    * @param job
    * @param gpu

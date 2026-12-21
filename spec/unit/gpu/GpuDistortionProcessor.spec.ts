@@ -9,6 +9,7 @@ import {
   VirtualPixelMethod,
 } from "../../../src";
 import {
+  type GpuDeviceProvider,
   GpuDistortionProcessor,
   type GpuPipeline,
   pointResamplerProgram,
@@ -30,14 +31,18 @@ describe("GpuDistortionProcessor class", () => {
           maxComputeWorkgroupsPerDimension: 65535,
         },
       } as unknown as GPUDevice;
+      const provider: GpuDeviceProvider = {
+        isReady: () => true,
+        acquire: async () => ({ device, pipeline: {} as GpuPipeline }),
+        replace: async () => undefined,
+      };
       let viewportSeen: unknown;
       const cpuProcessor: DistortionProcessor = {
         process: async (image) => image,
       };
       const reasons: GpuFallbackReason[] = [];
       const processor = new GpuDistortionProcessor(
-        device,
-        {} as GpuPipeline,
+        provider,
         {
           key: "test",
           code: "",
@@ -56,6 +61,7 @@ describe("GpuDistortionProcessor class", () => {
           virtualPixelMethod: VirtualPixelMethod.EDGE,
           matteColor: [0, 0, 0, 0],
           outputScaling: 1,
+          backend: "gpu",
         },
         cpuProcessor,
         (reason) => reasons.push(reason)

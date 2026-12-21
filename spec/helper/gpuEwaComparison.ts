@@ -238,11 +238,12 @@ export function withEwa(
 }
 
 /**
- * Cost guard cases: a 1024 × 768 source onto 2 × 2 output pixels, scaled
+ * Heavy pixel cases: a 1024 × 768 source onto 2 × 2 output pixels, scaled
  * down by `scale`. With the default filter (support 2) the ellipse's semi
  * axes are 2·scale, and the scan visits about 4·(2·scale)² source pixels:
- * 1.44 M at scale 300 (on GPU), 7.8 M at 700 (beyond MAX_PIXEL_COST, below
- * the CPU's own 'too large' limit of 4 × the source area).
+ * 1.44 M at scale 300, 7.8 M at 700 (below the CPU's own 'too large' limit
+ * of 4 × the source area). Far above HEAVY_PIXEL_COST: the cooperative
+ * scan computes them.
  *
  * @param name
  * @param scale
@@ -410,26 +411,20 @@ export function describeGpuEwaComparison(
         });
       }
 
-      describe("cost guard", () => {
+      describe("heavy pixels (cooperative scan)", () => {
         for (const perspective of [false, true]) {
           const kind = perspective ? "Perspective (cost pass)" : "Affine";
-          it(`should run an ellipse of 1.4 M source pixels on GPU: ${kind}`, async () => {
+          it(`should match CPU with an ellipse of 1.4 M source pixels: ${kind}`, async () => {
             await expectEwaMatch(
-              costGuardCase("on GPU", 300, perspective),
+              costGuardCase("1.4 M", 300, perspective),
               device
             );
           });
 
-          it(`should run an ellipse of 7.8 M source pixels on CPU ("ewa-too-heavy"): ${kind}`, async () => {
-            const { cpu, gpu: result } = await measureGpuCase(
-              costGuardCase("too heavy", 700, perspective),
-              InterpolationMethod.BILINEAR,
+          it(`should match CPU with an ellipse of 7.8 M source pixels: ${kind}`, async () => {
+            await expectEwaMatch(
+              costGuardCase("7.8 M", 700, perspective),
               device
-            );
-            expect(result.backend).toBe("cpu");
-            expect(result.fallbackReason).toBe("ewa-too-heavy");
-            expect(result.image.getResource().data).toEqual(
-              cpu.image.getResource().data
             );
           });
         }

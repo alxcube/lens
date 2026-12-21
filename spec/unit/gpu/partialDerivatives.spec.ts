@@ -25,6 +25,10 @@ fn lens_resample(p: vec2f, uv: vec2f) -> vec4f {
   return vec4f(0.0);
 }
 
+fn lens_resample_footprint(p: vec2f, uv: vec2f) -> vec4f {
+  return vec4f(0.0);
+}
+
 @compute @workgroup_size(64)
 fn lens_test_derivatives(@builtin(global_invocation_id) id: vec3u) {
   // Uses lens_coeffs in every program, so the auto layout has it.

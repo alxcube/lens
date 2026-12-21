@@ -7,6 +7,11 @@ import type { GpuFallbackReason, GpuOption } from "../distortion-processing";
 const devices = new WeakMap<GPU, Promise<GPUDevice | null>>();
 
 /**
+ * Devices of `devices` that are ready (resolved and not lost), by object.
+ */
+const readyDevices = new WeakMap<GPU, GPUDevice>();
+
+/**
  * Checks if passed object is a GPUDevice (rather than a GPU).
  *
  * @internal
@@ -72,19 +77,58 @@ export async function acquireDevice(
   }
   let device = devices.get(gpuObject);
   if (!device) {
-    device = requestDevice(gpuObject);
-    devices.set(gpuObject, device);
-    void device.then((d) => {
+    const requested = requestDevice(gpuObject);
+    device = requested;
+    devices.set(gpuObject, requested);
+    void requested.then((d) => {
       if (!d) {
         devices.delete(gpuObject);
         return;
       }
-      void d.lost.then(() => {
-        if (devices.get(gpuObject) === device) {
-          devices.delete(gpuObject);
-        }
-      });
+      if (devices.get(gpuObject) === requested) {
+        readyDevices.set(gpuObject, d);
+      }
+      void d.lost.then(() => forgetDevice(gpuObject, d));
     });
   }
   return (await device) ?? "no-adapter";
+}
+
+/**
+ * Returns the device acquireDevice() would resolve with at once, if there
+ * is one: given device, or the cached, ready device of given (or the
+ * navigator's) GPU object.
+ *
+ * @internal
+ * @param gpu
+ */
+export function getReadyDevice(gpu?: GpuOption): GPUDevice | undefined {
+  if (isGpuDevice(gpu)) {
+    return gpu;
+  }
+  const gpuObject = gpu ?? getNavigatorGpu();
+  return gpuObject ? readyDevices.get(gpuObject) : undefined;
+}
+
+/**
+ * Drops the cached device of given GPU object if it is given device (lost,
+ * or failed), so the next acquireDevice() requests a new one. Does nothing
+ * for a device that was passed in: it isn't cached.
+ *
+ * @internal
+ * @param gpu
+ * @param device
+ */
+export function forgetDevice(
+  gpu: GpuOption | undefined,
+  device: GPUDevice
+): void {
+  if (isGpuDevice(gpu)) {
+    return;
+  }
+  const gpuObject = gpu ?? getNavigatorGpu();
+  if (gpuObject && readyDevices.get(gpuObject) === device) {
+    readyDevices.delete(gpuObject);
+    devices.delete(gpuObject);
+  }
 }

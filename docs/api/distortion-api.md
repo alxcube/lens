@@ -122,15 +122,27 @@ The backend the distortion ran on.
 
 - Type: `GpuFallbackReason`
 
-Why a distortion with [`backend: "gpu"`](#backend-1) ran on CPU: `"gpu-not-registered"`, `"webgpu-unavailable"`,
-`"no-adapter"`, `"unsupported-mapper"`, `"unsupported-resampler"`, `"unsupported-interpolation"`,
-`"unsupported-virtual-pixel-method"`, `"unsupported-option"`, `"unsupported-image"`, `"image-too-large"`,
-`"mapper-too-large"` (the mapper's coefficients exceed the device's buffer limit: Shepards with millions of control
-points) or `"ewa-too-heavy"` (an EWA ellipse covers too many source pixels to scan safely on the GPU, see
-[backend](#backend-1)). Every built-in interpolation and virtual pixel method runs on GPU: `"unsupported-interpolation"` and
-`"unsupported-virtual-pixel-method"` only come with a value outside `InterpolationMethod` / `VirtualPixelMethod`.
-Both built-in resamplers (point and EWA, with any filter) run on GPU: `"unsupported-resampler"` only comes with a
-custom color resampler. Not set when it ran on GPU or another backend was asked for.
+Why a distortion with [`backend: "gpu"` or `"auto"`](#backend-1) ran on CPU. Not set when it ran on GPU, or with
+`backend: "cpu"`.
+
+| Reason                               | When                                                                                                                                                                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"gpu-not-registered"`               | `registerGpuBackend()` from `@alxcube/lens/gpu` wasn't called (with `"auto"` too).                                                                                                                                          |
+| `"below-auto-threshold"`             | `backend: "auto"` chose the CPU: the output is too small for the GPU to pay off (see [the rule](#backend-1)).                                                                                                               |
+| `"webgpu-unavailable"`               | No [`gpu`](#gpu) option and no `navigator.gpu`.                                                                                                                                                                             |
+| `"no-adapter"`                       | No WebGPU adapter, or the device request failed.                                                                                                                                                                            |
+| `"unsupported-mapper"`               | A custom reverse pixel mapper, or a subclass of a built-in one.                                                                                                                                                             |
+| `"unsupported-resampler"`            | A custom color resampler (both built-in ones, point and EWA with any filter, run on GPU).                                                                                                                                   |
+| `"unsupported-interpolation"`        | A value outside `InterpolationMethod` (every built-in method runs on GPU).                                                                                                                                                  |
+| `"unsupported-virtual-pixel-method"` | A value outside `VirtualPixelMethod` (every built-in method runs on GPU).                                                                                                                                                   |
+| `"unsupported-option"`               | An output viewport whose size isn't a whole number of pixels: a fractional [`outputScaling`](#outputscaling) of a viewport it doesn't divide (1.5 × 41 pixels). Output scaling and a fractional viewport origin run on GPU. |
+| `"unsupported-image"`                | An image that isn't 8-bit (quantum range other than 255).                                                                                                                                                                   |
+| `"image-too-large"`                  | Even one tile can't run: the source exceeds the device's buffer limit and the source region one output pixel reads still does (see [large images](#large-images-and-the-gpu-watchdog)).                                     |
+| `"mapper-too-large"`                 | The mapper's coefficients exceed the device's buffer limit, or one pixel would loop over more than about a million Shepards control points.                                                                                 |
+| `"ewa-too-heavy"`                    | An EWA ellipse covers more than 2³¹ source pixels: only next to a Perspective horizon of a source larger than about 11000 × 11000 pixels.                                                                                   |
+| `"device-lost"`                      | The device was lost during the run and no new one could take over: a device passed in the `gpu` option can't be replaced, or the retry on a new device failed too (see [device loss](#device-loss-and-errors)).             |
+| `"out-of-memory"`                    | The device ran out of memory, and again when retried with smaller tiles.                                                                                                                                                    |
+| `"gpu-error"`                        | A WebGPU validation or internal error: a Lens bug, please [report it](https://github.com/alxcube/lens/issues).                                                                                                              |
 
 ## DistortionServiceOptions type
 
@@ -393,10 +405,27 @@ result.backend; // "gpu", or "cpu" with result.fallbackReason
 ```
 
 ::: warning Experimental (2.2 development)
-For now the GPU backend supports EWA resampling and the point resampler, with every interpolation and virtual pixel
-method, at output scaling 1. Custom resamplers run on CPU (`"unsupported-resampler"`), as does anything else the GPU
-doesn't support; the result says why ([`fallbackReason`](#fallbackreason)).
+The GPU backend supports EWA resampling and the point resampler, with every interpolation and virtual pixel method,
+output scaling and any output viewport. Custom mappers and resamplers run on CPU, as does anything else the GPU doesn't
+support; the result says why ([`fallbackReason`](#fallbackreason)).
 :::
+
+`"auto"` runs on the GPU when it pays off, and on CPU otherwise. Like `"gpu"`, it needs `registerGpuBackend()` and
+falls back for the same reasons; in addition it runs small outputs on CPU, with
+`fallbackReason: "below-auto-threshold"`. The output size (in pixels, after [output scaling](#outputscaling)) decides:
+
+| Situation                                                                         | Point resampler | EWA resampler |
+| --------------------------------------------------------------------------------- | --------------- | ------------- |
+| The device and the shader are ready (an earlier distortion used them)             | ≥ 256 × 256     | ≥ 256 × 256   |
+| The device must be requested or the shader compiled (first call, new combination) | ≥ 1024 × 1024   | ≥ 768 × 768   |
+
+Warm, the GPU beats the CPU from about 64 × 64 output pixels on a laptop RTX 4070 and from 256 × 256 on software
+adapters (SwiftShader, lavapipe). A first call costs the device request (70–100 ms on the RTX 4070, a few ms on
+software adapters) and the shader compilation (5–35 ms; 20–130 ms for EWA), which a CPU run of Affine with the point
+resampler takes about 1024 × 1024 pixels to exceed; EWA costs the CPU 2–14 times more per pixel. A device passed in the
+[`gpu`](#gpu) option counts as ready once its shader is compiled. "auto" never requests a device for an output below
+the thresholds. Without `registerGpuBackend()` the result says `"gpu-not-registered"`, as with `"gpu"`: an application
+asking for "auto" most likely meant to register it, and the reason costs nothing to ignore.
 
 The GPU runs the mappers of every built-in distortion:
 
@@ -424,13 +453,10 @@ Both built-in [resamplers](#preferredresampler) run on the GPU:
 
 With EWA, one output pixel reads every source pixel under its ellipse: a strong scale-down, or the pixels next to a
 Perspective horizon (whose ellipses span up to 16 times the source area), cost much more per pixel than the point
-resampler, on CPU as on GPU. The GPU scans each ellipse in one invocation, so the most expensive pixel sets the
-shortest time a distortion can take. When an ellipse would cover more than about 4 million source pixels (about 0.4 s
-on a laptop RTX 4070, beyond which the GPU watchdog, 2 s on Windows, is within reach), the distortion runs on CPU with
-`fallbackReason: "ewa-too-heavy"`. This happens next to a Perspective horizon of a source larger than about 512×512
-pixels, with virtual pixel methods that make the sky expensive (Edge, Tile, Mirror and their variants; with
-Transparent, Background or a color, the ellipses beyond the source are skipped). The GPU estimates this before running
-the distortion.
+resampler, on CPU as on GPU. The GPU estimates every pixel's cost first, and computes the pixels reading more than 8192
+source pixels cooperatively, a workgroup sharing each slice of the ellipse, so they run as fast as the rest: a
+1024 × 1024 Perspective horizon with Edge virtual pixels takes 32 ms on a laptop RTX 4070 instead of 14 s on CPU (see
+[large images](#large-images-and-the-gpu-watchdog)).
 
 Every [interpolation method](/api/interpolation-method) and every
 [virtual pixel method](/api/virtual-pixel-method) runs on the GPU, in any combination, with either resampler (EWA uses
@@ -462,15 +488,55 @@ on the output, the BilinearForward root is computed in a form that doesn't cance
 computed by Lens itself (WGSL's built-ins may be off by a fraction of a pixel on some devices). A pixel right on a
 validity boundary (where BilinearForward has exactly one solution) can be matte on one backend and not on the other.
 Next to a Perspective horizon, where source coordinates reach 10⁴ and more, a few pixels in the horizon band differ more
-(about 0.01 % of the output).
-`"auto"` is reserved for picking the backend by image size; for now it is the same as `"cpu"`.
+(about 0.01 % of the output). Output scaling and a fractional output viewport origin give the CPU's pixels: the GPU
+renders the scaled-up output, which the image adapter scales down as on CPU, and with a fractional origin it writes
+each result pixel where the CPU loop does (one pixel before its position in row order, the last ones left as they
+were).
+
+#### Large images and the GPU watchdog
+
+The GPU splits a distortion so that neither memory nor a single dispatch grows with the image:
+
+- **Tiles.** The output is computed and read back in tiles of at most 64 MiB (4096 × 4096 pixels), and smaller where
+  the device's storage buffer limit is lower. Tiles give exactly the pixels of an untiled run.
+- **Source regions.** A source within the device's buffer limit is uploaded once. A larger one is uploaded per tile,
+  only the region the tile reads: the GPU first finds the bounding box of the source pixels the tile reads (mapping,
+  interpolation neighbourhood, EWA ellipse). With Edge or constant virtual pixels, reads outside the source come from
+  its edge; with Tile, Mirror and their variants a tile reading outside the source needs the whole width or height
+  (Random: the whole source). A tile whose region is still too large is split; if one output pixel's region is,
+  the distortion runs on CPU with `"image-too-large"`.
+- **Dispatches split by cost.** A device that runs one dispatch for too long is reset: after 2 s on Windows (TDR),
+  and browsers may be stricter. The GPU estimates the cost of every row (for EWA, every pixel's ellipse; for
+  Shepards, its control points) and submits dispatches of about 100 ms each, sized by the throughput it measured
+  on the device in earlier dispatches. A device not measured yet is assumed to be half as fast as SwiftShader (a
+  software adapter, slower than any integrated GPU), and the size grows at most four times per dispatch, so a weak GPU
+  never gets a long first dispatch. Measured: 100–200 ms per dispatch on SwiftShader and lavapipe, where a 4096 × 4096
+  EWA distortion took 3–6 s as one dispatch, for 5–10 % more total time.
+- **Heavy pixels.** One GPU invocation computes one pixel, so an EWA pixel reading millions of source pixels would
+  keep one dispatch busy alone. Pixels reading more than 8192 source pixels are computed by workgroups of 64
+  invocations, each taking a slice of 32768 source pixels; slices of a pixel are added in a fixed order, so the
+  result doesn't depend on tiles or dispatches. With Shepards, one invocation loops over every control point: more
+  than about a million points run on CPU (`"mapper-too-large"`).
+
+The abort signal is checked between dispatches, so an abort takes effect within about two dispatches.
+
+#### Device loss and errors
+
+A device can be lost during a run (a driver reset, another application, `device.destroy()`), or run out of memory.
+The result is written only after the whole run succeeded, so it never mixes GPU and CPU pixels or holds a partial
+result. After a device loss Lens forgets the device and its compiled shaders and retries once on a new device
+requested from the same `GPU` object; a device passed in the [`gpu`](#gpu) option can't be replaced, so the
+distortion runs on CPU with `"device-lost"`, as it does when the retry fails too. After running out of memory it
+retries once with tiles a quarter of the size, then runs on CPU with `"out-of-memory"`. A validation error is a Lens
+bug and would happen again: the distortion runs on CPU with `"gpu-error"` at once.
 
 ### gpu
 
 - Type: `GPU | GPUDevice`
 - Default value: `navigator.gpu`
 
-The WebGPU entry point for `backend: "gpu"`. A `GPU` object's device is requested once and cached. In Node.js, pass
+The WebGPU entry point for `backend: "gpu"` and `"auto"`. A `GPU` object's device is requested once and cached
+(until it is lost). In Node.js, pass
 `create([])` of the [`webgpu`](https://www.npmjs.com/package/webgpu) package (Lens doesn't depend on it).
 
 ## distortUnwrap()
