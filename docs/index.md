@@ -90,6 +90,19 @@ lensFeatures:
     link: /guide/basic-concepts/virtual-viewport
     linkText: Viewport
     icon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>'
+gpuSpeedups:
+  - title: Arc 360°, EWA
+    cpu: 15.2 s
+    gpu: 142 ms
+    times: 107
+  - title: Perspective, EWA
+    cpu: 8.7 s
+    gpu: 102 ms
+    times: 85
+  - title: SRT 30°, point resampler
+    cpu: 3.3 s
+    gpu: 80 ms
+    times: 41
 ---
 
 <script setup>
@@ -117,6 +130,65 @@ import { VPFeatures } from "vitepress/theme";
 </section>
 
 <VPFeatures class="home-features" :features="$frontmatter.lensFeatures" />
+
+<section class="home-section">
+  <h2 class="home-heading">Faster on the GPU <span class="home-badge">New in 2.2</span></h2>
+  <p class="home-lead">
+    Set <code>backend: "gpu"</code> and the same distortion runs as WebGPU compute shaders, in the browser and in
+    Node.js: every output pixel at once. Where the GPU can't run it, Lens runs it on the CPU and says so in the result.
+  </p>
+  <div class="home-code">
+    <div class="home-code-snippet vp-doc">
+
+::: code-group
+
+```ts [Browser]
+import { Canvas, distort } from "@alxcube/lens";
+import { registerGpuBackend } from "@alxcube/lens/gpu";
+
+registerGpuBackend();
+
+const image = await Canvas.createFromUrl("photo.jpg");
+const result = await distort(image, "Arc", [360], {
+  backend: "gpu", // or "auto": the GPU where it pays off
+});
+console.log(result.backend); // "gpu", or "cpu" with a fallbackReason
+```
+
+```ts [Node.js]
+import { distort } from "@alxcube/lens";
+import { registerGpuBackend } from "@alxcube/lens/gpu";
+import { create } from "webgpu";
+
+registerGpuBackend();
+const gpu = create([]); // Dawn, from the webgpu package
+
+const result = await distort(pixels, "Arc", [360], {
+  backend: "gpu",
+  gpu,
+});
+```
+
+:::
+
+<p class="home-code-more"><a :href="withBase('/guide/gpu')">GPU backend guide →</a></p>
+
+  </div>
+  <figure class="home-gpu-speedups">
+    <ul>
+      <li v-for="row in $frontmatter.gpuSpeedups" :key="row.title">
+        <span class="home-gpu-times">{{ row.times }}×</span>
+        <span class="home-gpu-title">{{ row.title }}</span>
+        <span class="home-gpu-ms">CPU {{ row.cpu }} → GPU {{ row.gpu }}</span>
+      </li>
+    </ul>
+    <figcaption>
+      4096 × 4096 output, RTX 4070 laptop GPU with device and shader ready, against Lens on one CPU thread.
+      <a :href="withBase('/guide/gpu#when-it-pays-off')">All numbers →</a>
+    </figcaption>
+  </figure>
+  </div>
+</section>
 
 <section class="home-section">
   <h2 class="home-heading">A few lines of code</h2>
