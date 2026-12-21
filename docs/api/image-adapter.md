@@ -179,3 +179,22 @@ function getResource<T>(mayBeAdapter: ImageAdapter<T> | T): T {
   return mayBeAdapter;
 }
 ```
+
+## BulkRgbaAccessor capability
+
+```ts
+interface BulkRgbaAccessor {
+  readonly width: number;
+  readonly height: number;
+  readRgba(): Uint8Array | Uint8ClampedArray;
+  writeRgba(rgba: Uint8Array | Uint8ClampedArray): void;
+}
+
+function isBulkRgbaAccessor(obj: unknown): obj is BulkRgbaAccessor;
+```
+
+Optional: an adapter that implements it lets backends that move whole images (the
+[GPU backend](/api/distortion-api#backend-1)) read and write all pixels at once, as straight 8-bit RGBA bytes, row by
+row. `readRgba()` may return the adapter's own storage: read it, don't modify it. `writeRgba()` takes exactly
+`width * height * 4` bytes (otherwise `RangeError`); `commit()` is still called afterwards. `ImageDataAdapter` and
+`Canvas` implement it; other adapters are read and written pixel by pixel.

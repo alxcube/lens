@@ -651,3 +651,23 @@ distort(inputImage, distortion, args, {
   matteColor: color,
 });
 ```
+
+---
+
+### GPU backend (experimental)
+
+ImageMagick: no equivalent option.
+
+Lens (needs WebGPU; for now Affine-family distortions with the point resampler, Nearest or Bilinear interpolation and
+Edge virtual pixels, see [backend](/api/distortion-api#backend-1)):
+
+```ts {1,3,5}
+import { registerGpuBackend } from "@alxcube/lens/gpu";
+
+registerGpuBackend();
+distort(inputImage, distortion, args, {
+  backend: "gpu",
+  preferredResampler: "point",
+  virtualPixelMethod: VirtualPixelMethod.EDGE,
+});
+```

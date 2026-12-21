@@ -59,6 +59,8 @@ interface DistortionResult<ResourceType> {
   endTimestamp: number;
   duration: number;
   weightLookupTable?: number[];
+  backend: "cpu" | "gpu";
+  fallbackReason?: GpuFallbackReason;
 }
 ```
 
@@ -110,6 +112,21 @@ Duration of the distortion processing, in milliseconds.
 The 1024 filter weights that EWA resampling looked up, computed from the `ResampleFilter`. Only set when EWA
 resampling was used.
 
+### backend
+
+- Type: `"cpu" | "gpu"`
+
+The backend the distortion ran on.
+
+### fallbackReason
+
+- Type: `GpuFallbackReason`
+
+Why a distortion with [`backend: "gpu"`](#backend-1) ran on CPU: `"gpu-not-registered"`, `"webgpu-unavailable"`,
+`"no-adapter"`, `"unsupported-mapper"`, `"unsupported-resampler"`, `"unsupported-interpolation"`,
+`"unsupported-virtual-pixel-method"`, `"unsupported-option"`, `"unsupported-image"` or `"image-too-large"`. Not set when
+it ran on GPU or another backend was asked for.
+
 ## DistortionServiceOptions type
 
 ```ts
@@ -128,6 +145,8 @@ type DistortionServiceOptions = {
   repage?: boolean | Point | ViewportLiteral;
   abortSignal?: AbortSignal;
   asyncTimeout?: number;
+  backend?: "cpu" | "gpu" | "auto";
+  gpu?: GPU | GPUDevice;
 };
 ```
 
@@ -347,6 +366,45 @@ const result = await distort(image, name, args, {
 
 Lens processes pixels for at most this many milliseconds at a time, then yields to the event loop, so a long distortion
 doesn't block the page.
+
+### backend
+
+- Type: `"cpu" | "gpu" | "auto"`
+- Default value: `"cpu"`
+
+`"gpu"` runs the distortion as a WebGPU compute shader. It needs the GPU backend from the `@alxcube/lens/gpu` subpath,
+registered once:
+
+```ts
+import { distort, VirtualPixelMethod } from "@alxcube/lens";
+import { registerGpuBackend } from "@alxcube/lens/gpu";
+
+registerGpuBackend();
+const result = await distort(image, "SRT", [30], {
+  backend: "gpu",
+  preferredResampler: "point",
+  virtualPixelMethod: VirtualPixelMethod.EDGE,
+});
+result.backend; // "gpu", or "cpu" with result.fallbackReason
+```
+
+::: warning Experimental (2.2 development)
+For now the GPU backend supports the Affine mapper (also from the AffineProjection, ScaleRotateTranslate and
+RigidAffine distortions), the point resampler with Nearest and Bilinear interpolation, and Edge virtual pixels, at output
+scaling 1. Anything else runs on CPU and the result says why ([`fallbackReason`](#fallbackreason)). The GPU computes in
+32-bit floats: results may differ from CPU by one level per channel (Bilinear) or pick the neighbouring pixel when the
+mapped coordinate is within about 1e-4 of a pixel edge (Nearest).
+:::
+
+`"auto"` is reserved for picking the backend by image size; for now it is the same as `"cpu"`.
+
+### gpu
+
+- Type: `GPU | GPUDevice`
+- Default value: `navigator.gpu`
+
+The WebGPU entry point for `backend: "gpu"`. A `GPU` object's device is requested once and cached. In Node.js, pass
+`create([])` of the [`webgpu`](https://www.npmjs.com/package/webgpu) package (Lens doesn't depend on it).
 
 ## distortUnwrap()
 

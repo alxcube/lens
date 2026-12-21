@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (2.2)
+
+- Experimental WebGPU backend: new `backend` (`"cpu"` default, `"gpu"`, `"auto"`, for now the same as `"cpu"`) and
+  `gpu` options, and `DistortionResult.backend` / `fallbackReason`. The GPU backend ships in the `@alxcube/lens/gpu`
+  subpath (`registerGpuBackend()`), so CPU-only bundles don't carry it. So far it runs Affine-family distortions with the
+  point resampler, Nearest or Bilinear interpolation and Edge virtual pixels; anything else runs on CPU and reports why.
+  See [backend](/api/distortion-api#backend-1).
+- New optional `BulkRgbaAccessor` image adapter capability (`readRgba()` / `writeRgba()`, `isBulkRgbaAccessor()`),
+  implemented by `ImageDataAdapter` and `Canvas`.
+
 ## v2.1.0
 
 Upgrading from 2.0? See the [upgrade guide](/guide/upgrade-to-v2.1) for behaviour changes.
