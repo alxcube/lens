@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (2.3.1)
+## v2.3.1
 
 - **Fixed: GPU runs kept their source image in memory for as long as the device lived.** Every run on the GPU
   backend added a listener to the device's `lost` promise, which stays pending while the device lives, and the
