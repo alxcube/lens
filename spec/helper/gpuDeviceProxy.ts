@@ -11,6 +11,11 @@ export interface DeviceHooks {
   onSubmit?(submits: number, device: GPUDevice): void;
 
   /**
+   * Called before every createShaderModule() (one per compiled pipeline).
+   */
+  onCreateShaderModule?(): void;
+
+  /**
    * Replaces popErrorScope(): called with the real device and its result.
    *
    * @param device
@@ -62,6 +67,10 @@ export function wrapDevice(device: GPUDevice, hooks: DeviceHooks): GPUDevice {
   });
   return wrap(device, {
     queue,
+    createShaderModule(descriptor: GPUShaderModuleDescriptor) {
+      hooks.onCreateShaderModule?.();
+      return device.createShaderModule(descriptor);
+    },
     ...(hooks.popErrorScope
       ? {
           popErrorScope: () =>

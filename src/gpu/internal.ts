@@ -10,6 +10,7 @@ export * from "./dispatchBudget";
 export * from "./GpuDistortionProcessor";
 export * from "./GpuRun";
 export * from "./pipelineCache";
+export * from "./prepareGpu";
 export * from "./registerGpuBackend";
 export * from "./snippets";
 export * from "./tiling";

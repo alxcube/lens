@@ -95,6 +95,13 @@ const HORIZON = GPU_CASES.find(({ name }) =>
 ) as GpuCase;
 
 /**
+ * GridMapper with node validity (GPU_CASES).
+ */
+const GRID_VALIDITY = GPU_CASES.find(({ name }) =>
+  name.startsWith("GridMapper bicubic, node validity")
+) as GpuCase;
+
+/**
  * Tiling cases. The 64 × 48 test source is 12 KiB: maxBufferBytes below
  * that uploads regions.
  */
@@ -202,6 +209,26 @@ export const TILING_CASES: TilingCase[] = [
     },
     limits: { maxTileBytes: 4096, dispatchCost: 2000 },
   },
+  {
+    testCase: {
+      name: "GridMapper bicubic, node validity, Edge, EWA RobidouxSharp",
+      distortion: GRID_VALIDITY.distortion,
+      options: {
+        preferredResampler: "ewa",
+        filter: "RobidouxSharp",
+      },
+    },
+    limits: { maxTileBytes: 1024, dispatchCost: 1000 },
+  },
+  {
+    testCase: {
+      name: "GridMapper bilinear, Edge, point",
+      distortion: GPU_CASES.find(({ name }) =>
+        name.startsWith("GridMapper bilinear, fromMapper")
+      )!.distortion,
+    },
+    limits: { maxTileBytes: 1024, dispatchCost: 500 },
+  },
 ];
 
 /**
@@ -242,6 +269,22 @@ export const SCALING_CASES: GpuCase[] = [
     options: {
       outputScaling: 3,
       viewport: { x1: -3.5, y1: 2, x2: 30.5, y2: 25 },
+    },
+  },
+  {
+    name: "output scaling 2, GridMapper with node validity",
+    distortion: GRID_VALIDITY.distortion,
+    options: { outputScaling: 2 },
+  },
+  {
+    name: "output scaling 3, GridMapper bicubic, EWA RobidouxSharp",
+    distortion: GPU_CASES.find(({ name }) =>
+      name.startsWith("GridMapper bicubic, fromMapper")
+    )!.distortion,
+    options: {
+      outputScaling: 3,
+      preferredResampler: "ewa",
+      filter: "RobidouxSharp",
     },
   },
 ];

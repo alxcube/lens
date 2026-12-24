@@ -1,8 +1,12 @@
-import type {
-  EwaReversePixelMapper,
-  PartialDerivatives,
-  Point,
-  ReversePixelMapper,
+import {
+  type EwaReversePixelMapper,
+  type GridInterpolation,
+  GridMapper,
+  type GridMapperFromMapperOptions,
+  type PartialDerivatives,
+  type Point,
+  type ReversePixelMapper,
+  type ViewportLiteral,
 } from "../../src";
 
 /**
@@ -135,5 +139,89 @@ export function random(seed: number): () => number {
   return () => {
     state = (state * 1664525 + 1013904223) >>> 0;
     return state / 4294967296;
+  };
+}
+
+/**
+ * Smooth non-linear warp of the 64 × 48 GPU test source (radial scale,
+ * shear and a wave), about 1:1 near its centre.
+ */
+export const warp64: MappingFunction = (x, y) => {
+  const dx = x - 32,
+    dy = y - 24,
+    r2 = (dx * dx + dy * dy) / 1024;
+  return [
+    32 + dx * (0.85 + 0.12 * r2) + 0.06 * dy + 1.5 * Math.sin(y / 7),
+    24 + dy * (0.9 + 0.1 * r2) - 0.04 * dx + Math.cos(x / 9),
+  ];
+};
+
+/**
+ * `f` moved by (dx, dy) in the output: `f(x - dx, y - dy)`.
+ */
+export function shifted(
+  f: MappingFunction,
+  dx: number,
+  dy: number
+): MappingFunction {
+  return (x, y) => f(x - dx, y - dy);
+}
+
+/**
+ * Returns a factory of GridMapper.fromMapper() of `f` (with numeric
+ * derivatives) over given viewport.
+ */
+export function gridFromMapping(
+  f: MappingFunction,
+  viewport: ViewportLiteral,
+  options: GridMapperFromMapperOptions = {}
+): () => GridMapper {
+  return () =>
+    GridMapper.fromMapper(new EwaFunctionMapper(f), viewport, options);
+}
+
+/**
+ * Returns a factory of a GridMapper of `f` with nodes every `step` pixels
+ * from `origin`, and either signed node validity (`validity(x, y)`, in
+ * output pixels) or nodes without a place where `placed(x, y)` is false.
+ */
+export function gridWithValidity(
+  f: MappingFunction,
+  origin: [number, number],
+  step: number,
+  columns: number,
+  rows: number,
+  interpolation: GridInterpolation,
+  validity?: (x: number, y: number) => number,
+  placed?: (x: number, y: number) => boolean
+): () => GridMapper {
+  return () => {
+    const { places } = sampleGrid(f, origin, [step, step], columns, rows);
+    const nodeValidity = validity
+      ? new Float64Array(columns * rows)
+      : undefined;
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < columns; i++) {
+        const n = j * columns + i,
+          x = origin[0] + i * step,
+          y = origin[1] + j * step;
+        if (nodeValidity && validity) {
+          nodeValidity[n] = validity(x, y);
+        }
+        if (placed && !placed(x, y)) {
+          places[2 * n] = NaN;
+          places[2 * n + 1] = NaN;
+        }
+      }
+    }
+    return new GridMapper({
+      origin,
+      step: [step, step],
+      columns,
+      rows,
+      places,
+      validity: nodeValidity,
+      interpolation,
+    });
   };
 }

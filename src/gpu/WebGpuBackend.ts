@@ -8,7 +8,12 @@ import {
   type GpuPreparation,
   ReversePixelMappingProcessor,
 } from "../distortion-processing";
-import { acquireDevice, forgetDevice, getReadyDevice } from "./acquireDevice";
+import {
+  acquireDevice,
+  forgetDevice,
+  getReadyDevice,
+  isPrepared,
+} from "./acquireDevice";
 import type { ShaderComponents } from "./composeShader";
 import {
   type GpuDeviceContext,
@@ -119,7 +124,10 @@ function createDeviceProvider(
   return {
     isReady() {
       const device = getReadyDevice(gpu);
-      return device !== undefined && hasPipeline(device, components);
+      return (
+        device !== undefined &&
+        (isPrepared(gpu) || hasPipeline(device, components))
+      );
     },
     acquire,
     async replace(failed) {

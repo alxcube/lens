@@ -5,6 +5,7 @@ import { barrelSnippet } from "./barrel";
 import { bilinearForwardSnippet } from "./bilinearForward";
 import { cylinder2PlaneSnippet, plane2CylinderSnippet } from "./cylinder";
 import { perspectiveSnippet } from "./perspective";
+import { gridSnippet } from "./grid";
 import { dePolarSnippet, polarSnippet } from "./polar";
 import { polynomialSnippet } from "./polynomial";
 import { shepardsSnippet } from "./shepards";
@@ -28,6 +29,7 @@ export const mapperSnippets: readonly MapperSnippet[] = [
   plane2CylinderSnippet,
   barrelSnippet,
   shepardsSnippet,
+  gridSnippet,
 ];
 
 /**

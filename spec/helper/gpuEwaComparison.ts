@@ -7,6 +7,7 @@ import {
   VirtualPixelMethod,
 } from "../../src";
 import { registerGpuBackend } from "../../src/gpu/internal";
+import { gridFromMapping, lambertLike } from "./gridMappings";
 import {
   GPU_CASES,
   GPU_TOLERANCE,
@@ -192,6 +193,17 @@ export const EWA_CASES: GpuCase[] = [
       15, 10, 17, 13, 45, 10, 44, 12, 15, 35, 14, 33, 45, 35, 47, 37, 31, 0, 31,
       2, 31, 47, 30, 45,
     ],
+  },
+  {
+    name: "GridMapper bicubic, map projection scaled down, 256 px",
+    distortion: gridFromMapping((x, y) => lambertLike(x * 2, y * 2), {
+      x: 0,
+      y: 0,
+      width: 192,
+      height: 144,
+    }),
+    options: { viewport: { x: 0, y: 0, width: 192, height: 144 } },
+    size: 256,
   },
 ];
 

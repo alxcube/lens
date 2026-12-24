@@ -13,6 +13,13 @@ import {
   VirtualPixelMethod,
 } from "../../src";
 import { registerGpuBackend } from "../../src/gpu/internal";
+import {
+  gridFromMapping,
+  gridWithValidity,
+  lambertLike,
+  shifted,
+  warp64,
+} from "./gridMappings";
 
 /**
  * GPU vs CPU tolerance. Bilinear: f32 coordinates and weights on GPU against
@@ -265,6 +272,89 @@ function warpControlPoints(
 }
 
 /**
+ * GridMapper cases (GPU_CASES): tables from fromMapper() (bicubic and
+ * bilinear), with node validity (the anti-aliased band), with nodes
+ * without a place (matte cells), at output coordinates around 10⁴, and a
+ * map-like projection at 512 px.
+ */
+export const GRID_CASES: GpuCase[] = [
+  {
+    name: "GridMapper bicubic, fromMapper",
+    distortion: gridFromMapping(warp64, { x: 0, y: 0, width: 64, height: 48 }),
+  },
+  {
+    name: "GridMapper bilinear, fromMapper",
+    distortion: gridFromMapping(
+      warp64,
+      { x: 0, y: 0, width: 64, height: 48 },
+      { interpolation: "bilinear" }
+    ),
+  },
+  {
+    name: "GridMapper bicubic, node validity (anti-aliased band)",
+    distortion: gridWithValidity(
+      warp64,
+      [-8, -8],
+      8,
+      11,
+      9,
+      "bicubic",
+      (x, y) => 21 - Math.hypot(x - 30.3, y - 22.6)
+    ),
+    hasMatte: true,
+  },
+  {
+    name: "GridMapper bilinear, node validity, viewport beyond the grid",
+    distortion: gridWithValidity(
+      warp64,
+      [0, 0],
+      8,
+      7,
+      5,
+      "bilinear",
+      (x, y) => 40 - x - y / 2
+    ),
+    options: { viewport: { x: -10, y: -10, width: 80, height: 60 } },
+    hasMatte: true,
+  },
+  {
+    name: "GridMapper bicubic, nodes without a place (matte cells)",
+    distortion: gridWithValidity(
+      warp64,
+      [-8, -8],
+      8,
+      11,
+      9,
+      "bicubic",
+      undefined,
+      (x, y) => !(x >= 24 && x <= 40 && y >= 16)
+    ),
+    hasMatte: true,
+  },
+  {
+    name: "GridMapper bicubic, viewport origin (12000, 9000)",
+    distortion: gridFromMapping(shifted(warp64, 12000, 9000), {
+      x: 12000,
+      y: 9000,
+      width: 64,
+      height: 48,
+    }),
+    options: { viewport: { x: 12000, y: 9000, width: 64, height: 48 } },
+  },
+  {
+    name: "GridMapper bicubic, map projection, 512 px",
+    distortion: gridFromMapping(lambertLike, {
+      x: 0,
+      y: 0,
+      width: 384,
+      height: 288,
+    }),
+    options: { viewport: { x: 0, y: 0, width: 384, height: 288 } },
+    size: 512,
+  },
+];
+
+/**
  * Comparison cases. Measured 2026-12-21, the worst of Dawn on an NVIDIA RTX
  * 4070 (Vulkan), Dawn on lavapipe and Chrome 159's SwiftShader (they agree
  * closely). Bilinear: max / mean channel difference, share of pixels that
@@ -493,6 +583,8 @@ export const GPU_CASES: GpuCase[] = [
     args: warpControlPoints(512, 6, 5),
     size: 512,
   },
+  // GridMapper.
+  ...GRID_CASES,
 ];
 
 /**
@@ -682,6 +774,16 @@ export const SAMPLING_CASES: GpuCase[] = [
     distortion: "Arc",
     args: [60, 10, 70, 25],
     options: { viewport: { x: -90, y: -90, width: 180, height: 120 } },
+  },
+  {
+    name: "GridMapper bicubic, scale-down x2.3, viewport beyond",
+    distortion: gridFromMapping((x, y) => warp64(x * 2.3 - 20, y * 2.3 - 15), {
+      x: -30,
+      y: -30,
+      width: 120,
+      height: 100,
+    }),
+    options: { viewport: { x: -30, y: -30, width: 120, height: 100 } },
   },
 ];
 

@@ -55,7 +55,7 @@ fn lens_test_derivatives(@builtin(global_invocation_id) id: vec3u) {
 async function evaluate(
   device: GPUDevice,
   code: string,
-  coefficients: number[],
+  coefficients: ArrayLike<number>,
   points: number[]
 ): Promise<Float32Array> {
   const module = device.createShaderModule({ code });
@@ -154,6 +154,11 @@ describe.skipIf("skipReason" in gpu)(
         );
         let worst = 0;
         for (let k = 0; k < points.length / 2; k++) {
+          // Derivatives of invalid points are never used (GridMapper cells
+          // without a place have zeros as their missing places).
+          if (mapper.getValidity(points[k * 2], points[k * 2 + 1], 1) <= 0) {
+            continue;
+          }
           const expected = mapper.getPartialDerivatives(
             points[k * 2],
             points[k * 2 + 1]

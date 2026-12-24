@@ -507,3 +507,26 @@ the first dispatches on any device are short.
   ran the same work in 0.3–6.3 s dispatches), for 0–20 % more total time (more submissions, and less overlap on the
   RTX 4070 for the Shepards case, whose kernel is short).
 - Tiles bound device memory and readback at 2 × 64 MiB plus the source; regions bound the source too.
+
+## GridMapper (2.3)
+
+A map app's workload: many small outputs in a row, each with its own new `GridMapper.fromMapper()` table of a
+projection-like mapping (default bicubic, `maxError` 0.05), a 1024 × 768 source, Edge virtual pixels, `backend:
+"auto"` after `prepareGpu()` with a warm-up of the same settings. Per job (ms), median of 200 jobs on GPU (60 on
+lavapipe) and 20 (10) on CPU; "pipelines" counts the shader modules created during the jobs (none: the program key is
+the interpolation only).
+
+```bash
+npx tsx bench/grid.ts [jobs]
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json CPU_JOBS=10 npx tsx bench/grid.ts 60
+```
+
+| output | resampler         | table build | CPU   | RTX 4070 warm | lavapipe warm | pipelines |
+| ------ | ----------------- | ----------- | ----- | ------------- | ------------- | --------- |
+| 256²   | point, Bilinear   | 0.5         | 13.5  | 1.71 (8×)     | 1.08 (12×)    | 0         |
+| 256²   | EWA RobidouxSharp | 0.5         | 62.7  | 2.97 (21×)    | 5.02 (13×)    | 0         |
+| 512²   | point, Bilinear   | 1.1         | 52.1  | 2.05 (25×)    | 2.55 (21×)    | 0         |
+| 512²   | EWA RobidouxSharp | 1.1         | 220.0 | 3.64 (60×)    | 14.25 (16×)   | 0         |
+
+The CPU column is from the RTX 4070 run (the lavapipe run's CPU times agree within 5 %). At these sizes the warm GPU
+time is mostly the source upload (3 MiB per job) and the readback.

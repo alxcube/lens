@@ -7,9 +7,10 @@ compute shaders, in the browser and in Node.js. It's the same distortion: the sa
 virtual pixels and viewport, computed for every output pixel at once instead of one pixel after another. The CPU
 pipeline stays the default and is always there to fall back to.
 
-The GPU backend runs every built-in distortion, with EWA resampling (any filter) or the point resampler, every
-interpolation and virtual pixel method, output scaling (supersampling) and images of any size. Custom reverse pixel
-mappers and color resamplers run on CPU.
+The GPU backend runs every built-in distortion and the [`GridMapper`](/guide/distortions/grid) table of places,
+with EWA resampling (any filter) or the point resampler, every interpolation and virtual pixel method, output scaling
+(supersampling) and images of any size. Custom reverse pixel mappers and color resamplers run on CPU; to run a mapping
+of your own on the GPU, approximate it with [`GridMapper.fromMapper()`](/guide/distortions/grid#from-another-mapper).
 
 ## When it pays off
 
@@ -17,15 +18,15 @@ The GPU has a fixed cost: the WebGPU device is requested once, each combination 
 and every distortion uploads the source and reads back the result. Per pixel it is far faster, so it pays off for
 larger images and for heavy resampling. Measured with Lens's bench tools (warm: device and shader ready; times in ms):
 
-| Distortion, output size                 | CPU    | RTX 4070 laptop GPU | lavapipe (software) | SwiftShader (software, Chrome) |
-| --------------------------------------- | ------ | ------------------- | ------------------- | ------------------------------ |
-| SRT 30°, point resampler, 256 × 256     | 11     | 1.1 (10×)           | 1.0 (11×)           | 4.4 (2.4×)                     |
-| SRT 30°, point resampler, 1024 × 1024   | 200    | 7.5 (27×)           | 8.1 (23×)           | 38 (4.7×)                      |
-| SRT 30°, point resampler, 4096 × 4096   | 3282   | 80 (41×)            | 101 (29×)           | 353 (9.2×)                     |
-| Perspective, EWA, 1024 × 1024           | 546    | 9.4 (58×)           | 26 (21×)            | 190 (2.8×)                     |
-| Perspective, EWA, 4096 × 4096           | 8650   | 102 (85×)           | 368 (23×)           | 2758 (3.0×)                    |
-| Arc 360°, EWA, 4096 × 4096              | 15154  | 142 (107×)          | 614 (25×)           | 5731 (2.7×)                    |
-| Perspective horizon, EWA, 1024 × 1024   | ~14000 | 32                  |                     |                                |
+| Distortion, output size               | CPU    | RTX 4070 laptop GPU | lavapipe (software) | SwiftShader (software, Chrome) |
+| ------------------------------------- | ------ | ------------------- | ------------------- | ------------------------------ |
+| SRT 30°, point resampler, 256 × 256   | 11     | 1.1 (10×)           | 1.0 (11×)           | 4.4 (2.4×)                     |
+| SRT 30°, point resampler, 1024 × 1024 | 200    | 7.5 (27×)           | 8.1 (23×)           | 38 (4.7×)                      |
+| SRT 30°, point resampler, 4096 × 4096 | 3282   | 80 (41×)            | 101 (29×)           | 353 (9.2×)                     |
+| Perspective, EWA, 1024 × 1024         | 546    | 9.4 (58×)           | 26 (21×)            | 190 (2.8×)                     |
+| Perspective, EWA, 4096 × 4096         | 8650   | 102 (85×)           | 368 (23×)           | 2758 (3.0×)                    |
+| Arc 360°, EWA, 4096 × 4096            | 15154  | 142 (107×)          | 614 (25×)           | 5731 (2.7×)                    |
+| Perspective horizon, EWA, 1024 × 1024 | ~14000 | 32                  |                     |                                |
 
 - Warm, a real GPU wins from about 64 × 64 output pixels; software adapters from about 256 × 256 (the CPU pipeline
   uses one thread, lavapipe all of them).
@@ -48,9 +49,10 @@ import { registerGpuBackend } from "@alxcube/lens/gpu";
 registerGpuBackend();
 ```
 
-`registerGpuBackend()` is the subpath's only export. It registers the backend in the global service container that
-`distort()` uses (pass a container to register it elsewhere). Without it, `backend: "gpu"` and `"auto"` run on CPU
-with `fallbackReason: "gpu-not-registered"`.
+`registerGpuBackend()` registers the backend in the global service container that `distort()` uses (pass a
+container to register it elsewhere). Without it, `backend: "gpu"` and `"auto"` run on CPU with
+`fallbackReason: "gpu-not-registered"`. The subpath's other export, [`prepareGpu()`](#warming-up), requests the
+device ahead.
 
 ### Browser
 
@@ -138,8 +140,48 @@ The rule of `"auto"` looks at the output size in pixels (after output scaling) a
 | --------------------------------------------------------------------------------- | --------------- | ------------- |
 | The device and the shader are ready (an earlier distortion used them)             | ≥ 256 × 256     | ≥ 256 × 256   |
 | The device must be requested or the shader compiled (first call, new combination) | ≥ 1024 × 1024   | ≥ 768 × 768   |
+| The device is ready from [`prepareGpu()`](#warming-up) (the shader may compile)   | ≥ 256 × 256     | ≥ 256 × 256   |
 
 Everything else about `"auto"` is as with `"gpu"`, including the fallbacks below.
+
+### Warming up
+
+An application that runs many small distortions, such as map tiles of 256 × 256 or 512 × 512 pixels, never reaches
+the cold thresholds, so `"auto"` would keep them on CPU although the GPU is many times faster warm. `prepareGpu()`
+requests the device once, at startup, and tells `"auto"` to count it as warm:
+
+```ts
+import { prepareGpu, registerGpuBackend } from "@alxcube/lens/gpu";
+
+registerGpuBackend();
+const reason = await prepareGpu(); // { gpu } in Node.js, as for distort()
+if (reason) {
+  console.info(`distortions will run on CPU: ${reason}`);
+}
+```
+
+It resolves with `undefined` when the GPU is ready, or with the reason distortions would run on CPU
+(`"gpu-not-registered"`, `"webgpu-unavailable"`, `"no-adapter"`); it never throws for a missing GPU. After it,
+`"auto"` runs outputs from 256 × 256 pixels on the GPU from the first distortion on. A distortion with settings whose
+shader isn't compiled yet compiles it once (5–35 ms; 20–130 ms with EWA on the RTX 4070). To pay that at startup
+too, list the distortions in `warmUp`: each runs once on a 2 × 2 image. The shader doesn't depend on the mapper's
+coefficients, the image or the viewport, only on the distortion (for Polynomial its order, for `GridMapper` its
+interpolation), the resampler and filter, the interpolation and the virtual pixel method:
+
+```ts
+await prepareGpu({
+  warmUp: [
+    { distortion: "SRT", args: [0], options: { preferredResampler: "point" } },
+    {
+      distortion: gridMapper,
+      options: { virtualPixelMethod: VirtualPixelMethod.EDGE },
+    },
+  ],
+});
+```
+
+A warm-up that can't run on the GPU resolves with its reason (for example `"unsupported-mapper"`). See
+[`prepareGpu()`](/api/distortion-api#preparegpu).
 
 ## Did it run on the GPU?
 

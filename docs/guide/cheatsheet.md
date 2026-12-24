@@ -327,6 +327,7 @@ const { image: outputImage } = await distort(inputImage, mapper, { viewport });
 
 // Or a table approximating any mapper within 0.05 result pixels
 const table = GridMapper.fromMapper(customMapper, viewport, { maxError: 0.05 });
+// Runs on the GPU backend too (one shader for any table)
 ```
 
 ---
@@ -688,9 +689,10 @@ off; anything else runs on CPU, and `result.fallbackReason` says why; in Node.js
 `webgpu` package; see the [GPU backend guide](/guide/gpu)):
 
 ```ts {1,3,5}
-import { registerGpuBackend } from "@alxcube/lens/gpu";
+import { prepareGpu, registerGpuBackend } from "@alxcube/lens/gpu";
 
 registerGpuBackend();
+await prepareGpu(); // optional: "auto" uses the GPU from 256 × 256 px at once
 distort(inputImage, distortion, args, {
   backend: "auto", // or "gpu"
   virtualPixelMethod: VirtualPixelMethod.EDGE,

@@ -8,8 +8,18 @@
   anti-aliased edge like the Perspective horizon. `GridMapper.fromMapper()` samples any mapper over a viewport plus
   one ring of nodes and halves the step until the error is at most `maxError` result pixels (default 0.05); tables
   of neighbouring tiles with the same step join without seams. New exports: `GridMapper`, `GridMapperOptions`, `GridMapperFromMapperOptions`,
-  `GridInterpolation`. See the [Grid guide](/guide/distortions/grid) and the [API](/api/grid-mapper). On the GPU
-  backend it still runs on CPU (`fallbackReason: "unsupported-mapper"`).
+  `GridInterpolation`. See the [Grid guide](/guide/distortions/grid) and the [API](/api/grid-mapper).
+- **`GridMapper` on the GPU**: both interpolations, node validity, point and EWA resampling. One shader per
+  interpolation, so new tables never compile a new one; places are within 0.0062 px of the exact mapping at
+  coordinates of 10⁴ (0.0060 px on CPU). A map app's 256² / 512² jobs with their own tables run 8–25 times faster
+  than the CPU with the point resampler and 21–60 times with EWA on a laptop RTX 4070 (lavapipe 12–21 and 13–16 times);
+  see [On the GPU](/guide/distortions/grid#on-the-gpu). Custom mappings can run on the GPU through
+  `GridMapper.fromMapper()`.
+- **New `prepareGpu()`** in `@alxcube/lens/gpu` (with the types `PrepareGpuOptions`, `PrepareGpuWarmUp`): requests the
+  device ahead, so that `backend: "auto"` runs outputs from 256 × 256 pixels on the GPU from the first distortion on,
+  and optionally compiles shaders for given distortions (`warmUp`). Resolves with `undefined` or the reason the GPU
+  isn't available; never throws for a missing GPU. Without it, `"auto"` behaves as in 2.2. See
+  [warming up](/guide/gpu#warming-up).
 
 ## v2.2.0
 

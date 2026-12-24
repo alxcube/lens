@@ -54,7 +54,7 @@ export interface MapperProgram extends WgslSnippet {
    *
    * @param context
    */
-  coefficients(context: MapperCoefficientsContext): number[];
+  coefficients(context: MapperCoefficientsContext): ArrayLike<number>;
 
   /**
    * Returns the work of one `lens_reverse_map()` call in samples (as a source

@@ -27,7 +27,8 @@ import { outputGeometry } from "./tiling";
 
 /**
  * `backend: "auto"`: smallest output (pixels) run on GPU when the device and
- * the pipeline are ready from an earlier distortion. Warm, the GPU beats the
+ * the pipeline are ready from an earlier distortion, or the device is ready
+ * from prepareGpu(). Warm, the GPU beats the
  * CPU from about 64 × 64 output pixels on an RTX 4070 and from 256 × 256 on
  * software adapters (SwiftShader: 4.4 ms vs 11 ms for Affine + Bilinear;
  * bench/README.md); EWA costs the CPU 2-14 times more per pixel.
@@ -70,8 +71,10 @@ export interface GpuDeviceContext {
  */
 export interface GpuDeviceProvider {
   /**
-   * Returns true if the device and the pipeline are ready (no request or
-   * compilation needed).
+   * Returns true if `"auto"` counts the GPU as warm: the device and the
+   * pipeline are ready (no request or compilation needed), or the device is
+   * ready and was prepared by prepareGpu() (the pipeline may still compile,
+   * once).
    */
   isReady(): boolean;
 

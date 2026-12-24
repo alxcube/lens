@@ -419,12 +419,13 @@ falls back for the same reasons; in addition it runs small outputs on CPU, with
 | --------------------------------------------------------------------------------- | --------------- | ------------- |
 | The device and the shader are ready (an earlier distortion used them)             | ≥ 256 × 256     | ≥ 256 × 256   |
 | The device must be requested or the shader compiled (first call, new combination) | ≥ 1024 × 1024   | ≥ 768 × 768   |
+| The device is ready from [`prepareGpu()`](#preparegpu) (the shader may compile)   | ≥ 256 × 256     | ≥ 256 × 256   |
 
 Warm, the GPU beats the CPU from about 64 × 64 output pixels on a laptop RTX 4070 and from 256 × 256 on software
 adapters (SwiftShader, lavapipe). A first call costs the device request (70–100 ms on the RTX 4070, a few ms on
 software adapters) and the shader compilation (5–35 ms; 20–130 ms for EWA), which a CPU run of Affine with the point
 resampler takes about 1024 × 1024 pixels to exceed; EWA costs the CPU 2–14 times more per pixel. A device passed in the
-[`gpu`](#gpu) option counts as ready once its shader is compiled. "auto" never requests a device for an output below
+[`gpu`](#gpu) option counts as ready once its shader is compiled, or once given to `prepareGpu()`. "auto" never requests a device for an output below
 the thresholds. Without `registerGpuBackend()` the result says `"gpu-not-registered"`, as with `"gpu"`: an application
 asking for "auto" most likely meant to register it, and the reason costs nothing to ignore.
 
@@ -440,9 +441,11 @@ The GPU runs the mappers of every built-in distortion:
 | Cylinder2Plane, Plane2Cylinder                                    | yes | Plane2Cylinder: matte beyond the horizon, as on CPU.                                                                                                                           |
 | Barrel, BarrelInverse                                             | yes |                                                                                                                                                                                |
 | Shepards                                                          | yes | Cost grows with output pixels × control points. Runs on CPU (`"mapper-too-large"`) only when the control points exceed the device's storage buffer limit (millions of points). |
+| [`GridMapper`](/api/grid-mapper)                                  | yes | Both interpolations, node validity. One shader per interpolation for any table. Runs on CPU (`"mapper-too-large"`) only when the table exceeds the storage buffer limit.       |
 
 A custom [reverse pixel mapper](/api/reverse-pixel-mapper), or a subclass of a built-in one, runs on CPU
-(`fallbackReason: "unsupported-mapper"`): the GPU has no code for it.
+(`fallbackReason: "unsupported-mapper"`): the GPU has no code for it. To run a custom mapping on the GPU, approximate
+it with [`GridMapper.fromMapper()`](/guide/distortions/grid#from-another-mapper).
 
 Both built-in [resamplers](#preferredresampler) run on the GPU:
 
@@ -592,5 +595,50 @@ declare function registerGpuBackend(container?: ServiceContainer): void;
 
 Registers the WebGPU backend, so that distortions with [`backend: "gpu"` or `"auto"`](#backend-1) run on the GPU
 where they can. Call it once, before distorting; calling it again replaces the backend, and the devices and shaders
-it has cached stay valid. It's the only export of the `@alxcube/lens/gpu` subpath, which keeps the GPU code out of
-CPU-only bundles. See the [GPU backend guide](/guide/gpu).
+it has cached stay valid. It's exported, with [`prepareGpu()`](#preparegpu), from the `@alxcube/lens/gpu` subpath,
+which keeps the GPU code out of CPU-only bundles. See the [GPU backend guide](/guide/gpu).
+
+## prepareGpu()
+
+- Import: `import { prepareGpu } from "@alxcube/lens/gpu";`
+- Type:
+
+```ts
+declare function prepareGpu(
+  options?: PrepareGpuOptions
+): Promise<GpuFallbackReason | undefined>;
+
+interface PrepareGpuOptions {
+  gpu?: GPU | GPUDevice;
+  container?: ServiceContainer;
+  warmUp?: readonly PrepareGpuWarmUp[];
+}
+
+type PrepareGpuWarmUp =
+  | {
+      distortion: keyof ReversePixelMapperFactoriesPoolKeyMap; // a distortion name
+      args: number[];
+      options?: DistortionServiceOptions;
+    }
+  | { distortion: ReversePixelMapper; options?: DistortionServiceOptions };
+```
+
+- Params:
+  - `options.gpu?: GPU | GPUDevice` - the WebGPU entry point, as the [`gpu`](#gpu) option (pass the same value to
+    the distortions). Defaults to `navigator.gpu`.
+  - `options.container?: ServiceContainer` - the container the backend is registered in. Defaults to the global one.
+  - `options.warmUp?` - distortions whose shaders to compile now. Each runs once on the GPU on a 2 × 2 image;
+    `backend`, `gpu` and `viewport` of its options are ignored.
+- Returns: `undefined` when the GPU is ready, otherwise the [reason](#fallbackreason) distortions would run on CPU.
+
+Prepares the GPU backend for a series of distortions: requests the device the backend will use (cached for later
+distortions with the same `gpu` option) and, with `warmUp`, compiles shaders. Once prepared,
+[`backend: "auto"`](#backend-1) counts the GPU as warm and runs outputs from 256 × 256 pixels on it from the first
+distortion on, instead of only outputs large enough to pay for the device request (1024 × 1024, 768 × 768 with EWA).
+A distortion whose shader isn't compiled yet still compiles it, once. After a device loss the next distortion
+requests a new device, and `"auto"` counts that one as warm too (with a `GPU` object; a lost `GPUDevice` can't be
+replaced).
+
+Never throws for a missing GPU: it resolves with `"gpu-not-registered"` (no `registerGpuBackend()` for the
+container), `"webgpu-unavailable"` or `"no-adapter"`, or with the `fallbackReason` of the first warm-up that can't run
+on the GPU (such as `"unsupported-mapper"`). See [warming up](/guide/gpu#warming-up).

@@ -4,6 +4,7 @@ export * from "./barrel";
 export * from "./bilinearForward";
 export * from "./cylinder";
 export * from "./fixedLayout";
+export * from "./grid";
 export * from "./interpolation";
 export * from "./mapper";
 export * from "./perspective";

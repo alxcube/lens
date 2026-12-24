@@ -132,3 +132,45 @@ export function forgetDevice(
     devices.delete(gpuObject);
   }
 }
+
+/**
+ * GPU objects and devices passed to (or defaulted by) prepareGpu().
+ */
+const preparedGpus = new WeakSet<GPU | GPUDevice>();
+
+/**
+ * Returns the GPU object or device that the devices of given `gpu` option
+ * are cached for, if any.
+ *
+ * @param gpu
+ */
+function cacheKey(gpu: GpuOption | undefined): GPU | GPUDevice | undefined {
+  return isGpuDevice(gpu) ? gpu : (gpu ?? getNavigatorGpu());
+}
+
+/**
+ * Marks given (or the navigator's) GPU object or device as prepared by
+ * prepareGpu(): `"auto"` then counts its ready device as warm, even for a
+ * pipeline it has yet to compile.
+ *
+ * @internal
+ * @param gpu
+ */
+export function markPrepared(gpu: GpuOption | undefined): void {
+  const key = cacheKey(gpu);
+  if (key) {
+    preparedGpus.add(key);
+  }
+}
+
+/**
+ * Returns true if given (or the navigator's) GPU object or device was
+ * prepared by prepareGpu().
+ *
+ * @internal
+ * @param gpu
+ */
+export function isPrepared(gpu: GpuOption | undefined): boolean {
+  const key = cacheKey(gpu);
+  return key !== undefined && preparedGpus.has(key);
+}

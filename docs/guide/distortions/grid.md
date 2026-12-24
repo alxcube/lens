@@ -3,16 +3,11 @@
 `GridMapper` is a reverse pixel mapper given by a table: the source places of a regular grid of nodes over the
 result image, interpolated between the nodes. It turns any mapping you can compute at some points (a map
 projection through proj4, a measured lens profile, a mesh warp) into a built-in mapper: cheap per pixel, with
-analytic derivatives for EWA, and made to run on the [GPU backend](/guide/gpu), which can't run custom mappers.
+analytic derivatives for EWA, and it runs on the [GPU backend](/guide/gpu), which can't run custom mappers.
 
 ::: info Lens extension
 ImageMagick has no such distortion, so there is no `-distort` equivalent and no [compare](/guide/what-is-lens#fidelity-to-imagemagick)
 case for it. `GridMapper` has no distortion name: create it and pass it to `distort()`.
-:::
-
-::: warning GPU
-In this pre-release `GridMapper` still runs on CPU with `backend: "gpu"` (`fallbackReason: "unsupported-mapper"`).
-The table layout is ready for the GPU; the shader comes before 2.3.0 is released.
 :::
 
 ```ts
@@ -201,3 +196,58 @@ Per pixel, the table costs about as much as a simple custom mapper: on a 1024² 
 point resampler and 0.55–0.63 s with EWA (RobidouxSharp), about the same as a custom mapper running the same
 interpolation code, and less than half the EWA time of the projection it replaces when that one computes its
 derivatives numerically.
+
+## On the GPU
+
+`GridMapper` runs on the [GPU backend](/guide/gpu) with both interpolations, node validity, the point and EWA
+resamplers (any filter), every interpolation and virtual pixel method and output scaling. The shader depends only on
+the interpolation (`"bicubic"` or `"bilinear"`): a new table, of any size and step, never compiles a new shader,
+so a series of tiles with their own tables pays the compilation once. A table larger than the device's storage
+buffer limit (millions of nodes: 40 bytes each) runs on CPU with `fallbackReason: "mapper-too-large"`.
+
+For many small outputs in a row, such as map tiles with `backend: "auto"`, call
+[`prepareGpu()`](/api/distortion-api#preparegpu) once at startup: `"auto"` then runs outputs from 256 × 256 pixels on
+the GPU from the first tile on, instead of waiting for an output large enough to pay for the device request.
+
+```ts
+import { prepareGpu, registerGpuBackend } from "@alxcube/lens/gpu";
+
+// projection: your ReversePixelMapper
+registerGpuBackend();
+await prepareGpu({
+  // optional: compile the shader of these tiles now
+  warmUp: [
+    {
+      distortion: GridMapper.fromMapper(projection, { width: 16, height: 16 }),
+    },
+  ],
+});
+
+for (const tile of tiles) {
+  const mapper = GridMapper.fromMapper(projection, tile.viewport);
+  const { image } = await distort(source, mapper, {
+    viewport: tile.viewport,
+    backend: "auto",
+  });
+}
+```
+
+The GPU computes in 32-bit floats. The table stores places relative to its own origin, and the shader computes cell
+coordinates relative to the table's node (0, 0) in split precision, so result coordinates of 10⁴ and more add no
+visible error: at output (12000, 9000) and source places around (10000, 10000), the shader's source places are
+within 0.0062 px of the exact projection, against 0.0060 px for the same table on CPU (step 16, `maxError: 0.01`).
+GPU and CPU results differ by at most one level per channel (EWA as composited), apart from the usual
+[edge cases](/guide/gpu#precision). Adjacent tiles with tables on the same lattice join without a seam on the GPU too.
+
+Measured on a map app's workload: one table per job from `fromMapper()` of a projection, a 1024 × 768 source,
+Edge virtual pixels, warm (after `prepareGpu()`), per job in ms (median of 200 jobs on GPU, 20 on CPU; Node.js,
+Dawn). No shader was compiled after the warm-up. Building the table takes 0.5 ms (256²) and 1.1–2 ms (512²) on CPU.
+
+| Output, resampler            | CPU | RTX 4070 laptop GPU | lavapipe (software) |
+| ---------------------------- | --- | ------------------- | ------------------- |
+| 256 × 256, point, Bilinear   | 13  | 1.7 (8×)            | 1.1 (12×)           |
+| 256 × 256, EWA RobidouxSharp | 63  | 3.0 (21×)           | 5.0 (13×)           |
+| 512 × 512, point, Bilinear   | 52  | 2.1 (25×)           | 2.6 (21×)           |
+| 512 × 512, EWA RobidouxSharp | 220 | 3.6 (60×)           | 14 (16×)            |
+
+At these sizes the GPU time is mostly the source upload and the readback (the 3 MiB source is uploaded per job).

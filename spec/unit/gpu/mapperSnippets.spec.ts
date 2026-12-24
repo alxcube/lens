@@ -78,7 +78,7 @@ describe("mapperSnippets", () => {
       );
       const coefficients = program.coefficients(context);
       expect(coefficients.length).toBeGreaterThan(0);
-      expect(coefficients.every(Number.isFinite), name).toBe(true);
+      expect(Array.from(coefficients).every(Number.isFinite), name).toBe(true);
     }
   });
 
@@ -138,10 +138,18 @@ describe("polynomialSnippet", () => {
       scaling: 1,
     });
     // Centre (200, 100), half extent 100 -> s = 128.
-    expect(coefficients.slice(0, 3)).toEqual([200, 100, 1 / 128]);
+    expect(Array.from(coefficients).slice(0, 3)).toEqual([200, 100, 1 / 128]);
     // u = 1 + 2x + 3y at the centre, then 2s, 3s.
-    expect(coefficients.slice(3, 6)).toEqual([1 + 400 + 300, 256, 384]);
-    expect(coefficients.slice(6)).toEqual([4 + 1000 + 600, 640, 768]);
+    expect(Array.from(coefficients).slice(3, 6)).toEqual([
+      1 + 400 + 300,
+      256,
+      384,
+    ]);
+    expect(Array.from(coefficients).slice(6)).toEqual([
+      4 + 1000 + 600,
+      640,
+      768,
+    ]);
   });
 });
 
