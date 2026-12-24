@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (2.3)
+
+- **New `GridMapper`** (a Lens extension, no ImageMagick equivalent): a built-in reverse pixel mapper given by a
+  table of source places of a regular grid of result points, interpolated by bicubic Hermite patches (default, C1
+  across cells, with given or estimated node derivatives) or bilinearly. Optional per-node validity gives an
+  anti-aliased edge like the Perspective horizon. `GridMapper.fromMapper()` samples any mapper over a viewport plus
+  one ring of nodes and halves the step until the error is at most `maxError` result pixels (default 0.05); tables
+  of neighbouring tiles with the same step join without seams. New exports: `GridMapper`, `GridMapperOptions`, `GridMapperFromMapperOptions`,
+  `GridInterpolation`. See the [Grid guide](/guide/distortions/grid) and the [API](/api/grid-mapper). On the GPU
+  backend it still runs on CPU (`fallbackReason: "unsupported-mapper"`).
+
 ## v2.2.0
 
 Lens 2.2 adds a WebGPU backend. The CPU pipeline stays the default, and nothing changes for code that doesn't ask for

@@ -33,6 +33,12 @@ pixels out of the edge pixels (colors and alpha are taken only from the image). 
 `w×h`) and `viewport: { x: 0, y: 0, width: w, height: h }` gives the same pixels except at the image border, where
 virtual pixels blend in.
 
+### Lens extensions
+
+- [Grid (table of places)](/guide/distortions/grid): `GridMapper`, a reverse pixel mapper given by a table of
+  source places, interpolated bilinearly or by bicubic Hermite patches, with `GridMapper.fromMapper()` to build one
+  from any mapper. ImageMagick has no equivalent (and no compare cases).
+
 ## Color lookup methods
 
 - Elliptical Weighted Average (EWA), the default

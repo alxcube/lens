@@ -91,6 +91,7 @@ export default defineConfig({
             { text: "Polar", link: "/guide/distortions/polar" },
             { text: "Cylinder", link: "/guide/distortions/cylinder" },
             { text: "Shepards", link: "/guide/distortions/shepards" },
+            { text: "Grid (table)", link: "/guide/distortions/grid" },
           ],
         },
         {
@@ -117,6 +118,7 @@ export default defineConfig({
             { text: "Viewport", link: "/api/viewport" },
             { text: "Canvas", link: "/api/canvas" },
             { text: "ImageDataAdapter", link: "/api/image-data-adapter" },
+            { text: "GridMapper", link: "/api/grid-mapper" },
             { text: "Utilities", link: "/api/utils" },
           ],
         },

@@ -11,6 +11,7 @@
 - [Polar (Polar, DePolar)](/guide/distortions/polar)
 - [Cylinder (Cylinder2Plane, Plane2Cylinder)](/guide/distortions/cylinder)
 - [Shepards](/guide/distortions/shepards)
+- [Grid (table of places)](/guide/distortions/grid): `GridMapper`, a Lens extension with no ImageMagick equivalent
 
 Every distortion name and argument list is also in the [Distortion enum](/api/distortion) reference, and the
 ImageMagick command for each is in the [cheatsheet](/guide/cheatsheet#distortions).

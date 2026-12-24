@@ -18,6 +18,10 @@ one row per case (source | ImageMagick | Lens | pixelmatch diff | |diff| ×8 |
 metrics), sorted worst first, plus `compare/report/metrics.md` with the same
 numbers as a Markdown table.
 
+Only ImageMagick methods have cases. `GridMapper` (a table of places) is a Lens
+extension with no ImageMagick equivalent: its accuracy is checked by unit specs
+against analytic mappings instead (`spec/unit/pixel-mapper/distortions/grid/`).
+
 ## GPU backend (`--backend gpu`)
 
 `npm run compare -- --backend gpu` runs every case with `backend: "gpu"` on the
