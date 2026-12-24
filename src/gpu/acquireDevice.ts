@@ -12,6 +12,52 @@ const devices = new WeakMap<GPU, Promise<GPUDevice | null>>();
 const readyDevices = new WeakMap<GPU, GPUDevice>();
 
 /**
+ * Loss information of lost devices, by device.
+ */
+const lostDevices = new WeakMap<GPUDevice, GPUDeviceLostInfo>();
+
+/**
+ * Devices whose `lost` promise watchDeviceLoss() listens to.
+ */
+const watchedDevices = new WeakSet<GPUDevice>();
+
+/**
+ * Listens to the `lost` promise of given device, once per device however
+ * many runs use it: the promise stays pending for as long as the device
+ * lives, so a listener per run would keep every run (and its source image)
+ * in memory until then. getDeviceLoss() gives what it receives.
+ *
+ * @internal
+ * @param device
+ */
+export function watchDeviceLoss(device: GPUDevice): void {
+  if (watchedDevices.has(device)) {
+    return;
+  }
+  watchedDevices.add(device);
+  device.lost.then(
+    (info) => {
+      lostDevices.set(device, info);
+    },
+    // `lost` never rejects in the WebGPU spec; don't report it if it does.
+    () => undefined
+  );
+}
+
+/**
+ * Returns the loss information of given device if it is lost (and watched
+ * by watchDeviceLoss()).
+ *
+ * @internal
+ * @param device
+ */
+export function getDeviceLoss(
+  device: GPUDevice
+): GPUDeviceLostInfo | undefined {
+  return lostDevices.get(device);
+}
+
+/**
  * Checks if passed object is a GPUDevice (rather than a GPU).
  *
  * @internal
@@ -88,7 +134,11 @@ export async function acquireDevice(
       if (devices.get(gpuObject) === requested) {
         readyDevices.set(gpuObject, d);
       }
-      void d.lost.then(() => forgetDevice(gpuObject, d));
+      watchDeviceLoss(d);
+      d.lost.then(
+        () => forgetDevice(gpuObject, d),
+        () => undefined
+      );
     });
   }
   return (await device) ?? "no-adapter";

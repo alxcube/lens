@@ -109,3 +109,34 @@ describe("DispatchScheduler class", () => {
     await expect(submitting).rejects.toThrow("stop");
   });
 });
+
+describe("DispatchScheduler class on a lost instance", () => {
+  it("should leave no dispatch completion rejecting unhandled when a submission throws", async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      // Every completion rejects, as Dawn's when its instance is gone.
+      const device = {
+        queue: {
+          submit() {},
+          onSubmittedWorkDone: () =>
+            Promise.reject(
+              new Error("A valid external Instance reference no longer exists.")
+            ),
+        },
+      } as unknown as GPUDevice;
+      const scheduler = new DispatchScheduler(device);
+      await scheduler.submit(1, {} as GPUCommandBuffer, "main");
+      // Waits for the first completion, which rejects: the second one is
+      // never awaited.
+      await expect(
+        scheduler.submit(1, {} as GPUCommandBuffer, "main")
+      ).rejects.toThrow("Instance");
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
+  });
+});

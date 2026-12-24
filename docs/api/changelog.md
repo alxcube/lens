@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (2.3.1)
+
+- **Fixed: GPU runs kept their source image in memory for as long as the device lived.** Every run on the GPU
+  backend added a listener to the device's `lost` promise, which stays pending while the device lives, and the
+  listener held the run with its source pixels. A series of runs on one device (a tile export) grew by about the size
+  of each source: 200 runs of a 1 MB source kept 210 MB. Lens now listens to `lost` once per device.
+- **Fixed: an unhandled promise rejection** ("A valid external Instance reference no longer exists") when the
+  browser's GPU process died during a GPU run. The result was already right (the run falls back to the CPU); the
+  rejection came from the completion promise of the run's last dispatch, which nothing awaited once an earlier one
+  had failed. Lens now handles it, and the error-scope promises of runs that end early.
+
 ## v2.3.0
 
 - **New `GridMapper`** (a Lens extension, no ImageMagick equivalent): a built-in reverse pixel mapper given by a

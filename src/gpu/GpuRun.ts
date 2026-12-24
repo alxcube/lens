@@ -1,4 +1,5 @@
 import type { GpuFallbackReason } from "../distortion-processing";
+import { getDeviceLoss, watchDeviceLoss } from "./acquireDevice";
 import { type ImageAdapter, isBulkRgbaAccessor } from "../image-adapter";
 import type { VirtualPixelMethod } from "../pixel-accessor";
 import type { Color } from "../types";
@@ -256,11 +257,6 @@ export class GpuRun {
   private readonly errors: Promise<GPUError | null>[] = [];
 
   /**
-   * Set when the device is lost.
-   */
-  private lost?: GPUDeviceLostInfo;
-
-  /**
    * Dispatch sizing and abort checks.
    */
   private readonly scheduler: DispatchScheduler;
@@ -302,9 +298,9 @@ export class GpuRun {
       this.stats
     );
     this.mapperCost = input.mapper.pixelCost?.(input.coefficients) ?? 0;
-    void input.device.lost.then((info) => {
-      this.lost = info;
-    });
+    // Once per device: a listener per run would keep the run until the
+    // device is lost.
+    watchDeviceLoss(input.device);
   }
 
   /**
@@ -988,6 +984,11 @@ export class GpuRun {
     } finally {
       const validation = device.popErrorScope();
       const memory = device.popErrorScope();
+      // Awaited by checkErrors(), which a run that ends early (a fallback
+      // reason, an abort, a device loss) doesn't reach: they would reject
+      // unhandled on a lost device or instance.
+      validation.catch(ignore);
+      memory.catch(ignore);
       this.errors.push(memory, validation);
     }
   }
@@ -996,10 +997,11 @@ export class GpuRun {
    * Throws GpuRunError if the device is lost.
    */
   private checkLost(): void {
-    if (this.lost) {
+    const lost = getDeviceLoss(this.input.device);
+    if (lost) {
       throw new GpuRunError(
         "device-lost",
-        `WebGPU device lost (${this.lost.reason}): ${this.lost.message}`
+        `WebGPU device lost (${lost.reason}): ${lost.message}`
       );
     }
   }
@@ -1034,6 +1036,12 @@ export class GpuRun {
     }
   }
 }
+
+/**
+ * Rejection handler that ignores the rejection (the promise is awaited, if
+ * at all, elsewhere).
+ */
+function ignore(): void {}
 
 /**
  * Checks if an error is a GPUOutOfMemoryError (by name: in Node.js the

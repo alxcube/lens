@@ -214,8 +214,13 @@ export class DispatchScheduler {
     const previous = this.pending;
     const start = performance.now();
     this.device.queue.submit([commands]);
+    const done = this.device.queue.onSubmittedWorkDone();
+    // Awaited by the next submit() or drain(), which a run that throws (an
+    // abort, the previous dispatch failing) doesn't reach: it would reject
+    // unhandled on a lost device or instance.
+    done.catch(() => undefined);
     this.pending = {
-      done: this.device.queue.onSubmittedWorkDone(),
+      done,
       cost,
       start,
       kind,
