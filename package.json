@@ -1,6 +1,6 @@
 {
   "name": "@alxcube/lens",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "type": "module",
   "description": "Image distortions for the browser and Node.js, ported from ImageMagick: affine, perspective, bilinear, arc, polar, barrel, cylinder, polynomial, Shepards and more, with reverse pixel mapping, EWA resampling, interpolation and supersampling.",
   "main": "./dist/lens.umd.cjs",
