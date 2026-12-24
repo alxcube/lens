@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (2.3)
+## v2.3.0
 
 - **New `GridMapper`** (a Lens extension, no ImageMagick equivalent): a built-in reverse pixel mapper given by a
   table of source places of a regular grid of result points, interpolated by bicubic Hermite patches (default, C1
