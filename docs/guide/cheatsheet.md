@@ -307,6 +307,30 @@ const { image: outputImage } = await distort(
 
 ---
 
+### Grid (table of places)
+
+ImageMagick: no equivalent (a Lens extension).
+
+Lens:
+
+```ts
+// A table of source places (u, v) of a grid of result points, row by row
+const mapper = new GridMapper({
+  origin: [x0, y0],
+  step: [sx, sy],
+  columns,
+  rows,
+  places, // NaN = no place
+  interpolation: "bicubic", // or "bilinear"
+});
+const { image: outputImage } = await distort(inputImage, mapper, { viewport });
+
+// Or a table approximating any mapper within 0.05 result pixels
+const table = GridMapper.fromMapper(customMapper, viewport, { maxError: 0.05 });
+```
+
+---
+
 ## Resampling
 
 ### EWA

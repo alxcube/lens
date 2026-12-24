@@ -7,3 +7,4 @@ export * from "./barrel";
 export * from "./polar";
 export * from "./cylinder";
 export * from "./shepards";
+export * from "./grid";

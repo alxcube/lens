@@ -5,7 +5,7 @@
 The interface of every distortion: it maps result image coordinates to source image coordinates
 ([reverse pixel mapping](/guide/basic-concepts/reverse-pixel-mapping)). Each built-in distortion is a class that
 implements it (`Affine`, `Arc`, `Perspective`, `Polynomial`, `BilinearForward`, `Barrel`, `Polar`, `DePolar`,
-`Cylinder2Plane`, `Plane2Cylinder`, `Shepards`). Implement it to write your own distortion, and pass the instance to
+`Cylinder2Plane`, `Plane2Cylinder`, `Shepards`, and the table mapper [`GridMapper`](/api/grid-mapper)). Implement it to write your own distortion, and pass the instance to
 [distort()](/api/distortion-api#distort).
 
 With [`backend: "gpu"`](/api/distortion-api#backend-1), the built-in classes run on the GPU. Your own mapper, or a

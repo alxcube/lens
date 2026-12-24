@@ -10,6 +10,7 @@ major version bump.
 - [Viewport](/api/viewport)
 - [Canvas](/api/canvas)
 - [ImageDataAdapter](/api/image-data-adapter)
+- [GridMapper](/api/grid-mapper)
 - [Utilities](/api/utils)
 
 ## Enums
